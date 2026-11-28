@@ -1,0 +1,708 @@
+{
+  "meta": {
+    "tool": "mlprofessor",
+    "schema_version": 1,
+    "profile": "full",
+    "seed": 0,
+    "n_jobs": 2,
+    "versions": {
+      "python": "3.13.18",
+      "pandas": "3.1.1",
+      "numpy": "2.5.4",
+      "scikit-learn": "1.9.1",
+      "threadpoolctl": "3.8.0"
+    },
+    "timing": {
+      "seconds": 18.229
+    }
+  },
+  "input": {
+    "source": "experiments/sine/data/sine_seed4.csv",
+    "kind": "csv",
+    "target": "y",
+    "time_col": false,
+    "task": "auto",
+    "gap": 0,
+    "n_rows": 3000,
+    "n_columns": 7,
+    "duplicate_rows": 0,
+    "duplicates": "error",
+    "group_col": false
+  },
+  "rows": [
+    {
+      "item": "loaded",
+      "count": 3000
+    },
+    {
+      "item": "dropped_missing_target",
+      "count": 0
+    },
+    {
+      "item": "dropped_missing_time",
+      "count": 0
+    },
+    {
+      "item": "dropped_gap",
+      "count": 0
+    },
+    {
+      "item": "dropped_row_cap",
+      "count": 0
+    },
+    {
+      "item": "training",
+      "count": 2250
+    },
+    {
+      "item": "holdout",
+      "count": 750
+    }
+  ],
+  "columns": [
+    {
+      "name": "x",
+      "position": 0,
+      "dtype": "float64",
+      "role": "feature",
+      "kind": "numeric",
+      "reason": null,
+      "leak_rule": null,
+      "n_missing": 0,
+      "n_coerced": 0,
+      "n_infinite": 0,
+      "n_imputed": 0,
+      "shuffled_score": 1.0096378992031163,
+      "shuffled_skill": -0.7735399362301592,
+      "skill_fall": 1.6064852659490239
+    },
+    {
+      "name": "noise_1",
+      "position": 1,
+      "dtype": "float64",
+      "role": "feature",
+      "kind": "numeric",
+      "reason": null,
+      "leak_rule": null,
+      "n_missing": 0,
+      "n_coerced": 0,
+      "n_infinite": 0,
+      "n_imputed": 0,
+      "shuffled_score": 0.09492217452150489,
+      "shuffled_skill": 0.8332587678408554,
+      "skill_fall": -0.00031343812199069454
+    },
+    {
+      "name": "noise_2",
+      "position": 2,
+      "dtype": "float64",
+      "role": "feature",
+      "kind": "numeric",
+      "reason": null,
+      "leak_rule": null,
+      "n_missing": 0,
+      "n_coerced": 0,
+      "n_infinite": 0,
+      "n_imputed": 0,
+      "shuffled_score": 0.09586630482471734,
+      "shuffled_skill": 0.8316002991967267,
+      "skill_fall": 0.0013450305221379688
+    },
+    {
+      "name": "noise_3",
+      "position": 3,
+      "dtype": "float64",
+      "role": "feature",
+      "kind": "numeric",
+      "reason": null,
+      "leak_rule": null,
+      "n_missing": 0,
+      "n_coerced": 0,
+      "n_infinite": 0,
+      "n_imputed": 0,
+      "shuffled_score": 0.09510291174876503,
+      "shuffled_skill": 0.8329412830368852,
+      "skill_fall": 4.046681979508193e-06
+    },
+    {
+      "name": "noise_4",
+      "position": 4,
+      "dtype": "float64",
+      "role": "feature",
+      "kind": "numeric",
+      "reason": null,
+      "leak_rule": null,
+      "n_missing": 0,
+      "n_coerced": 0,
+      "n_infinite": 0,
+      "n_imputed": 0,
+      "shuffled_score": 0.09446186897782029,
+      "shuffled_skill": 0.8340673451191422,
+      "skill_fall": -0.001122015400277454
+    },
+    {
+      "name": "noise_cat",
+      "position": 5,
+      "dtype": "str",
+      "role": "feature",
+      "kind": "categorical",
+      "reason": null,
+      "leak_rule": null,
+      "n_missing": 0,
+      "n_coerced": 0,
+      "n_infinite": 0,
+      "n_imputed": 0,
+      "shuffled_score": 0.09527065127966591,
+      "shuffled_skill": 0.832646630115108,
+      "skill_fall": 0.00029869960375672466
+    },
+    {
+      "name": "y",
+      "position": 6,
+      "dtype": "float64",
+      "role": "target",
+      "kind": null,
+      "reason": null,
+      "leak_rule": null,
+      "n_missing": 0,
+      "n_coerced": 0,
+      "n_infinite": 0,
+      "n_imputed": 0,
+      "shuffled_score": null,
+      "shuffled_skill": null,
+      "skill_fall": null
+    }
+  ],
+  "task": {
+    "type": "regression",
+    "decided_by": "rule",
+    "n_distinct": 3000,
+    "target_dtype": "float64",
+    "classes": null,
+    "positive_class": null
+  },
+  "validation": {
+    "scheme": "random",
+    "holdout_share": 0.25,
+    "n_folds": 5,
+    "stratified": false,
+    "gap": 0,
+    "time_col": null,
+    "time_form": null,
+    "train_end": null,
+    "holdout_start": null,
+    "holdout_end": null,
+    "n_train_timestamps": null,
+    "n_holdout_timestamps": null,
+    "timestamps_unique": null,
+    "folds": [
+      {
+        "fold": 1,
+        "training_rows": 1800,
+        "validation_rows": 450,
+        "gap_rows": 0,
+        "scored": true
+      },
+      {
+        "fold": 2,
+        "training_rows": 1800,
+        "validation_rows": 450,
+        "gap_rows": 0,
+        "scored": true
+      },
+      {
+        "fold": 3,
+        "training_rows": 1800,
+        "validation_rows": 450,
+        "gap_rows": 0,
+        "scored": true
+      },
+      {
+        "fold": 4,
+        "training_rows": 1800,
+        "validation_rows": 450,
+        "gap_rows": 0,
+        "scored": true
+      },
+      {
+        "fold": 5,
+        "training_rows": 1800,
+        "validation_rows": 450,
+        "gap_rows": 0,
+        "scored": true
+      }
+    ],
+    "caveat": "Random split: this number is optimistic if the rows are ordered in time or one entity appears on many rows.",
+    "n_holdout_copies": 0,
+    "holdout_copy_share": 0.0,
+    "group_col": null,
+    "n_groups_training": null,
+    "n_groups_holdout": null,
+    "n_holdout_without_previous": null,
+    "n_rows_same_features": null
+  },
+  "headline": {
+    "metric": "mse",
+    "score": 0.09510060806030049,
+    "model": "boosting-3",
+    "baseline": "training_mean",
+    "baseline_score": 0.569278356003195,
+    "skill": 0.8329453297188647,
+    "interval_method": "bootstrap_rows",
+    "interval_level": 0.95,
+    "interval_low": 0.08577532125873207,
+    "interval_high": 0.10443581197760914,
+    "skill_low": 0.814151032056382,
+    "skill_high": 0.8501368198393188,
+    "n_resamples": 1000,
+    "n_resamples_used": 1000,
+    "n_resamples_skill_used": 1000,
+    "block_length": null,
+    "interval_reason": null,
+    "p_value": 0.000999000999000999,
+    "n_permutations": 1000,
+    "p_value_reason": null,
+    "largest_row_share": 0.016018019780560076,
+    "largest_row": 1783,
+    "baseline_largest_row_share": 0.008486812967390837,
+    "baseline_largest_row": 2168,
+    "rests_on": [
+      {
+        "column": "x",
+        "skill_fall": 1.6064852659490239
+      }
+    ],
+    "rests_on_floor": 0.05
+  },
+  "baselines": [
+    {
+      "name": "training_mean",
+      "score": 0.569278356003195,
+      "used": true
+    }
+  ],
+  "cv": {
+    "metric": "mse",
+    "greater_is_better": false,
+    "n_folds": 5,
+    "n_scored_folds": 5,
+    "n_configurations": 18,
+    "chosen": "boosting-3",
+    "chosen_mean": 0.10147857599738164,
+    "chosen_std": 0.005426508716079142,
+    "largest_row_share": 0.005882862121973802,
+    "largest_row": 281,
+    "baseline_largest_row_share": 0.00260075198250939,
+    "baseline_largest_row": 281
+  },
+  "models": [
+    {
+      "config": "linear-0",
+      "family": "linear",
+      "params": {
+        "alpha": 1.0
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.5327488080887508,
+        0.5810398446772598,
+        0.5655547444851019,
+        0.5509474242708716,
+        0.6122652570688484
+      ],
+      "cv_mean": 0.5685112157181664,
+      "cv_std": 0.030280191419970858,
+      "chosen": false,
+      "largest_row_share": 0.003062769104181887,
+      "largest_row": 519
+    },
+    {
+      "config": "linear-1",
+      "family": "linear",
+      "params": {
+        "alpha": 0.01
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.5327508399956564,
+        0.5810481528579967,
+        0.5655587759962083,
+        0.5509408174938798,
+        0.6122825528938355
+      ],
+      "cv_mean": 0.5685162278475154,
+      "cv_std": 0.03028755887849768,
+      "chosen": false,
+      "largest_row_share": 0.0030630117589403112,
+      "largest_row": 519
+    },
+    {
+      "config": "linear-2",
+      "family": "linear",
+      "params": {
+        "alpha": 0.1
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.5327506540548521,
+        0.5810473961878552,
+        0.5655584077886394,
+        0.5509414175398422,
+        0.6122809775503346
+      ],
+      "cv_mean": 0.5685157706243047,
+      "cv_std": 0.0302868883390524,
+      "chosen": false,
+      "largest_row_share": 0.0030629897015556555,
+      "largest_row": 519
+    },
+    {
+      "config": "linear-3",
+      "family": "linear",
+      "params": {
+        "alpha": 10.0
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.5327316672353077,
+        0.5809658268551023,
+        0.5655199489081116,
+        0.551008103411797,
+        0.6121112858111827
+      ],
+      "cv_mean": 0.5684673664443003,
+      "cv_std": 0.030214055272628,
+      "chosen": false,
+      "largest_row_share": 0.0030605610578522337,
+      "largest_row": 519
+    },
+    {
+      "config": "linear-4",
+      "family": "linear",
+      "params": {
+        "alpha": 100.0
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.532671094884142,
+        0.5803568400359346,
+        0.5653233224766482,
+        0.5516634787382516,
+        0.6108439861596846
+      ],
+      "cv_mean": 0.5681717444589323,
+      "cv_std": 0.02962401572674577,
+      "chosen": false,
+      "largest_row_share": 0.003038494449466974,
+      "largest_row": 519
+    },
+    {
+      "config": "linear-5",
+      "family": "linear",
+      "params": {
+        "alpha": 1000.0
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.5357267066269347,
+        0.5798322835823501,
+        0.5680201339711087,
+        0.5588426244955168,
+        0.6080996977699412
+      ],
+      "cv_mean": 0.5701042892891703,
+      "cv_std": 0.026698651303024838,
+      "chosen": false,
+      "largest_row_share": 0.0028665327784454164,
+      "largest_row": 519
+    },
+    {
+      "config": "forest-0",
+      "family": "forest",
+      "params": {
+        "min_samples_leaf": 1,
+        "max_features": 0.3333333333333333
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.2194657212079783,
+        0.2377192536267863,
+        0.2326860566922185,
+        0.22211009475096405,
+        0.25880914743207595
+      ],
+      "cv_mean": 0.23415805474200463,
+      "cv_std": 0.015680746882648967,
+      "chosen": false,
+      "largest_row_share": 0.006081207446354997,
+      "largest_row": 281
+    },
+    {
+      "config": "forest-1",
+      "family": "forest",
+      "params": {
+        "min_samples_leaf": 1,
+        "max_features": "sqrt"
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.2194657212079783,
+        0.2377192536267863,
+        0.2326860566922185,
+        0.22211009475096405,
+        0.25880914743207595
+      ],
+      "cv_mean": 0.23415805474200463,
+      "cv_std": 0.015680746882648967,
+      "chosen": false,
+      "largest_row_share": 0.006081207446354997,
+      "largest_row": 281
+    },
+    {
+      "config": "forest-2",
+      "family": "forest",
+      "params": {
+        "min_samples_leaf": 5,
+        "max_features": 0.3333333333333333
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.25012631382793266,
+        0.27328530842492277,
+        0.27683715319941354,
+        0.25534034718559423,
+        0.3193557004077984
+      ],
+      "cv_mean": 0.2749889646091323,
+      "cv_std": 0.02728985645534039,
+      "chosen": false,
+      "largest_row_share": 0.005676637862170061,
+      "largest_row": 281
+    },
+    {
+      "config": "forest-3",
+      "family": "forest",
+      "params": {
+        "min_samples_leaf": 5,
+        "max_features": "sqrt"
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.25012631382793266,
+        0.27328530842492277,
+        0.27683715319941354,
+        0.25534034718559423,
+        0.3193557004077984
+      ],
+      "cv_mean": 0.2749889646091323,
+      "cv_std": 0.02728985645534039,
+      "chosen": false,
+      "largest_row_share": 0.005676637862170061,
+      "largest_row": 281
+    },
+    {
+      "config": "forest-4",
+      "family": "forest",
+      "params": {
+        "min_samples_leaf": 20,
+        "max_features": 0.3333333333333333
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.33049104180752026,
+        0.369692669218313,
+        0.35585542953143356,
+        0.34308176306644733,
+        0.4076564963604864
+      ],
+      "cv_mean": 0.36135547999684015,
+      "cv_std": 0.0297072620361494,
+      "chosen": false,
+      "largest_row_share": 0.004689373363855485,
+      "largest_row": 281
+    },
+    {
+      "config": "forest-5",
+      "family": "forest",
+      "params": {
+        "min_samples_leaf": 20,
+        "max_features": "sqrt"
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.33049104180752026,
+        0.369692669218313,
+        0.35585542953143356,
+        0.34308176306644733,
+        0.4076564963604864
+      ],
+      "cv_mean": 0.36135547999684015,
+      "cv_std": 0.0297072620361494,
+      "chosen": false,
+      "largest_row_share": 0.004689373363855485,
+      "largest_row": 281
+    },
+    {
+      "config": "boosting-0",
+      "family": "boosting",
+      "params": {
+        "max_leaf_nodes": 31,
+        "learning_rate": 0.1,
+        "max_iter": 100
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.1040766701577636,
+        0.10028358557638045,
+        0.11291196390743358,
+        0.1167381670716371,
+        0.10796637575278258
+      ],
+      "cv_mean": 0.10839535249319947,
+      "cv_std": 0.006607536122269884,
+      "chosen": false,
+      "largest_row_share": 0.006035300578547789,
+      "largest_row": 281
+    },
+    {
+      "config": "boosting-1",
+      "family": "boosting",
+      "params": {
+        "max_leaf_nodes": 31,
+        "learning_rate": 0.05,
+        "max_iter": 300
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.10830186299910659,
+        0.10377774702167099,
+        0.11715755689791062,
+        0.12369452265883293,
+        0.11220313615403525
+      ],
+      "cv_mean": 0.11302696514631128,
+      "cv_std": 0.007736470318054369,
+      "chosen": false,
+      "largest_row_share": 0.005791008759456473,
+      "largest_row": 281
+    },
+    {
+      "config": "boosting-2",
+      "family": "boosting",
+      "params": {
+        "max_leaf_nodes": 7,
+        "learning_rate": 0.1,
+        "max_iter": 100
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.0990791799030021,
+        0.09446635629272107,
+        0.10402177316963344,
+        0.10673816573020121,
+        0.10447553841866652
+      ],
+      "cv_mean": 0.10175620270284487,
+      "cv_std": 0.004941049069664922,
+      "chosen": false,
+      "largest_row_share": 0.005472080109730436,
+      "largest_row": 281
+    },
+    {
+      "config": "boosting-3",
+      "family": "boosting",
+      "params": {
+        "max_leaf_nodes": 7,
+        "learning_rate": 0.05,
+        "max_iter": 300
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.09897912551025541,
+        0.09407165315855064,
+        0.10385221273611463,
+        0.1086119174933688,
+        0.10187797108861875
+      ],
+      "cv_mean": 0.10147857599738164,
+      "cv_std": 0.005426508716079142,
+      "chosen": true,
+      "largest_row_share": 0.005882862121973802,
+      "largest_row": 281
+    },
+    {
+      "config": "boosting-4",
+      "family": "boosting",
+      "params": {
+        "max_leaf_nodes": 63,
+        "learning_rate": 0.1,
+        "max_iter": 100
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.11232754186718924,
+        0.10998126044428888,
+        0.11600989417054422,
+        0.12336292117177505,
+        0.11471224391832179
+      ],
+      "cv_mean": 0.11527877231442382,
+      "cv_std": 0.005074010975224756,
+      "chosen": false,
+      "largest_row_share": 0.004452900579897095,
+      "largest_row": 2131
+    },
+    {
+      "config": "boosting-5",
+      "family": "boosting",
+      "params": {
+        "max_leaf_nodes": 63,
+        "learning_rate": 0.05,
+        "max_iter": 300
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.1144801903124212,
+        0.1085010810016386,
+        0.12247521898796704,
+        0.1300259016123709,
+        0.11922801600981076
+      ],
+      "cv_mean": 0.1189420815848417,
+      "cv_std": 0.008129250453036134,
+      "chosen": false,
+      "largest_row_share": 0.004400286773523995,
+      "largest_row": 1034
+    }
+  ],
+  "warnings": [],
+  "limitations": [
+    "Predictability here means how well these model families did on this data under this validation scheme.",
+    "Low skill is not proof that the target cannot be predicted.",
+    "High skill is not proof of cause.",
+    "A random split is optimistic when rows are ordered in time or one entity appears on many rows.",
+    "Look-ahead inside the caller's own features cannot be detected.",
+    "Classification skill and regression skill are on different scales and are not comparable.",
+    "A CSV file is read with pandas' types, so text identifiers can lose leading zeros; pass a DataFrame to control the types.",
+    "Intervals are approximate: they tend to be too narrow when the holdout is short and, under time order, when errors are serially correlated.",
+    "Negative skill means the models did worse than the baseline on the holdout; read it as no evidence of predictability."
+  ]
+}

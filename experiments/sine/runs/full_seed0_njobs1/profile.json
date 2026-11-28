@@ -1,0 +1,708 @@
+{
+  "meta": {
+    "tool": "mlprofessor",
+    "schema_version": 1,
+    "profile": "full",
+    "seed": 0,
+    "n_jobs": 1,
+    "versions": {
+      "python": "3.13.18",
+      "pandas": "3.1.1",
+      "numpy": "2.5.4",
+      "scikit-learn": "1.9.1",
+      "threadpoolctl": "3.8.0"
+    },
+    "timing": {
+      "seconds": 21.261
+    }
+  },
+  "input": {
+    "source": "experiments/sine/data/sine_seed0.csv",
+    "kind": "csv",
+    "target": "y",
+    "time_col": false,
+    "task": "auto",
+    "gap": 0,
+    "n_rows": 3000,
+    "n_columns": 7,
+    "duplicate_rows": 0,
+    "duplicates": "error",
+    "group_col": false
+  },
+  "rows": [
+    {
+      "item": "loaded",
+      "count": 3000
+    },
+    {
+      "item": "dropped_missing_target",
+      "count": 0
+    },
+    {
+      "item": "dropped_missing_time",
+      "count": 0
+    },
+    {
+      "item": "dropped_gap",
+      "count": 0
+    },
+    {
+      "item": "dropped_row_cap",
+      "count": 0
+    },
+    {
+      "item": "training",
+      "count": 2250
+    },
+    {
+      "item": "holdout",
+      "count": 750
+    }
+  ],
+  "columns": [
+    {
+      "name": "x",
+      "position": 0,
+      "dtype": "float64",
+      "role": "feature",
+      "kind": "numeric",
+      "reason": null,
+      "leak_rule": null,
+      "n_missing": 0,
+      "n_coerced": 0,
+      "n_infinite": 0,
+      "n_imputed": 0,
+      "shuffled_score": 1.0853101450038127,
+      "shuffled_skill": -0.7484037374151258,
+      "skill_fall": 1.5857935636591074
+    },
+    {
+      "name": "noise_1",
+      "position": 1,
+      "dtype": "float64",
+      "role": "feature",
+      "kind": "numeric",
+      "reason": null,
+      "leak_rule": null,
+      "n_missing": 0,
+      "n_coerced": 0,
+      "n_infinite": 0,
+      "n_imputed": 0,
+      "shuffled_score": 0.09993092863826772,
+      "shuffled_skill": 0.8390141196792207,
+      "skill_fall": -0.0016242934352390659
+    },
+    {
+      "name": "noise_2",
+      "position": 2,
+      "dtype": "float64",
+      "role": "feature",
+      "kind": "numeric",
+      "reason": null,
+      "leak_rule": null,
+      "n_missing": 0,
+      "n_coerced": 0,
+      "n_infinite": 0,
+      "n_imputed": 0,
+      "shuffled_score": 0.1009089320099145,
+      "shuffled_skill": 0.8374385840979276,
+      "skill_fall": -4.875785394597987e-05
+    },
+    {
+      "name": "noise_3",
+      "position": 3,
+      "dtype": "float64",
+      "role": "feature",
+      "kind": "numeric",
+      "reason": null,
+      "leak_rule": null,
+      "n_missing": 0,
+      "n_coerced": 0,
+      "n_infinite": 0,
+      "n_imputed": 0,
+      "shuffled_score": 0.1010620562262406,
+      "shuffled_skill": 0.8371919053459176,
+      "skill_fall": 0.00019792089806403013
+    },
+    {
+      "name": "noise_4",
+      "position": 4,
+      "dtype": "float64",
+      "role": "feature",
+      "kind": "numeric",
+      "reason": null,
+      "leak_rule": null,
+      "n_missing": 0,
+      "n_coerced": 0,
+      "n_infinite": 0,
+      "n_imputed": 0,
+      "shuffled_score": 0.10110257578691817,
+      "shuffled_skill": 0.8371266294875344,
+      "skill_fall": 0.00026319675644725926
+    },
+    {
+      "name": "noise_cat",
+      "position": 5,
+      "dtype": "str",
+      "role": "feature",
+      "kind": "categorical",
+      "reason": null,
+      "leak_rule": null,
+      "n_missing": 0,
+      "n_coerced": 0,
+      "n_infinite": 0,
+      "n_imputed": 0,
+      "shuffled_score": 0.10063805620652677,
+      "shuffled_skill": 0.8378749573035026,
+      "skill_fall": -0.00048513105952097124
+    },
+    {
+      "name": "y",
+      "position": 6,
+      "dtype": "float64",
+      "role": "target",
+      "kind": null,
+      "reason": null,
+      "leak_rule": null,
+      "n_missing": 0,
+      "n_coerced": 0,
+      "n_infinite": 0,
+      "n_imputed": 0,
+      "shuffled_score": null,
+      "shuffled_skill": null,
+      "skill_fall": null
+    }
+  ],
+  "task": {
+    "type": "regression",
+    "decided_by": "rule",
+    "n_distinct": 3000,
+    "target_dtype": "float64",
+    "classes": null,
+    "positive_class": null
+  },
+  "validation": {
+    "scheme": "random",
+    "holdout_share": 0.25,
+    "n_folds": 5,
+    "stratified": false,
+    "gap": 0,
+    "time_col": null,
+    "time_form": null,
+    "train_end": null,
+    "holdout_start": null,
+    "holdout_end": null,
+    "n_train_timestamps": null,
+    "n_holdout_timestamps": null,
+    "timestamps_unique": null,
+    "folds": [
+      {
+        "fold": 1,
+        "training_rows": 1800,
+        "validation_rows": 450,
+        "gap_rows": 0,
+        "scored": true
+      },
+      {
+        "fold": 2,
+        "training_rows": 1800,
+        "validation_rows": 450,
+        "gap_rows": 0,
+        "scored": true
+      },
+      {
+        "fold": 3,
+        "training_rows": 1800,
+        "validation_rows": 450,
+        "gap_rows": 0,
+        "scored": true
+      },
+      {
+        "fold": 4,
+        "training_rows": 1800,
+        "validation_rows": 450,
+        "gap_rows": 0,
+        "scored": true
+      },
+      {
+        "fold": 5,
+        "training_rows": 1800,
+        "validation_rows": 450,
+        "gap_rows": 0,
+        "scored": true
+      }
+    ],
+    "caveat": "Random split: this number is optimistic if the rows are ordered in time or one entity appears on many rows.",
+    "n_holdout_copies": 0,
+    "holdout_copy_share": 0.0,
+    "group_col": null,
+    "n_groups_training": null,
+    "n_groups_holdout": null,
+    "n_holdout_without_previous": null,
+    "n_rows_same_features": null
+  },
+  "headline": {
+    "metric": "mse",
+    "score": 0.10093919812774747,
+    "model": "boosting-2",
+    "baseline": "training_mean",
+    "baseline_score": 0.6207434368725134,
+    "skill": 0.8373898262439816,
+    "interval_method": "bootstrap_rows",
+    "interval_level": 0.95,
+    "interval_low": 0.09072138100188619,
+    "interval_high": 0.11113929881703546,
+    "skill_low": 0.8185048883452735,
+    "skill_high": 0.8540183753765045,
+    "n_resamples": 1000,
+    "n_resamples_used": 1000,
+    "n_resamples_skill_used": 1000,
+    "block_length": null,
+    "interval_reason": null,
+    "p_value": 0.000999000999000999,
+    "n_permutations": 1000,
+    "p_value_reason": null,
+    "largest_row_share": 0.017617209127775934,
+    "largest_row": 1446,
+    "baseline_largest_row_share": 0.005999117947022137,
+    "baseline_largest_row": 952,
+    "rests_on": [
+      {
+        "column": "x",
+        "skill_fall": 1.5857935636591074
+      }
+    ],
+    "rests_on_floor": 0.05
+  },
+  "baselines": [
+    {
+      "name": "training_mean",
+      "score": 0.6207434368725134,
+      "used": true
+    }
+  ],
+  "cv": {
+    "metric": "mse",
+    "greater_is_better": false,
+    "n_folds": 5,
+    "n_scored_folds": 5,
+    "n_configurations": 18,
+    "chosen": "boosting-2",
+    "chosen_mean": 0.10157244172790188,
+    "chosen_std": 0.0039048428765649378,
+    "largest_row_share": 0.0067383956572480775,
+    "largest_row": 662,
+    "baseline_largest_row_share": 0.002570274616908235,
+    "baseline_largest_row": 327
+  },
+  "models": [
+    {
+      "config": "linear-0",
+      "family": "linear",
+      "params": {
+        "alpha": 1.0
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.5781390787300287,
+        0.5889254204766222,
+        0.5591226929150777,
+        0.595649747384713,
+        0.5833936650962128
+      ],
+      "cv_mean": 0.5810461209205309,
+      "cv_std": 0.01387396681616698,
+      "chosen": false,
+      "largest_row_share": 0.0030083525531280787,
+      "largest_row": 662
+    },
+    {
+      "config": "linear-1",
+      "family": "linear",
+      "params": {
+        "alpha": 0.01
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.5781470072365921,
+        0.5889442730185273,
+        0.5591286105338602,
+        0.5956477737509686,
+        0.583406402909083
+      ],
+      "cv_mean": 0.5810548134898063,
+      "cv_std": 0.013873912091652554,
+      "chosen": false,
+      "largest_row_share": 0.0030086734422837924,
+      "largest_row": 662
+    },
+    {
+      "config": "linear-2",
+      "family": "linear",
+      "params": {
+        "alpha": 0.1
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.5781462843836622,
+        0.588942555656443,
+        0.5591280714448515,
+        0.5956479525425395,
+        0.5834052420149836
+      ],
+      "cv_mean": 0.581054021208496,
+      "cv_std": 0.013873916653926892,
+      "chosen": false,
+      "largest_row_share": 0.0030086442330483124,
+      "largest_row": 662
+    },
+    {
+      "config": "linear-3",
+      "family": "linear",
+      "params": {
+        "alpha": 10.0
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.5780692597564103,
+        0.5887578299284241,
+        0.5590701248607679,
+        0.5956683736628591,
+        0.5832810271248208
+      ],
+      "cv_mean": 0.5809693230666564,
+      "cv_std": 0.013874906778806545,
+      "chosen": false,
+      "largest_row_share": 0.003005476136384778,
+      "largest_row": 662
+    },
+    {
+      "config": "linear-4",
+      "family": "linear",
+      "params": {
+        "alpha": 100.0
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.5775541393014257,
+        0.5873910682145872,
+        0.558650116271064,
+        0.5959101014516053,
+        0.5824102115260364
+      ],
+      "cv_mean": 0.5803831273529437,
+      "cv_std": 0.013916125305794905,
+      "chosen": false,
+      "largest_row_share": 0.0029800485240111005,
+      "largest_row": 662
+    },
+    {
+      "config": "linear-5",
+      "family": "linear",
+      "params": {
+        "alpha": 1000.0
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.577997661958889,
+        0.5839439311327562,
+        0.5586310672286887,
+        0.5996407808610686,
+        0.5815855534346669
+      ],
+      "cv_mean": 0.5803597989232139,
+      "cv_std": 0.014695426281641171,
+      "chosen": false,
+      "largest_row_share": 0.0028440092210656703,
+      "largest_row": 662
+    },
+    {
+      "config": "forest-0",
+      "family": "forest",
+      "params": {
+        "min_samples_leaf": 1,
+        "max_features": 0.3333333333333333
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.22413439972585883,
+        0.1977261778255279,
+        0.19177824460095527,
+        0.22196236936189273,
+        0.21785364844105043
+      ],
+      "cv_mean": 0.21069096799105705,
+      "cv_std": 0.01487322449039022,
+      "chosen": false,
+      "largest_row_share": 0.005032928289489271,
+      "largest_row": 1605
+    },
+    {
+      "config": "forest-1",
+      "family": "forest",
+      "params": {
+        "min_samples_leaf": 1,
+        "max_features": "sqrt"
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.22413439972585883,
+        0.1977261778255279,
+        0.19177824460095527,
+        0.22196236936189273,
+        0.21785364844105043
+      ],
+      "cv_mean": 0.21069096799105705,
+      "cv_std": 0.01487322449039022,
+      "chosen": false,
+      "largest_row_share": 0.005032928289489271,
+      "largest_row": 1605
+    },
+    {
+      "config": "forest-2",
+      "family": "forest",
+      "params": {
+        "min_samples_leaf": 5,
+        "max_features": 0.3333333333333333
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.26485239239277736,
+        0.2548542562062704,
+        0.2453733940885904,
+        0.2624505969769236,
+        0.2531933669533777
+      ],
+      "cv_mean": 0.2561448013235879,
+      "cv_std": 0.0077779317047255835,
+      "chosen": false,
+      "largest_row_share": 0.004308295328169416,
+      "largest_row": 662
+    },
+    {
+      "config": "forest-3",
+      "family": "forest",
+      "params": {
+        "min_samples_leaf": 5,
+        "max_features": "sqrt"
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.26485239239277736,
+        0.2548542562062704,
+        0.2453733940885904,
+        0.2624505969769236,
+        0.2531933669533777
+      ],
+      "cv_mean": 0.2561448013235879,
+      "cv_std": 0.0077779317047255835,
+      "chosen": false,
+      "largest_row_share": 0.004308295328169416,
+      "largest_row": 662
+    },
+    {
+      "config": "forest-4",
+      "family": "forest",
+      "params": {
+        "min_samples_leaf": 20,
+        "max_features": 0.3333333333333333
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.3468830073048591,
+        0.3444073099470174,
+        0.33596010438745477,
+        0.3590679573073876,
+        0.357554074245106
+      ],
+      "cv_mean": 0.34877449063836496,
+      "cv_std": 0.009616327466259683,
+      "chosen": false,
+      "largest_row_share": 0.0040185981778986645,
+      "largest_row": 1605
+    },
+    {
+      "config": "forest-5",
+      "family": "forest",
+      "params": {
+        "min_samples_leaf": 20,
+        "max_features": "sqrt"
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.3468830073048591,
+        0.3444073099470174,
+        0.33596010438745477,
+        0.3590679573073876,
+        0.357554074245106
+      ],
+      "cv_mean": 0.34877449063836496,
+      "cv_std": 0.009616327466259683,
+      "chosen": false,
+      "largest_row_share": 0.0040185981778986645,
+      "largest_row": 1605
+    },
+    {
+      "config": "boosting-0",
+      "family": "boosting",
+      "params": {
+        "max_leaf_nodes": 31,
+        "learning_rate": 0.1,
+        "max_iter": 100
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.10886563336066822,
+        0.09879898632045643,
+        0.10922572178774827,
+        0.10847845160405198,
+        0.11308550543684957
+      ],
+      "cv_mean": 0.10769085970195488,
+      "cv_std": 0.005303862050748488,
+      "chosen": false,
+      "largest_row_share": 0.00799817180394405,
+      "largest_row": 662
+    },
+    {
+      "config": "boosting-1",
+      "family": "boosting",
+      "params": {
+        "max_leaf_nodes": 31,
+        "learning_rate": 0.05,
+        "max_iter": 300
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.11214391260167465,
+        0.09796803061997199,
+        0.11360959948802696,
+        0.11198202460337142,
+        0.11596386242953755
+      ],
+      "cv_mean": 0.11033348594851651,
+      "cv_std": 0.007094608324055754,
+      "chosen": false,
+      "largest_row_share": 0.008030164839785152,
+      "largest_row": 662
+    },
+    {
+      "config": "boosting-2",
+      "family": "boosting",
+      "params": {
+        "max_leaf_nodes": 7,
+        "learning_rate": 0.1,
+        "max_iter": 100
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.1038190467971345,
+        0.09572668619025194,
+        0.09981502010070104,
+        0.10572316390947742,
+        0.10277829164194455
+      ],
+      "cv_mean": 0.10157244172790188,
+      "cv_std": 0.0039048428765649378,
+      "chosen": true,
+      "largest_row_share": 0.0067383956572480775,
+      "largest_row": 662
+    },
+    {
+      "config": "boosting-3",
+      "family": "boosting",
+      "params": {
+        "max_leaf_nodes": 7,
+        "learning_rate": 0.05,
+        "max_iter": 300
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.10382361749599321,
+        0.09562015366218715,
+        0.09983456398845753,
+        0.1052220632123877,
+        0.10390969764778896
+      ],
+      "cv_mean": 0.10168201920136291,
+      "cv_std": 0.0039446232613192895,
+      "chosen": false,
+      "largest_row_share": 0.007172304609631376,
+      "largest_row": 662
+    },
+    {
+      "config": "boosting-4",
+      "family": "boosting",
+      "params": {
+        "max_leaf_nodes": 63,
+        "learning_rate": 0.1,
+        "max_iter": 100
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.11632002021291264,
+        0.10399861987599479,
+        0.11652218046150896,
+        0.11331452026612396,
+        0.12168051317736656
+      ],
+      "cv_mean": 0.1143671707987814,
+      "cv_std": 0.006529884868997586,
+      "chosen": false,
+      "largest_row_share": 0.007617885608415872,
+      "largest_row": 662
+    },
+    {
+      "config": "boosting-5",
+      "family": "boosting",
+      "params": {
+        "max_leaf_nodes": 63,
+        "learning_rate": 0.05,
+        "max_iter": 300
+      },
+      "status": "fitted",
+      "error": null,
+      "fold_scores": [
+        0.11663019141259326,
+        0.10544233881141085,
+        0.11819254034987514,
+        0.11524244338698093,
+        0.12123099559851226
+      ],
+      "cv_mean": 0.11534770191187449,
+      "cv_std": 0.0059682142884220635,
+      "chosen": false,
+      "largest_row_share": 0.0076413630979658646,
+      "largest_row": 662
+    }
+  ],
+  "warnings": [],
+  "limitations": [
+    "Predictability here means how well these model families did on this data under this validation scheme.",
+    "Low skill is not proof that the target cannot be predicted.",
+    "High skill is not proof of cause.",
+    "A random split is optimistic when rows are ordered in time or one entity appears on many rows.",
+    "Look-ahead inside the caller's own features cannot be detected.",
+    "Classification skill and regression skill are on different scales and are not comparable.",
+    "A CSV file is read with pandas' types, so text identifiers can lose leading zeros; pass a DataFrame to control the types.",
+    "Intervals are approximate: they tend to be too narrow when the holdout is short and, under time order, when errors are serially correlated.",
+    "Negative skill means the models did worse than the baseline on the holdout; read it as no evidence of predictability."
+  ]
+}

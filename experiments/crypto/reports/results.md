@@ -1,6 +1,6 @@
 # BTC experiment: results, 2026-11-28
 
-**Status: exploratory.** 26 ML Professor runs, on holdouts that overlap. The
+**Status: closed, exploratory.** 26 ML Professor runs, on holdouts that overlap. The
 first pair (table A, `up_7d` and `down_7d`) is the only clean measurement.
 Every run after it reused days that had already been looked at. ML Professor
 is still in phase 1 hardening, so all results are provisional (D86).
@@ -182,19 +182,27 @@ too short for 30-day labels.
 - **Not advice.** These are measurements of these models on these days, not
   a trading recommendation.
 
-## 8. The forward test, as planned (not started)
+## 8. The forward test: not pursued
 
-- **The rule, fixed now:** table F, the 7-day `top` and `bottom` models,
-  strategies S1 and S2, at all three thresholds (m = 1.25, 1.5 and 2.0),
-  with 0.1% fees. All six are reported. None is chosen in advance, so the
-  one that looked best in section 5 gets no special place.
-- **Data:** days from 2026-11-28 on, rebuilt with `--k 0.36` and the same
-  features.
-- **What it needs:** a script that fits each chosen configuration on every
-  row up to a day and scores that day. ML Professor cannot do this yet (see
-  `docs\BACKLOG.md`).
-- **Judged after at least 90 new days**, against holding, holding USDT
-  throughout, and random timing.
+Decided by the owner on 2026-11-28. The experiment is closed.
+
+- **What it would have been.** The table F 7-day `top` and `bottom` models,
+  S1 and S2 at all three thresholds, paper-traded on days from 2026-11-28
+  on, refitted daily.
+- **Why not.**
+  - A forward test can only confirm or reject a signal that history
+    already shows. It does not find a better one, and forward results
+    usually come out weaker than the exploration that chose them.
+  - History showed nothing usable for rallies or bottoms. It showed a
+    modest sell-side tilt, and swing outcomes that depended on the market's
+    direction, which none of these models predicts.
+  - Confirming a likely "no" would take months of calendar time and a
+    daily refit-and-score script. That is not worth it unless the rule were
+    going to be traded with real money, which is not planned.
+- **If this is reopened:** run a forward test before any real trade, and
+  fix the rule before the first new day is seen. The two backlog items in
+  `docs\BACKLOG.md` (horizon-aware intervals, and forward use of a
+  finished profile) are what the library would need.
 
 ## 9. Reproducing
 

@@ -1,11 +1,13 @@
-"""Build the BTC daily tables A to D from the raw downloads.
+"""Build the BTC daily tables A to F from the raw downloads.
 
     python build_dataset.py [--raw FOLDER] [--out FOLDER] [--k VALUE] [--k-unchecked]
 
 With no options it reads data/raw/, writes data/built/ and data/profiler/,
-and computes k by rule 5. --raw reads another raw folder of the same layout
-(with its own manifest.json); --out writes built/ and profiler/ under
-another folder; --k fixes k. Rule 5 is computed and recorded either way,
+and computes k by rule 5. Tables E and F, their targets and their files are
+added beside those of A to D, which do not change (rulings 35 to 47).
+--raw reads another raw folder of the same layout (with its own
+manifest.json); --out writes built/ and profiler/ under another folder;
+--k fixes k. Rule 5 is computed and recorded either way,
 and with --k the build stops if rule 5 gives another value (ruling 22).
 --k-unchecked turns that stop off. It exists for check 2's copies of the raw
 data cut at earlier dates, whose shorter history gives rule 5 another value,
@@ -34,14 +36,16 @@ import labels  # noqa: E402
 DATA = HERE.parent / "data"
 REAL_RAW = DATA / "raw"
 ECB_FILE = ("ecb", "exr_daily.csv")   # ruling 21: the only ECB file the build reads
+FNG_FILE = ("fng", "fng_all.json")    # ruling 35: read only up to the last day
 DAY = pd.Timedelta(days=1)
 TABLE_A_FIRST = pd.Timestamp("2012-12-17")   # ruling 12
 TABLE_B_FIRST = pd.Timestamp("2019-12-09")   # ruling 13
 CM_LIVE_FROM = pd.Timestamp("2021-02-24")    # ruling 15
-CM_METRICS = features.ONCHAIN + ("CapMVRVCur", "AssetEODCompletionTime")
+CM_METRICS = features.ONCHAIN + ("CapMVRVCur", "AssetEODCompletionTime") + features.TP_CM_METRICS
 FUNDING_HOURS = (0, 8, 16)
 TARGETS = ("up_7d", "down_7d")
 LABEL_COLUMNS = ["cm_day", "fwd_ret_7", "z_7", "class_7", "up_7d", "down_7d"]
+TP_TARGETS = labels.TP_TARGETS
 
 
 class BuildError(RuntimeError):
@@ -171,6 +175,46 @@ def load_ecb(raw: Path, last_day: pd.Timestamp) -> tuple[pd.DataFrame, dict]:
     return wide, info
 
 
+def load_fng(raw: Path, last_day: pd.Timestamp) -> tuple[pd.Series, dict]:
+    """The Fear and Greed index by date, as the file holds it.
+
+    Values dated after the last day are dropped and recorded (ruling 35):
+    the API cannot end its history at a date. Each value must be stamped at
+    00:00 UTC, and no date may hold two.
+    """
+    path = raw.joinpath(*FNG_FILE)
+    if not path.exists():
+        raise BuildError(f"{path} is missing: table F needs the Fear and Greed index")
+    doc = json.loads(path.read_bytes())
+    values: dict[pd.Timestamp, float] = {}
+    for rec in doc["data"]:
+        stamp = int(rec["timestamp"])
+        if stamp % 86400:
+            raise BuildError(f"Fear and Greed value not at 00:00 UTC: {stamp}")
+        day = pd.Timestamp(stamp, unit="s")
+        if day in values:
+            raise BuildError(f"two Fear and Greed values for {day.date()}")
+        value = int(rec["value"])
+        if not 0 <= value <= 100:
+            raise BuildError(f"Fear and Greed value {value} on {day.date()}")
+        values[day] = float(value)
+    series = pd.Series(values, dtype=float).sort_index()
+    series.index = pd.DatetimeIndex(series.index, name="date").as_unit("ns")
+    later = series[series.index > last_day]
+    series = series[series.index <= last_day]
+    missing = (pd.date_range(series.index.min(), series.index.max(), freq="D")
+               .difference(series.index) if len(series) else pd.DatetimeIndex([]))
+    info = {"file": "/".join(FNG_FILE),
+            "values_in_file": len(doc["data"]),
+            "values_read": int(len(series)),
+            "first": series.index.min().strftime("%Y-%m-%d") if len(series) else None,
+            "last": series.index.max().strftime("%Y-%m-%d") if len(series) else None,
+            "missing_days": [d.strftime("%Y-%m-%d") for d in missing],
+            "dropped_after_last_day": [{"date": d.strftime("%Y-%m-%d"), "value": int(v)}
+                                       for d, v in later.items()]}
+    return series, info
+
+
 def cm_asof(cm: pd.DataFrame, calendar: pd.DatetimeIndex) -> tuple[pd.DataFrame, pd.Series]:
     """Ruling 15: on row t, the latest day D <= t-1 known at the close of t.
 
@@ -261,7 +305,19 @@ def build(raw: Path, k_given: float | None, k_unchecked: bool = False) -> dict:
     fx_day = features.carry_fx(table, fx_table, fix_dates, info["source"].inside)
     ecb_info["dates_missing_a_currency"] = [d.strftime("%Y-%m-%d")
                                             for d in fix_dates[~fx_present]]
-    problems = table.problems + fx_table.problems
+
+    # Tables E and F (rulings 35 to 47).
+    tp = features.Table(calendar)
+    features.tp_price_columns(tp, ohlcv, info["source"], info["sigma30"])
+    cm_table, cm_days = features.tp_cm_table(cm, ohlcv["close"], bs.index.min())
+    features.carry_cm(tp, cm_table, cm_days, asof_day, info["source"].inside)
+    fng, fng_info = load_fng(raw, last_day)
+    fng_first = fng.index.min() if len(fng) else beyond
+    fng_day = features.tp_f_columns(tp, funding.reindex(calendar), firsts["funding"],
+                                    fng.reindex(calendar), fng_first)
+    targets = labels.turning_targets(ohlcv["close"])
+
+    problems = table.problems + fx_table.problems + tp.problems + cm_table.problems
     if problems:
         raise BuildError("values that are not finite where their inputs exist:\n  "
                          + "\n  ".join(problems))
@@ -286,9 +342,28 @@ def build(raw: Path, k_given: float | None, k_unchecked: bool = False) -> dict:
             if missing:
                 raise BuildError(f"table {name}'s first row {first.date()} lacks "
                                  f"{', '.join(missing)}")
+
+    tp_cols = features.TP_COLUMNS + features.F_ONLY_COLUMNS
+    tp_frame = pd.DataFrame({c: tp.data[c] for c in tp_cols}, index=calendar)
+    for c in tp_cols:
+        if np.isinf(tp_frame[c].to_numpy()).any():
+            raise BuildError(f"{c} holds an infinite value")
+    for c in features.TP_INTEGER_COLUMNS:
+        tp_frame[c] = tp_frame[c].round().astype("Int64")
+    tp_frame.insert(0, "fng_day", fng_day.dt.strftime("%Y-%m-%d"))
+    tp_frame = pd.concat([tp_frame, targets], axis=1)
+    both = pd.concat([frame, tp_frame], axis=1)
+    for name, rows, columns, first in (("E", a_rows, features.E_COLUMNS, TABLE_A_FIRST),
+                                       ("F", b_rows, features.F_COLUMNS, TABLE_B_FIRST)):
+        if rows.any():
+            missing = [c for c in columns if pd.isna(both.at[first, c])]
+            if missing:
+                raise BuildError(f"table {name}'s first row {first.date()} lacks "
+                                 f"{', '.join(missing)}")
     return {"frame": frame, "a_rows": a_rows, "b_rows": b_rows, "k": k, "k_rule": k_rule,
             "last_day": last_day, "firsts": firsts, "calendar": calendar,
-            "asof_day": asof_day, "fx_day": fx_day, "ecb_info": ecb_info}
+            "asof_day": asof_day, "fx_day": fx_day, "ecb_info": ecb_info,
+            "tp_frame": tp_frame, "both": both, "fng_info": fng_info}
 
 
 # --------------------------------------------------------------- output --
@@ -384,6 +459,65 @@ def summary_cd(result: dict) -> dict:
     }
 
 
+def table_info_ef(t: pd.DataFrame, columns) -> dict:
+    if not len(t):
+        return {"rows": 0}
+    blanks = t[columns].isna().sum()
+    return {"first": t.index[0].strftime("%Y-%m-%d"), "last": t.index[-1].strftime("%Y-%m-%d"),
+            "rows": len(t), "columns": len(columns),
+            "rows_with_target": {name: int(t[name].notna().sum()) for name in TP_TARGETS},
+            "blank_cells": {c: int(n) for c, n in blanks.items() if n},
+            "blank_runs": blank_runs(t, columns)}
+
+
+def target_shares(t: pd.DataFrame) -> dict:
+    """Each turning-point target's share of 1s: overall, in the table's earliest
+    75% and latest 25% of rows, and by year."""
+    out = {}
+    n_early = int(math.floor(0.75 * len(t)))
+
+    def share(s: pd.Series) -> dict:
+        s = s.dropna().astype(float)
+        return {"rows": int(len(s)), "share": round(float(s.mean()), 4) if len(s) else None}
+
+    for name in TP_TARGETS:
+        col = t[name]
+        out[name] = {
+            "all": share(col),
+            "earliest_75": {"first": t.index[0].strftime("%Y-%m-%d"),
+                            "last": t.index[n_early - 1].strftime("%Y-%m-%d"),
+                            **share(col.iloc[:n_early])},
+            "latest_25": {"first": t.index[n_early].strftime("%Y-%m-%d"),
+                          "last": t.index[-1].strftime("%Y-%m-%d"),
+                          **share(col.iloc[n_early:])},
+            "by_year": {str(y): share(g) for y, g in col.groupby(col.index.year)}}
+    return out
+
+
+def summary_ef(result: dict) -> dict:
+    """build_info_ef.json: tables E and F, their targets and the index read."""
+    both, a_rows, b_rows = result["both"], result["a_rows"], result["b_rows"]
+    info = {
+        "k": result["k"],
+        "last_day": result["last_day"].strftime("%Y-%m-%d"),
+        "tp_columns": list(features.TP_COLUMNS),
+        "f_only_columns": list(features.F_ONLY_COLUMNS),
+        "dropped_columns": {c: "ruling 39: Coin Metrics recomputed the exchange-flow history "
+                               "in April 2026, so the values are not point-in-time"
+                            for c in features.TP_DROPPED},
+        "extreme_fear_at_or_below": features.EXTREME_FEAR,
+        "fng": result["fng_info"],
+        "table_e": table_info_ef(both[a_rows], features.E_COLUMNS),
+        "table_f": table_info_ef(both[b_rows], features.F_COLUMNS),
+        "rule8_first_day": {"e": rule8_first(both, features.E_COLUMNS),
+                            "f": rule8_first(both, features.F_COLUMNS)},
+    }
+    if a_rows.any() and b_rows.any():
+        info["target_shares"] = {"rows_of_a_and_e": target_shares(both[a_rows]),
+                                 "rows_of_b_and_f": target_shares(both[b_rows])}
+    return info
+
+
 def write_outputs(result: dict, out: Path) -> dict:
     frame = result["frame"]
     built, profiler = out / "built", out / "profiler"
@@ -411,7 +545,26 @@ def write_outputs(result: dict, out: Path) -> dict:
     info_cd = summary_cd(result)
     text = json.dumps(info_cd, indent=2, sort_keys=True) + "\n"
     (built / "build_info_cd.json").write_bytes(text.encode("utf-8"))
-    return {**info, "cd": info_cd}
+
+    # Tables E and F: new files beside those above, which they never touch.
+    both, tp_frame = result["both"], result["tp_frame"]
+    tp_out = pd.concat([pd.DataFrame({"date": dates}, index=full.index),
+                        tp_frame[result["a_rows"]]], axis=1)
+    write_csv(tp_out, built / "tp_daily.csv")
+    for name, rows, columns in (("a", result["a_rows"], features.A_COLUMNS),
+                                ("b", result["b_rows"], features.B_COLUMNS),
+                                ("e", result["a_rows"], features.E_COLUMNS),
+                                ("f", result["b_rows"], features.F_COLUMNS)):
+        part = both[rows]
+        for target in TP_TARGETS:
+            out_frame = pd.concat([pd.DataFrame({"date": part.index.strftime("%Y-%m-%d")},
+                                                index=part.index),
+                                   part[columns + [target]]], axis=1)
+            write_csv(out_frame, profiler / f"{name}_{target}.csv")
+    info_ef = summary_ef(result)
+    text = json.dumps(info_ef, indent=2, sort_keys=True) + "\n"
+    (built / "build_info_ef.json").write_bytes(text.encode("utf-8"))
+    return {**info, "cd": info_cd, "ef": info_ef}
 
 
 def main(argv=None) -> int:
@@ -456,6 +609,20 @@ def main(argv=None) -> int:
                   f"{sum(r['rows'] for r in t['blank_runs'])} rows")
         else:
             print(f"table {name}: no rows")
+    ef = info["ef"]
+    for name, t in (("E", ef["table_e"]), ("F", ef["table_f"])):
+        if t["rows"]:
+            targets = ", ".join(f"{n} {v}" for n, v in t["rows_with_target"].items())
+            print(f"table {name}: {t['first']}..{t['last']}, {t['rows']} rows, {t['columns']} "
+                  f"columns; rows with a target: {targets}; "
+                  f"{sum(t['blank_cells'].values())} blank feature cells on "
+                  f"{sum(r['rows'] for r in t['blank_runs'])} rows")
+        else:
+            print(f"table {name}: no rows")
+    dropped = ef["fng"]["dropped_after_last_day"]
+    if dropped:
+        print(f"Fear and Greed: {len(dropped)} value(s) dated after {ef['last_day']} not read "
+              f"({', '.join(d['date'] for d in dropped)})")
     return 0
 
 

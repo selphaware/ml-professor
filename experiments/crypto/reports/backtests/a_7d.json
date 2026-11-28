@@ -1,0 +1,3179 @@
+{
+  "heading": "Exploratory: thresholds fixed from training base rates, but these holdout days have been seen before.",
+  "holdout": {
+    "days": 1270,
+    "first": "2023-05-31",
+    "last": "2026-11-20"
+  },
+  "horizon": 7,
+  "models": {
+    "bottom": {
+      "base_rate": 0.2644736842105263,
+      "fire_days": {
+        "1.25": 247,
+        "1.5": 77,
+        "2.0": 4
+      },
+      "run": "a_bottom_7d",
+      "thresholds": {
+        "1.25": 0.33059210526315785,
+        "1.5": 0.39671052631578946,
+        "2.0": 0.5289473684210526
+      },
+      "train_end": "2023-05-23",
+      "training_rows": 3800
+    },
+    "top": {
+      "base_rate": 0.19,
+      "fire_days": {
+        "1.25": 550,
+        "1.5": 189,
+        "2.0": 7
+      },
+      "run": "a_top_7d",
+      "thresholds": {
+        "1.25": 0.2375,
+        "1.5": 0.28500000000000003,
+        "2.0": 0.38
+      },
+      "train_end": "2023-05-23",
+      "training_rows": 3800
+    }
+  },
+  "results": [
+    {
+      "cut_at_last_day": 0,
+      "f": 0.0,
+      "final_btc": 1.5207830807004654,
+      "holding_btc": 1.0,
+      "m": 1.25,
+      "more_btc": 50,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.6492113716896906,
+        "percentile": 98.0,
+        "seed": 0
+      },
+      "round_trips": 103,
+      "sell_first_buy_last_btc": 0.4627993109783872,
+      "share_more_btc": 0.4854368932038835,
+      "strategy": "S1"
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.001,
+      "final_btc": 1.2375360151011654,
+      "holding_btc": 1.0,
+      "m": 1.25,
+      "more_btc": 49,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.5282952342612652,
+        "percentile": 98.0,
+        "seed": 0
+      },
+      "round_trips": 103,
+      "sell_first_buy_last_btc": 0.46187417515574136,
+      "share_more_btc": 0.47572815533980584,
+      "strategy": "S1",
+      "trips": [
+        {
+          "btc_ratio": 0.991567503242492,
+          "buy": "2023-06-12",
+          "buy_close": 25906.0,
+          "cut_at_last_day": false,
+          "sell": "2023-06-05",
+          "sell_close": 25739.0
+        },
+        {
+          "btc_ratio": 0.8555918847831749,
+          "buy": "2023-06-23",
+          "buy_close": 30716.0,
+          "cut_at_last_day": false,
+          "sell": "2023-06-16",
+          "sell_close": 26333.0
+        },
+        {
+          "btc_ratio": 0.9955685124305352,
+          "buy": "2023-07-04",
+          "buy_close": 30771.0,
+          "cut_at_last_day": false,
+          "sell": "2023-06-27",
+          "sell_close": 30696.0
+        },
+        {
+          "btc_ratio": 1.0019099631689814,
+          "buy": "2023-07-12",
+          "buy_close": 30382.0,
+          "cut_at_last_day": false,
+          "sell": "2023-07-05",
+          "sell_close": 30501.0
+        },
+        {
+          "btc_ratio": 0.9961573390236391,
+          "buy": "2023-07-31",
+          "buy_close": 29231.0,
+          "cut_at_last_day": false,
+          "sell": "2023-07-24",
+          "sell_close": 29177.0
+        },
+        {
+          "btc_ratio": 0.9957209278322806,
+          "buy": "2023-08-08",
+          "buy_close": 29764.0,
+          "cut_at_last_day": false,
+          "sell": "2023-08-01",
+          "sell_close": 29696.0
+        },
+        {
+          "btc_ratio": 1.0280443038570084,
+          "buy": "2023-08-16",
+          "buy_close": 28701.0,
+          "cut_at_last_day": false,
+          "sell": "2023-08-09",
+          "sell_close": 29565.0
+        },
+        {
+          "btc_ratio": 0.9988421302149179,
+          "buy": "2023-08-28",
+          "buy_close": 26103.0,
+          "cut_at_last_day": false,
+          "sell": "2023-08-21",
+          "sell_close": 26125.0
+        },
+        {
+          "btc_ratio": 1.0732100890509249,
+          "buy": "2023-09-05",
+          "buy_close": 25783.0,
+          "cut_at_last_day": false,
+          "sell": "2023-08-29",
+          "sell_close": 27726.0
+        },
+        {
+          "btc_ratio": 0.9798112463967056,
+          "buy": "2023-09-13",
+          "buy_close": 26226.0,
+          "cut_at_last_day": false,
+          "sell": "2023-09-06",
+          "sell_close": 25748.0
+        },
+        {
+          "btc_ratio": 0.9967235827655009,
+          "buy": "2023-09-21",
+          "buy_close": 26563.0,
+          "cut_at_last_day": false,
+          "sell": "2023-09-14",
+          "sell_close": 26529.0
+        },
+        {
+          "btc_ratio": 0.9857628694957452,
+          "buy": "2023-09-29",
+          "buy_close": 26911.0,
+          "cut_at_last_day": false,
+          "sell": "2023-09-22",
+          "sell_close": 26581.0
+        },
+        {
+          "btc_ratio": 0.8605246573743728,
+          "buy": "2023-10-23",
+          "buy_close": 33074.0,
+          "cut_at_last_day": false,
+          "sell": "2023-10-16",
+          "sell_close": 28518.0
+        },
+        {
+          "btc_ratio": 0.9937916829940389,
+          "buy": "2023-11-14",
+          "buy_close": 35564.0,
+          "cut_at_last_day": false,
+          "sell": "2023-11-07",
+          "sell_close": 35414.0
+        },
+        {
+          "btc_ratio": 0.943114769364941,
+          "buy": "2023-11-28",
+          "buy_close": 37839.0,
+          "cut_at_last_day": false,
+          "sell": "2023-11-21",
+          "sell_close": 35758.0
+        },
+        {
+          "btc_ratio": 0.9764571276180862,
+          "buy": "2023-12-25",
+          "buy_close": 43591.0,
+          "cut_at_last_day": false,
+          "sell": "2023-12-18",
+          "sell_close": 42650.0
+        },
+        {
+          "btc_ratio": 0.9434072161440961,
+          "buy": "2024-01-02",
+          "buy_close": 44970.0,
+          "cut_at_last_day": false,
+          "sell": "2023-12-26",
+          "sell_close": 42510.0
+        },
+        {
+          "btc_ratio": 0.9512008668248492,
+          "buy": "2024-01-11",
+          "buy_close": 46360.0,
+          "cut_at_last_day": false,
+          "sell": "2024-01-04",
+          "sell_close": 44186.0
+        },
+        {
+          "btc_ratio": 1.0796824804605198,
+          "buy": "2024-01-23",
+          "buy_close": 39868.0,
+          "cut_at_last_day": false,
+          "sell": "2024-01-16",
+          "sell_close": 43131.0
+        },
+        {
+          "btc_ratio": 0.9664545265034852,
+          "buy": "2024-02-02",
+          "buy_close": 43183.0,
+          "cut_at_last_day": false,
+          "sell": "2024-01-26",
+          "sell_close": 41818.0
+        },
+        {
+          "btc_ratio": 0.898221791794013,
+          "buy": "2024-02-10",
+          "buy_close": 47770.0,
+          "cut_at_last_day": false,
+          "sell": "2024-02-03",
+          "sell_close": 42994.0
+        },
+        {
+          "btc_ratio": 1.075183155365983,
+          "buy": "2024-03-20",
+          "buy_close": 67872.0,
+          "cut_at_last_day": false,
+          "sell": "2024-03-13",
+          "sell_close": 73121.0
+        },
+        {
+          "btc_ratio": 0.9406423677912604,
+          "buy": "2024-03-31",
+          "buy_close": 71285.0,
+          "cut_at_last_day": false,
+          "sell": "2024-03-24",
+          "sell_close": 67188.0
+        },
+        {
+          "btc_ratio": 0.9713274363453563,
+          "buy": "2024-04-08",
+          "buy_close": 71613.0,
+          "cut_at_last_day": false,
+          "sell": "2024-04-01",
+          "sell_close": 69699.0
+        },
+        {
+          "btc_ratio": 1.0809462499608333,
+          "buy": "2024-04-16",
+          "buy_close": 63830.0,
+          "cut_at_last_day": false,
+          "sell": "2024-04-09",
+          "sell_close": 69135.0
+        },
+        {
+          "btc_ratio": 1.0452650215409198,
+          "buy": "2024-04-29",
+          "buy_close": 63832.0,
+          "cut_at_last_day": false,
+          "sell": "2024-04-22",
+          "sell_close": 66855.0
+        },
+        {
+          "btc_ratio": 1.0485935592442777,
+          "buy": "2024-05-11",
+          "buy_close": 60816.0,
+          "cut_at_last_day": false,
+          "sell": "2024-05-04",
+          "sell_close": 63899.0
+        },
+        {
+          "btc_ratio": 0.8796542756263919,
+          "buy": "2024-05-20",
+          "buy_close": 71401.0,
+          "cut_at_last_day": false,
+          "sell": "2024-05-13",
+          "sell_close": 62934.0
+        },
+        {
+          "btc_ratio": 1.0065738200316856,
+          "buy": "2024-06-03",
+          "buy_close": 68801.0,
+          "cut_at_last_day": false,
+          "sell": "2024-05-27",
+          "sell_close": 69392.0
+        },
+        {
+          "btc_ratio": 1.0780755127004997,
+          "buy": "2024-07-04",
+          "buy_close": 57045.0,
+          "cut_at_last_day": false,
+          "sell": "2024-06-27",
+          "sell_close": 61622.0
+        },
+        {
+          "btc_ratio": 0.8661011901506633,
+          "buy": "2024-07-19",
+          "buy_close": 66705.0,
+          "cut_at_last_day": false,
+          "sell": "2024-07-12",
+          "sell_close": 57889.0
+        },
+        {
+          "btc_ratio": 1.233874676565335,
+          "buy": "2024-08-05",
+          "buy_close": 54014.0,
+          "cut_at_last_day": false,
+          "sell": "2024-07-29",
+          "sell_close": 66780.0
+        },
+        {
+          "btc_ratio": 0.9910316019990915,
+          "buy": "2024-08-27",
+          "buy_close": 59427.0,
+          "cut_at_last_day": false,
+          "sell": "2024-08-20",
+          "sell_close": 59012.0
+        },
+        {
+          "btc_ratio": 0.9540377289442271,
+          "buy": "2024-09-17",
+          "buy_close": 60316.0,
+          "cut_at_last_day": false,
+          "sell": "2024-09-10",
+          "sell_close": 57659.0
+        },
+        {
+          "btc_ratio": 0.9760328718228894,
+          "buy": "2024-09-25",
+          "buy_close": 63147.0,
+          "cut_at_last_day": false,
+          "sell": "2024-09-18",
+          "sell_close": 61757.0
+        },
+        {
+          "btc_ratio": 0.9397251129408203,
+          "buy": "2024-10-14",
+          "buy_close": 66070.0,
+          "cut_at_last_day": false,
+          "sell": "2024-10-07",
+          "sell_close": 62212.0
+        },
+        {
+          "btc_ratio": 1.0450744840937087,
+          "buy": "2025-01-09",
+          "buy_close": 92542.0,
+          "cut_at_last_day": false,
+          "sell": "2025-01-02",
+          "sell_close": 96907.0
+        },
+        {
+          "btc_ratio": 0.9077372112870851,
+          "buy": "2025-01-17",
+          "buy_close": 104119.0,
+          "cut_at_last_day": false,
+          "sell": "2025-01-10",
+          "sell_close": 94702.0
+        },
+        {
+          "btc_ratio": 1.071683293798,
+          "buy": "2025-02-05",
+          "buy_close": 96614.0,
+          "cut_at_last_day": false,
+          "sell": "2025-01-29",
+          "sell_close": 103747.0
+        },
+        {
+          "btc_ratio": 1.015684745739882,
+          "buy": "2025-02-17",
+          "buy_close": 95772.0,
+          "cut_at_last_day": false,
+          "sell": "2025-02-10",
+          "sell_close": 97469.0
+        },
+        {
+          "btc_ratio": 1.1595177676602986,
+          "buy": "2025-02-27",
+          "buy_close": 84639.0,
+          "cut_at_last_day": false,
+          "sell": "2025-02-20",
+          "sell_close": 98337.0
+        },
+        {
+          "btc_ratio": 1.1657400539351737,
+          "buy": "2025-03-09",
+          "buy_close": 80708.0,
+          "cut_at_last_day": false,
+          "sell": "2025-03-02",
+          "sell_close": 94273.0
+        },
+        {
+          "btc_ratio": 1.004239771268029,
+          "buy": "2025-03-22",
+          "buy_close": 83823.0,
+          "cut_at_last_day": false,
+          "sell": "2025-03-15",
+          "sell_close": 84347.0
+        },
+        {
+          "btc_ratio": 1.0431394029067862,
+          "buy": "2025-03-30",
+          "buy_close": 82359.0,
+          "cut_at_last_day": false,
+          "sell": "2025-03-23",
+          "sell_close": 86084.0
+        },
+        {
+          "btc_ratio": 1.0410227424014558,
+          "buy": "2025-04-07",
+          "buy_close": 79127.0,
+          "cut_at_last_day": false,
+          "sell": "2025-03-31",
+          "sell_close": 82538.0
+        },
+        {
+          "btc_ratio": 0.9807711562120743,
+          "buy": "2025-04-16",
+          "buy_close": 84046.0,
+          "cut_at_last_day": false,
+          "sell": "2025-04-09",
+          "sell_close": 82595.0
+        },
+        {
+          "btc_ratio": 0.9018633863844272,
+          "buy": "2025-04-24",
+          "buy_close": 94010.0,
+          "cut_at_last_day": false,
+          "sell": "2025-04-17",
+          "sell_close": 84954.0
+        },
+        {
+          "btc_ratio": 0.9719309633420787,
+          "buy": "2025-05-06",
+          "buy_close": 96814.0,
+          "cut_at_last_day": false,
+          "sell": "2025-04-29",
+          "sell_close": 94285.0
+        },
+        {
+          "btc_ratio": 0.9817780055504249,
+          "buy": "2025-06-13",
+          "buy_close": 106118.0,
+          "cut_at_last_day": false,
+          "sell": "2025-06-06",
+          "sell_close": 104393.0
+        },
+        {
+          "btc_ratio": 1.0434675208335396,
+          "buy": "2025-06-22",
+          "buy_close": 101015.0,
+          "cut_at_last_day": false,
+          "sell": "2025-06-15",
+          "sell_close": 105617.0
+        },
+        {
+          "btc_ratio": 0.9820317176312524,
+          "buy": "2025-06-30",
+          "buy_close": 107179.0,
+          "cut_at_last_day": false,
+          "sell": "2025-06-23",
+          "sell_close": 105464.0
+        },
+        {
+          "btc_ratio": 0.968339538573802,
+          "buy": "2025-07-08",
+          "buy_close": 108947.0,
+          "cut_at_last_day": false,
+          "sell": "2025-07-01",
+          "sell_close": 105709.0
+        },
+        {
+          "btc_ratio": 0.9802077471059438,
+          "buy": "2025-07-27",
+          "buy_close": 119469.0,
+          "cut_at_last_day": false,
+          "sell": "2025-07-20",
+          "sell_close": 117339.0
+        },
+        {
+          "btc_ratio": 1.024024267942043,
+          "buy": "2025-08-04",
+          "buy_close": 115051.0,
+          "cut_at_last_day": false,
+          "sell": "2025-07-28",
+          "sell_close": 118051.0
+        },
+        {
+          "btc_ratio": 0.9483614454861083,
+          "buy": "2025-08-12",
+          "buy_close": 120107.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-05",
+          "sell_close": 114133.0
+        },
+        {
+          "btc_ratio": 1.0505488512163028,
+          "buy": "2025-08-21",
+          "buy_close": 112472.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-14",
+          "sell_close": 118394.0
+        },
+        {
+          "btc_ratio": 1.0765520652165887,
+          "buy": "2025-08-29",
+          "buy_close": 108362.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-22",
+          "sell_close": 116891.0
+        },
+        {
+          "btc_ratio": 0.9853610845921449,
+          "buy": "2025-09-06",
+          "buy_close": 110223.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-30",
+          "sell_close": 108827.0
+        },
+        {
+          "btc_ratio": 0.9616776468589064,
+          "buy": "2025-09-14",
+          "buy_close": 115342.0,
+          "cut_at_last_day": false,
+          "sell": "2025-09-07",
+          "sell_close": 111144.0
+        },
+        {
+          "btc_ratio": 1.0214238066630597,
+          "buy": "2025-09-22",
+          "buy_close": 112741.0,
+          "cut_at_last_day": false,
+          "sell": "2025-09-15",
+          "sell_close": 115387.0
+        },
+        {
+          "btc_ratio": 0.9065706992689383,
+          "buy": "2025-10-05",
+          "buy_close": 123519.0,
+          "cut_at_last_day": false,
+          "sell": "2025-09-28",
+          "sell_close": 112203.0
+        },
+        {
+          "btc_ratio": 1.079934661241487,
+          "buy": "2025-10-13",
+          "buy_close": 115265.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-06",
+          "sell_close": 124728.0
+        },
+        {
+          "btc_ratio": 1.0413386952164765,
+          "buy": "2025-10-21",
+          "buy_close": 108372.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-14",
+          "sell_close": 113078.0
+        },
+        {
+          "btc_ratio": 0.9758439593140552,
+          "buy": "2025-10-29",
+          "buy_close": 110038.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-22",
+          "sell_close": 107595.0
+        },
+        {
+          "btc_ratio": 1.0671922150191542,
+          "buy": "2025-11-06",
+          "buy_close": 101284.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-30",
+          "sell_close": 108306.0
+        },
+        {
+          "btc_ratio": 1.0905686577468814,
+          "buy": "2025-11-14",
+          "buy_close": 94509.0,
+          "cut_at_last_day": false,
+          "sell": "2025-11-07",
+          "sell_close": 103275.0
+        },
+        {
+          "btc_ratio": 1.061768111106022,
+          "buy": "2025-11-25",
+          "buy_close": 87331.0,
+          "cut_at_last_day": false,
+          "sell": "2025-11-18",
+          "sell_close": 92911.0
+        },
+        {
+          "btc_ratio": 0.9660233703889934,
+          "buy": "2025-12-03",
+          "buy_close": 93472.0,
+          "cut_at_last_day": false,
+          "sell": "2025-11-26",
+          "sell_close": 90477.0
+        },
+        {
+          "btc_ratio": 0.9933847694610454,
+          "buy": "2025-12-11",
+          "buy_close": 92531.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-04",
+          "sell_close": 92103.0
+        },
+        {
+          "btc_ratio": 1.0226975455474203,
+          "buy": "2025-12-19",
+          "buy_close": 88095.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-12",
+          "sell_close": 90275.0
+        },
+        {
+          "btc_ratio": 1.003842846190639,
+          "buy": "2025-12-27",
+          "buy_close": 87810.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-20",
+          "sell_close": 88324.0
+        },
+        {
+          "btc_ratio": 0.958397699150829,
+          "buy": "2026-01-04",
+          "buy_close": 91501.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-28",
+          "sell_close": 87870.0
+        },
+        {
+          "btc_ratio": 1.027340773902078,
+          "buy": "2026-01-12",
+          "buy_close": 91195.0,
+          "cut_at_last_day": false,
+          "sell": "2026-01-05",
+          "sell_close": 93876.0
+        },
+        {
+          "btc_ratio": 1.0776684107749446,
+          "buy": "2026-01-20",
+          "buy_close": 88316.0,
+          "cut_at_last_day": false,
+          "sell": "2026-01-13",
+          "sell_close": 95366.0
+        },
+        {
+          "btc_ratio": 1.061620153250921,
+          "buy": "2026-01-30",
+          "buy_close": 84130.0,
+          "cut_at_last_day": false,
+          "sell": "2026-01-23",
+          "sell_close": 89493.0
+        },
+        {
+          "btc_ratio": 1.024798984654092,
+          "buy": "2026-02-21",
+          "buy_close": 67966.0,
+          "cut_at_last_day": false,
+          "sell": "2026-02-14",
+          "sell_close": 69791.0
+        },
+        {
+          "btc_ratio": 1.0033662048558862,
+          "buy": "2026-03-09",
+          "buy_close": 68453.0,
+          "cut_at_last_day": false,
+          "sell": "2026-03-02",
+          "sell_close": 68821.0
+        },
+        {
+          "btc_ratio": 0.9444749480981497,
+          "buy": "2026-03-17",
+          "buy_close": 73928.0,
+          "cut_at_last_day": false,
+          "sell": "2026-03-10",
+          "sell_close": 69963.0
+        },
+        {
+          "btc_ratio": 0.9974131254680859,
+          "buy": "2026-03-25",
+          "buy_close": 71301.0,
+          "cut_at_last_day": false,
+          "sell": "2026-03-18",
+          "sell_close": 71259.0
+        },
+        {
+          "btc_ratio": 0.9671871375604513,
+          "buy": "2026-04-06",
+          "buy_close": 68857.0,
+          "cut_at_last_day": false,
+          "sell": "2026-03-30",
+          "sell_close": 66731.0
+        },
+        {
+          "btc_ratio": 0.9678123576512455,
+          "buy": "2026-04-14",
+          "buy_close": 74184.0,
+          "cut_at_last_day": false,
+          "sell": "2026-04-07",
+          "sell_close": 71940.0
+        },
+        {
+          "btc_ratio": 0.9547416992890752,
+          "buy": "2026-04-22",
+          "buy_close": 78208.0,
+          "cut_at_last_day": false,
+          "sell": "2026-04-15",
+          "sell_close": 74818.0
+        },
+        {
+          "btc_ratio": 1.023621285139562,
+          "buy": "2026-04-30",
+          "buy_close": 76310.0,
+          "cut_at_last_day": false,
+          "sell": "2026-04-23",
+          "sell_close": 78269.0
+        },
+        {
+          "btc_ratio": 0.9735235380989788,
+          "buy": "2026-05-08",
+          "buy_close": 80199.0,
+          "cut_at_last_day": false,
+          "sell": "2026-05-01",
+          "sell_close": 78232.0
+        },
+        {
+          "btc_ratio": 1.0305403449269055,
+          "buy": "2026-05-16",
+          "buy_close": 78118.0,
+          "cut_at_last_day": false,
+          "sell": "2026-05-09",
+          "sell_close": 80665.0
+        },
+        {
+          "btc_ratio": 1.0036683839195333,
+          "buy": "2026-05-24",
+          "buy_close": 76974.88,
+          "cut_at_last_day": false,
+          "sell": "2026-05-17",
+          "sell_close": 77412.0
+        },
+        {
+          "btc_ratio": 1.0811430963759356,
+          "buy": "2026-06-01",
+          "buy_close": 71313.86,
+          "cut_at_last_day": false,
+          "sell": "2026-05-25",
+          "sell_close": 77254.92
+        },
+        {
+          "btc_ratio": 1.008606103143556,
+          "buy": "2026-06-18",
+          "buy_close": 62889.92,
+          "cut_at_last_day": false,
+          "sell": "2026-06-11",
+          "sell_close": 63558.21
+        },
+        {
+          "btc_ratio": 1.0556661666171827,
+          "buy": "2026-06-26",
+          "buy_close": 60019.38,
+          "cut_at_last_day": false,
+          "sell": "2026-06-19",
+          "sell_close": 63487.34
+        },
+        {
+          "btc_ratio": 0.961530686853207,
+          "buy": "2026-07-08",
+          "buy_close": 62237.84,
+          "cut_at_last_day": false,
+          "sell": "2026-07-01",
+          "sell_close": 59963.46
+        },
+        {
+          "btc_ratio": 0.9885807922227401,
+          "buy": "2026-07-16",
+          "buy_close": 63788.02,
+          "cut_at_last_day": false,
+          "sell": "2026-07-09",
+          "sell_close": 63185.92
+        },
+        {
+          "btc_ratio": 0.994970397582084,
+          "buy": "2026-07-24",
+          "buy_close": 64086.59,
+          "cut_at_last_day": false,
+          "sell": "2026-07-17",
+          "sell_close": 63891.98
+        },
+        {
+          "btc_ratio": 1.0226184286044797,
+          "buy": "2026-08-01",
+          "buy_close": 62759.82,
+          "cut_at_last_day": false,
+          "sell": "2026-07-25",
+          "sell_close": 64307.9
+        },
+        {
+          "btc_ratio": 0.990956093427345,
+          "buy": "2026-08-10",
+          "buy_close": 63911.16,
+          "cut_at_last_day": false,
+          "sell": "2026-08-03",
+          "sell_close": 63460.01
+        },
+        {
+          "btc_ratio": 0.980362206199509,
+          "buy": "2026-08-18",
+          "buy_close": 64686.09,
+          "cut_at_last_day": false,
+          "sell": "2026-08-11",
+          "sell_close": 63542.82
+        },
+        {
+          "btc_ratio": 1.0095580760354192,
+          "buy": "2026-09-14",
+          "buy_close": 78185.01,
+          "cut_at_last_day": false,
+          "sell": "2026-09-07",
+          "sell_close": 79090.41
+        },
+        {
+          "btc_ratio": 0.9598945759338203,
+          "buy": "2026-09-25",
+          "buy_close": 84089.54,
+          "cut_at_last_day": false,
+          "sell": "2026-09-18",
+          "sell_close": 80878.77
+        },
+        {
+          "btc_ratio": 0.9755558252823494,
+          "buy": "2026-10-06",
+          "buy_close": 85553.52,
+          "cut_at_last_day": false,
+          "sell": "2026-09-29",
+          "sell_close": 83629.41
+        },
+        {
+          "btc_ratio": 1.018805839323699,
+          "buy": "2026-10-14",
+          "buy_close": 81574.32,
+          "cut_at_last_day": false,
+          "sell": "2026-10-07",
+          "sell_close": 83274.86
+        },
+        {
+          "btc_ratio": 1.0080128774099848,
+          "buy": "2026-10-22",
+          "buy_close": 81315.35,
+          "cut_at_last_day": false,
+          "sell": "2026-10-15",
+          "sell_close": 82131.1
+        },
+        {
+          "btc_ratio": 1.0410759097697044,
+          "buy": "2026-10-31",
+          "buy_close": 77429.98,
+          "cut_at_last_day": false,
+          "sell": "2026-10-24",
+          "sell_close": 80771.95
+        },
+        {
+          "btc_ratio": 1.0166624240851052,
+          "buy": "2026-11-09",
+          "buy_close": 75266.85,
+          "cut_at_last_day": false,
+          "sell": "2026-11-02",
+          "sell_close": 76674.25
+        },
+        {
+          "btc_ratio": 1.1336887613887396,
+          "buy": "2026-11-17",
+          "buy_close": 64877.24,
+          "cut_at_last_day": false,
+          "sell": "2026-11-10",
+          "sell_close": 73697.92
+        }
+      ]
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.002,
+      "final_btc": 1.006836096873404,
+      "holding_btc": 1.0,
+      "m": 1.25,
+      "more_btc": 48,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.4298110965416636,
+        "percentile": 98.0,
+        "seed": 0
+      },
+      "round_trips": 103,
+      "sell_first_buy_last_btc": 0.4609499649317176,
+      "share_more_btc": 0.46601941747572817,
+      "strategy": "S1"
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.0,
+      "final_btc": 1.239508046066544,
+      "holding_btc": 1.0,
+      "m": 1.25,
+      "more_btc": 62,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.665206979040911,
+        "percentile": 93.10000000000001,
+        "seed": 0
+      },
+      "round_trips": 123,
+      "sell_first_buy_last_btc": 0.4627993109783872,
+      "share_more_btc": 0.5040650406504065,
+      "strategy": "S2"
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.001,
+      "final_btc": 0.9690796055370408,
+      "holding_btc": 1.0,
+      "m": 1.25,
+      "more_btc": 57,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.520076105108916,
+        "percentile": 93.10000000000001,
+        "seed": 0
+      },
+      "round_trips": 123,
+      "sell_first_buy_last_btc": 0.46187417515574136,
+      "share_more_btc": 0.4634146341463415,
+      "strategy": "S2",
+      "trips": [
+        {
+          "btc_ratio": 0.991567503242492,
+          "buy": "2023-06-12",
+          "buy_close": 25906.0,
+          "cut_at_last_day": false,
+          "sell": "2023-06-05",
+          "sell_close": 25739.0
+        },
+        {
+          "btc_ratio": 0.8555918847831749,
+          "buy": "2023-06-23",
+          "buy_close": 30716.0,
+          "cut_at_last_day": false,
+          "sell": "2023-06-16",
+          "sell_close": 26333.0
+        },
+        {
+          "btc_ratio": 0.9955685124305352,
+          "buy": "2023-07-04",
+          "buy_close": 30771.0,
+          "cut_at_last_day": false,
+          "sell": "2023-06-27",
+          "sell_close": 30696.0
+        },
+        {
+          "btc_ratio": 1.0019099631689814,
+          "buy": "2023-07-12",
+          "buy_close": 30382.0,
+          "cut_at_last_day": false,
+          "sell": "2023-07-05",
+          "sell_close": 30501.0
+        },
+        {
+          "btc_ratio": 0.9963959477484259,
+          "buy": "2023-07-25",
+          "buy_close": 29224.0,
+          "cut_at_last_day": false,
+          "sell": "2023-07-24",
+          "sell_close": 29177.0
+        },
+        {
+          "btc_ratio": 0.9996398097567649,
+          "buy": "2023-07-31",
+          "buy_close": 29231.0,
+          "cut_at_last_day": false,
+          "sell": "2023-07-30",
+          "sell_close": 29279.0
+        },
+        {
+          "btc_ratio": 1.0162062027156769,
+          "buy": "2023-08-02",
+          "buy_close": 29164.0,
+          "cut_at_last_day": false,
+          "sell": "2023-08-01",
+          "sell_close": 29696.0
+        },
+        {
+          "btc_ratio": 0.9932471485555668,
+          "buy": "2023-08-07",
+          "buy_close": 29181.0,
+          "cut_at_last_day": false,
+          "sell": "2023-08-06",
+          "sell_close": 29042.0
+        },
+        {
+          "btc_ratio": 1.004718476712329,
+          "buy": "2023-08-09",
+          "buy_close": 29565.0,
+          "cut_at_last_day": false,
+          "sell": "2023-08-08",
+          "sell_close": 29764.0
+        },
+        {
+          "btc_ratio": 0.998849698040683,
+          "buy": "2023-08-11",
+          "buy_close": 29398.0,
+          "cut_at_last_day": false,
+          "sell": "2023-08-10",
+          "sell_close": 29423.0
+        },
+        {
+          "btc_ratio": 1.0024654901994263,
+          "buy": "2023-08-13",
+          "buy_close": 29284.0,
+          "cut_at_last_day": false,
+          "sell": "2023-08-12",
+          "sell_close": 29415.0
+        },
+        {
+          "btc_ratio": 1.0060747774578362,
+          "buy": "2023-08-15",
+          "buy_close": 29172.0,
+          "cut_at_last_day": false,
+          "sell": "2023-08-14",
+          "sell_close": 29408.0
+        },
+        {
+          "btc_ratio": 0.998842130214918,
+          "buy": "2023-08-28",
+          "buy_close": 26103.0,
+          "cut_at_last_day": false,
+          "sell": "2023-08-21",
+          "sell_close": 26125.0
+        },
+        {
+          "btc_ratio": 1.0732100890509249,
+          "buy": "2023-09-05",
+          "buy_close": 25783.0,
+          "cut_at_last_day": false,
+          "sell": "2023-08-29",
+          "sell_close": 27726.0
+        },
+        {
+          "btc_ratio": 0.9798112463967054,
+          "buy": "2023-09-13",
+          "buy_close": 26226.0,
+          "cut_at_last_day": false,
+          "sell": "2023-09-06",
+          "sell_close": 25748.0
+        },
+        {
+          "btc_ratio": 0.9967235827655009,
+          "buy": "2023-09-21",
+          "buy_close": 26563.0,
+          "cut_at_last_day": false,
+          "sell": "2023-09-14",
+          "sell_close": 26529.0
+        },
+        {
+          "btc_ratio": 0.9815682890919855,
+          "buy": "2023-09-28",
+          "buy_close": 27026.0,
+          "cut_at_last_day": false,
+          "sell": "2023-09-22",
+          "sell_close": 26581.0
+        },
+        {
+          "btc_ratio": 0.9510138843853376,
+          "buy": "2023-10-21",
+          "buy_close": 29927.0,
+          "cut_at_last_day": false,
+          "sell": "2023-10-16",
+          "sell_close": 28518.0
+        },
+        {
+          "btc_ratio": 0.9937916829940389,
+          "buy": "2023-11-14",
+          "buy_close": 35564.0,
+          "cut_at_last_day": false,
+          "sell": "2023-11-07",
+          "sell_close": 35414.0
+        },
+        {
+          "btc_ratio": 0.943114769364941,
+          "buy": "2023-11-28",
+          "buy_close": 37839.0,
+          "cut_at_last_day": false,
+          "sell": "2023-11-21",
+          "sell_close": 35758.0
+        },
+        {
+          "btc_ratio": 0.9764571276180863,
+          "buy": "2023-12-25",
+          "buy_close": 43591.0,
+          "cut_at_last_day": false,
+          "sell": "2023-12-18",
+          "sell_close": 42650.0
+        },
+        {
+          "btc_ratio": 0.943407216144096,
+          "buy": "2024-01-02",
+          "buy_close": 44970.0,
+          "cut_at_last_day": false,
+          "sell": "2023-12-26",
+          "sell_close": 42510.0
+        },
+        {
+          "btc_ratio": 0.9512008668248492,
+          "buy": "2024-01-11",
+          "buy_close": 46360.0,
+          "cut_at_last_day": false,
+          "sell": "2024-01-04",
+          "sell_close": 44186.0
+        },
+        {
+          "btc_ratio": 1.0796824804605196,
+          "buy": "2024-01-23",
+          "buy_close": 39868.0,
+          "cut_at_last_day": false,
+          "sell": "2024-01-16",
+          "sell_close": 43131.0
+        },
+        {
+          "btc_ratio": 0.9664545265034852,
+          "buy": "2024-02-02",
+          "buy_close": 43183.0,
+          "cut_at_last_day": false,
+          "sell": "2024-01-26",
+          "sell_close": 41818.0
+        },
+        {
+          "btc_ratio": 0.8982217917940131,
+          "buy": "2024-02-10",
+          "buy_close": 47770.0,
+          "cut_at_last_day": false,
+          "sell": "2024-02-03",
+          "sell_close": 42994.0
+        },
+        {
+          "btc_ratio": 1.0751831553659832,
+          "buy": "2024-03-20",
+          "buy_close": 67872.0,
+          "cut_at_last_day": false,
+          "sell": "2024-03-13",
+          "sell_close": 73121.0
+        },
+        {
+          "btc_ratio": 0.9406423677912603,
+          "buy": "2024-03-31",
+          "buy_close": 71285.0,
+          "cut_at_last_day": false,
+          "sell": "2024-03-24",
+          "sell_close": 67188.0
+        },
+        {
+          "btc_ratio": 0.9713274363453563,
+          "buy": "2024-04-08",
+          "buy_close": 71613.0,
+          "cut_at_last_day": false,
+          "sell": "2024-04-01",
+          "sell_close": 69699.0
+        },
+        {
+          "btc_ratio": 1.0809462499608335,
+          "buy": "2024-04-16",
+          "buy_close": 63830.0,
+          "cut_at_last_day": false,
+          "sell": "2024-04-09",
+          "sell_close": 69135.0
+        },
+        {
+          "btc_ratio": 1.0452650215409198,
+          "buy": "2024-04-29",
+          "buy_close": 63832.0,
+          "cut_at_last_day": false,
+          "sell": "2024-04-22",
+          "sell_close": 66855.0
+        },
+        {
+          "btc_ratio": 1.0485935592442779,
+          "buy": "2024-05-11",
+          "buy_close": 60816.0,
+          "cut_at_last_day": false,
+          "sell": "2024-05-04",
+          "sell_close": 63899.0
+        },
+        {
+          "btc_ratio": 0.8796542756263919,
+          "buy": "2024-05-20",
+          "buy_close": 71401.0,
+          "cut_at_last_day": false,
+          "sell": "2024-05-13",
+          "sell_close": 62934.0
+        },
+        {
+          "btc_ratio": 1.013556652450715,
+          "buy": "2024-05-28",
+          "buy_close": 68327.0,
+          "cut_at_last_day": false,
+          "sell": "2024-05-27",
+          "sell_close": 69392.0
+        },
+        {
+          "btc_ratio": 1.0780755127004995,
+          "buy": "2024-07-04",
+          "buy_close": 57045.0,
+          "cut_at_last_day": false,
+          "sell": "2024-06-27",
+          "sell_close": 61622.0
+        },
+        {
+          "btc_ratio": 0.8661011901506633,
+          "buy": "2024-07-19",
+          "buy_close": 66705.0,
+          "cut_at_last_day": false,
+          "sell": "2024-07-12",
+          "sell_close": 57889.0
+        },
+        {
+          "btc_ratio": 1.233874676565335,
+          "buy": "2024-08-05",
+          "buy_close": 54014.0,
+          "cut_at_last_day": false,
+          "sell": "2024-07-29",
+          "sell_close": 66780.0
+        },
+        {
+          "btc_ratio": 0.9189987518452055,
+          "buy": "2024-08-23",
+          "buy_close": 64085.0,
+          "cut_at_last_day": false,
+          "sell": "2024-08-20",
+          "sell_close": 59012.0
+        },
+        {
+          "btc_ratio": 1.1190636932821496,
+          "buy": "2024-09-01",
+          "buy_close": 57310.0,
+          "cut_at_last_day": false,
+          "sell": "2024-08-25",
+          "sell_close": 64262.0
+        },
+        {
+          "btc_ratio": 0.954037728944227,
+          "buy": "2024-09-17",
+          "buy_close": 60316.0,
+          "cut_at_last_day": false,
+          "sell": "2024-09-10",
+          "sell_close": 57659.0
+        },
+        {
+          "btc_ratio": 0.9760328718228893,
+          "buy": "2024-09-25",
+          "buy_close": 63147.0,
+          "cut_at_last_day": false,
+          "sell": "2024-09-18",
+          "sell_close": 61757.0
+        },
+        {
+          "btc_ratio": 0.9397251129408203,
+          "buy": "2024-10-14",
+          "buy_close": 66070.0,
+          "cut_at_last_day": false,
+          "sell": "2024-10-07",
+          "sell_close": 62212.0
+        },
+        {
+          "btc_ratio": 1.045074484093709,
+          "buy": "2025-01-09",
+          "buy_close": 92542.0,
+          "cut_at_last_day": false,
+          "sell": "2025-01-02",
+          "sell_close": 96907.0
+        },
+        {
+          "btc_ratio": 0.907737211287085,
+          "buy": "2025-01-17",
+          "buy_close": 104119.0,
+          "cut_at_last_day": false,
+          "sell": "2025-01-10",
+          "sell_close": 94702.0
+        },
+        {
+          "btc_ratio": 1.071683293798,
+          "buy": "2025-02-05",
+          "buy_close": 96614.0,
+          "cut_at_last_day": false,
+          "sell": "2025-01-29",
+          "sell_close": 103747.0
+        },
+        {
+          "btc_ratio": 1.015684745739882,
+          "buy": "2025-02-17",
+          "buy_close": 95772.0,
+          "cut_at_last_day": false,
+          "sell": "2025-02-10",
+          "sell_close": 97469.0
+        },
+        {
+          "btc_ratio": 1.1673516948412652,
+          "buy": "2025-02-26",
+          "buy_close": 84071.0,
+          "cut_at_last_day": false,
+          "sell": "2025-02-20",
+          "sell_close": 98337.0
+        },
+        {
+          "btc_ratio": 1.1657400539351737,
+          "buy": "2025-03-09",
+          "buy_close": 80708.0,
+          "cut_at_last_day": false,
+          "sell": "2025-03-02",
+          "sell_close": 94273.0
+        },
+        {
+          "btc_ratio": 1.004239771268029,
+          "buy": "2025-03-22",
+          "buy_close": 83823.0,
+          "cut_at_last_day": false,
+          "sell": "2025-03-15",
+          "sell_close": 84347.0
+        },
+        {
+          "btc_ratio": 1.0431394029067862,
+          "buy": "2025-03-30",
+          "buy_close": 82359.0,
+          "cut_at_last_day": false,
+          "sell": "2025-03-23",
+          "sell_close": 86084.0
+        },
+        {
+          "btc_ratio": 1.0410227424014558,
+          "buy": "2025-04-07",
+          "buy_close": 79127.0,
+          "cut_at_last_day": false,
+          "sell": "2025-03-31",
+          "sell_close": 82538.0
+        },
+        {
+          "btc_ratio": 0.9807711562120743,
+          "buy": "2025-04-16",
+          "buy_close": 84046.0,
+          "cut_at_last_day": false,
+          "sell": "2025-04-09",
+          "sell_close": 82595.0
+        },
+        {
+          "btc_ratio": 0.9069669446625518,
+          "buy": "2025-04-22",
+          "buy_close": 93481.0,
+          "cut_at_last_day": false,
+          "sell": "2025-04-17",
+          "sell_close": 84954.0
+        },
+        {
+          "btc_ratio": 0.9950285472822039,
+          "buy": "2025-04-24",
+          "buy_close": 94010.0,
+          "cut_at_last_day": false,
+          "sell": "2025-04-23",
+          "sell_close": 93730.0
+        },
+        {
+          "btc_ratio": 0.9708178930616457,
+          "buy": "2025-05-02",
+          "buy_close": 96925.0,
+          "cut_at_last_day": false,
+          "sell": "2025-04-29",
+          "sell_close": 94285.0
+        },
+        {
+          "btc_ratio": 0.981778005550425,
+          "buy": "2025-06-13",
+          "buy_close": 106118.0,
+          "cut_at_last_day": false,
+          "sell": "2025-06-06",
+          "sell_close": 104393.0
+        },
+        {
+          "btc_ratio": 1.0434675208335396,
+          "buy": "2025-06-22",
+          "buy_close": 101015.0,
+          "cut_at_last_day": false,
+          "sell": "2025-06-15",
+          "sell_close": 105617.0
+        },
+        {
+          "btc_ratio": 0.9820317176312525,
+          "buy": "2025-06-30",
+          "buy_close": 107179.0,
+          "cut_at_last_day": false,
+          "sell": "2025-06-23",
+          "sell_close": 105464.0
+        },
+        {
+          "btc_ratio": 0.9658041773914476,
+          "buy": "2025-07-06",
+          "buy_close": 109233.0,
+          "cut_at_last_day": false,
+          "sell": "2025-07-01",
+          "sell_close": 105709.0
+        },
+        {
+          "btc_ratio": 0.9710975611437096,
+          "buy": "2025-07-09",
+          "buy_close": 111287.0,
+          "cut_at_last_day": false,
+          "sell": "2025-07-07",
+          "sell_close": 108287.0
+        },
+        {
+          "btc_ratio": 0.9971681781636113,
+          "buy": "2025-07-21",
+          "buy_close": 117437.0,
+          "cut_at_last_day": false,
+          "sell": "2025-07-20",
+          "sell_close": 117339.0
+        },
+        {
+          "btc_ratio": 1.0019307021977744,
+          "buy": "2025-07-24",
+          "buy_close": 118347.0,
+          "cut_at_last_day": false,
+          "sell": "2025-07-23",
+          "sell_close": 118813.0
+        },
+        {
+          "btc_ratio": 0.9990588678578093,
+          "buy": "2025-07-29",
+          "buy_close": 117926.0,
+          "cut_at_last_day": false,
+          "sell": "2025-07-28",
+          "sell_close": 118051.0
+        },
+        {
+          "btc_ratio": 1.004395826976058,
+          "buy": "2025-08-02",
+          "buy_close": 112522.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-01",
+          "sell_close": 113243.0
+        },
+        {
+          "btc_ratio": 0.9856303965921285,
+          "buy": "2025-08-09",
+          "buy_close": 116495.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-04",
+          "sell_close": 115051.0
+        },
+        {
+          "btc_ratio": 0.9864095740631271,
+          "buy": "2025-08-12",
+          "buy_close": 120107.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-11",
+          "sell_close": 118712.0
+        },
+        {
+          "btc_ratio": 1.016276010785705,
+          "buy": "2025-08-18",
+          "buy_close": 116265.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-14",
+          "sell_close": 118394.0
+        },
+        {
+          "btc_ratio": 1.0015325847322,
+          "buy": "2025-08-21",
+          "buy_close": 112472.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-19",
+          "sell_close": 112870.0
+        },
+        {
+          "btc_ratio": 1.076552065216589,
+          "buy": "2025-08-29",
+          "buy_close": 108362.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-22",
+          "sell_close": 116891.0
+        },
+        {
+          "btc_ratio": 0.9853610845921449,
+          "buy": "2025-09-06",
+          "buy_close": 110223.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-30",
+          "sell_close": 108827.0
+        },
+        {
+          "btc_ratio": 0.9553331651910292,
+          "buy": "2025-09-12",
+          "buy_close": 116108.0,
+          "cut_at_last_day": false,
+          "sell": "2025-09-07",
+          "sell_close": 111144.0
+        },
+        {
+          "btc_ratio": 1.0035299715715005,
+          "buy": "2025-09-14",
+          "buy_close": 115342.0,
+          "cut_at_last_day": false,
+          "sell": "2025-09-13",
+          "sell_close": 115981.0
+        },
+        {
+          "btc_ratio": 0.9856153563254791,
+          "buy": "2025-09-16",
+          "buy_close": 116837.0,
+          "cut_at_last_day": false,
+          "sell": "2025-09-15",
+          "sell_close": 115387.0
+        },
+        {
+          "btc_ratio": 0.9790145586427579,
+          "buy": "2025-09-29",
+          "buy_close": 114379.0,
+          "cut_at_last_day": false,
+          "sell": "2025-09-28",
+          "sell_close": 112203.0
+        },
+        {
+          "btc_ratio": 0.9592896489786632,
+          "buy": "2025-10-01",
+          "buy_close": 118668.0,
+          "cut_at_last_day": false,
+          "sell": "2025-09-30",
+          "sell_close": 114065.0
+        },
+        {
+          "btc_ratio": 0.9841620876148738,
+          "buy": "2025-10-03",
+          "buy_close": 122308.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-02",
+          "sell_close": 120612.0
+        },
+        {
+          "btc_ratio": 1.0254019418262696,
+          "buy": "2025-10-07",
+          "buy_close": 121395.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-06",
+          "sell_close": 124728.0
+        },
+        {
+          "btc_ratio": 1.040283824064026,
+          "buy": "2025-10-20",
+          "buy_close": 110580.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-13",
+          "sell_close": 115265.0
+        },
+        {
+          "btc_ratio": 0.9577628016116891,
+          "buy": "2025-10-28",
+          "buy_close": 112925.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-21",
+          "sell_close": 108372.0
+        },
+        {
+          "btc_ratio": 1.0573151113272035,
+          "buy": "2025-11-05",
+          "buy_close": 103865.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-29",
+          "sell_close": 110038.0
+        },
+        {
+          "btc_ratio": 1.0146914541950247,
+          "buy": "2025-11-13",
+          "buy_close": 99618.0,
+          "cut_at_last_day": false,
+          "sell": "2025-11-06",
+          "sell_close": 101284.0
+        },
+        {
+          "btc_ratio": 1.061768111106022,
+          "buy": "2025-11-25",
+          "buy_close": 87331.0,
+          "cut_at_last_day": false,
+          "sell": "2025-11-18",
+          "sell_close": 92911.0
+        },
+        {
+          "btc_ratio": 0.9660233703889936,
+          "buy": "2025-12-03",
+          "buy_close": 93472.0,
+          "cut_at_last_day": false,
+          "sell": "2025-11-26",
+          "sell_close": 90477.0
+        },
+        {
+          "btc_ratio": 0.9933847694610455,
+          "buy": "2025-12-11",
+          "buy_close": 92531.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-04",
+          "sell_close": 92103.0
+        },
+        {
+          "btc_ratio": 1.0226975455474205,
+          "buy": "2025-12-19",
+          "buy_close": 88095.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-12",
+          "sell_close": 90275.0
+        },
+        {
+          "btc_ratio": 1.0038428461906388,
+          "buy": "2025-12-27",
+          "buy_close": 87810.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-20",
+          "sell_close": 88324.0
+        },
+        {
+          "btc_ratio": 0.9583976991508288,
+          "buy": "2026-01-04",
+          "buy_close": 91501.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-28",
+          "sell_close": 87870.0
+        },
+        {
+          "btc_ratio": 1.027340773902078,
+          "buy": "2026-01-12",
+          "buy_close": 91195.0,
+          "cut_at_last_day": false,
+          "sell": "2026-01-05",
+          "sell_close": 93876.0
+        },
+        {
+          "btc_ratio": 1.0776684107749444,
+          "buy": "2026-01-20",
+          "buy_close": 88316.0,
+          "cut_at_last_day": false,
+          "sell": "2026-01-13",
+          "sell_close": 95366.0
+        },
+        {
+          "btc_ratio": 1.0616201532509213,
+          "buy": "2026-01-30",
+          "buy_close": 84130.0,
+          "cut_at_last_day": false,
+          "sell": "2026-01-23",
+          "sell_close": 89493.0
+        },
+        {
+          "btc_ratio": 1.0247989846540915,
+          "buy": "2026-02-21",
+          "buy_close": 67966.0,
+          "cut_at_last_day": false,
+          "sell": "2026-02-14",
+          "sell_close": 69791.0
+        },
+        {
+          "btc_ratio": 1.0033662048558867,
+          "buy": "2026-03-09",
+          "buy_close": 68453.0,
+          "cut_at_last_day": false,
+          "sell": "2026-03-02",
+          "sell_close": 68821.0
+        },
+        {
+          "btc_ratio": 0.9444749480981497,
+          "buy": "2026-03-17",
+          "buy_close": 73928.0,
+          "cut_at_last_day": false,
+          "sell": "2026-03-10",
+          "sell_close": 69963.0
+        },
+        {
+          "btc_ratio": 0.9974131254680861,
+          "buy": "2026-03-25",
+          "buy_close": 71301.0,
+          "cut_at_last_day": false,
+          "sell": "2026-03-18",
+          "sell_close": 71259.0
+        },
+        {
+          "btc_ratio": 0.9671871375604514,
+          "buy": "2026-04-06",
+          "buy_close": 68857.0,
+          "cut_at_last_day": false,
+          "sell": "2026-03-30",
+          "sell_close": 66731.0
+        },
+        {
+          "btc_ratio": 0.9678123576512455,
+          "buy": "2026-04-14",
+          "buy_close": 74184.0,
+          "cut_at_last_day": false,
+          "sell": "2026-04-07",
+          "sell_close": 71940.0
+        },
+        {
+          "btc_ratio": 0.9547416992890753,
+          "buy": "2026-04-22",
+          "buy_close": 78208.0,
+          "cut_at_last_day": false,
+          "sell": "2026-04-15",
+          "sell_close": 74818.0
+        },
+        {
+          "btc_ratio": 1.0236212851395623,
+          "buy": "2026-04-30",
+          "buy_close": 76310.0,
+          "cut_at_last_day": false,
+          "sell": "2026-04-23",
+          "sell_close": 78269.0
+        },
+        {
+          "btc_ratio": 0.9735235380989787,
+          "buy": "2026-05-08",
+          "buy_close": 80199.0,
+          "cut_at_last_day": false,
+          "sell": "2026-05-01",
+          "sell_close": 78232.0
+        },
+        {
+          "btc_ratio": 1.0305403449269057,
+          "buy": "2026-05-16",
+          "buy_close": 78118.0,
+          "cut_at_last_day": false,
+          "sell": "2026-05-09",
+          "sell_close": 80665.0
+        },
+        {
+          "btc_ratio": 1.02393928738661,
+          "buy": "2026-05-22",
+          "buy_close": 75451.01,
+          "cut_at_last_day": false,
+          "sell": "2026-05-17",
+          "sell_close": 77412.0
+        },
+        {
+          "btc_ratio": 1.0442178346163868,
+          "buy": "2026-05-31",
+          "buy_close": 73567.99,
+          "cut_at_last_day": false,
+          "sell": "2026-05-24",
+          "sell_close": 76974.88
+        },
+        {
+          "btc_ratio": 1.0086061031435563,
+          "buy": "2026-06-18",
+          "buy_close": 62889.92,
+          "cut_at_last_day": false,
+          "sell": "2026-06-11",
+          "sell_close": 63558.21
+        },
+        {
+          "btc_ratio": 1.0556661666171827,
+          "buy": "2026-06-26",
+          "buy_close": 60019.38,
+          "cut_at_last_day": false,
+          "sell": "2026-06-19",
+          "sell_close": 63487.34
+        },
+        {
+          "btc_ratio": 0.9615306868532071,
+          "buy": "2026-07-08",
+          "buy_close": 62237.84,
+          "cut_at_last_day": false,
+          "sell": "2026-07-01",
+          "sell_close": 59963.46
+        },
+        {
+          "btc_ratio": 0.9885807922227403,
+          "buy": "2026-07-16",
+          "buy_close": 63788.02,
+          "cut_at_last_day": false,
+          "sell": "2026-07-09",
+          "sell_close": 63185.92
+        },
+        {
+          "btc_ratio": 0.994970397582084,
+          "buy": "2026-07-24",
+          "buy_close": 64086.59,
+          "cut_at_last_day": false,
+          "sell": "2026-07-17",
+          "sell_close": 63891.98
+        },
+        {
+          "btc_ratio": 1.02261842860448,
+          "buy": "2026-08-01",
+          "buy_close": 62759.82,
+          "cut_at_last_day": false,
+          "sell": "2026-07-25",
+          "sell_close": 64307.9
+        },
+        {
+          "btc_ratio": 0.9856448733223823,
+          "buy": "2026-08-06",
+          "buy_close": 64255.55,
+          "cut_at_last_day": false,
+          "sell": "2026-08-03",
+          "sell_close": 63460.01
+        },
+        {
+          "btc_ratio": 0.998792694615731,
+          "buy": "2026-08-09",
+          "buy_close": 64857.27,
+          "cut_at_last_day": false,
+          "sell": "2026-08-08",
+          "sell_close": 64908.72
+        },
+        {
+          "btc_ratio": 1.003786133368963,
+          "buy": "2026-08-11",
+          "buy_close": 63542.82,
+          "cut_at_last_day": false,
+          "sell": "2026-08-10",
+          "sell_close": 63911.16
+        },
+        {
+          "btc_ratio": 0.997816721335601,
+          "buy": "2026-08-13",
+          "buy_close": 63418.04,
+          "cut_at_last_day": false,
+          "sell": "2026-08-12",
+          "sell_close": 63406.33
+        },
+        {
+          "btc_ratio": 0.9972097367523595,
+          "buy": "2026-08-15",
+          "buy_close": 63025.94,
+          "cut_at_last_day": false,
+          "sell": "2026-08-14",
+          "sell_close": 62975.97
+        },
+        {
+          "btc_ratio": 0.9724167308936251,
+          "buy": "2026-08-17",
+          "buy_close": 64484.76,
+          "cut_at_last_day": false,
+          "sell": "2026-08-16",
+          "sell_close": 62831.66
+        },
+        {
+          "btc_ratio": 0.9315851461055462,
+          "buy": "2026-08-19",
+          "buy_close": 69297.78,
+          "cut_at_last_day": false,
+          "sell": "2026-08-18",
+          "sell_close": 64686.09
+        },
+        {
+          "btc_ratio": 1.0314072589766592,
+          "buy": "2026-09-10",
+          "buy_close": 76528.75,
+          "cut_at_last_day": false,
+          "sell": "2026-09-07",
+          "sell_close": 79090.41
+        },
+        {
+          "btc_ratio": 0.9011647328592255,
+          "buy": "2026-09-21",
+          "buy_close": 86586.52,
+          "cut_at_last_day": false,
+          "sell": "2026-09-14",
+          "sell_close": 78185.01
+        },
+        {
+          "btc_ratio": 1.0078177972070752,
+          "buy": "2026-09-30",
+          "buy_close": 83562.58,
+          "cut_at_last_day": false,
+          "sell": "2026-09-23",
+          "sell_close": 84384.54
+        },
+        {
+          "btc_ratio": 1.0368163085401318,
+          "buy": "2026-10-08",
+          "buy_close": 81676.02,
+          "cut_at_last_day": false,
+          "sell": "2026-10-01",
+          "sell_close": 84852.65
+        },
+        {
+          "btc_ratio": 1.0184161775786515,
+          "buy": "2026-10-18",
+          "buy_close": 82001.58,
+          "cut_at_last_day": false,
+          "sell": "2026-10-11",
+          "sell_close": 83679.01
+        },
+        {
+          "btc_ratio": 1.0208847067053621,
+          "buy": "2026-10-26",
+          "buy_close": 80005.52,
+          "cut_at_last_day": false,
+          "sell": "2026-10-19",
+          "sell_close": 81840.01
+        },
+        {
+          "btc_ratio": 1.0081255433498193,
+          "buy": "2026-11-04",
+          "buy_close": 80434.13,
+          "cut_at_last_day": false,
+          "sell": "2026-10-28",
+          "sell_close": 81250.12
+        },
+        {
+          "btc_ratio": 1.0622814914606942,
+          "buy": "2026-11-12",
+          "buy_close": 71374.07,
+          "cut_at_last_day": false,
+          "sell": "2026-11-05",
+          "sell_close": 75971.22
+        }
+      ]
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.002,
+      "final_btc": 0.7574648895266451,
+      "holding_btc": 1.0,
+      "m": 1.25,
+      "more_btc": 54,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.4065088020126703,
+        "percentile": 93.10000000000001,
+        "seed": 0
+      },
+      "round_trips": 123,
+      "sell_first_buy_last_btc": 0.4609499649317176,
+      "share_more_btc": 0.43902439024390244,
+      "strategy": "S2"
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.0,
+      "final_btc": 1.0021919081507447,
+      "holding_btc": 1.0,
+      "m": 1.5,
+      "more_btc": 28,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.7824528618977973,
+        "percentile": 72.89999999999999,
+        "seed": 0
+      },
+      "round_trips": 55,
+      "sell_first_buy_last_btc": 0.4627993109783872,
+      "share_more_btc": 0.509090909090909,
+      "strategy": "S1"
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.001,
+      "final_btc": 0.8977483109804687,
+      "holding_btc": 1.0,
+      "m": 1.5,
+      "more_btc": 26,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.7009094061503065,
+        "percentile": 72.89999999999999,
+        "seed": 0
+      },
+      "round_trips": 55,
+      "sell_first_buy_last_btc": 0.46187417515574136,
+      "share_more_btc": 0.4727272727272727,
+      "strategy": "S1",
+      "trips": [
+        {
+          "btc_ratio": 1.0481050064008637,
+          "buy": "2023-06-13",
+          "buy_close": 25934.0,
+          "cut_at_last_day": false,
+          "sell": "2023-06-06",
+          "sell_close": 27236.0
+        },
+        {
+          "btc_ratio": 0.8848630125520247,
+          "buy": "2023-06-26",
+          "buy_close": 30274.0,
+          "cut_at_last_day": false,
+          "sell": "2023-06-19",
+          "sell_close": 26842.0
+        },
+        {
+          "btc_ratio": 1.073210089050925,
+          "buy": "2023-09-05",
+          "buy_close": 25783.0,
+          "cut_at_last_day": false,
+          "sell": "2023-08-29",
+          "sell_close": 27726.0
+        },
+        {
+          "btc_ratio": 0.9967235827655009,
+          "buy": "2023-09-21",
+          "buy_close": 26563.0,
+          "cut_at_last_day": false,
+          "sell": "2023-09-14",
+          "sell_close": 26529.0
+        },
+        {
+          "btc_ratio": 1.0024087057483955,
+          "buy": "2023-12-27",
+          "buy_close": 43473.0,
+          "cut_at_last_day": false,
+          "sell": "2023-12-20",
+          "sell_close": 43665.0
+        },
+        {
+          "btc_ratio": 0.938369404979253,
+          "buy": "2024-01-08",
+          "buy_close": 46995.0,
+          "cut_at_last_day": false,
+          "sell": "2024-01-01",
+          "sell_close": 44187.0
+        },
+        {
+          "btc_ratio": 0.9664545265034854,
+          "buy": "2024-02-02",
+          "buy_close": 43183.0,
+          "cut_at_last_day": false,
+          "sell": "2024-01-26",
+          "sell_close": 41818.0
+        },
+        {
+          "btc_ratio": 0.898221791794013,
+          "buy": "2024-02-10",
+          "buy_close": 47770.0,
+          "cut_at_last_day": false,
+          "sell": "2024-02-03",
+          "sell_close": 42994.0
+        },
+        {
+          "btc_ratio": 1.0280923692913035,
+          "buy": "2024-04-05",
+          "buy_close": 67857.0,
+          "cut_at_last_day": false,
+          "sell": "2024-03-29",
+          "sell_close": 69903.0
+        },
+        {
+          "btc_ratio": 1.0527818424310635,
+          "buy": "2024-04-14",
+          "buy_close": 65749.0,
+          "cut_at_last_day": false,
+          "sell": "2024-04-07",
+          "sell_close": 69358.0
+        },
+        {
+          "btc_ratio": 1.1203981922656683,
+          "buy": "2024-07-07",
+          "buy_close": 55829.0,
+          "cut_at_last_day": false,
+          "sell": "2024-06-30",
+          "sell_close": 62676.0
+        },
+        {
+          "btc_ratio": 0.8801668859504133,
+          "buy": "2024-07-20",
+          "buy_close": 67155.0,
+          "cut_at_last_day": false,
+          "sell": "2024-07-13",
+          "sell_close": 59226.0
+        },
+        {
+          "btc_ratio": 0.9266540366598118,
+          "buy": "2024-09-18",
+          "buy_close": 61757.0,
+          "cut_at_last_day": false,
+          "sell": "2024-09-11",
+          "sell_close": 57342.0
+        },
+        {
+          "btc_ratio": 1.0450744840937087,
+          "buy": "2025-01-09",
+          "buy_close": 92542.0,
+          "cut_at_last_day": false,
+          "sell": "2025-01-02",
+          "sell_close": 96907.0
+        },
+        {
+          "btc_ratio": 0.9074984269564479,
+          "buy": "2025-01-21",
+          "buy_close": 106149.0,
+          "cut_at_last_day": false,
+          "sell": "2025-01-14",
+          "sell_close": 96523.0
+        },
+        {
+          "btc_ratio": 1.1595177676602986,
+          "buy": "2025-02-27",
+          "buy_close": 84639.0,
+          "cut_at_last_day": false,
+          "sell": "2025-02-20",
+          "sell_close": 98337.0
+        },
+        {
+          "btc_ratio": 0.997484275862069,
+          "buy": "2025-03-26",
+          "buy_close": 86913.0,
+          "cut_at_last_day": false,
+          "sell": "2025-03-19",
+          "sell_close": 86868.0
+        },
+        {
+          "btc_ratio": 1.0470655008781218,
+          "buy": "2025-04-03",
+          "buy_close": 83132.0,
+          "cut_at_last_day": false,
+          "sell": "2025-03-27",
+          "sell_close": 87219.0
+        },
+        {
+          "btc_ratio": 1.0004059913011791,
+          "buy": "2025-04-19",
+          "buy_close": 85069.0,
+          "cut_at_last_day": false,
+          "sell": "2025-04-12",
+          "sell_close": 85274.0
+        },
+        {
+          "btc_ratio": 0.9067782443878041,
+          "buy": "2025-04-27",
+          "buy_close": 93769.0,
+          "cut_at_last_day": false,
+          "sell": "2025-04-20",
+          "sell_close": 85198.0
+        },
+        {
+          "btc_ratio": 0.9994677578984298,
+          "buy": "2025-06-14",
+          "buy_close": 105464.0,
+          "cut_at_last_day": false,
+          "sell": "2025-06-07",
+          "sell_close": 105619.0
+        },
+        {
+          "btc_ratio": 1.0109179324603657,
+          "buy": "2025-06-23",
+          "buy_close": 105464.0,
+          "cut_at_last_day": false,
+          "sell": "2025-06-16",
+          "sell_close": 106829.0
+        },
+        {
+          "btc_ratio": 1.0019851113055653,
+          "buy": "2025-07-01",
+          "buy_close": 105709.0,
+          "cut_at_last_day": false,
+          "sell": "2025-06-24",
+          "sell_close": 106131.0
+        },
+        {
+          "btc_ratio": 0.9430998064999869,
+          "buy": "2025-07-10",
+          "buy_close": 116031.0,
+          "cut_at_last_day": false,
+          "sell": "2025-07-03",
+          "sell_close": 109648.0
+        },
+        {
+          "btc_ratio": 0.9306100440175096,
+          "buy": "2025-08-13",
+          "buy_close": 123360.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-06",
+          "sell_close": 115030.0
+        },
+        {
+          "btc_ratio": 1.0765520652165887,
+          "buy": "2025-08-29",
+          "buy_close": 108362.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-22",
+          "sell_close": 116891.0
+        },
+        {
+          "btc_ratio": 0.9953791792237137,
+          "buy": "2025-09-09",
+          "buy_close": 111531.0,
+          "cut_at_last_day": false,
+          "sell": "2025-09-02",
+          "sell_close": 111238.0
+        },
+        {
+          "btc_ratio": 0.9766746910377156,
+          "buy": "2025-09-17",
+          "buy_close": 116477.0,
+          "cut_at_last_day": false,
+          "sell": "2025-09-10",
+          "sell_close": 113988.0
+        },
+        {
+          "btc_ratio": 0.9601587633710325,
+          "buy": "2025-10-08",
+          "buy_close": 123345.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-01",
+          "sell_close": 118668.0
+        },
+        {
+          "btc_ratio": 0.9672040611388157,
+          "buy": "2025-10-27",
+          "buy_close": 114101.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-20",
+          "sell_close": 110580.0
+        },
+        {
+          "btc_ratio": 1.1107096261309206,
+          "buy": "2025-11-04",
+          "buy_close": 101466.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-28",
+          "sell_close": 112925.0
+        },
+        {
+          "btc_ratio": 1.109449230838651,
+          "buy": "2025-11-16",
+          "buy_close": 94187.0,
+          "cut_at_last_day": false,
+          "sell": "2025-11-09",
+          "sell_close": 104705.0
+        },
+        {
+          "btc_ratio": 0.9895708209830298,
+          "buy": "2025-12-04",
+          "buy_close": 92103.0,
+          "cut_at_last_day": false,
+          "sell": "2025-11-27",
+          "sell_close": 91325.0
+        },
+        {
+          "btc_ratio": 1.023368726521029,
+          "buy": "2025-12-14",
+          "buy_close": 88164.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-07",
+          "sell_close": 90405.0
+        },
+        {
+          "btc_ratio": 1.007135471212885,
+          "buy": "2025-12-26",
+          "buy_close": 87296.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-19",
+          "sell_close": 88095.0
+        },
+        {
+          "btc_ratio": 0.9673746308643338,
+          "buy": "2026-01-03",
+          "buy_close": 90590.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-27",
+          "sell_close": 87810.0
+        },
+        {
+          "btc_ratio": 1.0049089873778503,
+          "buy": "2026-01-11",
+          "buy_close": 90872.0,
+          "cut_at_last_day": false,
+          "sell": "2026-01-04",
+          "sell_close": 91501.0
+        },
+        {
+          "btc_ratio": 0.9831134059697721,
+          "buy": "2026-03-18",
+          "buy_close": 71259.0,
+          "cut_at_last_day": false,
+          "sell": "2026-03-11",
+          "sell_close": 70196.0
+        },
+        {
+          "btc_ratio": 0.9230641242360338,
+          "buy": "2026-04-13",
+          "buy_close": 74447.0,
+          "cut_at_last_day": false,
+          "sell": "2026-04-06",
+          "sell_close": 68857.0
+        },
+        {
+          "btc_ratio": 0.9547416992890754,
+          "buy": "2026-04-22",
+          "buy_close": 78208.0,
+          "cut_at_last_day": false,
+          "sell": "2026-04-15",
+          "sell_close": 74818.0
+        },
+        {
+          "btc_ratio": 1.0236212851395623,
+          "buy": "2026-04-30",
+          "buy_close": 76310.0,
+          "cut_at_last_day": false,
+          "sell": "2026-04-23",
+          "sell_close": 78269.0
+        },
+        {
+          "btc_ratio": 0.9539492239606779,
+          "buy": "2026-05-10",
+          "buy_close": 82193.0,
+          "cut_at_last_day": false,
+          "sell": "2026-05-03",
+          "sell_close": 78565.0
+        },
+        {
+          "btc_ratio": 1.0600866773577304,
+          "buy": "2026-05-18",
+          "buy_close": 76949.0,
+          "cut_at_last_day": false,
+          "sell": "2026-05-11",
+          "sell_close": 81736.0
+        },
+        {
+          "btc_ratio": 1.0370661802518708,
+          "buy": "2026-06-21",
+          "buy_close": 63237.18,
+          "cut_at_last_day": false,
+          "sell": "2026-06-14",
+          "sell_close": 65712.5
+        },
+        {
+          "btc_ratio": 1.0607884206392342,
+          "buy": "2026-06-29",
+          "buy_close": 60163.86,
+          "cut_at_last_day": false,
+          "sell": "2026-06-22",
+          "sell_close": 63948.96
+        },
+        {
+          "btc_ratio": 0.9615306868532071,
+          "buy": "2026-07-08",
+          "buy_close": 62237.84,
+          "cut_at_last_day": false,
+          "sell": "2026-07-01",
+          "sell_close": 59963.46
+        },
+        {
+          "btc_ratio": 0.9885807922227403,
+          "buy": "2026-07-16",
+          "buy_close": 63788.02,
+          "cut_at_last_day": false,
+          "sell": "2026-07-09",
+          "sell_close": 63185.92
+        },
+        {
+          "btc_ratio": 0.9879612494364765,
+          "buy": "2026-07-26",
+          "buy_close": 65338.88,
+          "cut_at_last_day": false,
+          "sell": "2026-07-19",
+          "sell_close": 64681.58
+        },
+        {
+          "btc_ratio": 1.0017393356496478,
+          "buy": "2026-08-03",
+          "buy_close": 63460.01,
+          "cut_at_last_day": false,
+          "sell": "2026-07-27",
+          "sell_close": 63697.72
+        },
+        {
+          "btc_ratio": 0.9891236563671788,
+          "buy": "2026-08-17",
+          "buy_close": 64484.76,
+          "cut_at_last_day": false,
+          "sell": "2026-08-10",
+          "sell_close": 63911.16
+        },
+        {
+          "btc_ratio": 0.9602016148313962,
+          "buy": "2026-09-26",
+          "buy_close": 84433.05,
+          "cut_at_last_day": false,
+          "sell": "2026-09-19",
+          "sell_close": 81235.14
+        },
+        {
+          "btc_ratio": 1.031766821693517,
+          "buy": "2026-10-11",
+          "buy_close": 83679.01,
+          "cut_at_last_day": false,
+          "sell": "2026-10-04",
+          "sell_close": 86510.16
+        },
+        {
+          "btc_ratio": 0.9997761912603893,
+          "buy": "2026-10-20",
+          "buy_close": 82946.03,
+          "cut_at_last_day": false,
+          "sell": "2026-10-13",
+          "sell_close": 83093.57
+        },
+        {
+          "btc_ratio": 1.0320634301000418,
+          "buy": "2026-10-28",
+          "buy_close": 81250.12,
+          "cut_at_last_day": false,
+          "sell": "2026-10-21",
+          "sell_close": 84023.24
+        },
+        {
+          "btc_ratio": 1.086021911566971,
+          "buy": "2026-11-11",
+          "buy_close": 73915.03,
+          "cut_at_last_day": false,
+          "sell": "2026-11-04",
+          "sell_close": 80434.13
+        }
+      ]
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.002,
+      "final_btc": 0.8041006875690123,
+      "holding_btc": 1.0,
+      "m": 1.5,
+      "more_btc": 23,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.6277948156689013,
+        "percentile": 72.89999999999999,
+        "seed": 0
+      },
+      "round_trips": 55,
+      "sell_first_buy_last_btc": 0.4609499649317176,
+      "share_more_btc": 0.41818181818181815,
+      "strategy": "S1"
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.0,
+      "final_btc": 1.1017828033413979,
+      "holding_btc": 1.0,
+      "m": 1.5,
+      "more_btc": 30,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.809157091758431,
+        "percentile": 80.10000000000001,
+        "seed": 0
+      },
+      "round_trips": 58,
+      "sell_first_buy_last_btc": 0.4627993109783872,
+      "share_more_btc": 0.5172413793103449,
+      "strategy": "S2"
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.001,
+      "final_btc": 0.9810533471217107,
+      "holding_btc": 1.0,
+      "m": 1.5,
+      "more_btc": 28,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.7204925243064478,
+        "percentile": 80.10000000000001,
+        "seed": 0
+      },
+      "round_trips": 58,
+      "sell_first_buy_last_btc": 0.46187417515574136,
+      "share_more_btc": 0.4827586206896552,
+      "strategy": "S2",
+      "trips": [
+        {
+          "btc_ratio": 1.0481050064008637,
+          "buy": "2023-06-13",
+          "buy_close": 25934.0,
+          "cut_at_last_day": false,
+          "sell": "2023-06-06",
+          "sell_close": 27236.0
+        },
+        {
+          "btc_ratio": 0.8848630125520247,
+          "buy": "2023-06-26",
+          "buy_close": 30274.0,
+          "cut_at_last_day": false,
+          "sell": "2023-06-19",
+          "sell_close": 26842.0
+        },
+        {
+          "btc_ratio": 1.073210089050925,
+          "buy": "2023-09-05",
+          "buy_close": 25783.0,
+          "cut_at_last_day": false,
+          "sell": "2023-08-29",
+          "sell_close": 27726.0
+        },
+        {
+          "btc_ratio": 0.9967235827655009,
+          "buy": "2023-09-21",
+          "buy_close": 26563.0,
+          "cut_at_last_day": false,
+          "sell": "2023-09-14",
+          "sell_close": 26529.0
+        },
+        {
+          "btc_ratio": 1.0024087057483955,
+          "buy": "2023-12-27",
+          "buy_close": 43473.0,
+          "cut_at_last_day": false,
+          "sell": "2023-12-20",
+          "sell_close": 43665.0
+        },
+        {
+          "btc_ratio": 0.938369404979253,
+          "buy": "2024-01-08",
+          "buy_close": 46995.0,
+          "cut_at_last_day": false,
+          "sell": "2024-01-01",
+          "sell_close": 44187.0
+        },
+        {
+          "btc_ratio": 0.9664545265034854,
+          "buy": "2024-02-02",
+          "buy_close": 43183.0,
+          "cut_at_last_day": false,
+          "sell": "2024-01-26",
+          "sell_close": 41818.0
+        },
+        {
+          "btc_ratio": 0.898221791794013,
+          "buy": "2024-02-10",
+          "buy_close": 47770.0,
+          "cut_at_last_day": false,
+          "sell": "2024-02-03",
+          "sell_close": 42994.0
+        },
+        {
+          "btc_ratio": 1.0280923692913035,
+          "buy": "2024-04-05",
+          "buy_close": 67857.0,
+          "cut_at_last_day": false,
+          "sell": "2024-03-29",
+          "sell_close": 69903.0
+        },
+        {
+          "btc_ratio": 1.0527818424310635,
+          "buy": "2024-04-14",
+          "buy_close": 65749.0,
+          "cut_at_last_day": false,
+          "sell": "2024-04-07",
+          "sell_close": 69358.0
+        },
+        {
+          "btc_ratio": 1.1203981922656683,
+          "buy": "2024-07-07",
+          "buy_close": 55829.0,
+          "cut_at_last_day": false,
+          "sell": "2024-06-30",
+          "sell_close": 62676.0
+        },
+        {
+          "btc_ratio": 0.8801668859504133,
+          "buy": "2024-07-20",
+          "buy_close": 67155.0,
+          "cut_at_last_day": false,
+          "sell": "2024-07-13",
+          "sell_close": 59226.0
+        },
+        {
+          "btc_ratio": 0.9266540366598118,
+          "buy": "2024-09-18",
+          "buy_close": 61757.0,
+          "cut_at_last_day": false,
+          "sell": "2024-09-11",
+          "sell_close": 57342.0
+        },
+        {
+          "btc_ratio": 1.0450744840937087,
+          "buy": "2025-01-09",
+          "buy_close": 92542.0,
+          "cut_at_last_day": false,
+          "sell": "2025-01-02",
+          "sell_close": 96907.0
+        },
+        {
+          "btc_ratio": 0.9074984269564479,
+          "buy": "2025-01-21",
+          "buy_close": 106149.0,
+          "cut_at_last_day": false,
+          "sell": "2025-01-14",
+          "sell_close": 96523.0
+        },
+        {
+          "btc_ratio": 1.1595177676602986,
+          "buy": "2025-02-27",
+          "buy_close": 84639.0,
+          "cut_at_last_day": false,
+          "sell": "2025-02-20",
+          "sell_close": 98337.0
+        },
+        {
+          "btc_ratio": 0.997484275862069,
+          "buy": "2025-03-26",
+          "buy_close": 86913.0,
+          "cut_at_last_day": false,
+          "sell": "2025-03-19",
+          "sell_close": 86868.0
+        },
+        {
+          "btc_ratio": 1.0470655008781218,
+          "buy": "2025-04-03",
+          "buy_close": 83132.0,
+          "cut_at_last_day": false,
+          "sell": "2025-03-27",
+          "sell_close": 87219.0
+        },
+        {
+          "btc_ratio": 1.0004059913011791,
+          "buy": "2025-04-19",
+          "buy_close": 85069.0,
+          "cut_at_last_day": false,
+          "sell": "2025-04-12",
+          "sell_close": 85274.0
+        },
+        {
+          "btc_ratio": 0.9067782443878041,
+          "buy": "2025-04-27",
+          "buy_close": 93769.0,
+          "cut_at_last_day": false,
+          "sell": "2025-04-20",
+          "sell_close": 85198.0
+        },
+        {
+          "btc_ratio": 0.9994677578984298,
+          "buy": "2025-06-14",
+          "buy_close": 105464.0,
+          "cut_at_last_day": false,
+          "sell": "2025-06-07",
+          "sell_close": 105619.0
+        },
+        {
+          "btc_ratio": 1.0109179324603657,
+          "buy": "2025-06-23",
+          "buy_close": 105464.0,
+          "cut_at_last_day": false,
+          "sell": "2025-06-16",
+          "sell_close": 106829.0
+        },
+        {
+          "btc_ratio": 1.0019851113055653,
+          "buy": "2025-07-01",
+          "buy_close": 105709.0,
+          "cut_at_last_day": false,
+          "sell": "2025-06-24",
+          "sell_close": 106131.0
+        },
+        {
+          "btc_ratio": 0.9430998064999869,
+          "buy": "2025-07-10",
+          "buy_close": 116031.0,
+          "cut_at_last_day": false,
+          "sell": "2025-07-03",
+          "sell_close": 109648.0
+        },
+        {
+          "btc_ratio": 0.9854504916949224,
+          "buy": "2025-08-09",
+          "buy_close": 116495.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-06",
+          "sell_close": 115030.0
+        },
+        {
+          "btc_ratio": 1.0765520652165887,
+          "buy": "2025-08-29",
+          "buy_close": 108362.0,
+          "cut_at_last_day": false,
+          "sell": "2025-08-22",
+          "sell_close": 116891.0
+        },
+        {
+          "btc_ratio": 0.9953791792237137,
+          "buy": "2025-09-09",
+          "buy_close": 111531.0,
+          "cut_at_last_day": false,
+          "sell": "2025-09-02",
+          "sell_close": 111238.0
+        },
+        {
+          "btc_ratio": 0.9862854639940352,
+          "buy": "2025-09-14",
+          "buy_close": 115342.0,
+          "cut_at_last_day": false,
+          "sell": "2025-09-10",
+          "sell_close": 113988.0
+        },
+        {
+          "btc_ratio": 0.9886616360912454,
+          "buy": "2025-09-17",
+          "buy_close": 116477.0,
+          "cut_at_last_day": false,
+          "sell": "2025-09-15",
+          "sell_close": 115387.0
+        },
+        {
+          "btc_ratio": 0.9819154202566909,
+          "buy": "2025-10-02",
+          "buy_close": 120612.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-01",
+          "sell_close": 118668.0
+        },
+        {
+          "btc_ratio": 0.9672040611388156,
+          "buy": "2025-10-27",
+          "buy_close": 114101.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-20",
+          "sell_close": 110580.0
+        },
+        {
+          "btc_ratio": 1.1107096261309206,
+          "buy": "2025-11-04",
+          "buy_close": 101466.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-28",
+          "sell_close": 112925.0
+        },
+        {
+          "btc_ratio": 1.1094492308386508,
+          "buy": "2025-11-16",
+          "buy_close": 94187.0,
+          "cut_at_last_day": false,
+          "sell": "2025-11-09",
+          "sell_close": 104705.0
+        },
+        {
+          "btc_ratio": 0.9895708209830298,
+          "buy": "2025-12-04",
+          "buy_close": 92103.0,
+          "cut_at_last_day": false,
+          "sell": "2025-11-27",
+          "sell_close": 91325.0
+        },
+        {
+          "btc_ratio": 1.0233687265210292,
+          "buy": "2025-12-14",
+          "buy_close": 88164.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-07",
+          "sell_close": 90405.0
+        },
+        {
+          "btc_ratio": 1.007135471212885,
+          "buy": "2025-12-26",
+          "buy_close": 87296.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-19",
+          "sell_close": 88095.0
+        },
+        {
+          "btc_ratio": 0.9673746308643338,
+          "buy": "2026-01-03",
+          "buy_close": 90590.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-27",
+          "sell_close": 87810.0
+        },
+        {
+          "btc_ratio": 1.0049089873778503,
+          "buy": "2026-01-11",
+          "buy_close": 90872.0,
+          "cut_at_last_day": false,
+          "sell": "2026-01-04",
+          "sell_close": 91501.0
+        },
+        {
+          "btc_ratio": 0.9831134059697721,
+          "buy": "2026-03-18",
+          "buy_close": 71259.0,
+          "cut_at_last_day": false,
+          "sell": "2026-03-11",
+          "sell_close": 70196.0
+        },
+        {
+          "btc_ratio": 0.9230641242360337,
+          "buy": "2026-04-13",
+          "buy_close": 74447.0,
+          "cut_at_last_day": false,
+          "sell": "2026-04-06",
+          "sell_close": 68857.0
+        },
+        {
+          "btc_ratio": 0.9547416992890754,
+          "buy": "2026-04-22",
+          "buy_close": 78208.0,
+          "cut_at_last_day": false,
+          "sell": "2026-04-15",
+          "sell_close": 74818.0
+        },
+        {
+          "btc_ratio": 1.0236212851395623,
+          "buy": "2026-04-30",
+          "buy_close": 76310.0,
+          "cut_at_last_day": false,
+          "sell": "2026-04-23",
+          "sell_close": 78269.0
+        },
+        {
+          "btc_ratio": 0.9539492239606778,
+          "buy": "2026-05-10",
+          "buy_close": 82193.0,
+          "cut_at_last_day": false,
+          "sell": "2026-05-03",
+          "sell_close": 78565.0
+        },
+        {
+          "btc_ratio": 1.0600866773577304,
+          "buy": "2026-05-18",
+          "buy_close": 76949.0,
+          "cut_at_last_day": false,
+          "sell": "2026-05-11",
+          "sell_close": 81736.0
+        },
+        {
+          "btc_ratio": 1.0370661802518708,
+          "buy": "2026-06-21",
+          "buy_close": 63237.18,
+          "cut_at_last_day": false,
+          "sell": "2026-06-14",
+          "sell_close": 65712.5
+        },
+        {
+          "btc_ratio": 1.0607884206392342,
+          "buy": "2026-06-29",
+          "buy_close": 60163.86,
+          "cut_at_last_day": false,
+          "sell": "2026-06-22",
+          "sell_close": 63948.96
+        },
+        {
+          "btc_ratio": 0.9615306868532071,
+          "buy": "2026-07-08",
+          "buy_close": 62237.84,
+          "cut_at_last_day": false,
+          "sell": "2026-07-01",
+          "sell_close": 59963.46
+        },
+        {
+          "btc_ratio": 0.9885807922227402,
+          "buy": "2026-07-16",
+          "buy_close": 63788.02,
+          "cut_at_last_day": false,
+          "sell": "2026-07-09",
+          "sell_close": 63185.92
+        },
+        {
+          "btc_ratio": 0.9879612494364765,
+          "buy": "2026-07-26",
+          "buy_close": 65338.88,
+          "cut_at_last_day": false,
+          "sell": "2026-07-19",
+          "sell_close": 64681.58
+        },
+        {
+          "btc_ratio": 1.0017393356496476,
+          "buy": "2026-08-03",
+          "buy_close": 63460.01,
+          "cut_at_last_day": false,
+          "sell": "2026-07-27",
+          "sell_close": 63697.72
+        },
+        {
+          "btc_ratio": 1.0037861333689628,
+          "buy": "2026-08-11",
+          "buy_close": 63542.82,
+          "cut_at_last_day": false,
+          "sell": "2026-08-10",
+          "sell_close": 63911.16
+        },
+        {
+          "btc_ratio": 1.0010868906844097,
+          "buy": "2026-08-16",
+          "buy_close": 62831.66,
+          "cut_at_last_day": false,
+          "sell": "2026-08-15",
+          "sell_close": 63025.94
+        },
+        {
+          "btc_ratio": 0.9948948060511928,
+          "buy": "2026-08-18",
+          "buy_close": 64686.09,
+          "cut_at_last_day": false,
+          "sell": "2026-08-17",
+          "sell_close": 64484.76
+        },
+        {
+          "btc_ratio": 0.960201614831396,
+          "buy": "2026-09-26",
+          "buy_close": 84433.05,
+          "cut_at_last_day": false,
+          "sell": "2026-09-19",
+          "sell_close": 81235.14
+        },
+        {
+          "btc_ratio": 1.0317668216935167,
+          "buy": "2026-10-11",
+          "buy_close": 83679.01,
+          "cut_at_last_day": false,
+          "sell": "2026-10-04",
+          "sell_close": 86510.16
+        },
+        {
+          "btc_ratio": 0.9997761912603894,
+          "buy": "2026-10-20",
+          "buy_close": 82946.03,
+          "cut_at_last_day": false,
+          "sell": "2026-10-13",
+          "sell_close": 83093.57
+        },
+        {
+          "btc_ratio": 1.0320634301000418,
+          "buy": "2026-10-28",
+          "buy_close": 81250.12,
+          "cut_at_last_day": false,
+          "sell": "2026-10-21",
+          "sell_close": 84023.24
+        },
+        {
+          "btc_ratio": 1.0860219115669711,
+          "buy": "2026-11-11",
+          "buy_close": 73915.03,
+          "cut_at_last_day": false,
+          "sell": "2026-11-04",
+          "sell_close": 80434.13
+        }
+      ]
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.002,
+      "final_btc": 0.8734514677304617,
+      "holding_btc": 1.0,
+      "m": 1.5,
+      "more_btc": 24,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.6414689422248296,
+        "percentile": 80.10000000000001,
+        "seed": 0
+      },
+      "round_trips": 58,
+      "sell_first_buy_last_btc": 0.4609499649317176,
+      "share_more_btc": 0.41379310344827586,
+      "strategy": "S2"
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.0,
+      "final_btc": 1.1247328021771728,
+      "holding_btc": 1.0,
+      "m": 2.0,
+      "more_btc": 3,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.9795724188962271,
+        "percentile": 85.1,
+        "seed": 0
+      },
+      "round_trips": 5,
+      "sell_first_buy_last_btc": 0.4627993109783872,
+      "share_more_btc": 0.6,
+      "strategy": "S1"
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.001,
+      "final_btc": 1.113535952399473,
+      "holding_btc": 1.0,
+      "m": 2.0,
+      "more_btc": 3,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.9698206581228885,
+        "percentile": 85.1,
+        "seed": 0
+      },
+      "round_trips": 5,
+      "sell_first_buy_last_btc": 0.46187417515574136,
+      "share_more_btc": 0.6,
+      "strategy": "S1",
+      "trips": [
+        {
+          "btc_ratio": 0.9018633863844271,
+          "buy": "2025-04-24",
+          "buy_close": 94010.0,
+          "cut_at_last_day": false,
+          "sell": "2025-04-17",
+          "sell_close": 84954.0
+        },
+        {
+          "btc_ratio": 1.0343075414005247,
+          "buy": "2025-11-02",
+          "buy_close": 110530.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-26",
+          "sell_close": 114551.0
+        },
+        {
+          "btc_ratio": 1.1482938695359493,
+          "buy": "2025-11-17",
+          "buy_close": 92102.0,
+          "cut_at_last_day": false,
+          "sell": "2025-11-10",
+          "sell_close": 105972.0
+        },
+        {
+          "btc_ratio": 1.053125493152556,
+          "buy": "2025-12-16",
+          "buy_close": 87843.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-09",
+          "sell_close": 92695.0
+        },
+        {
+          "btc_ratio": 0.9871442592464315,
+          "buy": "2026-07-11",
+          "buy_close": 63780.01,
+          "cut_at_last_day": false,
+          "sell": "2026-07-04",
+          "sell_close": 63086.18
+        }
+      ]
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.002,
+      "final_btc": 1.1024395220645788,
+      "holding_btc": 1.0,
+      "m": 2.0,
+      "more_btc": 3,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.9601563564476587,
+        "percentile": 85.1,
+        "seed": 0
+      },
+      "round_trips": 5,
+      "sell_first_buy_last_btc": 0.4609499649317176,
+      "share_more_btc": 0.6,
+      "strategy": "S1"
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.0,
+      "final_btc": 1.1247328021771728,
+      "holding_btc": 1.0,
+      "m": 2.0,
+      "more_btc": 3,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.9795724188962271,
+        "percentile": 85.1,
+        "seed": 0
+      },
+      "round_trips": 5,
+      "sell_first_buy_last_btc": 0.4627993109783872,
+      "share_more_btc": 0.6,
+      "strategy": "S2"
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.001,
+      "final_btc": 1.113535952399473,
+      "holding_btc": 1.0,
+      "m": 2.0,
+      "more_btc": 3,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.9698206581228885,
+        "percentile": 85.1,
+        "seed": 0
+      },
+      "round_trips": 5,
+      "sell_first_buy_last_btc": 0.46187417515574136,
+      "share_more_btc": 0.6,
+      "strategy": "S2",
+      "trips": [
+        {
+          "btc_ratio": 0.9018633863844271,
+          "buy": "2025-04-24",
+          "buy_close": 94010.0,
+          "cut_at_last_day": false,
+          "sell": "2025-04-17",
+          "sell_close": 84954.0
+        },
+        {
+          "btc_ratio": 1.0343075414005247,
+          "buy": "2025-11-02",
+          "buy_close": 110530.0,
+          "cut_at_last_day": false,
+          "sell": "2025-10-26",
+          "sell_close": 114551.0
+        },
+        {
+          "btc_ratio": 1.1482938695359493,
+          "buy": "2025-11-17",
+          "buy_close": 92102.0,
+          "cut_at_last_day": false,
+          "sell": "2025-11-10",
+          "sell_close": 105972.0
+        },
+        {
+          "btc_ratio": 1.053125493152556,
+          "buy": "2025-12-16",
+          "buy_close": 87843.0,
+          "cut_at_last_day": false,
+          "sell": "2025-12-09",
+          "sell_close": 92695.0
+        },
+        {
+          "btc_ratio": 0.9871442592464315,
+          "buy": "2026-07-11",
+          "buy_close": 63780.01,
+          "cut_at_last_day": false,
+          "sell": "2026-07-04",
+          "sell_close": 63086.18
+        }
+      ]
+    },
+    {
+      "cut_at_last_day": 0,
+      "f": 0.002,
+      "final_btc": 1.1024395220645788,
+      "holding_btc": 1.0,
+      "m": 2.0,
+      "more_btc": 3,
+      "random": {
+        "draws": 1000,
+        "median_btc": 0.9601563564476587,
+        "percentile": 85.1,
+        "seed": 0
+      },
+      "round_trips": 5,
+      "sell_first_buy_last_btc": 0.4609499649317176,
+      "share_more_btc": 0.6,
+      "strategy": "S2"
+    }
+  ],
+  "sell_first_buy_last": {
+    "0.0": 0.4627993109783872,
+    "0.001": 0.46187417515574136,
+    "0.002": 0.4609499649317176
+  },
+  "table": "a"
+}

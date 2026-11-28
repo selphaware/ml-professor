@@ -1,13 +1,15 @@
-"""Independent checks of the built BTC daily dataset: tables A to D.
+"""Independent checks of the built BTC daily dataset: tables A to F.
 
     python check_dataset.py
 
 Prints one line per check, PASS or FAIL with the reason (some checks add
-indented detail lines under theirs). Exits 0 only when checks 1 to 6 and 8
-pass; check 7 is a report. It does not import labels.py, features.py or
-build_dataset.py: it reads the raw and built files, recomputes what it
-checks in its own code, and runs build_dataset.py only as a separate
-process. Its temporary folders are made under data/scratch/ and removed.
+indented detail lines under theirs). Exits 0 only when checks 1 to 6, 8 and
+9 pass; check 7 is a report. It does not import labels.py, features.py,
+build_dataset.py or backtest_swing.py: it reads the raw and built files,
+recomputes what it checks in its own code, and runs build_dataset.py and
+backtest_swing.py only in separate processes (check 9 counts
+backtest_swing's random draws in one). Its temporary folders are made
+under data/scratch/ and removed.
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ import csv
 import functools
 import hashlib
 import io
+import itertools
 import json
 import math
 import os
@@ -23,6 +26,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -36,6 +40,13 @@ BUILT = DATA / "built"
 PROFILER = DATA / "profiler"
 SCRATCH = DATA / "scratch"
 BUILD = HERE / "build_dataset.py"
+BACKTEST = HERE / "backtest_swing.py"
+# Check 9's test of the random draw (ruling 45 as amended): on 10 days, two
+# trips of 2 days (a trip of 2 days sells on day t and buys back on t+2),
+# and a trip of 1 day with one of 5, where which trip comes last matters.
+DRAW_CASES = ((10, (2, 2)), (10, (1, 5)))
+UNIFORM_DRAWS = 100_000
+UNIFORM_TOL = 0.01      # each arrangement's share within 0.01 of uniform
 DAY = pd.Timedelta(days=1)
 
 A_FIRST = pd.Timestamp("2012-12-17")   # ruling 12; table C's first row too
@@ -45,8 +56,24 @@ SEED = 20261128
 N_DATES = 40
 TOL = 1e-9
 TABLES = ("a", "b", "c", "d")
-FIRSTS = {"a": A_FIRST, "b": B_FIRST, "c": A_FIRST, "d": B_FIRST}
+FIRSTS = {"a": A_FIRST, "b": B_FIRST, "c": A_FIRST, "d": B_FIRST, "e": A_FIRST, "f": B_FIRST}
 PROFILER_FILES = {f"{t}_{target}.csv": target for t in TABLES for target in ("up_7d", "down_7d")}
+
+# Tables E and F and the turning-point targets (03-turning-points.md,
+# rulings 35 to 47 and 48 onwards). The four exchange-flow columns of the
+# prompt are not built (ruling 39).
+TP_TABLES = ("a", "b", "e", "f")
+TP_TARGETS = ("top_7d", "bottom_7d", "top_30d", "bottom_30d")
+TP_H = {"top_7d": 7, "bottom_7d": 7, "top_30d": 30, "bottom_30d": 30}
+TP_PROFILER_FILES = {f"{t}_{target}.csv": target for t in TP_TABLES for target in TP_TARGETS}
+ALL_TARGETS = ("up_7d", "down_7d") + TP_TARGETS
+TP_COLS = ["dd_30_sig", "dd_90_sig", "up_30_sig", "up_90_sig", "days_since_high_30",
+           "days_since_low_30", "down_streak", "up_streak", "puell", "hash_ribbon",
+           "hash_ribbon_days"]
+F_ONLY_COLS = ["fund_neg_days_30", "fund_neg_streak", "fund_neg_sum_14", "fng", "fng_mean_7",
+               "fng_chg_7", "fng_z_90", "fng_fear_days_30"]
+TP_DROPPED = ("exnet_7", "exnet_30", "exsply_g30", "exsply_z365")
+FNG = Path("fng") / "fng_all.json"
 LABEL_NAMES = ("fwd_ret_7", "z_7", "class_7")
 # Dates where a rule bites, always among the 40 (besides the four required):
 # the 2015 Bitstamp gap, Coin Metrics rows that use an earlier day, and the
@@ -54,7 +81,8 @@ LABEL_NAMES = ("fwd_ret_7", "z_7", "class_7")
 # closing day) all carry the fixing of Thursday 2026-04-02 (ruling 25).
 RULE_DATES = ("2015-01-06", "2015-01-07", "2015-01-08", "2015-01-09",
               "2021-02-25", "2024-08-16", "2025-05-03",
-              "2026-04-04", "2026-04-05", "2026-04-06")
+              "2026-04-04", "2026-04-05", "2026-04-06",
+              "2024-10-27")   # the row that would use the missing Fear and Greed day
 ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 # The FX columns of tables C and D, in catalogue order (02-add-fx.md), and
@@ -85,6 +113,21 @@ RECORDED = {
     "profiler/b_up_7d.csv": "8c76019717bcd3ba9e585d203ed4b5056610548673bfbabb5d6e289e1c5f9d21",
 }
 PRE_FX_MANIFEST_SHA256 = "78c02d3c6641856f245bf7af3526187d1984743556bbfc27551d561ae9a9f187"
+
+# Check 8, since the turning-point session: every file of data/built/ and
+# data/profiler/ as recorded before any script changed
+# (reports/tp_sources.md, section 1), and the SHA-256 of manifest.json as it
+# was before the fng entry was added.
+RECORDED_TP = {
+    **RECORDED,
+    "built/build_info_cd.json": "3773cb7efd21661a4be3aa8deb72126b70d45104a8b856afc84d5bc9cd14e7da",
+    "built/fx_daily.csv": "95fca2cada1bc828daca45dd5bcb148e1300de9ea92f336e18d78d037a9b7b28",
+    "profiler/c_down_7d.csv": "4e2552a51b44277797a7e3de0824d0764f4dfcd547d3f5d09f27d80502159aa0",
+    "profiler/c_up_7d.csv": "3730bad52f2cca0a04b93644d6ec34f208b7e0dcb8e5def7a62234038e1b0ef2",
+    "profiler/d_down_7d.csv": "29974a3b2056163988855299ed6baf98edf95cadfb8f16f9d63b814a4d42c7fb",
+    "profiler/d_up_7d.csv": "840cdc27e16c9d1c89c0ad2e6fd47b1cfc07befc91591fa96afc6948f1bb80e8",
+}
+PRE_TP_MANIFEST_SHA256 = "9835f046397bcc1540451d3447dc932be5c46752d1fdb2c04596c8ab49a500b7"
 
 
 # ----------------------------------------------------------------- read --
@@ -133,7 +176,8 @@ def ecb_fixings(raw: Path = RAW) -> tuple[pd.DatetimeIndex, pd.DatetimeIndex]:
 
 
 def read_table(path: Path) -> pd.DataFrame:
-    return pd.read_csv(path, dtype={"date": str, "class_7": str, "cm_day": str, "fx_day": str},
+    return pd.read_csv(path, dtype={"date": str, "class_7": str, "cm_day": str, "fx_day": str,
+                                    "fng_day": str},
                        keep_default_na=False, na_values=[""])
 
 
@@ -149,8 +193,11 @@ def numeric_equal(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 def feature_columns() -> dict[str, list[str]]:
     """Each table's feature columns, from the header of its up_7d file."""
-    return {t: pd.read_csv(PROFILER / f"{t}_up_7d.csv", nrows=0).columns.tolist()[1:-1]
+    cols = {t: pd.read_csv(PROFILER / f"{t}_up_7d.csv", nrows=0).columns.tolist()[1:-1]
             for t in TABLES}
+    for t in ("e", "f"):
+        cols[t] = pd.read_csv(PROFILER / f"{t}_top_7d.csv", nrows=0).columns.tolist()[1:-1]
+    return cols
 
 
 def runs_text(dates) -> str:
@@ -198,6 +245,56 @@ def own_labels(k: float) -> pd.DataFrame:
     z = fwd / (sigma * math.sqrt(7))
     cls = np.where(np.isnan(z), "", np.where(z > k, "UP", np.where(z < -k, "DOWN", "RANGE")))
     return pd.DataFrame({"fwd": fwd, "z": z, "cls": cls, "sigma": sigma}, index=cal)
+
+
+def own_turning() -> pd.DataFrame:
+    """top_h and bottom_h, recomputed from raw Bitstamp in this file's own code."""
+    bs = bitstamp_frame()
+    last = pd.Timestamp(manifest()["bitstamp"]["last_complete_day"])
+    bs = bs[bs.index <= last]
+    cal = pd.date_range(bs.index.min(), last, freq="D")
+    c = bs["close"].where(bs["volume"] > 0).reindex(cal).to_numpy()
+    out = {}
+    for name in TP_TARGETS:
+        h = TP_H[name]
+        v = np.full(len(c), np.nan)
+        for i in range(len(c) - h):
+            ahead = c[i + 1:i + h + 1]
+            if np.isnan(c[i]) or np.isnan(ahead).any():
+                continue
+            v[i] = float(all(c[i] > a for a in ahead)) if name.startswith("top") \
+                else float(all(c[i] < a for a in ahead))
+        out[name] = v
+    return pd.DataFrame(out, index=cal)
+
+
+def check_turning_labels(state: dict) -> tuple[list, str]:
+    """Check 1 for the four turning-point targets, in every file that holds them."""
+    own = own_turning()
+    problems = []
+    files = [("built/tp_daily.csv", state["tp"])] + [
+        (f"profiler/{n}", f) for n, f in state["tp_profilers"].items()]
+    for name, frame in files:
+        idx = pd.DatetimeIndex(frame["date"])
+        for target in TP_TARGETS:
+            if target not in frame.columns:
+                continue
+            want = own[target].reindex(idx).to_numpy()
+            got = frame[target].to_numpy(dtype=float)
+            if not numeric_equal(got, want).all():
+                problems.append(f"{name} {target} differs on {int((~numeric_equal(got, want)).sum())} rows")
+            values = set(pd.read_csv(DATA / name, usecols=[target], dtype=str,
+                                     keep_default_na=False)[target])
+            if not values <= {"0", "1", ""}:
+                problems.append(f"{name} {target} holds {sorted(values - {'0', '1', ''})[:3]}")
+    a_idx = pd.DatetimeIndex(state["tp"]["date"])
+    blanks = {t: int(own[t].reindex(a_idx).isna().sum()) for t in TP_TARGETS}
+    text = (f"top_7d, bottom_7d, top_30d and bottom_30d recomputed from raw Bitstamp agree on "
+            f"every row of tp_daily.csv and the {len(state['tp_profilers'])} profiler files of "
+            f"tables A, B, E and F, written as 0 and 1; on table A's rows they are blank on "
+            + ", ".join(f"{n} {t}" for t, n in blanks.items()) + " rows, exactly where C_t or a "
+            f"close of t+1..t+h is missing (the last h rows among them)")
+    return problems, text
 
 
 def own_k(z: pd.Series) -> float:
@@ -255,11 +352,13 @@ def check_labels(state: dict):
             elif not numeric_equal(x[target], y[target]).all():
                 problems.append(f"{mine_t}_{target}.csv's targets differ from {theirs}_{target}.csv's")
     blank = int(np.isnan(mine["z"]).sum())
+    tp_problems, tp_text = check_turning_labels(state)
+    problems += tp_problems
     reason = (f"k = {k} (rule 5 recomputed: {k_own}); z, class, up_7d, down_7d recomputed from "
               f"raw Bitstamp agree on {len(full)} rows of btc_daily_full.csv and every row of the "
               f"8 profiler files; C's targets equal A's and D's equal B's, row for row; blank on "
               f"{blank} rows, exactly where C_t, C_t+7 or sigma30_t is missing")
-    return (not problems, "; ".join(problems) if problems else reason, [])
+    return (not problems, "; ".join(problems[:6]) if problems else reason, [f"    {tp_text}"])
 
 
 def cut_raw(day: pd.Timestamp, src: Path, dst: Path) -> None:
@@ -269,6 +368,7 @@ def cut_raw(day: pd.Timestamp, src: Path, dst: Path) -> None:
     (dst / "coinmetrics").mkdir()
     (dst / "binance").mkdir()
     (dst / "ecb").mkdir()
+    (dst / "fng").mkdir()
     limit_s = int(day.timestamp())
     for path in sorted((src / "bitstamp").glob("*.json")):
         doc = json.loads(path.read_bytes())
@@ -318,6 +418,12 @@ def cut_raw(day: pd.Timestamp, src: Path, dst: Path) -> None:
     writer.writerow(header)
     writer.writerows(r for r in rows if r and r[at] <= limit)
     (dst / ECB_API).write_bytes(out.getvalue().encode("utf-8"))
+    # Fear and Greed, cut by the lag rule: row t takes the value of day t-1
+    # (ruling 46), so the copy keeps the values dated on or before t-1, in
+    # the file's own layout.
+    doc = json.loads((src / FNG).read_bytes())
+    doc["data"] = [r for r in doc["data"] if int(r["timestamp"]) <= limit_s - 86400]
+    (dst / FNG).write_bytes(json.dumps(doc).encode("utf-8"))
     man = manifest(src)
     for entry in man.values():
         entry["last_complete_day"] = day.strftime("%Y-%m-%d")
@@ -376,7 +482,10 @@ def check_point_in_time(state: dict):
     refs = {"built/btc_daily_full.csv": (full, list(dict.fromkeys(cols["a"] + cols["b"])), "cm_day"),
             "built/fx_daily.csv": (fxd, FX_COLS, "fx_day"),
             "profiler/c_up_7d.csv": (state["profilers"]["c_up_7d.csv"], cols["c"], None),
-            "profiler/d_up_7d.csv": (state["profilers"]["d_up_7d.csv"], cols["d"], None)}
+            "profiler/d_up_7d.csv": (state["profilers"]["d_up_7d.csv"], cols["d"], None),
+            "built/tp_daily.csv": (state["tp"], TP_COLS + F_ONLY_COLS, "fng_day"),
+            "profiler/e_top_7d.csv": (state["tp_profilers"]["e_top_7d.csv"], cols["e"], None),
+            "profiler/f_top_7d.csv": (state["tp_profilers"]["f_top_7d.csv"], cols["f"], None)}
     refs = {n: (f.set_index(pd.DatetimeIndex(f["date"])), c, t) for n, (f, c, t) in refs.items()}
     SCRATCH.mkdir(parents=True, exist_ok=True)
     base = Path(tempfile.mkdtemp(prefix="pit_", dir=SCRATCH))
@@ -391,7 +500,7 @@ def check_point_in_time(state: dict):
         for name, (ref_all, columns, text_col) in refs.items():
             cut = read_table(folder / "out" / name)
             if not len(cut):
-                if name.endswith("d_up_7d.csv") and day < B_FIRST:
+                if name.endswith(("d_up_7d.csv", "f_top_7d.csv")) and day < B_FIRST:
                     continue
                 return day, None, f"{name} has no rows"
             cut = cut.set_index(pd.DatetimeIndex(cut["date"]))
@@ -430,14 +539,101 @@ def check_point_in_time(state: dict):
     details.append("    rows compared: " + ", ".join(f"{n} {v}" for n, v in rows_compared.items()))
     if problems:
         return False, "; ".join(problems[:6]), details
-    n_cols = len(set(cols["c"]) | set(cols["d"]))
-    return True, (f"{len(chosen)} dates (seed {SEED}; the first rows of tables A to D, the last row "
+    n_cols = len(set(cols["c"]) | set(cols["d"]) | set(cols["e"]) | set(cols["f"]))
+    return True, (f"{len(chosen)} dates (seed {SEED}; the first rows of tables A to F, the last row "
                   f"with a target, the last row, and {', '.join(RULE_DATES)} among them): each "
                   f"rebuilt from raw data cut at its close, the ECB file cut to fixing dates on or "
-                  f"before it, with k = {k} (--k-unchecked: rule 5 on the cut history gives another "
-                  f"k on {other_k} of them); its row and every earlier row agree in all {n_cols} "
-                  f"feature columns of tables A to D within {TOL}, and in cm_day and fx_day; every "
-                  f"row of fx_daily.csv takes the latest fixing date on or before it"), details
+                  f"before it and the Fear and Greed file to values dated before it, with k = {k} "
+                  f"(--k-unchecked: rule 5 on the cut history gives another k on {other_k} of "
+                  f"them); its row and every earlier row agree in all {n_cols} feature columns of "
+                  f"tables A to F within {TOL}, and in cm_day, fx_day and fng_day; every row of "
+                  f"fx_daily.csv takes the latest fixing date on or before it"), details
+
+
+def check_turning_files(state: dict) -> tuple[list, str]:
+    """Check 3 for the 16 turning-point profiler files and tp_daily.csv."""
+    problems = []
+    cols = state["columns"]
+    expected = {"a": cols["a"], "b": cols["b"], "e": cols["a"] + TP_COLS,
+                "f": cols["b"] + TP_COLS + F_ONLY_COLS}
+    if cols["e"] != expected["e"] or cols["f"] != expected["f"]:
+        problems.append("E is not A's columns followed by the 11, or F not B's followed by the "
+                        "11 and the 8")
+    dropped = [c for c in TP_DROPPED if c in cols["e"] or c in cols["f"]]
+    if dropped:
+        problems.append(f"dropped columns are present: {dropped} (ruling 39)")
+    full = state["full"].set_index("date")
+    for name, target in TP_PROFILER_FILES.items():
+        frame = state["tp_profilers"][name]
+        header = frame.columns.tolist()
+        if header[0] != "date" or header[-1] != target:
+            problems.append(f"{name}: not date first and {target} last")
+        if sum(h in ALL_TARGETS for h in header) != 1:
+            problems.append(f"{name}: not exactly one target")
+        for bad in LABEL_NAMES + ("cm_day", "fx_day", "fng_day", "sigma30"):
+            if bad in header:
+                problems.append(f"{name} holds {bad}")
+        if header[1:-1] != expected[name[0]]:
+            problems.append(f"{name}: feature columns are not table {name[0].upper()}'s")
+        ref = full.reindex(frame["date"])
+        labels = {"fwd_ret_7": ref["fwd_ret_7"].to_numpy(dtype=float),
+                  "z_7": ref["z_7"].to_numpy(dtype=float),
+                  **{x: state["tp"].set_index("date").reindex(frame["date"])[x].to_numpy(dtype=float)
+                     for x in TP_TARGETS}}
+        for col in header[1:-1]:
+            values = frame[col].to_numpy(dtype=float)
+            for label, lv in labels.items():
+                both = ~np.isnan(values) & ~np.isnan(lv)
+                if both.sum() > 10 and numeric_equal(values[both], lv[both]).all():
+                    problems.append(f"{name}: {col} equals {label}")
+    texts = {name: (PROFILER / name).read_text(encoding="utf-8").splitlines()
+             for name in TP_PROFILER_FILES}
+    old = {t: (PROFILER / f"{t}_up_7d.csv").read_text(encoding="utf-8").splitlines()
+           for t in ("a", "b")}
+    for t in TP_TABLES:
+        stripped = [[line.rsplit(",", 1)[0] for line in texts[f"{t}_{x}.csv"]] for x in TP_TARGETS]
+        if any(s != stripped[0] for s in stripped[1:]):
+            problems.append(f"table {t.upper()}'s four target files differ apart from the target")
+        if t in old and stripped[0] != [line.rsplit(",", 1)[0] for line in old[t]]:
+            problems.append(f"{t}_top_7d.csv does not carry exactly {t}_up_7d.csv's columns and values")
+    # E's lines begin with A's features as written, and F's with B's.
+    for mine_t, theirs in (("e", "a"), ("f", "b")):
+        mine_lines, their_lines = texts[f"{mine_t}_top_7d.csv"], old[theirs]
+        if len(mine_lines) != len(their_lines) or any(
+                not m.startswith(x.rsplit(",", 1)[0] + ",") for m, x in zip(mine_lines, their_lines)):
+            problems.append(f"{mine_t}_top_7d.csv's lines do not begin with {theirs}_up_7d.csv's "
+                            f"features, as written")
+    e = state["tp_profilers"]["e_top_7d.csv"].set_index("date")
+    f = state["tp_profilers"]["f_top_7d.csv"].set_index("date")
+    common = f.index.intersection(e.index)
+    if len(common) != len(f):
+        problems.append("table F has dates that table E lacks")
+    for c in TP_COLS:
+        if not numeric_equal(e.loc[common, c], f.loc[common, c]).all():
+            problems.append(f"{c} differs between tables E and F")
+    tp = state["tp"]
+    if tp.columns.tolist() != ["date", "fng_day"] + TP_COLS + F_ONLY_COLS + list(TP_TARGETS):
+        problems.append("tp_daily.csv is not date, fng_day, the 11, the 8 and the four targets")
+    else:
+        tpi = tp.set_index("date")
+        if tpi.index.tolist() != e.index.tolist():
+            problems.append("tp_daily.csv's dates are not table E's")
+        else:
+            for c in TP_COLS:
+                if not numeric_equal(tpi[c], e[c]).all():
+                    problems.append(f"{c} differs between tp_daily.csv and table E")
+            for c in F_ONLY_COLS:
+                if not numeric_equal(tpi.loc[f.index, c], f[c]).all():
+                    problems.append(f"{c} differs between tp_daily.csv and table F")
+    text = (f"16 turning-point files: date, then {len(cols['a'])} (A), {len(cols['b'])} (B), "
+            f"{len(cols['e'])} (E) or {len(cols['f'])} (F) features, then one of the four targets; "
+            f"E is A's columns followed by the {len(TP_COLS)}, F is B's followed by the "
+            f"{len(TP_COLS)} and the {len(F_ONLY_COLS)}; the A and B files are a_up_7d.csv's and "
+            f"b_up_7d.csv's lines with another target; E's lines begin with A's features as "
+            f"written and F's with B's; the {len(TP_COLS)} shared columns equal in E and F on "
+            f"{len(common)} common dates, and in tp_daily.csv; no feature equals a target, the "
+            f"forward return or z; the four exchange-flow columns are absent (ruling 39)")
+    return problems, text
 
 
 def check_one_target(state: dict):
@@ -518,6 +714,8 @@ def check_one_target(state: dict):
             for c in FX_COLS:
                 if not numeric_equal(f[c], up["c"][c]).all():
                     problems.append(f"{c} differs between fx_daily.csv and table C")
+    tp_problems, tp_text = check_turning_files(state)
+    problems += tp_problems
     if problems:
         return False, "; ".join(problems[:6]), []
     return True, (f"eight profiler files: date, then {len(cols['a'])} (A), {len(cols['b'])} (B), "
@@ -527,7 +725,8 @@ def check_one_target(state: dict):
                   f"equals the forward return, z or the class; up and down files identical apart "
                   f"from the target; A's columns all in B with equal values on {len(common)} "
                   f"common dates; C's lines begin with A's features as written, D's with B's; "
-                  f"the FX columns equal in C, D and fx_daily.csv on {len(cd)} common dates"), []
+                  f"the FX columns equal in C, D and fx_daily.csv on {len(cd)} common dates"), \
+        [f"    {tp_text}"]
 
 
 def check_rows(state: dict):
@@ -547,7 +746,9 @@ def check_rows(state: dict):
     if len(fixings) and fixings.max() > last:
         problems.append(f"the ECB file holds a fixing for {fixings.max().date()}, after {last.date()}")
     frames = {"btc_daily_full.csv": (state["full"], A_FIRST), "fx_daily.csv": (state["fx"], A_FIRST),
-              **{n: (state["profilers"][n], FIRSTS[n[0]]) for n in PROFILER_FILES}}
+              **{n: (state["profilers"][n], FIRSTS[n[0]]) for n in PROFILER_FILES},
+              "tp_daily.csv": (state["tp"], A_FIRST),
+              **{n: (state["tp_profilers"][n], FIRSTS[n[0]]) for n in TP_PROFILER_FILES}}
     counts = {}
     for name, (frame, first) in frames.items():
         text = frame["date"].astype(str)
@@ -563,7 +764,26 @@ def check_rows(state: dict):
         for target in ("up_7d", "down_7d"):
             if target in frame.columns and frame[target].iloc[-7:].notna().any():
                 problems.append(f"{name}: {target} not blank on the last seven rows")
+        for target, h in TP_H.items():
+            if target in frame.columns and frame[target].iloc[-h:].notna().any():
+                problems.append(f"{name}: {target} not blank on the last {h} rows")
         counts[name] = len(frame)
+    # Ruling 35: the Fear and Greed file stays as received, and the build reads
+    # none of its values dated after the last day.
+    doc = json.loads((RAW / FNG).read_bytes())
+    later = sorted((pd.Timestamp(int(r["timestamp"]), unit="s").strftime("%Y-%m-%d"), int(r["value"]))
+                   for r in doc["data"] if pd.Timestamp(int(r["timestamp"]), unit="s") > last)
+    fng_info = state["info_ef"]["fng"]
+    dropped = sorted((d["date"], d["value"]) for d in fng_info["dropped_after_last_day"])
+    listed = sorted((d["date"], d["value"]) for d in man["fng"]["files"][0]["days_after_last_day"])
+    if later != dropped or later != listed:
+        problems.append(f"Fear and Greed values after {last.date()}: in the file {later}, dropped "
+                        f"by the build {dropped}, listed in the manifest {listed}")
+    if fng_info["last"] is None or pd.Timestamp(fng_info["last"]) > last:
+        problems.append(f"the build read Fear and Greed values up to {fng_info['last']}")
+    used = pd.to_datetime(state["tp"]["fng_day"].dropna())
+    if len(used) and used.max() >= last:
+        problems.append(f"fng_day reaches {used.max().date()}")
     if problems:
         return False, "; ".join(problems[:6]), []
     return True, (f"dates strictly rising by one day, ISO text, no day missing; tables A and C "
@@ -572,7 +792,13 @@ def check_rows(state: dict):
                   f"({counts['b_up_7d.csv']} and {counts['d_up_7d.csv']} rows), fx_daily.csv as "
                   f"table A; last row is the manifest's last completed day, and no ECB fixing is "
                   f"later; targets blank on the last seven rows (and elsewhere exactly as rule 6, "
-                  f"check 1); all {n_files} raw files match their SHA-256"), []
+                  f"check 1); all {n_files} raw files match their SHA-256"), [
+        f"    tables E and F as A and B ({counts['e_top_7d.csv']} and {counts['f_top_7d.csv']} "
+        f"rows), the 16 turning-point files and tp_daily.csv likewise; the 7-day and 30-day "
+        f"targets blank on the last 7 and 30 rows; the Fear and Greed values dated after "
+        f"{last.date()} ({', '.join(d for d, _ in later) or 'none'}) are in the file as received, "
+        f"listed in the manifest and dropped by the build, which read values up to "
+        f"{fng_info['last']} (ruling 35)"]
 
 
 def lookbacks(a_cols, b_cols) -> dict:
@@ -628,7 +854,20 @@ def lookbacks(a_cols, b_cols) -> dict:
         spec.update({f"taker_share_{side}": ((source,), 0),
                      f"taker_share_{side}_mean_7": ((source,), 6),
                      f"taker_share_{side}_z_90": ((source,), 89)})
-    unknown = [c for c in dict.fromkeys(a_cols + b_cols) if c not in spec]
+    # Tables E and F. A streak reads back as far as its run, which never
+    # passes 30 days here; puell reads 365 Coin Metrics days ending t-1, and
+    # the index is read one day late, so its windows end at t-1.
+    G = "fng"
+    spec.update({"dd_30_sig": ((B,), 30), "up_30_sig": ((B,), 30),
+                 "dd_90_sig": ((B,), 89), "up_90_sig": ((B,), 89),
+                 "days_since_high_30": ((B,), 29), "days_since_low_30": ((B,), 29),
+                 "down_streak": ((B,), 31), "up_streak": ((B,), 31),
+                 "puell": ((B, CM), 365), "hash_ribbon": ((CM,), 60),
+                 "hash_ribbon_days": ((CM,), 60),
+                 "fund_neg_days_30": ((F,), 29), "fund_neg_streak": ((F,), 31),
+                 "fund_neg_sum_14": ((F,), 13), "fng": ((G,), 1), "fng_mean_7": ((G,), 7),
+                 "fng_chg_7": ((G,), 8), "fng_z_90": ((G,), 90), "fng_fear_days_30": ((G,), 30)})
+    unknown = [c for c in dict.fromkeys(a_cols + b_cols + TP_COLS + F_ONLY_COLS) if c not in spec]
     if unknown:
         raise RuntimeError(f"no lookback for {unknown}")
     return spec
@@ -656,6 +895,10 @@ def source_gaps() -> dict:
     full = sorted(d for d, h in per_day.items() if sorted(h) == [0, 8, 16] and d <= last)
     out["funding"] = (full[0], pd.date_range(full[0], last).difference(pd.DatetimeIndex(full)))
     out["cm"] = (pd.Timestamp("2009-01-04"), pd.DatetimeIndex([]))
+    days = sorted(pd.Timestamp(int(r["timestamp"]), unit="s")
+                  for r in json.loads((RAW / FNG).read_bytes())["data"])
+    days = pd.DatetimeIndex([d for d in days if d <= last])
+    out["fng"] = (days.min(), pd.date_range(days.min(), last).difference(days))
     return out
 
 
@@ -666,7 +909,7 @@ def check_finite(state: dict):
     gaps = source_gaps()
     fixings, partial = ecb_fixings()
     frames = {"btc_daily_full.csv": state["full"], "fx_daily.csv": state["fx"],
-              **state["profilers"]}
+              **state["profilers"], "tp_daily.csv": state["tp"], **state["tp_profilers"]}
     for name, frame in frames.items():
         numeric = frame.select_dtypes(include=[np.number])
         if np.isinf(numeric.to_numpy(dtype=float)).any():
@@ -710,7 +953,13 @@ def check_finite(state: dict):
                  state["profilers"]["d_up_7d.csv"], FX_COLS, True),
                 ("full file, table B columns before table B",
                  full[pd.DatetimeIndex(full["date"]) < B_FIRST],
-                 [c for c in cols["b"] if c not in cols["a"]], False))
+                 [c for c in cols["b"] if c not in cols["a"]], False),
+                ("table E, its 11 new columns (its A columns are table A's, check 3)",
+                 state["tp_profilers"]["e_top_7d.csv"], TP_COLS, True),
+                ("table F, its 19 new columns (its B columns are table B's, check 3)",
+                 state["tp_profilers"]["f_top_7d.csv"], TP_COLS + F_ONLY_COLS, True),
+                ("tp_daily.csv, table F's 8 columns before table F",
+                 state["tp"][pd.DatetimeIndex(state["tp"]["date"]) < B_FIRST], F_ONLY_COLS, False))
     for label, frame, columns, itemise in listings:
         dates = pd.DatetimeIndex(frame["date"])
         total = 0
@@ -754,8 +1003,10 @@ def check_deterministic(state: dict):
         runs = dict(zip(jobs, pool.map(lambda job: run_build(*job), jobs.values())))
     problems = [f"build failed: {runs[n].stderr.strip()[-300:]}" for n in ("one", "two")
                 if runs[n].returncode]
-    names = ["built/btc_daily_full.csv", "built/build_info.json", "built/fx_daily.csv",
-             "built/build_info_cd.json"] + [f"profiler/{n}" for n in PROFILER_FILES]
+    names = (["built/btc_daily_full.csv", "built/build_info.json", "built/fx_daily.csv",
+              "built/build_info_cd.json", "built/tp_daily.csv", "built/build_info_ef.json"]
+             + [f"profiler/{n}" for n in PROFILER_FILES]
+             + [f"profiler/{n}" for n in TP_PROFILER_FILES])
     if not problems:
         for n in names:
             one, two = (base / "one" / n).read_bytes(), (base / "two" / n).read_bytes()
@@ -783,10 +1034,13 @@ def check_deterministic(state: dict):
 def check_level_screen(state: dict):
     full, fxd = state["full"], state["fx"]
     cols = state["columns"]
-    if full["date"].tolist() != fxd["date"].tolist():
-        return None, "btc_daily_full.csv and fx_daily.csv have different dates", []
-    frame = pd.concat([full.reset_index(drop=True), fxd[FX_COLS].reset_index(drop=True)], axis=1)
-    features = list(dict.fromkeys(cols["a"] + cols["b"] + cols["c"] + cols["d"]))
+    tp = state["tp"]
+    if full["date"].tolist() != fxd["date"].tolist() or full["date"].tolist() != tp["date"].tolist():
+        return None, "btc_daily_full.csv, fx_daily.csv and tp_daily.csv have different dates", []
+    frame = pd.concat([full.reset_index(drop=True), fxd[FX_COLS].reset_index(drop=True),
+                       tp[TP_COLS + F_ONLY_COLS].reset_index(drop=True)], axis=1)
+    features = list(dict.fromkeys(cols["a"] + cols["b"] + cols["c"] + cols["d"]
+                                  + cols["e"] + cols["f"]))
     n_early = int(math.floor(0.75 * len(frame)))
     early, late = frame.iloc[:n_early], frame.iloc[n_early:]
     rows = []
@@ -807,26 +1061,35 @@ def check_level_screen(state: dict):
     details += [f"    {c}: {share:.1%} of {n} late values outside the early range"
                 for c, share, n in rows if share > 0]
     fx_above = [r for r in above if r[0] in FX_REACH]
+    new = set(TP_COLS + F_ONLY_COLS)
+    tp_above = [r for r in above if r[0] in new]
     return None, (f"{len(above)} of {len(features)} features above 10% ({len(fx_above)} of the "
-                  f"{len(FX_COLS)} FX columns): "
+                  f"{len(FX_COLS)} FX columns, {len(tp_above)} of the {len(new)} columns of "
+                  f"tables E and F): "
                   + (", ".join(f"{c} {s:.1%}" for c, s, _ in above) or "none")), details
 
 
-def check_ab_unchanged(state: dict):
+def check_unchanged(state: dict):
     problems = []
-    for name, want in RECORDED.items():
+    for name, want in RECORDED_TP.items():
         path = DATA / name
         if not path.exists():
             problems.append(f"data/{name} is missing")
         elif sha256(path.read_bytes()) != want:
             problems.append(f"data/{name} has changed")
-    before = {s: e for s, e in manifest().items() if s != "ecb"}
+    man = manifest()
+    before = {s: e for s, e in man.items() if s != "fng"}
     text = (json.dumps(before, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    if sha256(text) != PRE_TP_MANIFEST_SHA256:
+        problems.append("the manifest's entries other than fng are not those it had before")
+    pre_fx = {s: e for s, e in before.items() if s != "ecb"}
+    text = (json.dumps(pre_fx, indent=2, sort_keys=True) + "\n").encode("utf-8")
     if sha256(text) != PRE_FX_MANIFEST_SHA256:
-        problems.append("the manifest's entries other than ecb are not those it had before")
+        problems.append("the Bitstamp, Coin Metrics and Binance entries are not those they had "
+                        "before the FX session")
     listed = {f["file"]: f["sha256"] for e in before.values() for f in e["files"]}
     on_disk = [p for p in sorted(RAW.rglob("*")) if p.is_file() and p.name != "manifest.json"
-               and p.relative_to(RAW).parts[0] != "ecb"]
+               and p.relative_to(RAW).parts[0] != "fng"]
     for path in on_disk:
         rel = path.relative_to(RAW).as_posix()
         if rel not in listed:
@@ -838,15 +1101,259 @@ def check_ab_unchanged(state: dict):
             problems.append(f"raw/{rel} is missing")
     if problems:
         return False, "; ".join(problems[:6]), []
-    return True, (f"the {len(RECORDED)} files of data/built/ and data/profiler/ recorded in Phase "
-                  f"0 keep their SHA-256; the manifest's Bitstamp, Coin Metrics and Binance "
-                  f"entries are those it had before the FX session, and the {len(on_disk)} raw "
-                  f"files outside data/raw/ecb/ are exactly those entries' files, unchanged"), []
+    return True, (f"the {len(RECORDED_TP)} files of data/built/ and data/profiler/ recorded in "
+                  f"Phase 0 of the turning-point session keep their SHA-256 (the 8 recorded "
+                  f"before the FX session among them); the manifest's entries other than fng are "
+                  f"those it had then, and its Bitstamp, Coin Metrics and Binance entries those "
+                  f"it had before the FX session; the {len(on_disk)} raw files outside "
+                  f"data/raw/fng/ are exactly those entries' files, unchanged"), []
+
+
+# ------------------------------------------------- check 9: the backtest --
+
+def synthetic_root(folder: Path, closes, train_n: int, hold, top_pred, bottom_pred,
+                   top_y, bottom_y, h: int = 7, table: str = "e") -> Path:
+    """A folder laid out like this one, with two finished runs on made-up days.
+
+    ``top_y`` and ``bottom_y`` are the targets on every row (nan where
+    blank); ``hold`` the holdout rows; the predictions are given.
+    """
+    n = len(closes)
+    days = pd.date_range("2001-01-01", periods=n, freq="D")
+    (folder / "data" / "raw" / "bitstamp").mkdir(parents=True)
+    ohlc = [{"timestamp": str(int(d.timestamp())), "open": repr(float(c)), "high": repr(float(c)),
+             "low": repr(float(c)), "close": repr(float(c)), "volume": "1.0"}
+            for d, c in zip(days, closes)]
+    (folder / "data" / "raw" / "bitstamp" / "ohlc_001.json").write_bytes(
+        json.dumps({"data": {"pair": "BTC/USD", "ohlc": ohlc}}).encode("utf-8"))
+    (folder / "data" / "profiler").mkdir(parents=True)
+    for kind, pred, y in (("top", top_pred, top_y), ("bottom", bottom_pred, bottom_y)):
+        target = f"{kind}_{h}d"
+        y = np.asarray(y, dtype=float)
+        pd.DataFrame({"date": days.strftime("%Y-%m-%d"), "x1": np.arange(n), target: y}).to_csv(
+            folder / "data" / "profiler" / f"{table}_{target}.csv", index=False, lineterminator="\n")
+        run = folder / "runs" / f"{table}_{target}"
+        run.mkdir(parents=True)
+        profile = {"input": {"target": target}, "task": {"positive_class": 1.0},
+                   "validation": {"train_end": days[train_n - 1].strftime("%Y-%m-%dT00:00:00")}}
+        (run / "profile.json").write_bytes(json.dumps(profile).encode("utf-8"))
+        pd.DataFrame({"row": hold, "y_true": y[hold], "y_pred": pred}).to_csv(
+            run / "predictions.csv", index=False, lineterminator="\n")
+    return folder
+
+
+def run_backtest(root: Path, table: str = "e", h: int = 7) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, "-B", str(BACKTEST), "--table", table,
+                           "--horizon", str(h), "--root", str(root)],
+                          capture_output=True, text=True, timeout=600)
+
+
+# The draw is counted in a separate process, which imports backtest_swing.
+DRAW_COUNTER = """
+import json, sys
+from collections import Counter
+import numpy as np
+sys.path.insert(0, sys.argv[1])
+import backtest_swing
+out = []
+for n, lengths, draws in json.loads(sys.argv[2]):
+    plan = backtest_swing.layout(lengths, n)
+    rng = np.random.default_rng(backtest_swing.SEED)
+    seen = Counter(tuple(backtest_swing.place(lengths, plan, rng)) for _ in range(draws))
+    out.append(sorted([list(starts), count] for starts, count in seen.items()))
+print(json.dumps(out))
+"""
+
+
+def as_trips(n: int, lengths, starts) -> tuple:
+    """The (sale, buy-back) days of trips with these starts, the buy-back cut at the last day."""
+    return tuple(sorted((s, min(s + length, n - 1)) for s, length in zip(starts, lengths)))
+
+
+def valid_arrangements(n: int, lengths) -> set:
+    """Every arrangement of the trips on n days that the rules allow, from the rules alone.
+
+    Each trip sells on a day before the last, buys back its length later or
+    on the last day if that comes first, and each sale comes after the
+    previous buy-back (ruling 44).
+    """
+    found = set()
+    for starts in itertools.product(range(n - 1), repeat=len(lengths)):
+        trips = as_trips(n, lengths, starts)
+        if all(later[0] > earlier[1] for earlier, later in zip(trips, trips[1:])):
+            found.add(trips)
+    return found
+
+
+def check_draw_uniform(done: list) -> list:
+    """100,000 draws hit every valid arrangement, each within UNIFORM_TOL of uniform."""
+    cases = [[n, list(lengths), UNIFORM_DRAWS] for n, lengths in DRAW_CASES]
+    res = subprocess.run([sys.executable, "-B", "-c", DRAW_COUNTER, str(HERE), json.dumps(cases)],
+                         capture_output=True, text=True, timeout=600)
+    if res.returncode:
+        return [f"uniform draws: the draw failed: {res.stderr.strip()[-200:]}"]
+    problems, parts = [], []
+    for (n, lengths, draws), seen in zip(cases, json.loads(res.stdout)):
+        valid = valid_arrangements(n, lengths)
+        counts = Counter()
+        for starts, count in seen:
+            counts[as_trips(n, lengths, starts)] += count
+        outside = sum(count for trips, count in counts.items() if trips not in valid)
+        missed = len(valid - set(counts))
+        worst = max(abs(counts[trips] / draws - 1 / len(valid)) for trips in valid)
+        name = " and ".join(str(length) for length in lengths)
+        if sum(counts.values()) != draws or outside or missed or worst > UNIFORM_TOL:
+            problems.append(f"uniform draws, trips of {name} days on {n} days: {missed} of the "
+                            f"{len(valid)} valid arrangements never drawn, {outside} draws "
+                            f"outside them, a share {worst:.4f} from uniform at most")
+        else:
+            parts.append(f"each of the {len(valid)} valid arrangements of trips of {name} days "
+                         f"within {worst:.4f} of 1/{len(valid)}")
+    if not problems:
+        done.append((6, f"{UNIFORM_DRAWS:,} draws on 10 days hit only valid arrangements, "
+                    + " and ".join(parts) + f" (the limit is {UNIFORM_TOL})"))
+    return problems
+
+
+def check_backtest_selftest(state: dict):
+    SCRATCH.mkdir(parents=True, exist_ok=True)
+    base = Path(tempfile.mkdtemp(prefix="bt_", dir=SCRATCH))
+    problems, done = [], []
+    h = 7
+    training = lambda n, train_n: np.r_[np.where(np.arange(train_n) % 4 == 0, 1.0, 0.0),
+                                        np.zeros(n - train_n)]   # base rate 0.25
+
+    def results(root: Path) -> list:
+        return json.loads((root / "reports" / "backtests" / f"e_{h}d.json").read_text(
+            encoding="utf-8"))["results"]
+
+    try:
+        # 1. A model that never fires: every final BTC is exactly 1.0.
+        n, train_n = 120, 60
+        i = np.arange(n)
+        closes = 100 * np.exp(0.3 * np.sin(2 * np.pi * i / 20))
+        hold = np.arange(train_n, n - h)
+        y = training(n, train_n)
+        root = synthetic_root(base / "never", closes, train_n, hold, np.zeros(len(hold)),
+                              np.zeros(len(hold)), y, y)
+        res = run_backtest(root)
+        if res.returncode:
+            problems.append(f"never fires: the backtest failed: {res.stderr.strip()[-200:]}")
+        else:
+            finals = {r["final_btc"] for r in results(root)}
+            trips = {r["round_trips"] for r in results(root)}
+            if finals != {1.0} or trips != {0}:
+                problems.append(f"never fires: final BTC {sorted(finals)}, round trips {trips}")
+            else:
+                done.append((1, "a model that never fires ends with exactly 1.0 BTC (18 cases)"))
+
+        # 2. A top model that fires exactly on the true tops of a swinging path.
+        n, train_n = 400, 200
+        i = np.arange(n)
+        closes = 100 * np.exp(0.3 * np.sin(2 * np.pi * i / 20) + 0.001 * i)
+        tops = np.array([float(all(closes[k] > closes[k + 1:k + h + 1])) if k + h < n else np.nan
+                         for k in range(n)])
+        hold = np.arange(train_n, n - h)
+        root = synthetic_root(base / "tops", closes, train_n, hold, tops[hold], np.zeros(len(hold)),
+                              tops, np.where(np.isnan(tops), np.nan, training(n, train_n)))
+        res = run_backtest(root)
+        if res.returncode:
+            problems.append(f"true tops: the backtest failed: {res.stderr.strip()[-200:]}")
+        else:
+            s1 = [r for r in results(root) if r["strategy"] == "S1"]
+            low = [r for r in s1 if not r["final_btc"] > 1.0]
+            if low or not all(r["round_trips"] > 0 for r in s1):
+                problems.append(f"true tops: S1 ends with {[r['final_btc'] for r in low]} BTC")
+            else:
+                done.append((2, f"a top model firing exactly on the true tops ends with "
+                            f"{min(r['final_btc'] for r in s1):.2f} BTC or more under S1 "
+                            f"(9 cases)"))
+
+            # 4. Two runs of the random reference with seed 0 agree exactly.
+            first = (root / "reports" / "backtests" / f"e_{h}d.json").read_bytes()
+            again = run_backtest(root)
+            second = (root / "reports" / "backtests" / f"e_{h}d.json").read_bytes()
+            given = all(r["random"]["draws"] == 1000 and np.isfinite(r["random"]["median_btc"])
+                        and 0 <= r["random"]["percentile"] <= 100 for r in results(root))
+            if again.returncode or first != second or not given:
+                problems.append("seed 0: two runs of the random reference differ, or it is "
+                                "missing")
+            else:
+                done.append((4, "two runs with seed 0 write byte-identical results, with the "
+                            "random reference in every case"))
+
+        # 3. Three trades worked out by hand, with fees. Holdout positions 0..39
+        # (rows 20..59). The top model fires on 3, 10, 12 and 36, the bottom one
+        # on 2, 6 and 15; every other close is 100.
+        #   S1: sell 3 at 120, buy 10 at 100; day 10 is S1's buy-back close, so
+        #   it cannot sell there (ruling 44); sell 12 at 110, buy 19 at 125; sell
+        #   36 at 90, buy at the last day, 39, at 80 (cut at the last day).
+        #   Without fees 120/100 x 110/125 x 90/80 = 1.2 x 0.88 x 1.125 = 1.188.
+        #   S2: day 2 is ignored (it holds BTC); sell 3 at 120, buy 6 at 105;
+        #   sell 10 at 100, buy 15 at 95; day 12 is ignored (it holds USDT);
+        #   sell 36 at 90, buy 39 at 80 (no bottom signal after 36).
+        #   Without fees 120/105 x 100/95 x 90/80 = 8/7 x 20/19 x 9/8 = 180/133.
+        #   Each trip pays f on its sale and on its purchase: (1 - f)^6 in all.
+        n, train_n = 60, 20
+        closes = np.full(n, 100.0)
+        for pos, c in {3: 120, 10: 100, 12: 110, 19: 125, 36: 90, 39: 80, 6: 105, 15: 95}.items():
+            closes[train_n + pos] = float(c)
+        top = np.full(40, 0.01)
+        top[[3, 10, 12, 36]] = 0.9
+        bottom = np.full(40, 0.01)
+        bottom[[2, 6, 15]] = 0.9
+        hold = np.arange(train_n, n)
+        y = training(n, train_n)
+        root = synthetic_root(base / "three", closes, train_n, hold, top, bottom, y, y)
+        res = run_backtest(root)
+        if res.returncode:
+            problems.append(f"three trades: the backtest failed: {res.stderr.strip()[-200:]}")
+        else:
+            want = {"S1": 1.188, "S2": 180 / 133}
+            gaining = {"S1": 2, "S2": 3}     # S1's second trip, 110 to 125, loses BTC
+            worst = 0.0
+            for r in results(root):
+                expect = (1 - r["f"]) ** 6 * want[r["strategy"]]
+                worst = max(worst, abs(r["final_btc"] - expect))
+                if r["round_trips"] != 3 or r["cut_at_last_day"] != 1 \
+                        or r["more_btc"] != gaining[r["strategy"]]:
+                    problems.append(f"three trades: {r['strategy']} m={r['m']} f={r['f']} made "
+                                    f"{r['round_trips']} trips, {r['cut_at_last_day']} cut, "
+                                    f"{r['more_btc']} gaining BTC")
+            if worst > 1e-12:
+                problems.append(f"three trades: final BTC differs from the hand values by {worst:.3g}")
+            else:
+                done.append((3, f"three trades worked out by hand, with fees, match within {worst:.1e} "
+                            f"(S1 and S2, every m and f)"))
+
+        # 5. Two runs whose holdout rows differ stop with an error.
+        other = base / "differ"
+        shutil.copytree(base / "three", other)
+        shutil.rmtree(other / "reports")
+        pred = other / "runs" / f"e_bottom_{h}d" / "predictions.csv"
+        lines = pred.read_text(encoding="utf-8").splitlines()
+        pred.write_bytes(("\n".join(lines[:-1]) + "\n").encode("utf-8"))
+        res = run_backtest(other)
+        if res.returncode == 0 or "holdout rows differ" not in res.stderr \
+                or (other / "reports").exists():
+            problems.append("two runs whose holdout rows differ did not stop with an error")
+        else:
+            done.append((5, "two runs whose holdout rows differ stop with an error and write nothing"))
+
+        # 6. Each draw of the random reference is uniform over the valid
+        # arrangements of its trips (ruling 45 as amended).
+        problems += check_draw_uniform(done)
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+    if problems:
+        return False, "; ".join(problems[:6]), []
+    return True, "; ".join(text for _, text in sorted(done)), []
 
 
 def main() -> int:
-    needed = [BUILT / "btc_daily_full.csv", BUILT / "build_info.json", BUILT / "fx_daily.csv",
-              BUILT / "build_info_cd.json"] + [PROFILER / n for n in PROFILER_FILES]
+    needed = ([BUILT / "btc_daily_full.csv", BUILT / "build_info.json", BUILT / "fx_daily.csv",
+               BUILT / "build_info_cd.json", BUILT / "tp_daily.csv", BUILT / "build_info_ef.json"]
+              + [PROFILER / n for n in PROFILER_FILES] + [PROFILER / n for n in TP_PROFILER_FILES])
     for path in needed:
         if not path.exists():
             print(f"FAIL setup: {path} is missing; run build_dataset.py --k 0.36 first")
@@ -856,11 +1363,15 @@ def main() -> int:
              "full": read_table(BUILT / "btc_daily_full.csv"),
              "fx": read_table(BUILT / "fx_daily.csv"),
              "profilers": {n: read_table(PROFILER / n) for n in PROFILER_FILES},
+             "info_ef": json.loads((BUILT / "build_info_ef.json").read_text(encoding="utf-8")),
+             "tp": read_table(BUILT / "tp_daily.csv"),
+             "tp_profilers": {n: read_table(PROFILER / n) for n in TP_PROFILER_FILES},
              "columns": feature_columns()}
     checks = [("1 labels", check_labels), ("2 point_in_time", check_point_in_time),
               ("3 one_target", check_one_target), ("4 rows", check_rows),
               ("5 finite", check_finite), ("6 deterministic", check_deterministic),
-              ("7 level_screen", check_level_screen), ("8 ab_unchanged", check_ab_unchanged)]
+              ("7 level_screen", check_level_screen), ("8 unchanged", check_unchanged),
+              ("9 backtest_selftest", check_backtest_selftest)]
     passed = True
     for name, fn in checks:
         try:

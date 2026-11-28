@@ -89,6 +89,24 @@ FX_COLUMNS = ([f"fx_{s}_{part}" for s in FX_SERIES
 C_COLUMNS = A_COLUMNS + FX_COLUMNS
 D_COLUMNS = B_COLUMNS + FX_COLUMNS
 
+# Tables E and F (03-turning-points.md, rulings 35 to 47): table A or B
+# followed by the turning-point columns, and for F the funding regime and
+# Fear and Greed columns. The four exchange-flow columns of the prompt are
+# not built (ruling 39).
+TP_PRICE_COLUMNS = ["dd_30_sig", "dd_90_sig", "up_30_sig", "up_90_sig",
+                    "days_since_high_30", "days_since_low_30", "down_streak", "up_streak"]
+TP_CM_COLUMNS = ["puell", "hash_ribbon", "hash_ribbon_days"]
+TP_COLUMNS = TP_PRICE_COLUMNS + TP_CM_COLUMNS
+TP_DROPPED = ("exnet_7", "exnet_30", "exsply_g30", "exsply_z365")
+F_ONLY_COLUMNS = ["fund_neg_days_30", "fund_neg_streak", "fund_neg_sum_14",
+                  "fng", "fng_mean_7", "fng_chg_7", "fng_z_90", "fng_fear_days_30"]
+E_COLUMNS = A_COLUMNS + TP_COLUMNS
+F_COLUMNS = B_COLUMNS + TP_COLUMNS + F_ONLY_COLUMNS
+TP_INTEGER_COLUMNS = frozenset({"down_streak", "up_streak", "fund_neg_days_30",
+                                "fund_neg_streak", "fng", "fng_chg_7", "fng_fear_days_30"})
+TP_CM_METRICS = ("IssTotNtv",)   # HashRate is already among ONCHAIN
+EXTREME_FEAR = 25                # ruling 36: the source's own band, 25 or below
+
 
 # ------------------------------------------------------------ availability --
 
@@ -743,3 +761,183 @@ def carry_fx(table: Table, fx_table: Table, fix_dates: pd.DatetimeIndex,
     if len(fix_dates):
         day[known] = fix_dates[take[known]]
     return day
+
+
+# ---------------------------------------------------- tables E and F --
+
+def run_length(flag: np.ndarray, present: np.ndarray) -> np.ndarray:
+    """Days in a row, ending on each day, on which ``flag`` holds (ruling 42).
+
+    Blank where the day's own input is missing; 0 where the flag does not
+    hold; otherwise the length of the run, but blank when the run reaches a
+    day with no input or the start of the history, since its length is then
+    unknown.
+    """
+    out = np.full(len(flag), np.nan)
+    run, unknown = 0, True
+    for i in range(len(flag)):
+        if not present[i]:
+            run, unknown = 0, True
+            continue
+        if not flag[i]:
+            run, unknown = 0, False
+            out[i] = 0.0
+            continue
+        run += 1
+        if not unknown:
+            out[i] = float(run)
+    return out
+
+
+@quiet
+def days_since_extreme(x: np.ndarray, n: int, highest: bool) -> np.ndarray:
+    """Days from the highest (or lowest) x of the n days ending each day.
+
+    On ties the latest day counts, as for days_since_ath.
+    """
+    w = windows(x, n)
+    e = np.nanmax(w, axis=1) if highest else np.nanmin(w, axis=1)
+    hit = w == e[:, None]
+    last = n - 1 - np.argmax(hit[:, ::-1], axis=1)
+    return np.where(np.isnan(e), np.nan, (n - 1 - last).astype(float))
+
+
+def tp_price_columns(table: Table, ohlcv: pd.DataFrame, src: Source,
+                     sigma30: np.ndarray) -> None:
+    """The eight price-shape columns of tables E and F, from Bitstamp.
+
+    ``src`` is Bitstamp's source and ``sigma30`` the settled vol_cc_30.
+    """
+    C = ohlcv["close"].to_numpy(dtype=float)
+    inside, base = src.inside, src.base
+    ra = base & base.lag(1)
+    s30a = Avail(~np.isnan(sigma30), ra.window(30).full)
+
+    def put(name, values, avail):
+        return table.put(name, values, avail, inside)
+
+    with np.errstate(all="ignore"):
+        for n in (30, 90):
+            window_a = base & base.window(n) & s30a
+            scale = sigma30 * math.sqrt(n)
+            put(f"dd_{n}_sig", np.log(C / w_max(C, n)) / scale, window_a)
+            put(f"up_{n}_sig", np.log(C / w_min(C, n)) / scale, window_a)
+        month_a = base & base.window(30)
+        put("days_since_high_30", np.log1p(days_since_extreme(C, 30, True)), month_a)
+        put("days_since_low_30", np.log1p(days_since_extreme(C, 30, False)), month_a)
+        r = np.log(C / shift(C, 1))
+        for name, flag in (("down_streak", r < 0), ("up_streak", r > 0)):
+            run = run_length(flag, ra.have)
+            put(name, run, Avail(ra.have & ~np.isnan(run), ra.full))
+
+
+def tp_cm_table(cm: pd.DataFrame, bitstamp_close: pd.Series,
+                bitstamp_first: pd.Timestamp) -> tuple[Table, pd.DatetimeIndex]:
+    """puell, hash_ribbon and hash_ribbon_days on Coin Metrics' own days.
+
+    Ruling 40: every window counts Coin Metrics days and ends with the day
+    computed; row t later takes the values of its as-of day (ruling 15).
+    Ruling 41: puell is built from IssTotNtv x Bitstamp's close of each
+    Coin Metrics day, never from Coin Metrics' price. A value of zero or
+    less has no logarithm and is a missing day of that metric.
+    """
+    if len(cm):
+        days = pd.date_range(cm.index.min(), cm.index.max(), freq="D").as_unit("ns")
+    else:
+        days = pd.DatetimeIndex([], dtype="datetime64[ns]")
+    frame = cm.reindex(days)
+    cm_table = Table(days)
+    pos = np.arange(len(days))
+
+    def source(v: np.ndarray) -> Source:
+        have = ~np.isnan(v)
+        first = int(np.argmax(have)) if have.any() else len(v)
+        return Source(have, pos >= first)
+
+    with np.errstate(all="ignore"):
+        iss = frame["IssTotNtv"].to_numpy(dtype=float)
+        iss = np.where(iss > 0, iss, np.nan)
+        close = bitstamp_close.reindex(days).to_numpy(dtype=float)
+        btc = Source(~np.isnan(close), np.asarray(days >= bitstamp_first))
+        iss_src = source(iss)
+        x = iss * close
+        x_a = iss_src.base & btc.base
+        cm_table.put("puell", np.log(x / w_mean(x, 365)), x_a & x_a.window(365),
+                     iss_src.inside | btc.inside)
+
+        hr = frame["HashRate"].to_numpy(dtype=float)
+        hr = np.where(hr > 0, hr, np.nan)
+        hr_src = source(hr)
+        ha = hr_src.base
+        ribbon_a = cm_table.put("hash_ribbon", np.log(w_mean(hr, 30) / w_mean(hr, 60)),
+                                ha.window(30) & ha.window(60), hr_src.inside)
+        ribbon = cm_table.data["hash_ribbon"]
+        since = np.full(len(days), np.nan)
+        last = None
+        for i in range(len(days)):
+            if np.isnan(ribbon[i]):
+                last = None              # a gap hides any change across it
+                continue
+            if i > 0 and not np.isnan(ribbon[i - 1]) and np.sign(ribbon[i]) != np.sign(ribbon[i - 1]):
+                last = i
+            if last is not None:
+                since[i] = i - last
+        cm_table.put("hash_ribbon_days", np.log1p(since),
+                     Avail(ribbon_a.have & ~np.isnan(since), ribbon_a.full), hr_src.inside)
+    return cm_table, days
+
+
+def carry_cm(table: Table, cm_table: Table, cm_days: pd.DatetimeIndex,
+             asof_day: pd.Series, bitstamp_inside: np.ndarray) -> None:
+    """Row t takes the Coin Metrics-day values of its as-of day (ruling 15).
+
+    puell is also a Bitstamp column, so it has no value on a day inside a
+    longer Bitstamp gap.
+    """
+    at = cm_days.get_indexer(pd.DatetimeIndex(asof_day))
+    known = at >= 0
+    take = np.clip(at, 0, None)
+    for name in TP_CM_COLUMNS:
+        if len(cm_days):
+            values = np.where(known, cm_table.data[name][take], np.nan)
+        else:
+            values = np.full(len(table.index), np.nan)
+        if name == "puell":
+            values = np.where(bitstamp_inside, np.nan, values)
+        table.data[name] = values
+
+
+def tp_f_columns(table: Table, funding: pd.Series, funding_first: pd.Timestamp,
+                 fng: pd.Series, fng_first: pd.Timestamp) -> pd.Series:
+    """The funding-regime and Fear and Greed columns of table F.
+
+    ``funding`` is fund_1d on the calendar and ``fng`` the index on the
+    calendar, each missing on its missing days. Row t takes the index's
+    value for day t-1 (ruling 46). Counts are not scaled when a day is
+    missing (ruling 37); the sum of negative funding is scaled like fund_7.
+    Returns the index's date that `fng` holds on each row, NaT where it has
+    no value.
+    """
+    idx = table.index
+    fund = funding.to_numpy(dtype=float)
+    f_src = Source(~np.isnan(fund), np.asarray(idx >= funding_first))
+    Af, f_in = f_src.base, f_src.inside
+    g = shift(fng.to_numpy(dtype=float), 1)
+    g_src = Source(~np.isnan(g), np.asarray(idx >= fng_first + pd.Timedelta(days=1)))
+    Ag, g_in = g_src.base, g_src.inside
+    with np.errstate(all="ignore"):
+        negative = np.where(Af.have, (fund < 0).astype(float), np.nan)
+        table.put("fund_neg_days_30", w_sum(negative, 30), Af.window(30), f_in)
+        streak = run_length(fund < 0, Af.have)
+        table.put("fund_neg_streak", streak, Avail(Af.have & ~np.isnan(streak), Af.full), f_in)
+        table.put("fund_neg_sum_14", w_total(np.minimum(fund, 0.0), 14), Af.window(14), f_in)
+
+        g_a = table.put("fng", g, Ag, g_in)
+        table.put("fng_mean_7", w_mean(g, 7), Ag.window(7), g_in)
+        table.put("fng_chg_7", g - shift(g, 7), Ag & Ag.lag(7), g_in)
+        table.put("fng_z_90", zscore(g, 90), Ag & Ag.window(90), g_in)
+        fear = np.where(Ag.have, (g <= EXTREME_FEAR).astype(float), np.nan)
+        table.put("fng_fear_days_30", w_sum(fear, 30), Ag.window(30), g_in)
+    used = pd.Series(pd.NaT, index=idx, dtype="datetime64[ns]")
+    used[g_a.have] = idx[g_a.have] - pd.Timedelta(days=1)
+    return used

@@ -1,14 +1,18 @@
 # BTC daily dataset for ML Professor
 
 One row per UTC calendar day of Bitcoin, priced on Bitstamp BTC/USD, with
-features known at the close of each day and two binary targets:
+features known at the close of each day and binary targets:
 - `up_7d`: the next seven days were a rally;
-- `down_7d`: they were a sell-off.
+- `down_7d`: they were a sell-off;
+- `top_7d` and `top_30d`: the day's close is above every close of the next
+  7 or 30 days, a good day to sell BTC for USDT;
+- `bottom_7d` and `bottom_30d`: it is below every one, a good day to buy
+  back.
 
 Each target is profiled separately by ML Professor, a separate step that
 this folder does not take.
 
-There are four tables:
+There are six tables:
 - **Table A** holds price, volume, candle, calendar and on-chain features
   (Bitstamp and Coin Metrics Community). It runs 2012-12-17 to 2026-11-27,
   5,094 rows.
@@ -19,16 +23,33 @@ There are four tables:
   has table A's rows.
 - **Table D** holds every column of table B plus the same 43 FX columns, on
   table B's rows.
+- **Table E** holds every column of table A plus 11 turning-point columns:
+  price shape from Bitstamp, and miners from Coin Metrics. It has table A's
+  rows, and 110 columns.
+- **Table F** holds every column of table B plus the same 11 and 8 more:
+  funding regime from Binance, and the Crypto Fear and Greed Index from
+  alternative.me. It has table B's rows, and 138 columns.
+
+Tables A and B carry all six targets; C and D carry `up_7d` and `down_7d`;
+E and F carry the four turning-point targets.
 
 Tables C and D were added after A and B had been profiled. A and B did not
 change by a single byte (ruling 29, check 8), so C and D can be compared with
-them on the same holdout days.
+them on the same holdout days. Tables E and F were added later still, and
+no earlier file changed (ruling 49, check 8). `scripts/backtest_swing.py`
+judges a pair of finished runs, a `top` model and a `bottom` model on one
+table and horizon, in BTC after fees (rulings 44, 45 and 56).
 
 The reports:
 - `reports/sources.md` (Phase 0: the sources, measured) and
   `reports/dataset.md` (Phase 1: tables A and B, k, the checks);
 - `reports/fx_sources.md` (Phase 0 of the FX columns: the ECB rates,
-  measured) and `reports/fx.md` (Phase 1: tables C and D, the checks).
+  measured) and `reports/fx.md` (Phase 1: tables C and D, the checks);
+- `reports/tp_sources.md` (Phase 0 of the turning points: the Fear and
+  Greed index and the Coin Metrics metrics, measured) and `reports/tp.md`
+  (Phase 1: tables E and F, the targets, the checks);
+- `reports/backtests/`, written by `backtest_swing.py` when the owner runs
+  it on finished runs. It is empty until then.
 
 ## Layout
 
@@ -40,24 +61,32 @@ experiments/crypto/
   scripts/fetch_coinmetrics.py   one script per source; each saves every
   scripts/fetch_binance.py       response as received and its manifest entry
   scripts/fetch_ecb.py
+  scripts/fetch_fng.py
   scripts/inspect_sources.py     the Phase 0 measurements of A and B (reads only)
   scripts/inspect_ecb.py         the Phase 0 measurements of the ECB rates (reads only)
   scripts/labels.py              targets and k, used by build_dataset.py
   scripts/features.py            feature columns, used by build_dataset.py
   scripts/build_dataset.py       raw data to built tables
   scripts/check_dataset.py       independent checks; exit 0 pass, 1 fail
+  scripts/backtest_swing.py      judges a top and a bottom run in BTC (not part of the build)
   scripts/compare_b.py, scripts/read_runs.py   readings of the ML Professor runs; not part of the build
   reports/sources.md, reports/dataset.md, reports/fx_sources.md, reports/fx.md
+  reports/tp_sources.md, reports/tp.md
+  reports/backtests/             TABLE_Hd.md and TABLE_Hd.json, from backtest_swing.py
   runs/                          ML Professor's runs on the profiler files; not part of the build
   data/raw/                      downloads as received, and manifest.json
   data/raw/ecb/                  the ECB API file, the historical zip, and probes/ (ruling 21)
+  data/raw/fng/fng_all.json      the Fear and Greed history as received (ruling 35)
   data/built/btc_daily_full.csv  every A and B column, labels included (table A's rows)
   data/built/build_info.json     k, the class shares, rows and blank cells of A and B
   data/built/fx_daily.csv        the 43 FX columns on table A's rows (ruling 24)
   data/built/build_info_cd.json  rows and blank cells of C and D, and the ECB rates read
+  data/built/tp_daily.csv        the 19 columns of E and F and the four targets, on table A's rows
+  data/built/build_info_ef.json  rows and blank cells of E and F, target shares, the index read
   data/profiler/a_up_7d.csv, a_down_7d.csv, b_up_7d.csv, b_down_7d.csv
   data/profiler/c_up_7d.csv, c_down_7d.csv, d_up_7d.csv, d_down_7d.csv
   data/profiler/a_short_up_7d.csv, a_short_down_7d.csv   table A from 2019-12-09; the lead's, not the build's
+  data/profiler/{a,b,e,f}_{top_7d,bottom_7d,top_30d,bottom_30d}.csv   16 files
 ```
 
 Each profiler file holds `date`, the table's features, then one target.
@@ -75,7 +104,17 @@ Binance's history.
 - `fx_day`, the ECB fixing date the row used;
 - the 43 FX columns, in catalogue order.
 
-`btc_daily_full.csv` does not change (ruling 24). `data/` is not committed.
+`tp_daily.csv` holds table A's rows, with (ruling 43):
+- `date`;
+- `fng_day`, the Fear and Greed date whose value `fng` holds on the row
+  (t−1, or blank where `fng` is blank);
+- the 11 columns of tables E and F, then the 8 of table F, in catalogue
+  order. The 8 are blank before their windows lie inside the history of
+  funding and of the index;
+- `top_7d`, `bottom_7d`, `top_30d` and `bottom_30d`.
+
+`btc_daily_full.csv` and `fx_daily.csv` do not change (rulings 24 and 49).
+`data/` is not committed.
 The checks make their temporary folders under `data/scratch/` and remove
 them.
 
@@ -88,18 +127,23 @@ E:\CODE\ml-professor\mlprof_env\Scripts\python.exe experiments\crypto\scripts\fe
 E:\CODE\ml-professor\mlprof_env\Scripts\python.exe experiments\crypto\scripts\fetch_coinmetrics.py
 E:\CODE\ml-professor\mlprof_env\Scripts\python.exe experiments\crypto\scripts\fetch_binance.py
 E:\CODE\ml-professor\mlprof_env\Scripts\python.exe experiments\crypto\scripts\fetch_ecb.py
+E:\CODE\ml-professor\mlprof_env\Scripts\python.exe experiments\crypto\scripts\fetch_fng.py
 E:\CODE\ml-professor\mlprof_env\Scripts\python.exe experiments\crypto\scripts\build_dataset.py --k 0.36
 E:\CODE\ml-professor\mlprof_env\Scripts\python.exe experiments\crypto\scripts\check_dataset.py
 ```
 
 - **Tables A and B are fixed** (rulings 29 and 30). Do not fetch again for
   them: a new fetch moves the last row to the last UTC day completed at
-  that time, and every count in the reports moves with it. The four fetch
+  that time, and every count in the reports moves with it. The five fetch
   scripts are listed for the record. Run only the last two lines to
   rebuild and check.
 - `fetch_ecb.py` fetches through the Bitstamp entry's last completed day in
-  the manifest, so it runs after the other three. Fetch all four sources on
+  the manifest, so it runs after the other three. Fetch all five sources on
   the same UTC day.
+- `fetch_fng.py` saves the whole Fear and Greed history as received. The
+  API cannot end it at a date, so the file holds the values up to the
+  fetch's own day. The manifest lists those after the last day, and the
+  build reads none of them (ruling 35).
 - `build_dataset.py` takes four options:
   - `--raw FOLDER` reads another raw folder with the same layout and
     manifest;
@@ -110,10 +154,21 @@ E:\CODE\ml-professor\mlprof_env\Scripts\python.exe experiments\crypto\scripts\ch
   - `--k-unchecked` turns that stop off. Only check 2 passes it, for its
     copies of the raw data cut at earlier dates, and the build refuses it
     on `data/raw` itself (ruling 22).
-- The build takes about 5 seconds. The checks take about 35, which includes
-  44 builds run as separate processes.
-- The scripts resolve every path from their own location. Only the four
+- The build takes about 5 seconds. The checks take about 60 to 85, which
+  includes 44 builds, 6 backtests and 200,000 random draws of the
+  backtest, run as separate processes.
+- The scripts resolve every path from their own location. Only the five
   fetch scripts use the network. They use no key.
+- **The backtest** runs on two finished ML Professor runs, saved as
+  `runs/TABLE_top_Hd` and `runs/TABLE_bottom_Hd` (each with `profile.json`
+  and `predictions.csv`), for TABLE among a, b, e and f and H of 7 or 30:
+
+  ```powershell
+  E:\CODE\ml-professor\mlprof_env\Scripts\python.exe experiments\crypto\scripts\backtest_swing.py --table e --horizon 7
+  ```
+
+  It writes `reports/backtests/e_7d.md` and `e_7d.json`. `--root` points
+  it at another folder of the same layout, which only check 9 uses.
 
 ## Settled choices
 
@@ -355,6 +410,276 @@ These answer `reports/fx_sources.md`.
       of the library (ruling 20), whose own rules forbid network access.
       Profiling is the owner's separate step.
 
+## Rulings on the turning-point Phase 0 (2026-11-28)
+
+These answer `reports/tp_sources.md`.
+
+35. **The Fear and Greed file stays as received.** The build reads only
+    values dated on or before 2026-11-27, the manifest's last day. The value
+    dated 2026-11-28 is never read, and `build_info_ef.json` records that it
+    was dropped. Reason: the API cannot end its history at a date, so no
+    answer as received stops at the last day. Under the lag rule the last
+    row uses the value of 2026-11-26 anyway.
+36. **The Extreme Fear band is the source's own: 25 or below.**
+    `fng_fear_days_30` counts values of 25 or below. Reason: the source
+    labels every value of 25 "Extreme Fear" (61 values, 2018 to 2026), so
+    "24 or below" in the prompt was wrong.
+37. **The missing Fear and Greed day, 2024-10-26, is an isolated gap.** Its
+    blank cells are allowed: 11 cells of table F, on 2024-10-27..11-03.
+    `fng_fear_days_30` counts the values in the 30 calendar days ending t−1
+    and needs 27 of them. It does not reach back past the gap. Reason: the
+    missing-data rules, applied to the index's own days.
+38. **The 2015 Bitstamp gap's blank cells in E's new columns are kept**, as
+    rulings 11 and 23 kept them. Reason: every one of those rows already
+    has blank cells in table A.
+39. **The four exchange-flow columns are not built:** `exnet_7`,
+    `exnet_30`, `exsply_g30` and `exsply_z365`.
+    - Every flow value dated before 2026-04-10 was computed in April 2026.
+      Taken strictly under the as-of rule, with each value known only from
+      its own stamp, those columns would not exist before April 2026.
+    - Built from today's file, they would carry what Coin Metrics knew in
+      2026. That includes exchange addresses identified after the fact,
+      which no row could have known.
+    - So they fail the point-in-time rule, and no check could detect it.
+      The catalogue names them as considered and dropped.
+    - Table E has A's 99 columns plus 11, making 110. Table F has B's 119
+      plus the 11 plus the 8, making 138. Check 3 compares the 11 shared
+      columns.
+    - If HashRate, IssTotNtv or any other Coin Metrics metric used here
+      showed the same pattern of late stamps, the session would stop. None
+      does (see "Decided during Phase 1 of the turning points").
+40. **The new Coin Metrics columns count Coin Metrics days.** Each window
+    ends with the as-of day. The existing columns of ruling 15 do not
+    change. Reason: on the eight rows whose as-of day is not t−1, a window
+    of as-of rows repeats one Coin Metrics day and leaves another out.
+41. **`puell` is built from IssTotNtv × Bitstamp's close**, not from
+    IssTotUSD: ln(IssTotNtv × C on the as-of day / the mean of IssTotNtv × C
+    over the 365 Coin Metrics days ending that day), with C the Bitstamp
+    close of each Coin Metrics day. Reason: Bitstamp stays the price of
+    record (rule 1), and Coin Metrics' price stays out of the new features.
+    `mvrv` stays as built, because realised cap is not free and it cannot
+    be rebuilt.
+42. **The readings of `reports/tp_sources.md`, section 7 point 7, are
+    accepted as written**: streaks across a missing day,
+    `days_since_high_30` and `days_since_low_30`, `hash_ribbon_days`, the
+    `dd` and `up` columns, and zero values. Reason: the prompt's rules
+    leave each of these open.
+43. **`tp_daily.csv` takes the layout of section 7 point 8**, without the
+    four dropped columns: `date`, `fng_day`, the 11 columns, the 8 columns,
+    then `top_7d`, `bottom_7d`, `top_30d` and `bottom_30d`.
+    `build_info_ef.json` is as proposed. Reason: `btc_daily_full.csv`
+    cannot change, so the new columns and targets need a file of their own.
+44. **The backtest never sells on the close at which it buys back.** In S1
+    the next sale comes no earlier than day t+h+1; in S2, no earlier than
+    the day after the buy-back. The random reference uses the same spacing.
+    Reason: a sale on the buy-back close would pay two fees and change
+    nothing.
+45. **The random reference keeps the strategy's own trip lengths.**
+    - Each draw places the strategy's actual round trips, with the same
+      number and the same holding lengths, at start days drawn at random
+      among the holdout days, without overlap and with the spacing of
+      ruling 44.
+    - For S1 every length is h. For S2 they are S2's own lengths, so S2
+      always has a reference: its own trips fitted once already.
+    - As first ruled: draw by rejection, and if a draw cannot be placed in
+      1,000 attempts, say so and give the reference as not drawn. The
+      amendment below replaces this.
+    - **Amended by the owner after Phase 1 (2026-11-28): an exact uniform
+      draw, not trips placed one at a time.** For each draw, shuffle the
+      order of the strategy's trips, then split the free days into gaps
+      before, between and after them as a uniform random composition
+      (stars and bars). Every valid arrangement then has the same chance,
+      and a draw never fails. If the last-day cut makes that awkward, place
+      every trip fully inside the holdout for the reference and say so in
+      the report. Check 9 gains a test: on 10 days with two trips of 2
+      days, 100,000 draws hit every valid arrangement with frequencies
+      within 1% of uniform. How it was built is under "Decided during
+      Phase 1 of the turning points".
+    - The percentile is the share of draws ending with less BTC, plus half
+      the share ending with the same.
+    - Reason: S2's trips can be shorter than h, so trips of h days alone
+      might not fit as many times as S2 makes them. Reason for the
+      amendment: placing trips one at a time does not give every
+      arrangement the same chance.
+46. **The Fear and Greed lag stays at one day**, as the publication times
+    support: a value stamped D is published at about 00:00 UTC on D and
+    replaced 24 hours later, a day before row D+1's close. A single fetch
+    cannot show whether past values are ever revised; the catalogue says
+    so.
+47. **Numbering.** These rulings are 35 to 47. The rules of
+    `03-turning-points.md` follow as 48 onwards.
+
+## Rules of the turning-point session (03-turning-points.md, 2026-11-28)
+
+48. **The targets, features and backtest rules are fixed in advance.** No
+    target, feature or backtest rule is added, dropped or tuned to improve
+    a result, and anything that cannot be built as written is reported.
+    Reason: a set chosen after seeing results would make the comparison
+    with tables A and B meaningless (as ruling 28).
+49. **No earlier output changes by a single byte.**
+    - The SHA-256 of every file in `data/built/` and `data/profiler/` was
+      recorded before any script changed (`reports/tp_sources.md`, section
+      1), and check 8 holds all 14. `a_short_up_7d.csv` and
+      `a_short_down_7d.csv`, the project lead's, are among them, and the
+      build never writes them.
+    - Build with `--k 0.36` (rulings 22 and 31).
+    - Reason: tables A to D have been profiled, and their results stand.
+50. **Tables E and F build on A and B, and FX is not carried forward.**
+    Table E is every column of A plus the turning-point columns; table F is
+    every column of B plus those, the funding-regime columns and the Fear
+    and Greed columns, in that order. Reason: the FX columns added nothing
+    when profiled.
+51. **The data.**
+    - Network access only in `scripts/fetch_fng.py`. No other fetch script
+      is run, and no existing file of `data/raw/` changes.
+    - Every Coin Metrics metric used was already in `data/raw/coinmetrics/`:
+      IssTotNtv, HashRate and AssetEODCompletionTime for the built columns
+      (and the flows of the dropped ones).
+    - The Fear and Greed index is fetched through 2026-11-27 and no later.
+      As received it also holds 2026-11-28, which ruling 35 settles.
+    - Reason: new days would change tables A to D and their holdouts.
+52. **The four turning-point targets.** For h of 7 and 30 days, with C_t
+    Bitstamp's close of day t (rule 1):
+    - `top_7d` / `top_30d` is 1 when C_t is strictly above every close from
+      t+1 to t+h, and 0 otherwise. A sale at C_t could then be bought back
+      lower on any day of the next h;
+    - `bottom_7d` / `bottom_30d` is 1 when C_t is strictly below every close
+      from t+1 to t+h, and 0 otherwise. A purchase at C_t is then not
+      undercut within the next h days;
+    - both are blank when C_t or any close from t+1 to t+h is missing,
+      which includes the last h rows, and nowhere else. They are written as
+      0 and 1, and do not use k.
+    - Reason: the owner holds BTC and studies a swing, selling BTC for USDT
+      near a high and buying back lower. That is two decisions, so there is
+      a target for each, at a week and a month.
+53. **The turning-point columns** follow every point-in-time and
+    missing-data rule of rulings 1 to 34, and σ30_t is rule 2's. The prompt
+    listed 15: eight of price shape from Bitstamp, three of miners and four
+    of exchange flows from Coin Metrics under ruling 15's as-of rule. Eleven
+    are built (ruling 39). Reason: where the price stands in its recent
+    range, how long it has run, and the miners' position, all from data
+    already downloaded.
+54. **Funding regime and Fear and Greed, table F only:** three columns from
+    `fund_1d`, and five from the index used one day late (ruling 46).
+    Reason: Binance funding exists only from 2019-09 and the index from
+    2018-02, so both belong to table B's history.
+55. **The files.**
+    - Sixteen profiler files in `data/profiler/`, one for each table among
+      A, B, E and F and each of the four targets, named by table letter then
+      target (`a_top_7d.csv`, ..., `f_bottom_30d.csv`).
+    - Each follows rule 9: `date`, then the table's features, then exactly
+      one target. The A and B files carry exactly A's and B's columns.
+    - The new feature columns go to `data/built/tp_daily.csv` and the facts
+      about E and F to `data/built/build_info_ef.json`.
+    - Reason: no existing file may change (ruling 49).
+56. **The backtest, `scripts/backtest_swing.py`.**
+    - It judges a pair of finished profiler runs, a `top` model and a
+      `bottom` model on the same table and horizon, in BTC. It reads each
+      run's `predictions.csv` and `profile.json`, the profiler files for
+      the dates and the training targets, and the raw Bitstamp closes. Its
+      options are `--table` (a, b, e or f) and `--horizon` (7 or 30).
+    - The days are the holdout rows of the two runs, in date order. It
+      stops with an error if the two runs' holdout rows differ.
+    - Thresholds are never chosen on the holdout. A model's base rate is
+      the mean of its target over its training rows, those with a target
+      dated on or before `validation.train_end`. It fires on a day when its
+      predicted probability is at least m × its base rate, for each m in
+      1.25, 1.5 and 2.0. All three are reported, and none is chosen as the
+      result.
+    - **S1, exit only.** Start with 1 BTC. On a holdout day t, while holding
+      BTC, if the `top` model fires, sell everything at C_t and buy back at
+      C_{t+h}, then carry on (ruling 44).
+    - **S2, exit and re-entry.** Sell as in S1. While out, buy back at the
+      close of the first day u, after t and no later than t+h, on which the
+      `bottom` model fires, or at C_{t+h} if it never fires.
+    - A trade whose buy-back day falls after the last holdout day buys back
+      at the last holdout day's close, and such trades are counted
+      separately.
+    - Each sale and each purchase costs a fraction f of its value: f =
+      0.001, and also 0 and 0.002.
+    - Reported for each strategy, m and f: round trips and the share that
+      ended with more BTC; final BTC against 1.0 for holding; final BTC
+      from selling on the first holdout day and buying back on the last;
+      and a random-timing reference of 1,000 draws with seed 0 (ruling 45),
+      with the draws' median final BTC and the strategy's percentile among
+      them.
+    - The results go to `reports/backtests/TABLE_Hd.md` and `.json`, headed
+      "Exploratory: thresholds fixed from training base rates, but these
+      holdout days have been seen before."
+    - Reason: the owner holds BTC, so the pair is judged in BTC after fees,
+      against holding and against random timing, with thresholds fixed
+      from training alone.
+57. **The checks.** Checks 1 to 8 are kept and extended to the new files
+    and tables (check 8 becomes `unchanged`), and check 9,
+    `backtest_selftest`, is new. `check_dataset.py` exits 0 only when
+    checks 1 to 6, 8 and 9 pass. Reason: the dataset can be trusted only as
+    far as these checks reach, check 2 above all.
+58. **How the session worked.** Every file was written through PowerShell,
+    and only under `experiments/crypto`; nothing under `prompts/` was
+    edited. ML Professor was not run, and the backtest was not run on real
+    runs. Reason: as ruling 34; profiling and the backtest are the owner's
+    separate steps.
+
+## Decided during Phase 1 of the turning points
+
+- **Ruling 39's stop condition does not apply.** HashRate, IssTotNtv and the
+  other Coin Metrics metrics used here carry no stamp of their own: only the
+  six flow and exchange-supply fields have a `-status-time`. The day-level
+  AssetEODCompletionTime shows only what ruling 15 already covers: one
+  backfill dated 2021-02-26 for every day before 2021-02-24, then completion
+  day by day (median 3 to 5.4 hours after the day's end), apart from the
+  eight late days of ruling 15.
+- **How a random draw is made (ruling 45 as amended, after Phase 1).**
+  - **The last-day cut is kept.** A valid arrangement puts the trips in
+    any order, no two sharing a day, each sale after the previous buy-back
+    and none on the last holdout day. Only the last trip may run past the
+    last day, and it is cut there, as the strategy's own last trip may be.
+  - **So the last trip is drawn first.** It may use L − 1 days past the
+    last day, so a longer last trip leaves room for more arrangements. With
+    k trips and trip j last, there are C(F_j + k, k) arrangements for each
+    order of the others, where F_j = n − 1 + L_j − Σ(L + 1) counts the free
+    days among the holdout's n days and those L_j − 1. A draw picks the
+    last trip with a chance in proportion to C(F_j + k, k), shuffles the
+    others, and splits the F_j free days by stars and bars. Where every
+    trip has the same length, as in S1, every chance is equal and the draw
+    is the ruling's shuffle exactly. With unequal lengths, as S2 has, a
+    plain shuffle would favour the arrangements whose last trip is short.
+  - **Why not every trip inside the holdout:** with the cut, the
+    strategy's own arrangement is always a valid one, so the reference
+    always exists. With every trip inside, S1 trips run back to back with
+    the last one cut could have none: on 20 days, trips of 7 days sold on
+    days 0, 8 and 16 need 24 days uncut.
+  - **"Within 1% of uniform" is read as within one percentage point:** each
+    arrangement's share of the draws within 0.01 of 1/N. Read as 1% of
+    1/N, it would fail an exact draw: with 21 arrangements and 100,000
+    draws, one share's standard deviation is already 1.4% of 1/21, and the
+    largest of the 21 differences measured is 2.9%.
+  - **A second case in the test.** On 10 days, two trips of 2 days (each
+    selling on day t and buying back on t+2) have 21 valid arrangements, 6
+    of them with the last trip cut. They have one length, so they cannot
+    show whether the last trip is drawn by its chance: a plain shuffle
+    passes them. Check 9 also draws a trip of 1 day with one of 5 on 10
+    days (34 valid arrangements). The check lists the valid arrangements
+    from the rules alone, by trying every pair of start days, and counts
+    the draws in a separate process. In copies of the script with a fault
+    planted, a plain shuffle failed the second case (0.0555 from uniform),
+    and the earlier placement, one trip at a time, failed both (0.0101 and
+    0.0272).
+- **No sale on the last holdout day.** Its buy-back would fall on the same
+  close, which ruling 44 rules out.
+- **The backtest also stops** when the holdout days are not consecutive
+  calendar days, when a run's `y_true` is not its profiler file's target on
+  the same rows, or when its training base rate is zero.
+- **Counts are not scaled** when a day is missing (ruling 37), for
+  `fund_neg_days_30` as for `fng_fear_days_30`. `fund_neg_sum_14` would be
+  scaled to 14 days like `fund_7`. Funding has no missing day, so neither
+  rule bites.
+- **`hash_ribbon_days` after a gap:** a missing `hash_ribbon` day hides any
+  change of sign across it, so the column is blank until the next change.
+  HashRate has no missing day.
+- **Check 2's dates** also always include 2024-10-27, the row that would
+  use the missing Fear and Greed day.
+
 ## Point-in-time and missing data, as built
 
 - **When a value is known.** A feature on row t uses only values known at
@@ -405,6 +730,23 @@ These answer `reports/fx_sources.md`.
     close on either end is missing is left out of its window, and it has no
     value on a day inside a longer Bitstamp gap. That happens once, on
     2015-01-08 (ruling 23).
+- **Columns of tables E and F (rulings 35 to 58).**
+  - The price-shape columns follow the rules above on Bitstamp's days. A
+    streak is blank where the day's own return is missing, and where its run
+    reaches a day with no return (ruling 42).
+  - `puell`, `hash_ribbon` and `hash_ribbon_days` are computed on Coin
+    Metrics' own days, each window ending with the as-of day D of ruling 15,
+    and row t takes the values of D (ruling 40). `puell` is also a Bitstamp
+    column: its C is Bitstamp's close of each Coin Metrics day, so it is
+    blank where that close is missing (ruling 41), on 2015-01-07..09.
+  - Row t takes the Fear and Greed value for day t−1 (ruling 46). The
+    index's own missing days are its gaps: 2018-04-14..16, a longer gap
+    before table F, and 2024-10-26, an isolated one (ruling 37). Values
+    dated after the last day are never read (ruling 35).
+  - The funding-regime columns are built from `fund_1d`, which has no
+    missing day.
+  - Table E has 139 blank cells in its 11 new columns, all in the 2015 gap
+    (ruling 38), and table F 11 in its Fear and Greed columns (ruling 37).
 
 ## Feature catalogue
 
@@ -417,11 +759,14 @@ row t, inclusive, and gives a value only under the missing-data rules
 - **as-of**: Coin Metrics' value for the latest day D ≤ t−1 that was known
   at that close (ruling 15). D is t−1 on every row but eight;
 - **fixing**: the ECB fixing of the latest fixing date F ≤ t, known at the
-  close of F (ruling 32). The FX columns are catalogued at the end.
+  close of F (ruling 32). The FX columns are catalogued at the end;
+- **one day**: the Fear and Greed value for day t−1, published at about
+  00:00 UTC on t−1 (ruling 46). The columns of tables E and F are
+  catalogued after the FX columns.
 
 The table column says which tables carry the feature. Every column of table
-A is also in table C, and every column of table B in table D. k = 0.36
-(rule 5).
+A is also in tables C and E, and every column of table B in tables D and F.
+k = 0.36 (rule 5).
 
 | Column | Formula | Window | Source | Lag | Table |
 |---|---|---|---|---|---|
@@ -503,7 +848,8 @@ A is also in table C, and every column of table B in table D. k = 0.36
 | `bn_lvol_z_30` | trailing 30-day z-score of ln(spot quote volume) | 30 | Binance spot | close | B |
 
 Table A has 99 feature columns and table B 119. Table C has 142 (A's 99
-and the 43 FX columns) and table D 162 (B's 119 and the 43). A trailing
+and the 43 FX columns) and table D 162 (B's 119 and the 43). Table E has 110
+(A's 99 and 11) and table F 138 (B's 119, the 11 and 8). A trailing
 z-score of x over n days is (x_t − mean) / standard deviation (ddof 1), both taken over the n
 days ending with t.
 
@@ -566,3 +912,69 @@ followed by s; then `btc_dxy_corr_60`.
     autumn 2024.
   - Next is `fx_usdjpy_vol_20` at 2.3%, below its earlier low in June
     2026. No FX column marks the era.
+
+### Columns of tables E and F
+
+C_t is Bitstamp's close, r_t the daily log return and σ30_t `vol_cc_30`, as
+above. D is row t's as-of Coin Metrics day (ruling 15; D is t−1 on every row
+but eight), and a Coin Metrics window of n days is the n Coin Metrics days
+ending with D (ruling 40). The first eleven columns are in tables E and F,
+the last eight in table F only.
+
+| Column | Formula | Window | Source | Lag | Table |
+|---|---|---|---|---|---|
+| `dd_30_sig`, `dd_90_sig` | ln(C_t / the highest close of the n days ending t) / (σ30_t × √n); 0 at a new high | n, and 30 returns for σ30 | Bitstamp | close | E, F |
+| `up_30_sig`, `up_90_sig` | ln(C_t / the lowest close of the n days ending t) / (σ30_t × √n); 0 at a new low | n, and 30 returns for σ30 | Bitstamp | close | E, F |
+| `days_since_high_30` | ln(1 + days since the highest close of the 30 days ending t); on ties the latest day counts | 30 | Bitstamp | close | E, F |
+| `days_since_low_30` | ln(1 + days since the lowest close of the 30 days ending t); on ties the latest day counts | 30 | Bitstamp | close | E, F |
+| `down_streak` | days in a row, ending t, with r < 0; 0 when r_t ≥ 0; blank when r_t is missing or the run reaches a day with no return | the run | Bitstamp | close | E, F |
+| `up_streak` | the same for r > 0; 0 when r_t ≤ 0 | the run | Bitstamp | close | E, F |
+| `puell` | ln(x_D / the mean of x over the 365 Coin Metrics days ending D), where x_d = IssTotNtv_d × C_d, issuance valued at Bitstamp's close of the same day (ruling 41). It drops by about ln 2 at each halving and recovers over a year | 365 Coin Metrics days | Coin Metrics, Bitstamp | as-of | E, F |
+| `hash_ribbon` | ln(the mean of HashRate over the 30 Coin Metrics days ending D / its mean over the 60 ending D) | 60 Coin Metrics days | Coin Metrics | as-of | E, F |
+| `hash_ribbon_days` | ln(1 + Coin Metrics days from the last change of sign of `hash_ribbon` to D); 0 on the day of a change | back to the last change | Coin Metrics | as-of | E, F |
+| `fund_neg_days_30` | days of the 30 ending t on which `fund_1d` < 0 | 30 | Binance funding | close | F |
+| `fund_neg_streak` | days in a row, ending t, with `fund_1d` < 0; 0 when `fund_1d` ≥ 0 | the run | Binance funding | close | F |
+| `fund_neg_sum_14` | Σ min(`fund_1d`, 0) over the 14 days ending t: the negative funding of two weeks | 14 | Binance funding | close | F |
+| `fng` | the Crypto Fear and Greed Index for day t−1, 0 to 100 | 1 | alternative.me | one day | F |
+| `fng_mean_7` | mean of `fng` over the 7 rows ending t | 7 | alternative.me | one day | F |
+| `fng_chg_7` | `fng` less its value 7 rows earlier | 7 | alternative.me | one day | F |
+| `fng_z_90` | trailing 90-day z-score of `fng` | 90 | alternative.me | one day | F |
+| `fng_fear_days_30` | values of 25 or below, the source's Extreme Fear band (ruling 36), among the index's values of the 30 days t−30..t−1; 27 needed, not scaled (ruling 37) | 30 | alternative.me | one day | F |
+
+- **Fear and Greed is fetched once.** A single fetch cannot show whether
+  past values are ever revised, and no check can see it (ruling 46). The
+  API keeps no publication time for past values. Each is stamped 00:00 UTC
+  on its date, and the newest is replaced at 00:00 UTC the next day.
+- **`puell` does not use Coin Metrics' price.** IssTotUSD is IssTotNtv ×
+  PriceUSD, so the column is rebuilt from IssTotNtv and Bitstamp's close
+  (ruling 41).
+- **Coin Metrics' publication times before 2021-02-24 are unknown, and
+  values may have been revised since** (ruling 15). This holds for IssTotNtv
+  and HashRate as for the existing on-chain columns.
+- **Level screen (check 7):** no column of tables E and F is above 10%. The
+  highest are `fund_neg_days_30` at 1.7%, `dd_30_sig` at 0.8%, and
+  `fund_neg_streak` and `fng_z_90` at 0.2% and 0.1%. The funding and Fear
+  and Greed columns have early values only from 2019 and 2018.
+
+**Considered and dropped (ruling 39):** `exnet_7`, `exnet_30` (the sum over
+7 or 30 days of FlowInExNtv − FlowOutExNtv, over SplyExNtv), `exsply_g30`
+(ln(SplyExNtv / its value 30 days earlier)) and `exsply_z365` (the trailing
+365-day z-score of ln SplyExNtv).
+- Coin Metrics marks every one of these flow values as provisional (`flash`).
+- Every value dated before 2026-04-10 was computed between 2026-04-01 and
+  2026-04-20. Built from today's file, the columns would carry what Coin
+  Metrics knew in 2026, including exchange addresses identified after the
+  fact, which no row could have known. They fail the point-in-time rule,
+  and no check could detect it.
+
+### The turning-point targets (tables A, B, E and F)
+
+| Target | 1 when | Blank when |
+|---|---|---|
+| `top_7d`, `top_30d` | C_t is strictly above every close from t+1 to t+h (h = 7 or 30): a sale at C_t could be bought back lower on any day of the next h | C_t or any close of t+1..t+h is missing, which includes the last h rows; nowhere else |
+| `bottom_7d`, `bottom_30d` | C_t is strictly below every close from t+1 to t+h: a purchase at C_t is not undercut within the next h days | the same |
+
+They are written as 0 and 1, and do not use k. Over table A's rows the
+shares of 1 are 19.2% (`top_7d`), 25.3% (`bottom_7d`), 9.6% (`top_30d`) and
+15.5% (`bottom_30d`). `reports/tp.md` gives them by period, and
+`build_info_ef.json` by year.

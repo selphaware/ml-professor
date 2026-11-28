@@ -306,6 +306,25 @@ full profile, 99 feature columns, 1,264 holdout days).
   clears the floor while correlated columns exist. Medium: the statement
   can mislead. For after the hardening passes.
 
+- **The interval's block length knows nothing of the label's horizon.**
+  The moving-block bootstrap uses the cube root of the holdout's
+  timestamps: 11 days on 1,258 days. A target that looks 30 days ahead
+  overlaps itself for 30 days, so the interval runs too narrow. The tool
+  says so in a warning, but cannot widen it. In `experiments/crypto`, with
+  blocks of 30 days, the interval on `e_top_30d` widens from 0.512–0.725 to
+  0.483–0.736 and no longer clears chance (`scripts/compare_tp.py`).
+  Remedy to weigh: an optional argument by which the caller states the
+  label's horizon in timestamps, with the block length at least that.
+  Medium: the interval can mislead. For after the hardening passes.
+- **A finished profile cannot be used forward.** No fitted model leaves the
+  run, so the chosen configuration cannot score rows that arrive later,
+  and a forward test needs a separate script that refits the configuration
+  outside the library. Remedy to weigh: return the chosen configuration's
+  fitted pipeline, refitted on every usable row, or a `predict` step that
+  takes the run's recorded configuration. That is a new capability, beyond
+  measuring how predictable a target is, so it needs a decision of its own.
+  Low for phase 1; worth deciding before the UI phase.
+
 ## Notes for the framework (ailoop-engineering), not for this repo
 
 - The tests stage does not lock `tests/`, so on a second pass the existing

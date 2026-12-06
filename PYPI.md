@@ -1,0 +1,66 @@
+# mlprofessor
+
+`mlprofessor` measures how predictable one target column of one table is. You
+give it a table and name a target column. It holds out a quarter of the rows,
+fits a few standard model families on the rest, scores the chosen one on the
+held-out rows, and reports that score against a simple baseline, with an
+interval, a p-value, and an account of every row and column it used or set
+aside.
+
+It is a measuring tool, not a model-building tool: it does not produce a model
+you should deploy. This is an early (alpha) release. It covers one table,
+supervised learning, binary classification and regression, and random, grouped
+or time-ordered validation.
+
+## Install
+
+```
+pip install mlprofessor
+```
+
+Python 3.12. It depends on pandas, numpy, scikit-learn and threadpoolctl.
+Nothing needs the network at run time.
+
+## Use
+
+```python
+from mlprofessor import profile
+
+result = profile(
+    "customers.csv",      # a CSV path, or a pandas DataFrame
+    "churned",            # the target column
+    time_col=False,       # required: a time column's name, or False
+    group_col=False,      # required: an entity column's name, or False
+)
+
+print(result.headline)     # metric, score, baseline, skill, interval, p-value
+print(result.warnings)     # code, column, message
+print(result.columns)      # one row per input column, with its role
+```
+
+Every call says two things, and the tool assumes neither: whether the rows are
+ordered in time (`time_col`) and whether rows belong together (`group_col`). A
+call that leaves either out stops with a named error.
+
+From the command line:
+
+```
+mlprofessor profile --data customers.csv --target churned --out runs/customers --no-time-order --no-entities
+```
+
+## What it measures, and what it does not
+
+It measures how well these model families did on this table, under this
+validation scheme, on rows they had not seen, against a baseline. Low skill is
+not proof that the target cannot be predicted. High skill is not proof of
+cause.
+
+Identical results are promised only on the library versions the project is
+tested on (pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, threadpoolctl
+3.8.0). Every result records the versions that produced it.
+
+## Documentation
+
+The full documentation, with every validation scheme, warning and stated
+limit, is in the repository:
+https://github.com/selphaware/ml-professor/blob/main/README.md

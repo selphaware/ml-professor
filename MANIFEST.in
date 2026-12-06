@@ -1,0 +1,11 @@
+# The source distribution holds the package, the licence and the PyPI page only.
+# experiments/ is never shipped (D86); the harness and its tests stay in the repo.
+prune experiments
+prune tests
+prune verify
+prune docs
+prune loop
+prune plan
+prune examples
+prune .claude
+prune .github

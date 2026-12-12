@@ -1,10 +1,11 @@
-"""T17: README.md: every command shown names things that exist."""
+"""T17: README.md: every command shown names things that exist, on any machine (D89)."""
 import re
 from pathlib import Path
 
 import mlp_helpers as h
 
-INTERPRETER = r"E:\CODE\ml-professor\mlprof_env\Scripts\python.exe"
+# A drive letter with a backslash, or the start of an absolute POSIX path of a machine.
+ONE_MACHINE = re.compile(r"(?<![A-Za-z])[A-Za-z]:\\|(?<![\w.~])/(?:home|Users|usr|opt|mnt)/")
 
 
 def _readme():
@@ -22,10 +23,24 @@ def _command_lines(text):
     return lines
 
 
-def test_readme_states_interpreter_and_that_the_package_is_not_installed():
+def test_readme_says_how_to_run_from_a_clone_and_that_the_package_is_not_installed():
+    """Until D89 the README named one machine's interpreter; it now says how to make
+    the environment anywhere, and still says the clone's package is never installed."""
     text = _readme()
-    assert INTERPRETER.lower() in text.lower()
+    assert "requirements.txt" in text and re.search(r"-m\s+venv\b", text)
     assert re.search(r"\b(not|never)\b[^.\n]{0,60}\binstall", text, re.I)
+
+
+def test_no_command_names_a_folder_or_an_interpreter_of_one_machine():
+    """D89: nothing in a fenced block depends on where the repo is or on one machine's
+    interpreter, and every run of the tool is written `python -m mlprofessor ...`."""
+    lines = _command_lines(_readme())
+    for line in lines:
+        assert not ONE_MACHINE.search(line), line
+    runs = [ln for ln in lines if re.search(r"-m\s+mlprofessor\b", ln)]
+    assert runs
+    for line in runs:
+        assert line.startswith("python -m mlprofessor "), line
 
 
 def test_every_command_names_things_that_exist():
@@ -39,8 +54,6 @@ def test_every_command_names_things_that_exist():
     for line in commands:
         for option in re.findall(r"(?<![\w-])--[a-z][a-z-]*", line):
             assert option in known, (option, line)
-        for exe in re.findall(r"[A-Za-z]:\\[^\s`'\"]+?\.exe", line):
-            assert Path(exe).is_file(), exe
         for raw in re.findall(r"--data[ =]+(\"[^\"]+\"|'[^']+'|\S+)", line):
             data = Path(raw.strip("\"'"))
             if not data.is_absolute():

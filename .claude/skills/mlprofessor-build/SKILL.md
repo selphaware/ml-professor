@@ -631,9 +631,12 @@ Neither is part of the gate. Run them from the repo root when a task says so,
 and before you call the last task of a pass finished (D71, D72):
 
 ```
-E:\CODE\ml-professor\mlprof_env\Scripts\python.exe verify/battery.py mlprofessor
-E:\CODE\ml-professor\mlprof_env\Scripts\python.exe verify/generated_tables.py mlprofessor
+python verify/battery.py mlprofessor
+python verify/generated_tables.py mlprofessor
 ```
+
+(`python` is the project's interpreter, as CLAUDE.md defines it: never a bare
+`python` on a machine where that is something else.)
 
 - **The battery** changes one small thing in each of the gate's tables and
   asks whether the conclusion still holds. `--list` prints every pair of a run

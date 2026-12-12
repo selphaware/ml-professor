@@ -403,17 +403,27 @@ under it.
 
 ## Setup and how to run it
 
-The package is not installed. It is never installed into the interpreter, and
-there is no `pip install` step. Run it from the repo root, with this interpreter:
+To use the tool, `pip install mlprofessor` is enough (see the PyPI page). To
+work from a clone of this repo, as every command below does, the package is
+not installed: it is never installed into the interpreter, and is found in the
+current folder. Nothing here depends on one machine or one folder.
+
+Make an environment with Python 3.12 and the pinned libraries, once:
 
 ```
-E:\CODE\ml-professor\mlprof_env\Scripts\python.exe
+python -m venv mlprof_env
+mlprof_env/bin/python -m pip install -r requirements.txt
 ```
 
-Dependencies are pinned in `requirements.txt` and already present in
-`mlprof_env`. Nothing needs the network at run time.
+On Windows the environment's interpreter is `mlprof_env\Scripts\python.exe`.
+In every command below, `python` stands for that interpreter: call it by its
+path, or activate the environment first. A bare `python` may be another
+interpreter, or on Windows no interpreter at all.
 
-Run every command from `E:\CODE\ml-professor`, so that `mlprofessor` is found
+Dependencies are pinned in `requirements.txt`. Nothing needs the network at
+run time.
+
+Run every command from the root of the clone, so that `mlprofessor` is found
 in the current folder.
 
 The examples use `examples/customers.csv`, a synthetic table kept in the repo:
@@ -462,7 +472,7 @@ The four combinations and what each gives:
 Random scheme, with the time order and the entities both stated:
 
 ```
-E:\CODE\ml-professor\mlprof_env\Scripts\python.exe -m mlprofessor profile --data examples/customers.csv --target churned --no-time-order --no-entities --out runs/customers
+python -m mlprofessor profile --data examples/customers.csv --target churned --no-time-order --no-entities --out runs/customers
 ```
 
 The date column `signup_date` is not a time order here: with `--no-time-order` it
@@ -517,7 +527,7 @@ Time-ordered example, with `signup_date` as the time column, a one-timestamp
 gap, and the entities stated as none:
 
 ```
-E:\CODE\ml-professor\mlprof_env\Scripts\python.exe -m mlprofessor profile --data examples/customers.csv --target churned --time-col signup_date --gap 1 --no-entities --out runs/customers_time
+python -m mlprofessor profile --data examples/customers.csv --target churned --time-col signup_date --gap 1 --no-entities --out runs/customers_time
 ```
 
 Here the holdout is the latest sign-up days, and the summary gives no p-value,
@@ -527,7 +537,7 @@ order are not.
 Quick check, with the fast profile:
 
 ```
-E:\CODE\ml-professor\mlprof_env\Scripts\python.exe -m mlprofessor profile --data examples/customers.csv --target churned --no-time-order --no-entities --profile fast --out runs/customers_fast
+python -m mlprofessor profile --data examples/customers.csv --target churned --no-time-order --no-entities --profile fast --out runs/customers_fast
 ```
 
 ## Python
@@ -776,7 +786,7 @@ the wettest), `channel` is noise, and `site_id` is an identifier, which the run
 excludes. The target is text, so the rule makes it a classification.
 
 ```
-E:\CODE\ml-professor\mlprof_env\Scripts\python.exe -m mlprofessor profile --data examples/regions.csv --target region --no-time-order --no-entities --profile fast --out runs/regions
+python -m mlprofessor profile --data examples/regions.csv --target region --no-time-order --no-entities --profile fast --out runs/regions
 ```
 
 The summary:

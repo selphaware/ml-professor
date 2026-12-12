@@ -1,0 +1,127 @@
+The long proofs of the tenth pass on GitHub's runners, 2026-12-12 (D89).
+Workflow: .github/workflows/long-proofs.yml. Runners: ubuntu-latest, 4 cores, Python 3.12, the pinned libraries.
+Verdict lines of each job, as its log printed them, with the job's start and end (UTC).
+
+== Run 48961388601, on pull request #7 (the workflow), head commit 68cd7ab3f8f17f728466fa0de18bf0145ae69f24
+-- Full gate: success, 10:07:27 to 10:09:26
+   GATE: PASS (67 checks)
+-- Gate self-test: success, 10:07:27 to 12:52:41
+   TIMING: full gate 98.4s, per-edit (--fast) 56.2s on the good fixture (2 slow check(s) skipped per edit)
+   67 of 67 pairs of a check and a failure mode it names were seen failing, over 51 broken fixtures.
+   SELFTEST: PASS (good fixture passes twice with identical results; 51 failure mode(s) each caught by a check that names it; temp and project dirs agree)
+-- Generated tables: success, 10:07:28 to 10:13:32
+   generated tables: 1300 table(s) from seed 20261122 (200 of the ninth pass's series, 100 of the tenth's), 434 worker run(s), 4 at a time
+   GENERATED TABLES: PASS (1300 tables from seed 20261122: 1300 agree, 0 stated limit, 0 open, 0 fail)
+-- Mutation check (F1 to F6d): success, 10:07:35 to 10:37:00
+   good   fails 0 of 2327   [500 s]
+   README tests (not counted: they judge README.md, the same file in every case): 6 of 40 failing: test_readme.py::test_every_command_names_things_that_exist, test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F16 to F27): success, 10:07:35 to 10:44:33
+   good   fails 0 of 2327   [616 s]
+   README tests (not counted: they judge README.md, the same file in every case): 6 of 40 failing: test_readme.py::test_every_command_names_things_that_exist, test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F28 to M4): success, 10:07:34 to 10:31:12
+   good   fails 0 of 2327   [396 s]
+   README tests (not counted: they judge README.md, the same file in every case): 6 of 40 failing: test_readme.py::test_every_command_names_things_that_exist, test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F7b to F15): success, 10:07:35 to 10:40:14
+   good   fails 0 of 2327   [559 s]
+   README tests (not counted: they judge README.md, the same file in every case): 6 of 40 failing: test_readme.py::test_every_command_names_things_that_exist, test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M17 to M28): success, 10:07:34 to 10:31:47
+   good   fails 0 of 2327   [392 s]
+   README tests (not counted: they judge README.md, the same file in every case): 6 of 40 failing: test_readme.py::test_every_command_names_things_that_exist, test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M29 to M40): success, 10:07:34 to 10:38:00
+   good   fails 0 of 2327   [505 s]
+   README tests (not counted: they judge README.md, the same file in every case): 6 of 40 failing: test_readme.py::test_every_command_names_things_that_exist, test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M41 to M52): success, 10:07:36 to 10:30:36
+   good   fails 0 of 2327   [379 s]
+   README tests (not counted: they judge README.md, the same file in every case): 6 of 40 failing: test_readme.py::test_every_command_names_things_that_exist, test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M5 to M16): success, 10:07:35 to 10:31:01
+   good   fails 0 of 2327   [390 s]
+   README tests (not counted: they judge README.md, the same file in every case): 6 of 40 failing: test_readme.py::test_every_command_names_things_that_exist, test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M53 to M64): success, 10:07:36 to 10:30:36
+   good   fails 0 of 2327   [376 s]
+   README tests (not counted: they judge README.md, the same file in every case): 6 of 40 failing: test_readme.py::test_every_command_names_things_that_exist, test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M65 to F42): success, 10:07:35 to 10:49:28
+   good   fails 0 of 2327   [705 s]
+   README tests (not counted: they judge README.md, the same file in every case): 6 of 40 failing: test_readme.py::test_every_command_names_things_that_exist, test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M70 to M81): success, 10:07:35 to 10:31:06
+   good   fails 0 of 2327   [399 s]
+   README tests (not counted: they judge README.md, the same file in every case): 6 of 40 failing: test_readme.py::test_every_command_names_things_that_exist, test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (plan): success, 10:07:27 to 10:07:32
+-- Perturbation battery: success, 10:07:28 to 10:36:25
+   1725 tool runs, and 156 second calls by the judge, in 1697 s at 4 side by side (6554 s of tool time): 42 gate runs as they are and 1683 pairs; 1845 pairs left out (--list says why)
+   holds 1718; stated limit 7 of 7 listed; open 0 of 0 listed; on neither list and failing 0
+   BATTERY: PASS (holds 1718, stated limit 7, open 0)
+-- Test suite: success, 10:07:27 to 10:10:54
+   2366 passed, 9 deselected, 1 warning in 187.22s (0:03:07)
+
+== Run 48964450032, on pull request #8 (the workflow and D89: the suite leaves no README test out), head commit 00edf90157623f5036cac2177605ce3ce110859b
+-- Full gate: success, 10:40:57 to 10:42:52
+   GATE: PASS (67 checks)
+-- Gate self-test: success, 10:40:56 to 12:16:31
+   TIMING: full gate 54.4s, per-edit (--fast) 34.1s on the good fixture (2 slow check(s) skipped per edit)
+   67 of 67 pairs of a check and a failure mode it names were seen failing, over 51 broken fixtures.
+   SELFTEST: PASS (good fixture passes twice with identical results; 51 failure mode(s) each caught by a check that names it; temp and project dirs agree)
+-- Generated tables: success, 10:40:57 to 10:46:38
+   generated tables: 1300 table(s) from seed 20261122 (200 of the ninth pass's series, 100 of the tenth's), 434 worker run(s), 4 at a time
+   GENERATED TABLES: PASS (1300 tables from seed 20261122: 1300 agree, 0 stated limit, 0 open, 0 fail)
+-- Mutation check (F1 to F6d): success, 10:41:05 to 11:04:33
+   good   fails 0 of 2327   [386 s]
+   README tests (not counted: they judge README.md, the same file in every case): 5 of 41 failing: test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_pass10.py::test_the_class_warning_is_the_one_the_readme_quot
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F16 to F27): success, 10:41:05 to 11:14:32
+   good   fails 0 of 2327   [551 s]
+   README tests (not counted: they judge README.md, the same file in every case): 5 of 41 failing: test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_pass10.py::test_the_class_warning_is_the_one_the_readme_quot
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F28 to M4): success, 10:41:05 to 11:11:00
+   good   fails 0 of 2327   [494 s]
+   README tests (not counted: they judge README.md, the same file in every case): 5 of 41 failing: test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_pass10.py::test_the_class_warning_is_the_one_the_readme_quot
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F7b to F15): success, 10:41:05 to 11:03:47
+   good   fails 0 of 2327   [383 s]
+   README tests (not counted: they judge README.md, the same file in every case): 5 of 41 failing: test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_pass10.py::test_the_class_warning_is_the_one_the_readme_quot
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M17 to M28): success, 10:41:05 to 11:22:43
+   good   fails 0 of 2327   [701 s]
+   README tests (not counted: they judge README.md, the same file in every case): 5 of 41 failing: test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_pass10.py::test_the_class_warning_is_the_one_the_readme_quot
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M29 to M40): success, 10:41:05 to 11:04:26
+   good   fails 0 of 2327   [389 s]
+   README tests (not counted: they judge README.md, the same file in every case): 5 of 41 failing: test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_pass10.py::test_the_class_warning_is_the_one_the_readme_quot
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M41 to M52): success, 10:41:05 to 11:12:22
+   good   fails 0 of 2327   [524 s]
+   README tests (not counted: they judge README.md, the same file in every case): 5 of 41 failing: test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_pass10.py::test_the_class_warning_is_the_one_the_readme_quot
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M5 to M16): success, 10:41:05 to 11:04:20
+   good   fails 0 of 2327   [391 s]
+   README tests (not counted: they judge README.md, the same file in every case): 5 of 41 failing: test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_pass10.py::test_the_class_warning_is_the_one_the_readme_quot
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M53 to M64): success, 10:41:05 to 11:22:57
+   good   fails 0 of 2327   [697 s]
+   README tests (not counted: they judge README.md, the same file in every case): 5 of 41 failing: test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_pass10.py::test_the_class_warning_is_the_one_the_readme_quot
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M65 to F42): success, 10:41:05 to 11:05:15
+   good   fails 0 of 2327   [417 s]
+   README tests (not counted: they judge README.md, the same file in every case): 5 of 41 failing: test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_pass10.py::test_the_class_warning_is_the_one_the_readme_quot
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M70 to M81): success, 10:41:05 to 11:13:53
+   good   fails 0 of 2327   [548 s]
+   README tests (not counted: they judge README.md, the same file in every case): 5 of 41 failing: test_readme_pass10.py::test_a_class_missing_from_the_holdout_stops_with_the_quoted_message, test_readme_pass10.py::test_the_class_warning_is_the_one_the_readme_quot
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (plan): success, 10:40:57 to 10:41:02
+-- Perturbation battery: success, 10:40:57 to 11:03:19
+   1725 tool runs, and 156 second calls by the judge, in 1305 s at 4 side by side (5046 s of tool time): 42 gate runs as they are and 1683 pairs; 1845 pairs left out (--list says why)
+   holds 1718; stated limit 7 of 7 listed; open 0 of 0 listed; on neither list and failing 0
+   BATTERY: PASS (holds 1718, stated limit 7, open 0)
+-- Test suite: success, 10:40:57 to 10:44:43
+   2368 passed, 8 deselected, 1 warning in 193.41s (0:03:13)

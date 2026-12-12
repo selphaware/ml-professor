@@ -23,6 +23,22 @@ bare `python` there does not run (Environment, below). Anywhere else it is
 whatever environment was made for the project: nothing in the package, the
 tests, the judge or the loop names a folder or an interpreter of one machine.
 
+**The long proofs on GitHub (D89).** `.github/workflows/long-proofs.yml`
+runs, on Linux runners of 4 cores, what the per-edit gate leaves out: the
+suite, the full gate, the gate's self-test, the mutation check over every
+variant in eleven shards, the whole battery and the whole generated-table
+test. Run it by hand (Actions > Long proofs > Run workflow, all of them or
+one); it also runs on a pull request that changes the workflow. Its suite
+leaves out only the four `tests/test_judge_tools*.py` files, because it runs
+those two tools directly, once instead of four times. It publishes nothing.
+On 2026-12-12, with the tenth pass and D89 in place, every job passed: the
+suite 2,368 tests; the gate 67 checks; the self-test 51 broken copies and 67
+pairs; the mutation check 132 variants; the battery 1,718 pairs holding, 7
+stated limits and 0 open; the generated tables 1,300 agreeing
+(`docs/measurements/CP11/reports/long_proofs_github.txt`). All but the
+self-test finish within 45 minutes. Not run there: `loop/run_loop.py doctor`,
+which is about the owner's machine.
+
 One gate check alone: add `--only <check id>`. The per-edit run adds `--fast`,
 which leaves out the two slow checks; they run when you finish. A gate failure
 names the dataset, the value and the likely cause; the files it read are in
@@ -406,9 +422,10 @@ names**, in every run of the gate's self-test (`verify/smoke_test.py
 --selftest`: fifty-one broken copies and 67 pairs of a check and its mode,
 among 67 checks; it takes about 26 minutes, measured before the tenth pass), which
 prints the table that proves it and fails if one pair is missing. The nine
-pairs of the tenth pass were proven by hand on a two-core machine, where the
-self-test cannot run; the self-test is to be run on the owner's machine
-before the pass is merged (D88).
+pairs of the tenth pass were first proven by hand on a two-core machine;
+the self-test then passed with them on GitHub's runners (2026-12-12, D89):
+51 broken copies, 67 of 67 pairs seen failing. On those runners, of 4
+cores, it takes from 1.5 to 3 hours.
 
 Seven checks came with the ninth pass. `result.rests_on_recomputed` reads
 `random_walk`, which has one feature: moving its holdout values moves the
@@ -728,8 +745,9 @@ own file of that kind (`_pass8`, `_pass9`, `_pass10`), which run the judge's two
 tools on the application. `--only` runs some cases alone. In the session of
 the tenth pass it was run on the good reference and the 19 new variants
 (none of 2,327 tests fails on the good one; each variant fails at least
-one); the whole check, with the 113 older variants, is to be run on the
-owner's machine before that pass is merged: the session had two cores (D88).
+one); the whole check then passed on GitHub's runners (2026-12-12, D89),
+in eleven shards of twelve variants: each of the 132 variants fails at least
+one test, and the good reference none of 2,327.
 
 Eleven of these faults were each held by one test until the seventh pass (M1,
 M5, M6, M8, M10, M11, M12, M17, M21, M23, M28). Each has a second, by another
@@ -860,8 +878,8 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
   on the number of classes follows (D88).
 - The tenth pass was built and measured on a two-core Linux machine with the
   pinned libraries (Python 3.12.3), not on this one. This machine is the
-  reference for every timing, and the long proofs of that pass run here
-  (D88).
+  reference for every timing. The long proofs of that pass were run on
+  GitHub's runners (D89; "The long proofs on GitHub", above), not here.
 
 ## Code conventions
 

@@ -686,5 +686,32 @@ disagreement; the 1,200 older default tables are unchanged.
 
 **Which tests each fault fails** (`others/tests.md`): with each of F36 to F42
 and M70 to M81 switched on in the reference, the tests that fail. The mutation
-check itself was run for `good` and `M70` only (good fails 0 of 2,326 tests, M70
-fails 4); the whole check is for the owner's machine (D88).
+check itself was run for `good` and `M70` only at that point (good fails 0 of
+2,326 tests, M70 fails 4), then for the 19 new variants
+(`reports/mutation_new_variants.txt`), and then whole, on GitHub's runners (see
+"The long proofs on GitHub's runners", at the end).
+
+## The long proofs on GitHub's runners (D89)
+
+After the pass was merged, everything the two-core session could not run was run
+by the workflow `Long proofs` (`.github/workflows/long-proofs.yml`) on GitHub's
+Linux runners: 4 cores, Python 3.12, the pinned libraries. It ran twice on
+2026-12-12, once on the pull request that added the workflow and once on the one
+that added D89; every job of both runs passed. `reports/long_proofs_github.txt`
+holds each job's verdict lines and its start and end.
+
+| Proof | Result | Time on a runner |
+|---|---|---|
+| Test suite | 2,368 passed; only the four `test_judge_tools*.py` files left out (2,366 on the first run, before D89, with one README test left out) | 3 to 4 minutes |
+| Full gate, slow checks included | 67 of 67 checks | 2 minutes |
+| Gate self-test | 51 broken copies each caught by a check that names it; 67 of 67 pairs seen failing; the good copy passes twice with the same results | 1 h 36 min and 2 h 45 min (the full gate took 54 s and 98 s on those two runners) |
+| Mutation check, 11 shards of 12 variants | each of the 132 variants fails at least one test; the good reference fails 0 of 2,327 | 23 to 42 minutes a shard |
+| Perturbation battery | 1,725 tool runs: 1,718 pairs hold, 7 stated limits, 0 open, 0 failing | 23 to 29 minutes |
+| Generated tables | 1,300 of 1,300 agree with the reference; 0 stated limit, 0 open, 0 fail | 6 minutes |
+
+What this does not show: nothing here was run on the owner's machine, so no
+timing of the spec was measured again; and `loop/run_loop.py doctor`, which is
+about that machine, was not run. The mutation check reports the README tests
+apart, as it always has: on the reference 5 of 41 fail, because the README
+quotes the application's own messages.
+

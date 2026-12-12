@@ -6580,6 +6580,9 @@ the same run gave 2,211 passed. The new cases are 134 in the multiclass files
 and `test_guard_review9.py` and 20 in `test_readme_pass10.py`; the two of
 `test_judge_tools_pass10.py` were not run in the session (rule 6), and the
 whole suite with them is run on the owner's machine before the pass is merged.
+(Afterwards, 2026-12-12: the two tools those files call were run whole on
+GitHub's runners and passed, with the rest of the long proofs; D89, and
+`docs/measurements/CP11/README.md`.)
 
 ## Not tested in the tenth pass
 

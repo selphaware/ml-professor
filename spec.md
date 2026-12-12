@@ -5885,8 +5885,9 @@ follows is the evidence and the reasoning for each ruling. Data seed *k* of a
 gate table is the gate's base seed 1115 + 100 × *k*, *k* = 0 to 29; the
 tool's seed is 0. The long proofs of the pass (the gate's self-test, the
 mutation check, the battery, the generated tables and the two slow gate
-checks) are run on the owner's machine before the change is merged: the
-session that wrote it had two cores (D88, "Consequence").
+checks) could not be run in the session that wrote it, which had two cores
+(D88, "Consequence"). They were run afterwards on GitHub's runners (D89),
+and all passed: the last paragraph of this section has the results.
 
 **A. The task rule (step 4; D88 point 1).** Text, and every other type that
 is not numeric, can only be classes, so a target of that kind with three or
@@ -6102,6 +6103,22 @@ fail by hand, on a copy of the reference with that one fault. The mutation
 check was run on the good reference and the 19 new variants: none of 2,327
 tests fails on the good one, and each variant fails at least one; the 113
 older variants were not run again (`docs/measurements/CP11`).
+
+**The long proofs, on GitHub's runners (D89), 2026-12-12**, Linux, 4 cores,
+Python 3.12 and the pinned libraries, by the workflow `Long proofs`
+(`docs/measurements/CP11/reports/long_proofs_github.txt` has each job's
+verdict lines). The suite: 2,368 passed, the four files that run the judge's
+two other tools left out, and no other. The full gate: 67 of 67 checks, the
+two slow ones among them, in two minutes. The gate's self-test: 51 broken
+copies, each caught by a check that names it; 67 of 67 pairs of a check and
+its mode seen failing; the good copy passing twice with the same results;
+it took 1 hour 36 minutes on one runner and 2 hours 45 on another, where the
+full gate took 54 and 98 seconds. The mutation check, in eleven shards of
+twelve variants: each of the 132 variants fails at least one test, and the
+good reference none of 2,327. The battery: 1,725 tool runs; 1,718 pairs
+hold, 7 are stated limits, none is open, none fails. The generated tables:
+1,300 of 1,300 agree with the reference. These timings are of GitHub's
+runners, not of the owner's machine.
 
 ---
 

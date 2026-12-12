@@ -16,9 +16,26 @@ question, for the reasons under "Why this is a weak test".
 (4.7 MB, the charting library is inside it). GitHub does not run it in the
 browser: download it and open it locally. It needs no network.
 
-![Overview](reports/img/overview.png)
+Every section of it is shown as a picture, with the two long tables in full,
+on the repo's front page (`README.md`, "Experiments"). The pictures are in
+`reports/img/`, one for each section:
 
-![Holdout price, the model and the previous value](reports/img/forecast.png)
+![01 Overview](reports/img/01_overview.png)
+
+![02 Forecast](reports/img/02_forecast.png)
+
+![03 Diagnostics](reports/img/03_diagnostics.png)
+
+![04 Model selection](reports/img/04_model_selection.png)
+
+![05 Features](reports/img/05_features.png)
+
+![06 Data and validation](reports/img/06_data_validation.png)
+
+![07 Records](reports/img/07_records.png)
+
+In the pictures the short tables are shown whole and the limitations list is
+open; nothing else was changed from how the page opens.
 
 The dashboard is an offline report built from the run's output files. It fits
 nothing itself. Its date filter recomputes the holdout figures for the months

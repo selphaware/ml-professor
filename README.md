@@ -18,8 +18,6 @@ outside the package. Their results are provisional until phase 1 closes.
 
 ### Dow Jones, one month ahead (2026-12-11)
 
-[![Dow Jones run: overview of the dashboard](experiments/dowjones/reports/img/overview.png)](experiments/dowjones/README.md)
-
 The monthly Dow Jones index, 1914 to 1968, with 185 features built from its
 own past. The question: how well can next month's price be predicted? The
 holdout is the last 99 months, October 1960 to December 1968.
@@ -36,19 +34,355 @@ times the squared error, and the model predicts too low in 80 of the 99
 months. The tool scores against that baseline, so the run reads as no
 evidence of predictability.
 
-[![Holdout price: actual, the model, and the previous value](experiments/dowjones/reports/img/forecast.png)](experiments/dowjones/README.md)
-
 This is one run, and a weak test of the question: the feature windows were
 sized for daily data and the target is the price level, which in the holdout
 rises above every training price. It shows the tool refusing a good-looking
 fit. It does not show that the index cannot be predicted.
 
-- **Interactive dashboard:**
-  [`dowjones_regression_dashboard.html`](experiments/dowjones/reports/dowjones_regression_dashboard.html)
-  (4.7 MB, self-contained). GitHub does not run it in the browser: download
-  it and open it locally.
-- **Method, caveats and what was checked:**
-  [`experiments/dowjones/README.md`](experiments/dowjones/README.md).
+The whole dashboard follows, section by section, as pictures of the page.
+GitHub does not run the page itself, so the pictures do not respond to the
+mouse. For the live version, with the date filter, hover values and CSV
+export, download
+[`dowjones_regression_dashboard.html`](experiments/dowjones/reports/dowjones_regression_dashboard.html)
+(4.7 MB, self-contained) and open it locally. Method, caveats and what was
+checked: [`experiments/dowjones/README.md`](experiments/dowjones/README.md).
+
+#### 01 Overview
+
+![Dow Jones dashboard, section 01: headline figures, benchmark comparison and intervals](experiments/dowjones/reports/img/01_overview.png)
+
+#### 02 Forecast
+
+![Section 02: holdout price against the model and the previous value, calibration, and forecast changes](experiments/dowjones/reports/img/02_forecast.png)
+
+#### 03 Diagnostics
+
+![Section 03: residuals, error distribution, rolling and cumulative error, annual performance, largest errors](experiments/dowjones/reports/img/03_diagnostics.png)
+
+#### 04 Model selection
+
+![Section 04: cross-validation leaderboard, fold stability and all 18 configurations](experiments/dowjones/reports/img/04_model_selection.png)
+
+#### 05 Features
+
+The chart shows the 15 features with the largest skill fall, and the picture
+shows the first rows of the column table. All 187 columns are in the table
+under the picture.
+
+![Section 05: feature ranking, feature audit and the column table](experiments/dowjones/reports/img/05_features.png)
+
+<details>
+<summary>All 187 submitted columns, by skill fall</summary>
+
+| Column | Role | Reason | Missing | Imputed | Shuffled MSE | Skill fall |
+|---|---:|---:|---:|---:|---:|---:|
+| `sma_252` | feature | — | 0 | 0 | 2,946.47 | 0.6890 |
+| `price_lag_50` | feature | — | 0 | 0 | 2,801.99 | 0.4184 |
+| `ema_252` | feature | — | 0 | 0 | 2,795.45 | 0.4062 |
+| `sma_126` | feature | — | 0 | 0 | 2,780.69 | 0.3786 |
+| `price_lag_1` | feature | — | 0 | 0 | 2,780.38 | 0.3780 |
+| `price_lag_3` | feature | — | 0 | 0 | 2,743.86 | 0.3096 |
+| `price_lag_63` | feature | — | 0 | 0 | 2,741.05 | 0.3043 |
+| `price_lag_2` | feature | — | 0 | 0 | 2,740.06 | 0.3025 |
+| `sma_5` | feature | — | 0 | 0 | 2,735.02 | 0.2930 |
+| `ema_5` | feature | — | 0 | 0 | 2,729.90 | 0.2835 |
+| `ema_126` | feature | — | 0 | 0 | 2,711.64 | 0.2492 |
+| `ema_20` | feature | — | 0 | 0 | 2,702.52 | 0.2322 |
+| `ema_10` | feature | — | 0 | 0 | 2,701.31 | 0.2299 |
+| `price_lag_126` | feature | — | 0 | 0 | 2,700.33 | 0.2281 |
+| `return_autocorr_252` | feature | — | 0 | 0 | 2,699.79 | 0.2271 |
+| `price_lag_100` | feature | — | 0 | 0 | 2,695.61 | 0.2192 |
+| `ema_50` | feature | — | 0 | 0 | 2,691.88 | 0.2122 |
+| `sma_10` | feature | — | 0 | 0 | 2,690.19 | 0.2091 |
+| `sma_20` | feature | — | 0 | 0 | 2,688.33 | 0.2056 |
+| `price_lag_5` | feature | — | 0 | 0 | 2,688.12 | 0.2052 |
+| `ema_63` | feature | — | 0 | 0 | 2,685.92 | 0.2011 |
+| `sma_63` | feature | — | 0 | 0 | 2,675.00 | 0.1806 |
+| `sma_50` | feature | — | 0 | 0 | 2,656.52 | 0.1460 |
+| `price_lag_10` | feature | — | 0 | 0 | 2,654.87 | 0.1429 |
+| `momentum_252` | feature | — | 0 | 0 | 2,639.25 | 0.1137 |
+| `rsi_28` | feature | — | 0 | 0 | 2,638.53 | 0.1123 |
+| `price_lag_20` | feature | — | 0 | 0 | 2,636.18 | 0.1079 |
+| `price_lag_21` | feature | — | 0 | 0 | 2,630.81 | 0.0979 |
+| `price_vs_ema_126` | feature | — | 0 | 0 | 2,630.22 | 0.0968 |
+| `range_position_20` | feature | — | 0 | 0 | 2,628.22 | 0.0930 |
+| `price_vs_sma_252` | feature | — | 0 | 0 | 2,623.20 | 0.0836 |
+| `price_vs_ema_252` | feature | — | 0 | 0 | 2,620.54 | 0.0786 |
+| `price_vs_ema_63` | feature | — | 0 | 0 | 2,616.92 | 0.0719 |
+| `range_position_10` | feature | — | 0 | 0 | 2,616.81 | 0.0716 |
+| `price_vs_sma_126` | feature | — | 0 | 0 | 2,614.29 | 0.0669 |
+| `bollinger_pct_b_20` | feature | — | 0 | 0 | 2,611.10 | 0.0610 |
+| `rsi_14` | feature | — | 0 | 0 | 2,610.49 | 0.0598 |
+| `price_zscore_20` | feature | — | 0 | 0 | 2,609.00 | 0.0570 |
+| `rsi_7` | feature | — | 0 | 0 | 2,605.37 | 0.0502 |
+| `positive_return_fraction_252` | feature | — | 0 | 0 | 2,604.23 | 0.0481 |
+| `price_vs_ema_50` | feature | — | 0 | 0 | 2,603.64 | 0.0470 |
+| `range_position_126` | feature | — | 0 | 0 | 2,603.16 | 0.0461 |
+| `price_zscore_10` | feature | — | 0 | 0 | 2,602.11 | 0.0441 |
+| `momentum_20` | feature | — | 0 | 0 | 2,600.15 | 0.0404 |
+| `return_mean_20` | feature | — | 0 | 0 | 2,598.63 | 0.0376 |
+| `price_vs_sma_63` | feature | — | 0 | 0 | 2,596.50 | 0.0336 |
+| `drawdown_252` | feature | — | 0 | 0 | 2,596.25 | 0.0331 |
+| `momentum_126` | feature | — | 0 | 0 | 2,596.03 | 0.0327 |
+| `positive_return_fraction_126` | feature | — | 0 | 0 | 2,595.86 | 0.0324 |
+| `return_q10_20` | feature | — | 0 | 0 | 2,595.52 | 0.0318 |
+| `range_position_252` | feature | — | 0 | 0 | 2,595.26 | 0.0313 |
+| `price_zscore_126` | feature | — | 0 | 0 | 2,594.19 | 0.0293 |
+| `price_zscore_252` | feature | — | 0 | 0 | 2,593.31 | 0.0276 |
+| `return_mean_252` | feature | — | 0 | 0 | 2,593.24 | 0.0275 |
+| `drawdown_126` | feature | — | 0 | 0 | 2,592.91 | 0.0269 |
+| `log_return_lag_1` | feature | — | 0 | 0 | 2,592.87 | 0.0268 |
+| `return_skew_63` | feature | — | 0 | 0 | 2,591.95 | 0.0251 |
+| `return_lag_1` | feature | — | 0 | 0 | 2,591.29 | 0.0238 |
+| `log_price_trend_20` | feature | — | 0 | 0 | 2,589.55 | 0.0206 |
+| `vol_ratio_50_252` | feature | — | 0 | 0 | 2,589.53 | 0.0205 |
+| `return_q90_252` | feature | — | 0 | 0 | 2,587.86 | 0.0174 |
+| `return_mean_126` | feature | — | 0 | 0 | 2,587.56 | 0.0169 |
+| `downside_rms_20` | feature | — | 0 | 0 | 2,587.25 | 0.0163 |
+| `return_autocorr_126` | feature | — | 0 | 0 | 2,586.29 | 0.0145 |
+| `mean_abs_return_10` | feature | — | 0 | 0 | 2,586.27 | 0.0145 |
+| `return_kurtosis_50` | feature | — | 0 | 0 | 2,585.90 | 0.0138 |
+| `price_vs_ema_20` | feature | — | 0 | 0 | 2,585.89 | 0.0137 |
+| `price_vs_sma_20` | feature | — | 0 | 0 | 2,585.78 | 0.0135 |
+| `downside_rms_10` | feature | — | 0 | 0 | 2,585.74 | 0.0135 |
+| `return_mean_63` | feature | — | 0 | 0 | 2,585.60 | 0.0132 |
+| `return_q10_252` | feature | — | 0 | 0 | 2,585.59 | 0.0132 |
+| `momentum_63` | feature | — | 0 | 0 | 2,585.24 | 0.0125 |
+| `price_vs_sma_50` | feature | — | 0 | 0 | 2,585.14 | 0.0123 |
+| `sma_ratio_5_20` | feature | — | 0 | 0 | 2,584.90 | 0.0119 |
+| `bollinger_pct_b_50` | feature | — | 0 | 0 | 2,584.72 | 0.0115 |
+| `momentum_5` | feature | — | 0 | 0 | 2,584.62 | 0.0114 |
+| `price_zscore_50` | feature | — | 0 | 0 | 2,584.39 | 0.0109 |
+| `range_pct_20` | feature | — | 0 | 0 | 2,584.37 | 0.0109 |
+| `price_lag_200` | feature | — | 0 | 0 | 2,584.35 | 0.0108 |
+| `return_skew_252` | feature | — | 0 | 0 | 2,584.21 | 0.0106 |
+| `return_mean_5` | feature | — | 0 | 0 | 2,584.01 | 0.0102 |
+| `price_vs_ema_5` | feature | — | 0 | 0 | 2,583.25 | 0.0088 |
+| `price_vs_sma_5` | feature | — | 0 | 0 | 2,583.18 | 0.0087 |
+| `downside_rms_252` | feature | — | 0 | 0 | 2,582.91 | 0.0082 |
+| `day_of_year_sin` | feature | — | 0 | 0 | 2,582.57 | 0.0075 |
+| `price_vs_ema_10` | feature | — | 0 | 0 | 2,582.36 | 0.0071 |
+| `drawdown_5` | feature | — | 0 | 0 | 2,582.17 | 0.0068 |
+| `mean_abs_return_252` | feature | — | 0 | 0 | 2,581.93 | 0.0063 |
+| `sma_ratio_10_50` | feature | — | 0 | 0 | 2,581.77 | 0.0060 |
+| `return_volatility_20` | feature | — | 0 | 0 | 2,581.68 | 0.0058 |
+| `momentum_2` | feature | — | 0 | 0 | 2,581.45 | 0.0054 |
+| `return_volatility_252` | feature | — | 0 | 0 | 2,581.29 | 0.0051 |
+| `price_vs_sma_10` | feature | — | 0 | 0 | 2,580.77 | 0.0042 |
+| `return_volatility_10` | feature | — | 0 | 0 | 2,580.76 | 0.0041 |
+| `month_sin` | feature | — | 0 | 0 | 2,580.14 | 0.0030 |
+| `log_return_lag_5` | feature | — | 0 | 0 | 2,580.13 | 0.0029 |
+| `return_lag_5` | feature | — | 0 | 0 | 2,580.03 | 0.0028 |
+| `return_kurtosis_20` | feature | — | 0 | 0 | 2,579.78 | 0.0023 |
+| `macd_pct` | feature | — | 0 | 0 | 2,579.57 | 0.0019 |
+| `mean_abs_return_63` | feature | — | 0 | 0 | 2,579.54 | 0.0018 |
+| `price_lag_252` | feature | — | 0 | 0 | 2,579.54 | 0.0018 |
+| `momentum_50` | feature | — | 0 | 0 | 2,579.43 | 0.0016 |
+| `mean_abs_return_50` | feature | — | 0 | 0 | 2,579.37 | 0.0015 |
+| `day_of_week` | feature | — | 0 | 0 | 2,579.30 | 0.0014 |
+| `macd_signal_pct` | feature | — | 0 | 0 | 2,579.16 | 0.0011 |
+| `month` | feature | — | 0 | 0 | 2,579.11 | 0.0010 |
+| `return_q10_126` | feature | — | 0 | 0 | 2,579.08 | 0.0010 |
+| `return_autocorr_50` | feature | — | 0 | 0 | 2,579.08 | 0.0010 |
+| `range_position_5` | feature | — | 0 | 0 | 2,578.85 | 0.0005 |
+| `return_q90_20` | feature | — | 0 | 0 | 2,578.78 | 0.0004 |
+| `downside_rms_126` | feature | — | 0 | 0 | 2,578.64 | 0.0002 |
+| `mean_abs_return_126` | feature | — | 0 | 0 | 2,578.56 | 0.0000 |
+| `weekday_cos` | feature | — | 0 | 0 | 2,578.56 | -0.0000 |
+| `price_zscore_5` | feature | — | 0 | 0 | 2,578.52 | -0.0001 |
+| `macd_histogram_pct` | feature | — | 0 | 0 | 2,578.39 | -0.0003 |
+| `return_volatility_63` | feature | — | 0 | 0 | 2,578.36 | -0.0004 |
+| `weekday_sin` | feature | — | 0 | 0 | 2,578.35 | -0.0004 |
+| `return_volatility_126` | feature | — | 0 | 0 | 2,578.22 | -0.0006 |
+| `return_lag_10` | feature | — | 0 | 0 | 2,578.18 | -0.0007 |
+| `return_lag_20` | feature | — | 0 | 0 | 2,578.17 | -0.0007 |
+| `return_skew_126` | feature | — | 0 | 0 | 2,578.15 | -0.0008 |
+| `downside_rms_63` | feature | — | 0 | 0 | 2,578.14 | -0.0008 |
+| `return_mean_50` | feature | — | 0 | 0 | 2,578.12 | -0.0008 |
+| `log_return_lag_10` | feature | — | 0 | 0 | 2,578.05 | -0.0009 |
+| `sma_ratio_20_50` | feature | — | 0 | 0 | 2,578.01 | -0.0010 |
+| `return_q90_126` | feature | — | 0 | 0 | 2,578.00 | -0.0010 |
+| `range_pct_252` | feature | — | 0 | 0 | 2,577.88 | -0.0013 |
+| `return_q90_63` | feature | — | 0 | 0 | 2,577.76 | -0.0015 |
+| `vol_ratio_5_20` | feature | — | 0 | 0 | 2,577.76 | -0.0015 |
+| `month_cos` | feature | — | 0 | 0 | 2,577.60 | -0.0018 |
+| `log_return_lag_20` | feature | — | 0 | 0 | 2,577.33 | -0.0023 |
+| `return_volatility_50` | feature | — | 0 | 0 | 2,577.30 | -0.0024 |
+| `downside_rms_50` | feature | — | 0 | 0 | 2,577.19 | -0.0026 |
+| `quarter` | feature | — | 0 | 0 | 2,577.18 | -0.0026 |
+| `return_q10_63` | feature | — | 0 | 0 | 2,576.97 | -0.0030 |
+| `momentum_10` | feature | — | 0 | 0 | 2,576.97 | -0.0030 |
+| `log_price_trend_50` | feature | — | 0 | 0 | 2,576.95 | -0.0030 |
+| `return_volatility_5` | feature | — | 0 | 0 | 2,576.92 | -0.0031 |
+| `momentum_3` | feature | — | 0 | 0 | 2,576.82 | -0.0033 |
+| `positive_return_fraction_63` | feature | — | 0 | 0 | 2,576.76 | -0.0034 |
+| `bollinger_width_50` | feature | — | 0 | 0 | 2,576.61 | -0.0036 |
+| `log_price_trend_10` | feature | — | 0 | 0 | 2,576.61 | -0.0037 |
+| `range_pct_63` | feature | — | 0 | 0 | 2,576.60 | -0.0037 |
+| `return_q10_50` | feature | — | 0 | 0 | 2,576.47 | -0.0039 |
+| `return_mean_10` | feature | — | 0 | 0 | 2,575.85 | -0.0051 |
+| `day_of_year_cos` | feature | — | 0 | 0 | 2,575.81 | -0.0051 |
+| `vol_ratio_10_50` | feature | — | 0 | 0 | 2,575.75 | -0.0052 |
+| `return_q90_50` | feature | — | 0 | 0 | 2,574.94 | -0.0068 |
+| `log_return_lag_2` | feature | — | 0 | 0 | 2,574.63 | -0.0074 |
+| `drawdown_10` | feature | — | 0 | 0 | 2,573.95 | -0.0086 |
+| `downside_rms_5` | feature | — | 0 | 0 | 2,573.88 | -0.0088 |
+| `price_zscore_63` | feature | — | 0 | 0 | 2,573.60 | -0.0093 |
+| `return_autocorr_63` | feature | — | 0 | 0 | 2,573.03 | -0.0103 |
+| `range_pct_126` | feature | — | 0 | 0 | 2,572.77 | -0.0108 |
+| `positive_return_fraction_5` | feature | — | 0 | 0 | 2,572.74 | -0.0109 |
+| `drawdown_63` | feature | — | 0 | 0 | 2,572.67 | -0.0110 |
+| `return_skew_20` | feature | — | 0 | 0 | 2,572.65 | -0.0111 |
+| `return_autocorr_20` | feature | — | 0 | 0 | 2,572.46 | -0.0114 |
+| `return_lag_2` | feature | — | 0 | 0 | 2,572.30 | -0.0117 |
+| `return_lag_3` | feature | — | 0 | 0 | 2,572.19 | -0.0119 |
+| `log_return_lag_3` | feature | — | 0 | 0 | 2,572.07 | -0.0122 |
+| `mean_abs_return_20` | feature | — | 0 | 0 | 2,572.02 | -0.0122 |
+| `range_pct_50` | feature | — | 0 | 0 | 2,571.09 | -0.0140 |
+| `drawdown_50` | feature | — | 0 | 0 | 2,570.87 | -0.0144 |
+| `mean_abs_return_5` | feature | — | 0 | 0 | 2,570.54 | -0.0150 |
+| `bollinger_width_20` | feature | — | 0 | 0 | 2,570.34 | -0.0154 |
+| `range_pct_5` | feature | — | 0 | 0 | 2,569.56 | -0.0168 |
+| `drawdown_20` | feature | — | 0 | 0 | 2,568.68 | -0.0185 |
+| `return_skew_50` | feature | — | 0 | 0 | 2,568.55 | -0.0187 |
+| `range_position_63` | feature | — | 0 | 0 | 2,566.49 | -0.0226 |
+| `range_pct_10` | feature | — | 0 | 0 | 2,565.35 | -0.0247 |
+| `vol_ratio_20_50` | feature | — | 0 | 0 | 2,565.29 | -0.0248 |
+| `return_kurtosis_252` | feature | — | 0 | 0 | 2,564.68 | -0.0260 |
+| `sma_ratio_50_252` | feature | — | 0 | 0 | 2,560.04 | -0.0347 |
+| `positive_return_fraction_20` | feature | — | 0 | 0 | 2,559.73 | -0.0353 |
+| `return_kurtosis_126` | feature | — | 0 | 0 | 2,557.28 | -0.0398 |
+| `range_position_50` | feature | — | 0 | 0 | 2,551.71 | -0.0503 |
+| `positive_return_fraction_50` | feature | — | 0 | 0 | 2,550.86 | -0.0519 |
+| `return_kurtosis_63` | feature | — | 0 | 0 | 2,550.41 | -0.0527 |
+| `log_price_trend_126` | feature | — | 0 | 0 | 2,545.79 | -0.0614 |
+| `positive_return_fraction_10` | feature | — | 0 | 0 | 2,540.13 | -0.0720 |
+| `date` | time | — | 0 | 0 | — | — |
+| `target` | target | — | 0 | 0 | — | — |
+| `day_of_month` | excluded | constant | 0 | 0 | — | — |
+| `month_start` | excluded | constant | 0 | 0 | — | — |
+| `month_end` | excluded | constant | 0 | 0 | — | — |
+| `quarter_end` | excluded | constant | 0 | 0 | — | — |
+
+</details>
+
+#### 06 Data and validation
+
+![Section 06: the full price history with the split, the validation folds, next experiments and the tool's limitations](experiments/dowjones/reports/img/06_data_validation.png)
+
+#### 07 Records
+
+The picture shows the first rows. All 99 holdout predictions are in the table
+under it.
+
+![Section 07: the holdout records table and the dashboard's provenance note](experiments/dowjones/reports/img/07_records.png)
+
+<details>
+<summary>All 99 holdout predictions</summary>
+
+| Date | Row | Actual | ML prediction | Previous value | Residual | Abs % error | Direction correct |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1960-10-01 | 296 | 582.45 | 611.87 | 598.10 | 29.42 | 5.05% | No |
+| 1960-11-01 | 297 | 601.14 | 605.28 | 582.45 | 4.14 | 0.69% | Yes |
+| 1960-12-01 | 298 | 609.54 | 612.73 | 601.14 | 3.19 | 0.52% | Yes |
+| 1961-01-01 | 299 | 632.20 | 610.86 | 609.54 | -21.34 | 3.38% | Yes |
+| 1961-02-01 | 300 | 650.01 | 625.53 | 632.20 | -24.48 | 3.77% | No |
+| 1961-03-01 | 301 | 670.56 | 634.37 | 650.01 | -36.19 | 5.40% | No |
+| 1961-04-01 | 302 | 684.90 | 644.72 | 670.56 | -40.18 | 5.87% | No |
+| 1961-05-01 | 303 | 693.03 | 652.85 | 684.90 | -40.18 | 5.80% | No |
+| 1961-06-01 | 304 | 691.44 | 660.89 | 693.03 | -30.55 | 4.42% | Yes |
+| 1961-07-01 | 305 | 690.66 | 672.69 | 691.44 | -17.97 | 2.60% | Yes |
+| 1961-08-01 | 306 | 718.64 | 668.89 | 690.66 | -49.75 | 6.92% | No |
+| 1961-09-01 | 307 | 711.02 | 683.37 | 718.64 | -27.65 | 3.89% | Yes |
+| 1961-10-01 | 308 | 703.01 | 680.11 | 711.02 | -22.90 | 3.26% | Yes |
+| 1961-11-01 | 309 | 724.74 | 674.57 | 703.01 | -50.17 | 6.92% | No |
+| 1961-12-01 | 310 | 728.44 | 684.08 | 724.74 | -44.36 | 6.09% | No |
+| 1962-01-01 | 311 | 705.16 | 687.26 | 728.44 | -17.90 | 2.54% | Yes |
+| 1962-02-01 | 312 | 711.95 | 678.40 | 705.16 | -33.55 | 4.71% | No |
+| 1962-03-01 | 313 | 714.21 | 688.64 | 711.95 | -25.57 | 3.58% | No |
+| 1962-04-01 | 314 | 690.28 | 689.83 | 714.21 | -0.45 | 0.07% | Yes |
+| 1962-05-01 | 315 | 643.71 | 676.64 | 690.28 | 32.93 | 5.12% | Yes |
+| 1962-06-01 | 316 | 572.64 | 658.58 | 643.71 | 85.94 | 15.01% | No |
+| 1962-07-01 | 317 | 581.78 | 625.27 | 572.64 | 43.49 | 7.47% | Yes |
+| 1962-08-01 | 318 | 602.51 | 632.63 | 581.78 | 30.12 | 5.00% | Yes |
+| 1962-09-01 | 319 | 597.02 | 635.89 | 602.51 | 38.87 | 6.51% | No |
+| 1962-10-01 | 320 | 580.65 | 632.21 | 597.02 | 51.56 | 8.88% | No |
+| 1962-11-01 | 321 | 628.82 | 624.71 | 580.65 | -4.11 | 0.65% | Yes |
+| 1962-12-01 | 322 | 648.38 | 653.11 | 628.82 | 4.73 | 0.73% | Yes |
+| 1963-01-01 | 323 | 672.10 | 661.26 | 648.38 | -10.84 | 1.61% | Yes |
+| 1963-02-01 | 324 | 679.75 | 671.91 | 672.10 | -7.84 | 1.15% | No |
+| 1963-03-01 | 325 | 674.63 | 678.69 | 679.75 | 4.06 | 0.60% | Yes |
+| 1963-04-01 | 326 | 707.12 | 683.97 | 674.63 | -23.15 | 3.27% | Yes |
+| 1963-05-01 | 327 | 720.84 | 703.87 | 707.12 | -16.97 | 2.35% | No |
+| 1963-06-01 | 328 | 719.14 | 709.99 | 720.84 | -9.15 | 1.27% | Yes |
+| 1963-07-01 | 329 | 700.75 | 711.95 | 719.14 | 11.20 | 1.60% | Yes |
+| 1963-08-01 | 330 | 714.15 | 706.62 | 700.75 | -7.53 | 1.05% | Yes |
+| 1963-09-01 | 331 | 738.52 | 715.72 | 714.15 | -22.80 | 3.09% | Yes |
+| 1963-10-01 | 332 | 747.52 | 726.04 | 738.52 | -21.48 | 2.87% | No |
+| 1963-11-01 | 333 | 743.24 | 729.27 | 747.52 | -13.97 | 1.88% | Yes |
+| 1963-12-01 | 334 | 759.94 | 728.18 | 743.24 | -31.76 | 4.18% | No |
+| 1964-01-01 | 335 | 776.62 | 739.36 | 759.94 | -37.26 | 4.80% | No |
+| 1964-02-01 | 336 | 793.03 | 746.11 | 776.62 | -46.92 | 5.92% | No |
+| 1964-03-01 | 337 | 812.18 | 750.18 | 793.03 | -62.00 | 7.63% | No |
+| 1964-04-01 | 338 | 820.94 | 760.88 | 812.18 | -60.06 | 7.32% | No |
+| 1964-05-01 | 339 | 823.12 | 763.69 | 820.94 | -59.43 | 7.22% | No |
+| 1964-06-01 | 340 | 817.63 | 765.93 | 823.12 | -51.70 | 6.32% | Yes |
+| 1964-07-01 | 341 | 844.24 | 766.30 | 817.63 | -77.94 | 9.23% | No |
+| 1964-08-01 | 342 | 835.30 | 782.96 | 844.24 | -52.34 | 6.27% | Yes |
+| 1964-09-01 | 343 | 863.55 | 779.85 | 835.30 | -83.70 | 9.69% | No |
+| 1964-10-01 | 344 | 875.26 | 793.14 | 863.55 | -82.12 | 9.38% | No |
+| 1964-11-01 | 345 | 880.04 | 797.40 | 875.26 | -82.64 | 9.39% | No |
+| 1964-12-01 | 346 | 866.73 | 800.97 | 880.04 | -65.76 | 7.59% | Yes |
+| 1965-01-01 | 347 | 889.89 | 799.80 | 866.73 | -90.09 | 10.12% | No |
+| 1965-02-01 | 348 | 894.41 | 813.05 | 889.89 | -81.36 | 9.10% | No |
+| 1965-03-01 | 349 | 896.44 | 818.33 | 894.41 | -78.11 | 8.71% | No |
+| 1965-04-01 | 350 | 907.71 | 820.54 | 896.44 | -87.17 | 9.60% | No |
+| 1965-05-01 | 351 | 927.50 | 826.72 | 907.71 | -100.78 | 10.87% | No |
+| 1965-06-01 | 352 | 878.06 | 837.21 | 927.50 | -40.85 | 4.65% | Yes |
+| 1965-07-01 | 353 | 873.43 | 822.43 | 878.06 | -51.00 | 5.84% | Yes |
+| 1965-08-01 | 354 | 887.70 | 823.51 | 873.43 | -64.19 | 7.23% | No |
+| 1965-09-01 | 355 | 922.18 | 830.33 | 887.70 | -91.85 | 9.96% | No |
+| 1965-10-01 | 356 | 944.77 | 845.05 | 922.18 | -99.72 | 10.56% | No |
+| 1965-11-01 | 357 | 953.31 | 850.81 | 944.77 | -102.50 | 10.75% | No |
+| 1965-12-01 | 358 | 955.19 | 855.45 | 953.31 | -99.74 | 10.44% | No |
+| 1966-01-01 | 359 | 985.93 | 858.81 | 955.19 | -127.12 | 12.89% | No |
+| 1966-02-01 | 360 | 977.15 | 874.27 | 985.93 | -102.88 | 10.53% | Yes |
+| 1966-03-01 | 361 | 926.43 | 874.12 | 977.15 | -52.31 | 5.65% | Yes |
+| 1966-04-01 | 362 | 943.70 | 858.02 | 926.43 | -85.68 | 9.08% | No |
+| 1966-05-01 | 363 | 890.70 | 867.97 | 943.70 | -22.73 | 2.55% | Yes |
+| 1966-06-01 | 364 | 888.73 | 846.89 | 890.70 | -41.84 | 4.71% | Yes |
+| 1966-07-01 | 365 | 875.87 | 843.99 | 888.73 | -31.88 | 3.64% | Yes |
+| 1966-08-01 | 366 | 817.55 | 834.12 | 875.87 | 16.57 | 2.03% | Yes |
+| 1966-09-01 | 367 | 791.65 | 818.61 | 817.55 | 26.96 | 3.41% | No |
+| 1966-10-01 | 368 | 778.10 | 809.82 | 791.65 | 31.72 | 4.08% | No |
+| 1966-11-01 | 369 | 806.55 | 805.72 | 778.10 | -0.83 | 0.10% | Yes |
+| 1966-12-01 | 370 | 800.86 | 811.91 | 806.55 | 11.05 | 1.38% | No |
+| 1967-01-01 | 371 | 830.56 | 808.73 | 800.86 | -21.83 | 2.63% | Yes |
+| 1967-02-01 | 372 | 851.12 | 818.45 | 830.56 | -32.67 | 3.84% | No |
+| 1967-03-01 | 373 | 858.11 | 825.70 | 851.12 | -32.41 | 3.78% | No |
+| 1967-04-01 | 374 | 868.66 | 830.25 | 858.11 | -38.41 | 4.42% | No |
+| 1967-05-01 | 375 | 883.74 | 837.27 | 868.66 | -46.47 | 5.26% | No |
+| 1967-06-01 | 376 | 872.66 | 847.09 | 883.74 | -25.57 | 2.93% | Yes |
+| 1967-07-01 | 377 | 888.51 | 844.16 | 872.66 | -44.35 | 4.99% | No |
+| 1967-08-01 | 378 | 912.46 | 849.70 | 888.51 | -62.76 | 6.88% | No |
+| 1967-09-01 | 379 | 923.45 | 855.82 | 912.46 | -67.63 | 7.32% | No |
+| 1967-10-01 | 380 | 907.54 | 866.95 | 923.45 | -40.59 | 4.47% | Yes |
+| 1967-11-01 | 381 | 865.43 | 867.06 | 907.54 | 1.63 | 0.19% | Yes |
+| 1967-12-01 | 382 | 887.20 | 854.63 | 865.43 | -32.57 | 3.67% | No |
+| 1968-01-01 | 383 | 884.77 | 863.83 | 887.20 | -20.94 | 2.37% | Yes |
+| 1968-02-01 | 384 | 847.20 | 862.71 | 884.77 | 15.51 | 1.83% | Yes |
+| 1968-03-01 | 385 | 834.76 | 852.26 | 847.20 | 17.50 | 2.10% | No |
+| 1968-04-01 | 386 | 893.37 | 849.92 | 834.76 | -43.45 | 4.86% | Yes |
+| 1968-05-01 | 387 | 905.22 | 873.17 | 893.37 | -32.05 | 3.54% | No |
+| 1968-06-01 | 388 | 906.82 | 875.63 | 905.22 | -31.19 | 3.44% | No |
+| 1968-07-01 | 389 | 905.32 | 878.48 | 906.82 | -26.84 | 2.96% | Yes |
+| 1968-08-01 | 390 | 883.72 | 880.60 | 905.32 | -3.12 | 0.35% | Yes |
+| 1968-09-01 | 391 | 922.80 | 873.70 | 883.72 | -49.10 | 5.32% | No |
+| 1968-10-01 | 392 | 955.47 | 891.26 | 922.80 | -64.21 | 6.72% | No |
+| 1968-11-01 | 393 | 964.12 | 902.96 | 955.47 | -61.16 | 6.34% | No |
+| 1968-12-01 | 394 | 965.39 | 908.16 | 964.12 | -57.23 | 5.93% | No |
+
+</details>
 
 ### Earlier experiments
 

@@ -1514,8 +1514,10 @@ predictions and the run's `profile.json`. This is an exception to D86's rule
 that downloaded data is not committed. The experiment's README names the
 source and says the series is not covered by the repo's MIT licence. The
 front page (`README.md`) gains an Experiments section that shows the run as
-two screenshots, a table and a link to the file; the dashboard is not hosted
-anywhere, at the owner's choice.
+pictures of all seven sections of the dashboard, its two long tables in full
+and a link to the file (two pictures at first; all seven at the owner's
+request the same day); the dashboard is not hosted anywhere, at the owner's
+choice.
 Alternatives considered: strip the 1914 to 1960 history from the file
 (rejected: the owner wanted the file as it is; the history chart would go);
 keep the file out of the repo and host it elsewhere (rejected: the owner

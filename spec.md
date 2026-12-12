@@ -4111,10 +4111,10 @@ The seven gate forms of this pass must each fail tests of the new files
   route in `test_guard_review9.py`;
 - F41: eight, among them the `class_missing` tests of
   `test_multiclass_pipeline.py`;
-- F42: thirty-one, every test that reads the `p_i` columns.
+- F42: thirty-nine, every test that reads the `p_i` columns.
 
-(`docs/measurements/CP11/others/tests.md` has each list, and the tests each
-of M70 to M81 fails.)
+(`docs/measurements/CP11/reports/mutation_new_variants.txt` has each list,
+and the tests each of M70 to M81 fails.)
 
 A fault that one test holds has a
 second, by another route, in `test_guard_review9.py`. The tests of this pass
@@ -5956,10 +5956,12 @@ rank ratios, so a tie is a tie within 1e-12 × max(1, |observed skill|).
 
   45 runs of the application's fast gate, before and after: in 35 the
   `predictions.csv` is the same byte for byte and `profile.json` differs
-  only in what is named above; 10 stop with the same error. The three runs
-  of the full profile were not made again on two cores and are not
-  compared. The reference's older runs are the same too (its 44 fast runs,
-  apart from the folder in `input.source`).
+  only in what is named above; 10 stop with the same error. Three runs of
+  the full profile, made again at the end, are the same too
+  (`full_noise_small`, `full_signal_clf_j1`, `full_signal_reg_j1`); the run
+  at four jobs does not finish in the gate's 180 seconds on two cores,
+  before or after. The reference's older runs are the same too (its 44 fast
+  runs, apart from the folder in `input.source`).
 
 **C. A class below the floor, and a class missing from a side (steps 6 and
 7; D88 point 3).** Below the floor of 10 rows the run stops and names the
@@ -6087,10 +6089,14 @@ older one moved:
 At the gate's seed every older fast run of the application gives the same
 files after the pass as before it (B): the fast gate passed 58 checks before
 and passes 65 after, the seven more being the new runs. On two cores it
-takes about 42 seconds, 35 before. The two slow checks, the self-test and
-the full mutation check were not run in the session of the pass (D88): the
-nine new pairs of a check and its mode were each seen to fail by hand, on a
-copy of the reference with that one fault (`docs/measurements/CP11`).
+takes about 42 seconds, 35 before. Of the two slow checks,
+`model.selection_full` passes; `output.same_at_any_n_jobs` cannot on two
+cores, before or after. The self-test was not run in the session of the
+pass (D88): the nine new pairs of a check and its mode were each seen to
+fail by hand, on a copy of the reference with that one fault. The mutation
+check was run on the good reference and the 19 new variants: none of 2,327
+tests fails on the good one, and each variant fails at least one; the 113
+older variants were not run again (`docs/measurements/CP11`).
 
 ---
 

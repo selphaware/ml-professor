@@ -1604,6 +1604,9 @@ to 0.89 over 30 seeds, each being easy to tell from the rest, and about
 nothing when scored against one another (spec 10.12, B). The reading of each
 pair of classes in turn, which D85 rejected as adding nothing, would show
 it. Nothing was changed for it: the methodology is the owner's. The long proofs of the
-pass (the gate's self-test, the mutation check, the battery, the generated
-tables and the two slow gate checks) are run on the owner's machine before
-the change is merged: the session that wrote it had two cores.
+pass (the gate's self-test, the mutation check of all 132 variants, the
+whole battery, the whole generated-table test and the gate's check at
+several job counts) are run on the owner's machine before the change is
+merged: the session that wrote it had two cores, and ran the mutation check
+on the 19 new variants, the new runs of the battery and 270 generated
+tables.

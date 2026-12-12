@@ -79,8 +79,17 @@ early or call a step function.
   as the invariant allows.
 - Each of the nine new pairs was proven by hand: on each broken copy F36 to
   F42 the check that names it fails (the self-test cannot run on two cores).
-- The mutation check on the good reference and M70 (as of writing): the
-  good reference fails none of 2,326 tests, M70 fails four.
+- The mutation check on the good reference and the 19 new variants (F36 to
+  F42, M70 to M81): the good reference fails none of 2,327 tests, and each
+  variant fails at least one. The 113 older variants were not run again.
+- The full-profile check `model.selection_full` passes, and the three
+  full-profile runs that finish on two cores give the same files as before
+  the pass; `output.same_at_any_n_jobs` times out there at four jobs, before
+  and after.
+- The battery: the 163 runs of the five new gate runs hold on the
+  application and on the good reference; no older pair moved.
+- An independent review of the application found no wrong result, crash or
+  break of the invariant.
 - The suite on the application, the four judge-tools files left out: 2,366
   passed and one failed, the README test of a Windows path, which fails on
   Linux by construction.

@@ -664,13 +664,21 @@ F42 fails the five multi checks that read a finished run, F1 six checks, F2 ten
 
 **Binary and regression runs unchanged** (`compare_runs.py`, the application's
 gate runs before and after the pass, compared in the build session; its output
-is `reports/compare_runs_application.txt`): 45 runs the same, 35
+is `reports/compare_runs_application.txt`): 48 runs the same, 38
 with byte-identical `predictions.csv` and a `profile.json` that differs only as
-contract 0 allows, 10 that stop with the same error before and after. The three
-full-profile runs (`full_noise_small`, `full_signal_clf_j1`,
-`full_signal_reg_j1`) show `class_scores: key missing`: their "after" files were
-not made again after the pass (the slow runs were left out on two cores), so they
-were not compared.
+contract 0 allows, 10 with no result before and after (nine that stop with the
+same error, and `full_signal_reg_j4`, which does not finish in the gate's 180
+seconds on two cores, before or after). Three of the 38 are runs of the full
+profile (`full_noise_small`, `full_signal_clf_j1`, `full_signal_reg_j1`), made
+again at the end of the session with `--only model.selection_full,output.same_at_any_n_jobs`:
+`model.selection_full` passes; `output.same_at_any_n_jobs` cannot pass on two
+cores, where its run at four jobs times out, as it did before the pass.
+
+**The mutation check on the new variants** (`reports/mutation_new_variants.txt`):
+`verify/mutation_check.py --jobs 2 --only good,F36,...,F42,M70,...,M81`, 51
+minutes: the good reference fails none of 2,327 tests, and each of the 19
+variants fails at least one. The other 113 variants were not run in the
+session.
 
 **The generated tables** (`others/tables.md`): 270 tables run on both sides
 (29 `three_classes`, 41 `ambiguous_int`, 100 of the tenth series, 100 older), no

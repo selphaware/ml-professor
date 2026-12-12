@@ -717,9 +717,11 @@ each of one hundred and thirty-two variants of it: the fifty-one of the table
 above and M1 to M81. The good reference must fail nothing, and every variant
 at least one test. It leaves out `tests/test_judge_tools.py` and each pass's
 own file of that kind (`_pass8`, `_pass9`, `_pass10`), which run the judge's two other
-tools on the application. `--only` runs some cases alone. The whole check,
-with the tenth pass's variants, is to be run on the owner's machine before
-that pass is merged: the session that wrote it had two cores (D88).
+tools on the application. `--only` runs some cases alone. In the session of
+the tenth pass it was run on the good reference and the 19 new variants
+(none of 2,327 tests fails on the good one; each variant fails at least
+one); the whole check, with the 113 older variants, is to be run on the
+owner's machine before that pass is merged: the session had two cores (D88).
 
 Eleven of these faults were each held by one test until the seventh pass (M1,
 M5, M6, M8, M10, M11, M12, M17, M21, M23, M28). Each has a second, by another

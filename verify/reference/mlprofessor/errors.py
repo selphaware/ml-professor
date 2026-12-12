@@ -110,6 +110,13 @@ class OneClassError(ProfileError):
     code = "one_class"
 
 
+class ClassMissingError(ProfileError):
+    """With three or more classes, a class has no row in the holdout or in the
+    training rows, or no fold holds every class in both of its parts (D88)."""
+
+    code = "class_missing"
+
+
 class AllModelsFailedError(ProfileError):
     code = "all_models_failed"
 

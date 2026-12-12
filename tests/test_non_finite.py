@@ -319,13 +319,16 @@ def test_preprocessor_reads_infinite_and_too_large_cells_as_missing():
 def test_a_complex_target_is_not_numeric():
     import mlprofessor
     from mlprofessor import stages
-    from mlprofessor.errors import TaskAmbiguousError, TaskUnsupportedError
+    from mlprofessor.errors import TaskUnsupportedError, TooFewRowsError
 
     many = pd.Series(np.arange(40) + 2j)
     with pytest.raises(TaskUnsupportedError):
         stages.decide_task(many, task="regression")
-    with pytest.raises(TaskAmbiguousError):
-        stages.decide_task(many, task="auto")
+    # D59, D88 (1): a target that is not numeric with three or more values is classes,
+    # decided by the rule (it was task_ambiguous until the tenth pass).
+    decided = stages.decide_task(many, task="auto")
+    assert decided["type"] == "classification" and decided["decided_by"] == "rule"
+    assert decided["n_distinct"] == 40 and decided["positive_class"] is None
     two = stages.decide_task(pd.Series([1 + 2j, 3 - 1j] * 20), task="auto")
     assert two["type"] == "classification"
     assert two["n_distinct"] == 2
@@ -335,8 +338,11 @@ def test_a_complex_target_is_not_numeric():
     assert frame["y"].dtype.kind == "c"
     with pytest.raises(TaskUnsupportedError):
         mlprofessor.profile(frame, "y", task="regression", **h.FAST)
-    with pytest.raises(TaskAmbiguousError):
-        mlprofessor.profile(frame, "y", task="auto", **h.FAST)
+    # D59, D88 (3): 160 classes of one row each stop at the class floor of step 6, which
+    # comes after the two statements, so the call now makes them.
+    with pytest.raises(TooFewRowsError) as caught:
+        mlprofessor.profile(frame, "y", task="auto", time_col=False, group_col=False, **h.FAST)
+    assert "160 of the 160 classes" in str(caught.value), str(caught.value)
 
 
 # ----------------------------------------------- where the outcome is open

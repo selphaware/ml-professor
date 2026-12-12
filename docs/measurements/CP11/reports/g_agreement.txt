@@ -1,0 +1,232 @@
+G. The application against the reference on the tables of A to E (fast profile, tool seed 0)
+pairs of runs compared: 1110 (grouped 210, random 660, time_ordered 240)
+runs with a structural difference (outcome, task, rows, a column's role or leak rule, the warnings): grouped 1 of 210, random 83 of 660, time_ordered 1 of 240
+
+== random and grouped schemes: each difference ==
+table | k | what | column | application | reference | app macro skill | ref macro skill
+a_main_3c | 0 | column | a_mostly_1st_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.6091
+a_main_3c | 0 | warning | a_mostly_1st_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.6091
+a_main_3c | 1 | column | a_changed_01 | ['feature', None, None] | ['excluded', 'suspected_leak', 'predicts_target'] | 0.9782 | 0.9814
+a_main_3c | 1 | column | a_mostly_1st_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.6043 | None
+a_main_3c | 1 | warning | a_changed_01 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.9782 | 0.9814
+a_main_3c | 1 | warning | a_changed_01 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.9782 | 0.9814
+a_main_3c | 1 | warning | a_mostly_1st_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.6043 | None
+a_main_3c | 2 | column | a_mostly_last_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.3946 | None
+a_main_3c | 2 | warning | a_mostly_last_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.3946 | None
+a_main_3c | 4 | column | a_changed_01 | ['excluded', 'suspected_leak', 'predicts_target'] | ['feature', None, None] | 0.9827 | 0.9782
+a_main_3c | 4 | warning | a_changed_01 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.9827 | 0.9782
+a_main_3c | 4 | warning | a_changed_05 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.9095 | 0.8928
+a_main_3c | 4 | warning | a_changed_01 | ('suspected_leak', 1) | ('suspected_leak', 0) | 0.9827 | 0.9782
+a_main_3c | 6 | warning | a_changed_05 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.8993 | 0.9022
+a_main_3c | 7 | column | a_changed_01 | ['feature', None, None] | ['excluded', 'suspected_leak', 'predicts_target'] | 0.9773 | 0.9877
+a_main_3c | 7 | warning | a_changed_01 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.9773 | 0.9877
+a_main_3c | 7 | warning | a_changed_05 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.8863 | 0.9149
+a_main_3c | 7 | warning | a_changed_01 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.9773 | 0.9877
+a_main_3c | 8 | column | a_mostly_last_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.3764
+a_main_3c | 8 | warning | a_mostly_last_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.3764
+a_main_3c | 9 | column | a_mostly_last_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.3978 | None
+a_main_3c | 9 | warning | a_mostly_last_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.3978 | None
+a_main_3c | 10 | column | a_mostly_last_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.3703 | None
+a_main_3c | 10 | warning | a_mostly_last_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.3703 | None
+a_main_3c | 12 | column | a_mostly_1st_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.6115 | None
+a_main_3c | 12 | warning | a_mostly_1st_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.6115 | None
+a_main_3c | 13 | column | a_mostly_last_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.3987
+a_main_3c | 13 | warning | a_mostly_last_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.3987
+a_main_3c | 14 | column | a_mostly_last_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.4015
+a_main_3c | 14 | warning | a_mostly_last_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.4015
+a_main_3c | 15 | column | a_changed_01 | ['feature', None, None] | ['excluded', 'suspected_leak', 'predicts_target'] | 0.974 | 0.9806
+a_main_3c | 15 | warning | a_changed_01 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.974 | 0.9806
+a_main_3c | 15 | warning | a_changed_01 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.974 | 0.9806
+a_main_3c | 16 | column | a_mostly_last_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.3808
+a_main_3c | 16 | warning | a_mostly_last_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.3808
+a_main_3c | 17 | column | a_mostly_1st_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.636
+a_main_3c | 17 | column | a_mostly_last_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.3967 | None
+a_main_3c | 17 | warning | a_mostly_1st_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.636
+a_main_3c | 17 | warning | a_mostly_last_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.3967 | None
+a_main_3c | 18 | column | a_changed_01 | ['excluded', 'suspected_leak', 'predicts_target'] | ['feature', None, None] | 0.9839 | 0.9774
+a_main_3c | 18 | column | a_mostly_last_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.3672
+a_main_3c | 18 | warning | a_changed_01 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.9839 | 0.9774
+a_main_3c | 18 | warning | a_changed_01 | ('suspected_leak', 1) | ('suspected_leak', 0) | 0.9839 | 0.9774
+a_main_3c | 18 | warning | a_mostly_last_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.3672
+a_main_3c | 19 | column | a_changed_01 | ['feature', None, None] | ['excluded', 'suspected_leak', 'predicts_target'] | 0.9588 | 0.982
+a_main_3c | 19 | column | a_mostly_last_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.402 | None
+a_main_3c | 19 | warning | a_changed_01 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.9588 | 0.982
+a_main_3c | 19 | warning | a_changed_01 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.9588 | 0.982
+a_main_3c | 19 | warning | a_mostly_last_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.402 | None
+a_main_3c | 20 | column | a_mostly_last_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.3942 | None
+a_main_3c | 20 | warning | a_mostly_last_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.3942 | None
+a_main_3c | 21 | column | a_mostly_last_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.4152
+a_main_3c | 21 | warning | a_mostly_last_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.4152
+a_main_3c | 22 | column | a_mostly_1st_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.6083 | None
+a_main_3c | 22 | column | a_mostly_last_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.3763 | None
+a_main_3c | 22 | warning | a_mostly_1st_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.6083 | None
+a_main_3c | 22 | warning | a_mostly_last_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.3763 | None
+a_main_3c | 24 | column | a_mostly_last_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.3664 | None
+a_main_3c | 24 | warning | a_mostly_last_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.3664 | None
+a_main_3c | 25 | column | a_mostly_last_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.4081 | None
+a_main_3c | 25 | warning | a_changed_05 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.8919 | 0.9084
+a_main_3c | 25 | warning | a_mostly_last_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.4081 | None
+a_main_3c | 26 | column | a_changed_01 | ['excluded', 'suspected_leak', 'predicts_target'] | ['feature', None, None] | 0.9835 | 0.9778
+a_main_3c | 26 | warning | a_changed_01 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.9835 | 0.9778
+a_main_3c | 26 | warning | a_changed_05 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.9044 | 0.8853
+a_main_3c | 26 | warning | a_changed_01 | ('suspected_leak', 1) | ('suspected_leak', 0) | 0.9835 | 0.9778
+a_main_3c | 27 | column | a_mostly_1st_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.616
+a_main_3c | 27 | column | a_mostly_last_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.4179
+a_main_3c | 27 | warning | a_mostly_1st_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.616
+a_main_3c | 27 | warning | a_mostly_last_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.4179
+a_main_4c | 0 | column | a_mostly_1st_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.4302 | None
+a_main_4c | 0 | warning | a_mostly_1st_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.4302 | None
+a_main_4c | 1 | column | a_mostly_last_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.4298
+a_main_4c | 1 | warning | a_mostly_last_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.4298
+a_main_4c | 3 | column | a_changed_01 | ['excluded', 'suspected_leak', 'predicts_target'] | ['feature', None, None] | 0.9804 | 0.9701
+a_main_4c | 3 | column | a_mostly_2nd_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.4129 | None
+a_main_4c | 3 | warning | a_changed_01 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.9804 | 0.9701
+a_main_4c | 3 | warning | a_changed_01 | ('suspected_leak', 1) | ('suspected_leak', 0) | 0.9804 | 0.9701
+a_main_4c | 3 | warning | a_mostly_2nd_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.4129 | None
+a_main_4c | 4 | column | a_changed_01 | ['excluded', 'suspected_leak', 'predicts_target'] | ['feature', None, None] | 0.9845 | 0.9746
+a_main_4c | 4 | column | a_mostly_last_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.4412
+a_main_4c | 4 | warning | a_changed_01 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.9845 | 0.9746
+a_main_4c | 4 | warning | a_changed_01 | ('suspected_leak', 1) | ('suspected_leak', 0) | 0.9845 | 0.9746
+a_main_4c | 4 | warning | a_mostly_last_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.4412
+a_main_4c | 5 | column | a_changed_01 | ['excluded', 'suspected_leak', 'predicts_target'] | ['feature', None, None] | 0.989 | 0.9768
+a_main_4c | 5 | column | a_mostly_1st_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.4286
+a_main_4c | 5 | warning | a_changed_01 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.989 | 0.9768
+a_main_4c | 5 | warning | a_changed_01 | ('suspected_leak', 1) | ('suspected_leak', 0) | 0.989 | 0.9768
+a_main_4c | 5 | warning | a_mostly_1st_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.4286
+a_main_4c | 8 | column | a_mostly_2nd_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.4242 | None
+a_main_4c | 8 | warning | a_mostly_2nd_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.4242 | None
+a_main_4c | 9 | column | a_changed_01 | ['feature', None, None] | ['excluded', 'suspected_leak', 'predicts_target'] | 0.9788 | 0.9811
+a_main_4c | 9 | warning | a_changed_01 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.9788 | 0.9811
+a_main_4c | 9 | warning | a_changed_01 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.9788 | 0.9811
+a_main_4c | 12 | column | a_mostly_last_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.4496
+a_main_4c | 12 | warning | a_mostly_last_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.4496
+a_main_4c | 13 | column | a_changed_01 | ['feature', None, None] | ['excluded', 'suspected_leak', 'predicts_target'] | 0.974 | 0.9827
+a_main_4c | 13 | warning | a_changed_01 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.974 | 0.9827
+a_main_4c | 13 | warning | a_changed_01 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.974 | 0.9827
+a_main_4c | 14 | column | a_changed_01 | ['excluded', 'suspected_leak', 'predicts_target'] | ['feature', None, None] | 0.9811 | 0.9736
+a_main_4c | 14 | column | a_mostly_2nd_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.454 | None
+a_main_4c | 14 | warning | a_changed_01 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.9811 | 0.9736
+a_main_4c | 14 | warning | a_changed_01 | ('suspected_leak', 1) | ('suspected_leak', 0) | 0.9811 | 0.9736
+a_main_4c | 14 | warning | a_mostly_2nd_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.454 | None
+a_main_4c | 17 | column | a_changed_01 | ['feature', None, None] | ['excluded', 'suspected_leak', 'predicts_target'] | 0.9779 | 0.9822
+a_main_4c | 17 | warning | a_changed_01 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.9779 | 0.9822
+a_main_4c | 17 | warning | a_changed_01 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.9779 | 0.9822
+a_main_4c | 18 | column | a_changed_01 | ['excluded', 'suspected_leak', 'predicts_target'] | ['feature', None, None] | 0.9815 | 0.9736
+a_main_4c | 18 | warning | a_changed_01 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.9815 | 0.9736
+a_main_4c | 18 | warning | a_changed_01 | ('suspected_leak', 1) | ('suspected_leak', 0) | 0.9815 | 0.9736
+a_main_4c | 19 | column | a_changed_01 | ['feature', None, None] | ['excluded', 'suspected_leak', 'predicts_target'] | 0.9738 | 0.9822
+a_main_4c | 19 | warning | a_changed_01 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.9738 | 0.9822
+a_main_4c | 19 | warning | a_changed_01 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.9738 | 0.9822
+a_main_4c | 20 | column | a_mostly_last_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.427
+a_main_4c | 20 | warning | a_mostly_last_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.427
+a_main_4c | 21 | column | a_mostly_2nd_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.3958 | None
+a_main_4c | 21 | column | a_mostly_last_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.442 | None
+a_main_4c | 21 | warning | a_mostly_2nd_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.3958 | None
+a_main_4c | 21 | warning | a_mostly_last_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.442 | None
+a_main_4c | 22 | column | a_changed_01 | ['feature', None, None] | ['excluded', 'suspected_leak', 'predicts_target'] | 0.9795 | 0.9803
+a_main_4c | 22 | column | a_mostly_1st_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.4407 | None
+a_main_4c | 22 | warning | a_changed_01 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.9795 | 0.9803
+a_main_4c | 22 | warning | a_changed_01 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.9795 | 0.9803
+a_main_4c | 22 | warning | a_mostly_1st_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.4407 | None
+a_main_4c | 23 | column | a_mostly_2nd_96 | ['feature', None, None] | ['excluded', 'suspected_leak', 'missing_by_class'] | 0.4458 | None
+a_main_4c | 23 | warning | a_mostly_2nd_96 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.4458 | None
+a_main_4c | 24 | column | a_changed_01 | ['excluded', 'suspected_leak', 'predicts_target'] | ['feature', None, None] | 0.9858 | 0.9789
+a_main_4c | 24 | warning | a_changed_01 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.9858 | 0.9789
+a_main_4c | 24 | warning | a_changed_01 | ('suspected_leak', 1) | ('suspected_leak', 0) | 0.9858 | 0.9789
+a_main_4c | 27 | column | a_mostly_2nd_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.4567
+a_main_4c | 27 | warning | a_mostly_2nd_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.4567
+a_main_4c | 29 | column | a_changed_01 | ['feature', None, None] | ['excluded', 'suspected_leak', 'predicts_target'] | 0.9785 | 0.9828
+a_main_4c | 29 | column | a_mostly_2nd_96 | ['excluded', 'suspected_leak', 'missing_by_class'] | ['feature', None, None] | None | 0.4212
+a_main_4c | 29 | warning | a_changed_01 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.9785 | 0.9828
+a_main_4c | 29 | warning | a_changed_01 | ('suspected_leak', 0) | ('suspected_leak', 1) | 0.9785 | 0.9828
+a_main_4c | 29 | warning | a_mostly_2nd_96 | ('suspected_leak', 1) | ('suspected_leak', 0) | None | 0.4212
+b_flags_random | 1 | warning | b_flip1_north | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.826 | 0.8184
+b_flags_random | 1 | warning | b_flip1_west | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4532 | 0.4406
+b_flags_random | 2 | warning | b_flip1_east | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.6689 | 0.6754
+b_flags_random | 3 | warning | b_flip1_east | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.679 | 0.6744
+b_flags_random | 4 | warning | b_flip1_west | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4392 | 0.4185
+b_flags_random | 8 | warning | b_flip1_north | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.8051 | 0.8228
+b_flags_random | 12 | warning | b_flip1_east | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.6713 | 0.653
+b_flags_random | 12 | warning | b_flip2_west | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4485 | 0.4443
+b_flags_random | 14 | warning | b_flip1_west | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4549 | 0.4424
+b_flags_random | 16 | warning | b_flip1_north | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.8203 | 0.8289
+b_flags_random | 18 | warning | b_flip1_north | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.8316 | 0.8248
+b_flags_random | 19 | warning | b_flip1_west | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.4385 | 0.4486
+b_flags_random | 20 | warning | b_flip1_east | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.6712 | 0.66
+b_flags_random | 20 | warning | b_flip1_west | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.4679 | 0.467
+b_flags_random | 20 | warning | b_flip2_west | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4682 | 0.4454
+b_flags_random | 24 | warning | b_flip1_north | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.8177 | 0.8058
+c_distance | 0 | warning | sep_west_5 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4723 | 0.4948
+c_distance | 1 | warning | sep_west_5 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.4666 | 0.4808
+c_distance | 3 | warning | sep_east_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.6547 | 0.6467
+c_distance | 3 | warning | sep_west_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.4116 | 0.4671
+c_distance | 4 | warning | sep_east_4 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.7211 | 0.6858
+c_distance | 4 | warning | sep_west_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.4224 | 0.4475
+c_distance | 4 | warning | sep_west_5 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.4808 | 0.4885
+c_distance | 5 | warning | sep_east_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.6789 | 0.6945
+c_distance | 5 | warning | sep_north_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.8189 | 0.8233
+c_distance | 6 | warning | sep_east_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.7178 | 0.684
+c_distance | 6 | warning | sep_west_6 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4669 | 0.4639
+c_distance | 7 | warning | sep_west_5 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4568 | 0.4455
+c_distance | 8 | warning | sep_west_4 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4213 | 0.4107
+c_distance | 9 | warning | sep_north_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.8203 | 0.8353
+c_distance | 9 | warning | sep_north_5 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.8361 | 0.8402
+c_distance | 10 | warning | sep_east_4 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.6789 | 0.7024
+c_distance | 10 | warning | sep_north_5 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.8115 | 0.8175
+c_distance | 11 | warning | sep_north_5 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.8177 | 0.802
+c_distance | 13 | warning | sep_north_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.8137 | 0.8166
+c_distance | 13 | warning | sep_west_4 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4704 | 0.448
+c_distance | 14 | warning | sep_east_5 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.6922 | 0.6616
+c_distance | 15 | warning | sep_west_5 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4846 | 0.4556
+c_distance | 16 | warning | sep_east_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.6596 | 0.6631
+c_distance | 16 | warning | sep_west_5 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4339 | 0.4589
+c_distance | 17 | warning | sep_east_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.6643 | 0.685
+c_distance | 19 | warning | sep_west_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.428 | 0.4494
+c_distance | 19 | warning | sep_west_5 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.4386 | 0.4756
+c_distance | 20 | warning | sep_west_5 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4548 | 0.4299
+c_distance | 21 | warning | sep_west_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.3944 | 0.4225
+c_distance | 22 | warning | sep_west_5 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4586 | 0.4601
+c_distance | 23 | warning | sep_west_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.4469 | 0.4731
+c_distance | 23 | warning | sep_west_5 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4872 | 0.4838
+c_distance | 24 | warning | sep_west_4 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4652 | 0.4751
+c_distance | 25 | warning | sep_west_5 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4768 | 0.4574
+c_distance | 27 | warning | sep_east_4 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.6682 | 0.6651
+c_distance | 27 | warning | sep_north_4 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.8204 | 0.8144
+c_distance | 27 | warning | sep_north_5 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.8169 | 0.8149
+c_distance | 27 | warning | sep_west_4 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.4385 | 0.4499
+c_distance | 27 | warning | sep_west_5 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.4964 | 0.4988
+c_distance | 29 | warning | sep_east_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.6694 | 0.6696
+c_distance | 29 | warning | sep_north_5 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.8217 | 0.8149
+c_distance | 29 | warning | sep_west_4 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.4576 | 0.453
+d_010_random | 7 | warning | f2 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.27 | 0.3791
+d_012_random | 18 | warning | f2 | ('strong_single_column', 1) | ('strong_single_column', 0) | 0.3347 | 0.3546
+d_015_grouped | 4 | warning | f2 | ('strong_single_column', 0) | ('strong_single_column', 1) | 0.3309 | 0.3858
+(197 differences)
+
+== the same, counted by table and column (runs in which the two packages differ on that column's role, leak rule or warnings) ==
+   a_main_3c        a_changed_01        7 of 30 seeds
+   a_main_3c        a_changed_05        5 of 30 seeds
+   a_main_3c        a_mostly_1st_96     6 of 30 seeds
+   a_main_3c        a_mostly_last_96   16 of 30 seeds
+   a_main_4c        a_changed_01       12 of 30 seeds
+   a_main_4c        a_mostly_1st_96     3 of 30 seeds
+   a_main_4c        a_mostly_2nd_96     7 of 30 seeds
+   a_main_4c        a_mostly_last_96    5 of 30 seeds
+   b_flags_random   b_flip1_east        4 of 30 seeds
+   b_flags_random   b_flip1_north       5 of 30 seeds
+   b_flags_random   b_flip1_west        5 of 30 seeds
+   b_flags_random   b_flip2_west        2 of 30 seeds
+   c_distance       sep_east_4          9 of 30 seeds
+   c_distance       sep_east_5          1 of 30 seeds
+   c_distance       sep_north_4         4 of 30 seeds
+   c_distance       sep_north_5         5 of 30 seeds
+   c_distance       sep_west_4         10 of 30 seeds
+   c_distance       sep_west_5         12 of 30 seeds
+   c_distance       sep_west_6          1 of 30 seeds
+   d_010_random     f2                  1 of 30 seeds
+   d_012_random     f2                  1 of 30 seeds
+   d_015_grouped    f2                  1 of 30 seeds
+
+== time order: every number must agree ==
+no difference in outcome, task, rows, roles, leak rules, warnings, headline score and skill, model, folds scored, class scores or any column's macro skill
+interval keys that differ under time order (open: the resamples' stream, spec 11): interval_method on 1 runs, n_resamples_used on 112 runs, skill_high on 205 runs, skill_low on 205 runs, warning interval_approximate on 1 runs, warning no_interval on 1 runs; 207 runs in all

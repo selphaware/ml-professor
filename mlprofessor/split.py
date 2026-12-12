@@ -9,7 +9,7 @@ import pandas as pd
 from mlprofessor import errors
 from mlprofessor.load import beyond_64_bits, read_numbers
 from mlprofessor.columns import read_entities, stripped_text, values_that_are_no_dates
-from mlprofessor.task import _sorted_classes, read_target_values
+from mlprofessor.task import _sorted_classes, class_codes, read_target_values
 
 MAX_SEED = 2**32 - 1
 N_FOLDS = 5
@@ -74,16 +74,29 @@ def units_of(groups, n_rows):
 
 
 def _unit_classes(unit, n_units, classes, n_rows):
-    """Each unit's class: 1 when most of its rows hold the positive class (ties too), else 0."""
+    """Each unit's class code and the number of classes (k, at least 2).
+
+    A unit counts with the class most of its rows hold; among classes with
+    equally many of its rows, the last in class order (with two classes: the
+    positive class on a tie).
+    """
     labels = read_target_values(pd.Series(np.asarray(classes, dtype=object))).reset_index(drop=True)
     if len(labels) != n_rows:
         raise ValueError(f"classes has {len(labels)} labels for {n_rows} rows")
     distinct = _sorted_classes(pd.unique(labels.to_numpy()))
-    positive = distinct[-1] if len(distinct) < 2 else distinct[1]
-    is_positive = np.array([value == positive for value in labels.to_numpy()], dtype=float)
-    positive_rows = np.bincount(unit, weights=is_positive, minlength=n_units)
-    sizes = np.bincount(unit, minlength=n_units)
-    return (2 * positive_rows >= sizes).astype(np.int64)
+    if len(distinct) <= 2:
+        positive = distinct[-1] if len(distinct) < 2 else distinct[1]
+        is_positive = np.array([value == positive for value in labels.to_numpy()], dtype=float)
+        positive_rows = np.bincount(unit, weights=is_positive, minlength=n_units)
+        sizes = np.bincount(unit, minlength=n_units)
+        return (2 * positive_rows >= sizes).astype(np.int64), 2
+    n_classes = len(distinct)
+    codes = class_codes(labels, distinct)
+    rows_of_class = np.zeros((n_units, n_classes), dtype=np.int64)
+    np.add.at(rows_of_class, (unit, codes), 1)
+    # The last of the largest: the first of the largest in reversed class order.
+    last_largest = n_classes - 1 - np.argmax(rows_of_class[:, ::-1], axis=1)
+    return last_largest.astype(np.int64), n_classes
 
 
 def _holdout_units(ordered_units, sizes):
@@ -130,9 +143,9 @@ def large_units(groups, n_rows, classes, holdout):
     unit = units_of(groups, n_rows)
     n_units = int(unit.max()) + 1 if n_rows else 0
     sizes = np.bincount(unit, minlength=n_units)
-    unit_class = (np.zeros(n_units, dtype=np.int64) if classes is None
-                  else _unit_classes(unit, n_units, classes, n_rows))
-    pool_rows = np.bincount(unit_class, weights=sizes, minlength=2).astype(np.int64)
+    unit_class, n_classes = ((np.zeros(n_units, dtype=np.int64), 2) if classes is None
+                             else _unit_classes(unit, n_units, classes, n_rows))
+    pool_rows = np.bincount(unit_class, weights=sizes, minlength=n_classes).astype(np.int64)
     held = np.zeros(n_units, dtype=bool)
     held[unit[np.asarray(holdout, dtype=np.intp)]] = True
     found = []
@@ -151,11 +164,12 @@ def _split_whole_units(unit, n_rows, classes, rng):
             f"The rows split hold {n_units} entities; a split of whole entities needs at "
             f"least {MIN_UNITS}.")
     sizes = np.bincount(unit, minlength=n_units)
-    unit_class = (np.zeros(n_units, dtype=np.int64) if classes is None
-                  else _unit_classes(unit, n_units, classes, n_rows))
+    unit_class, n_classes = ((np.zeros(n_units, dtype=np.int64), 2) if classes is None
+                             else _unit_classes(unit, n_units, classes, n_rows))
 
+    # The holdout is drawn once for each class, in class order, on that class's units.
     held = np.zeros(n_units, dtype=bool)
-    for label in (0, 1):
+    for label in range(n_classes):
         pool = np.flatnonzero(unit_class == label)
         if len(pool) == 0:
             continue
@@ -171,7 +185,7 @@ def _split_whole_units(unit, n_rows, classes, rng):
     # Each training unit, in an order drawn from the seed, to the fold that so far holds
     # the fewest rows of its class (then the fewest rows, then the first such fold).
     fold_of_unit = np.full(n_units, -1, dtype=np.int64)
-    class_rows = np.zeros((2, N_FOLDS), dtype=np.int64)
+    class_rows = np.zeros((n_classes, N_FOLDS), dtype=np.int64)
     fold_rows = np.zeros(N_FOLDS, dtype=np.int64)
     for u in rng.permutation(training_units):
         label = int(unit_class[u])

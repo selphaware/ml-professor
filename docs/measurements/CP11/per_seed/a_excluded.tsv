@@ -1,0 +1,2401 @@
+pkg	table	k	data_seed	column	outcome	macro_skill	best_told_class	class_skill	class_named_by_warning
+app	a_levels150_3c	0	1115	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	1	1215	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	2	1315	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	3	1415	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	4	1515	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	5	1615	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	6	1715	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	7	1815	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	8	1915	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	9	2015	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	10	2115	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	11	2215	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	12	2315	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	13	2415	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	14	2515	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	15	2615	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	16	2715	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	17	2815	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	18	2915	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	19	3015	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	20	3115	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	21	3215	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	22	3315	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	23	3415	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	24	3515	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	25	3615	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	26	3715	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	27	3815	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	28	3915	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_3c	29	4015	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	0	1115	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	1	1215	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	2	1315	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	3	1415	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	4	1515	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	5	1615	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	6	1715	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	7	1815	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	8	1915	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	9	2015	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	10	2115	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	11	2215	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	12	2315	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	13	2415	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	14	2515	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	15	2615	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	16	2715	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	17	2815	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	18	2915	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	19	3015	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	20	3115	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	21	3215	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	22	3315	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	23	3415	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	24	3515	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	25	3615	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	26	3715	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	27	3815	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	28	3915	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels150_4c	29	4015	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	0	1115	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	1	1215	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	2	1315	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	3	1415	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	4	1515	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	5	1615	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	6	1715	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	7	1815	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	8	1915	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	9	2015	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	10	2115	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	11	2215	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	12	2315	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	13	2415	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	14	2515	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	15	2615	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	16	2715	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	17	2815	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	18	2915	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	19	3015	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	20	3115	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	21	3215	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	22	3315	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	23	3415	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	24	3515	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	25	3615	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	26	3715	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	27	3815	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	28	3915	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_3c	29	4015	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	0	1115	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	1	1215	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	2	1315	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	3	1415	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	4	1515	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	5	1615	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	6	1715	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	7	1815	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	8	1915	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	9	2015	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	10	2115	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	11	2215	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	12	2315	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	13	2415	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	14	2515	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	15	2615	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	16	2715	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	17	2815	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	18	2915	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	19	3015	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	20	3115	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	21	3215	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	22	3315	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	23	3415	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	24	3515	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	25	3615	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	26	3715	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	27	3815	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	28	3915	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_levels40_4c	29	4015	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	0	1115	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	0	1115	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	0	1115	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	0	1115	a_changed_01	excluded:predicts_target	0.980860	west	0.994627	
+app	a_main_3c	0	1115	a_changed_02	warned:rule3	0.967155	west	0.971922	
+app	a_main_3c	0	1115	a_changed_05	warned:rule3	0.906566	west	0.932127	
+app	a_main_3c	0	1115	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	0	1115	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	0	1115	a_only_last	excluded:missing_by_class				
+app	a_main_3c	0	1115	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	0	1115	a_mostly_1st_90	kept	0.523530	east	0.796818	
+app	a_main_3c	0	1115	a_mostly_1st_80	kept	0.380121	east	0.530572	
+app	a_main_3c	0	1115	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	0	1115	a_mostly_2nd_90	kept	0.650238	north	0.795418	
+app	a_main_3c	0	1115	a_mostly_2nd_80	kept	0.480966	north	0.577970	
+app	a_main_3c	0	1115	a_mostly_last_96	kept	0.409192	west	0.876250	
+app	a_main_3c	0	1115	a_mostly_last_90	kept	0.336659	west	0.745728	
+app	a_main_3c	0	1115	a_mostly_last_80	kept	0.253414	west	0.568806	
+app	a_main_3c	1	1215	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	1	1215	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	1	1215	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	1	1215	a_changed_01	warned:rule3	0.978202	north	0.983879	
+app	a_main_3c	1	1215	a_changed_02	warned:rule3	0.960455	west	0.970401	
+app	a_main_3c	1	1215	a_changed_05	warned:rule3	0.912085	north	0.923681	
+app	a_main_3c	1	1215	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	1	1215	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	1	1215	a_only_last	excluded:missing_by_class				
+app	a_main_3c	1	1215	a_mostly_1st_96	kept	0.604272	east	0.876509	
+app	a_main_3c	1	1215	a_mostly_1st_90	kept	0.504157	east	0.768030	
+app	a_main_3c	1	1215	a_mostly_1st_80	kept	0.378000	east	0.579103	
+app	a_main_3c	1	1215	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	1	1215	a_mostly_2nd_90	kept	0.664182	north	0.794724	
+app	a_main_3c	1	1215	a_mostly_2nd_80	kept	0.503011	north	0.611137	
+app	a_main_3c	1	1215	a_mostly_last_96	kept	0.422260	west	0.908921	
+app	a_main_3c	1	1215	a_mostly_last_90	kept	0.326580	west	0.703239	
+app	a_main_3c	1	1215	a_mostly_last_80	kept	0.229032	west	0.541172	
+app	a_main_3c	2	1315	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	2	1315	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	2	1315	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	2	1315	a_changed_01	excluded:predicts_target	0.980629	west	0.993753	
+app	a_main_3c	2	1315	a_changed_02	warned:rule3	0.976024	north	0.981818	
+app	a_main_3c	2	1315	a_changed_05	warned:rule3	0.909986	north	0.923658	
+app	a_main_3c	2	1315	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	2	1315	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	2	1315	a_only_last	excluded:missing_by_class				
+app	a_main_3c	2	1315	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	2	1315	a_mostly_1st_90	kept	0.498836	east	0.739916	
+app	a_main_3c	2	1315	a_mostly_1st_80	kept	0.388900	east	0.568497	
+app	a_main_3c	2	1315	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	2	1315	a_mostly_2nd_90	kept	0.674644	north	0.802875	
+app	a_main_3c	2	1315	a_mostly_2nd_80	kept	0.480664	north	0.559467	
+app	a_main_3c	2	1315	a_mostly_last_96	kept	0.394616	west	0.866078	
+app	a_main_3c	2	1315	a_mostly_last_90	kept	0.290902	west	0.670643	
+app	a_main_3c	2	1315	a_mostly_last_80	kept	0.258140	west	0.586463	
+app	a_main_3c	3	1415	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	3	1415	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	3	1415	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	3	1415	a_changed_01	warned:rule3	0.968899	east	0.984506	
+app	a_main_3c	3	1415	a_changed_02	warned:rule3	0.957800	north	0.959321	
+app	a_main_3c	3	1415	a_changed_05	warned:rule3	0.941868	west	0.974675	
+app	a_main_3c	3	1415	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	3	1415	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	3	1415	a_only_last	excluded:missing_by_class				
+app	a_main_3c	3	1415	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	3	1415	a_mostly_1st_90	kept	0.555710	east	0.797641	
+app	a_main_3c	3	1415	a_mostly_1st_80	kept	0.400457	east	0.574679	
+app	a_main_3c	3	1415	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	3	1415	a_mostly_2nd_90	kept	0.655493	north	0.805360	
+app	a_main_3c	3	1415	a_mostly_2nd_80	kept	0.489074	north	0.579102	
+app	a_main_3c	3	1415	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	3	1415	a_mostly_last_90	kept	0.339633	west	0.732108	
+app	a_main_3c	3	1415	a_mostly_last_80	kept	0.224780	west	0.540041	
+app	a_main_3c	4	1515	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	4	1515	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	4	1515	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	4	1515	a_changed_01	excluded:predicts_target	0.982677	west	0.990073	
+app	a_main_3c	4	1515	a_changed_02	warned:rule3	0.952162	west	0.963728	
+app	a_main_3c	4	1515	a_changed_05	warned:rule3	0.909533	east	0.916274	
+app	a_main_3c	4	1515	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	4	1515	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	4	1515	a_only_last	excluded:missing_by_class				
+app	a_main_3c	4	1515	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	4	1515	a_mostly_1st_90	kept	0.526282	east	0.789781	
+app	a_main_3c	4	1515	a_mostly_1st_80	kept	0.404780	east	0.599509	
+app	a_main_3c	4	1515	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	4	1515	a_mostly_2nd_90	kept	0.628032	north	0.745329	
+app	a_main_3c	4	1515	a_mostly_2nd_80	kept	0.477442	north	0.580497	
+app	a_main_3c	4	1515	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	4	1515	a_mostly_last_90	kept	0.323459	west	0.740910	
+app	a_main_3c	4	1515	a_mostly_last_80	kept	0.200323	west	0.448759	
+app	a_main_3c	5	1615	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	5	1615	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	5	1615	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	5	1615	a_changed_01	warned:rule3	0.968539	north	0.984187	
+app	a_main_3c	5	1615	a_changed_02	warned:rule3	0.967971	west	0.970963	
+app	a_main_3c	5	1615	a_changed_05	warned:rule3	0.930382	west	0.949096	
+app	a_main_3c	5	1615	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	5	1615	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	5	1615	a_only_last	excluded:missing_by_class				
+app	a_main_3c	5	1615	a_mostly_1st_96	kept	0.622115	east	0.895288	
+app	a_main_3c	5	1615	a_mostly_1st_90	kept	0.515483	east	0.741113	
+app	a_main_3c	5	1615	a_mostly_1st_80	kept	0.407816	east	0.565892	
+app	a_main_3c	5	1615	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	5	1615	a_mostly_2nd_90	kept	0.627654	north	0.777146	
+app	a_main_3c	5	1615	a_mostly_2nd_80	kept	0.488106	north	0.611804	
+app	a_main_3c	5	1615	a_mostly_last_96	kept	0.395874	west	0.880593	
+app	a_main_3c	5	1615	a_mostly_last_90	kept	0.344076	west	0.776059	
+app	a_main_3c	5	1615	a_mostly_last_80	kept	0.243615	west	0.537877	
+app	a_main_3c	6	1715	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	6	1715	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	6	1715	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	6	1715	a_changed_01	warned:rule3	0.968680	west	0.977235	
+app	a_main_3c	6	1715	a_changed_02	warned:rule3	0.978449	west	0.985167	
+app	a_main_3c	6	1715	a_changed_05	kept	0.899295	north	0.903783	
+app	a_main_3c	6	1715	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	6	1715	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	6	1715	a_only_last	excluded:missing_by_class				
+app	a_main_3c	6	1715	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	6	1715	a_mostly_1st_90	kept	0.513172	east	0.756935	
+app	a_main_3c	6	1715	a_mostly_1st_80	kept	0.375111	east	0.603861	
+app	a_main_3c	6	1715	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	6	1715	a_mostly_2nd_90	kept	0.658061	north	0.791300	
+app	a_main_3c	6	1715	a_mostly_2nd_80	kept	0.466695	north	0.563112	
+app	a_main_3c	6	1715	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	6	1715	a_mostly_last_90	kept	0.350980	west	0.762066	
+app	a_main_3c	6	1715	a_mostly_last_80	kept	0.269355	west	0.579627	
+app	a_main_3c	7	1815	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	7	1815	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	7	1815	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	7	1815	a_changed_01	warned:rule3	0.977340	west	0.989365	
+app	a_main_3c	7	1815	a_changed_02	warned:rule3	0.963918	west	0.965477	
+app	a_main_3c	7	1815	a_changed_05	kept	0.886263	west	0.892731	
+app	a_main_3c	7	1815	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	7	1815	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	7	1815	a_only_last	excluded:missing_by_class				
+app	a_main_3c	7	1815	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	7	1815	a_mostly_1st_90	kept	0.526858	east	0.773289	
+app	a_main_3c	7	1815	a_mostly_1st_80	kept	0.375979	east	0.532398	
+app	a_main_3c	7	1815	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	7	1815	a_mostly_2nd_90	kept	0.621240	north	0.760946	
+app	a_main_3c	7	1815	a_mostly_2nd_80	kept	0.462632	north	0.576136	
+app	a_main_3c	7	1815	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	7	1815	a_mostly_last_90	kept	0.324873	west	0.706781	
+app	a_main_3c	7	1815	a_mostly_last_80	kept	0.252520	west	0.546937	
+app	a_main_3c	8	1915	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	8	1915	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	8	1915	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	8	1915	a_changed_01	excluded:predicts_target	0.985427	west	0.987905	
+app	a_main_3c	8	1915	a_changed_02	warned:rule3	0.943953	east	0.964781	
+app	a_main_3c	8	1915	a_changed_05	warned:rule3	0.924318	north	0.931272	
+app	a_main_3c	8	1915	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	8	1915	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	8	1915	a_only_last	excluded:missing_by_class				
+app	a_main_3c	8	1915	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	8	1915	a_mostly_1st_90	kept	0.554725	east	0.787679	
+app	a_main_3c	8	1915	a_mostly_1st_80	kept	0.413678	east	0.569461	
+app	a_main_3c	8	1915	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	8	1915	a_mostly_2nd_90	kept	0.633049	north	0.776359	
+app	a_main_3c	8	1915	a_mostly_2nd_80	kept	0.437028	north	0.547733	
+app	a_main_3c	8	1915	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	8	1915	a_mostly_last_90	kept	0.328704	west	0.771243	
+app	a_main_3c	8	1915	a_mostly_last_80	kept	0.195250	west	0.476985	
+app	a_main_3c	9	2015	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	9	2015	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	9	2015	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	9	2015	a_changed_01	excluded:predicts_target	0.984232	west	0.992553	
+app	a_main_3c	9	2015	a_changed_02	warned:rule3	0.970845	west	0.983779	
+app	a_main_3c	9	2015	a_changed_05	warned:rule3	0.923879	west	0.946317	
+app	a_main_3c	9	2015	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	9	2015	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	9	2015	a_only_last	excluded:missing_by_class				
+app	a_main_3c	9	2015	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	9	2015	a_mostly_1st_90	kept	0.555787	east	0.806961	
+app	a_main_3c	9	2015	a_mostly_1st_80	kept	0.372995	east	0.587099	
+app	a_main_3c	9	2015	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	9	2015	a_mostly_2nd_90	kept	0.668063	north	0.790893	
+app	a_main_3c	9	2015	a_mostly_2nd_80	kept	0.449377	north	0.533738	
+app	a_main_3c	9	2015	a_mostly_last_96	kept	0.397805	west	0.873032	
+app	a_main_3c	9	2015	a_mostly_last_90	kept	0.322312	west	0.719949	
+app	a_main_3c	9	2015	a_mostly_last_80	kept	0.245220	west	0.568359	
+app	a_main_3c	10	2115	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	10	2115	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	10	2115	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	10	2115	a_changed_01	warned:rule3	0.966007	east	0.980557	
+app	a_main_3c	10	2115	a_changed_02	warned:rule3	0.953663	east	0.961011	
+app	a_main_3c	10	2115	a_changed_05	warned:rule3	0.922349	north	0.926235	
+app	a_main_3c	10	2115	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	10	2115	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	10	2115	a_only_last	excluded:missing_by_class				
+app	a_main_3c	10	2115	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	10	2115	a_mostly_1st_90	kept	0.539204	east	0.758481	
+app	a_main_3c	10	2115	a_mostly_1st_80	kept	0.373057	east	0.549897	
+app	a_main_3c	10	2115	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	10	2115	a_mostly_2nd_90	kept	0.676861	north	0.804464	
+app	a_main_3c	10	2115	a_mostly_2nd_80	kept	0.500246	north	0.599258	
+app	a_main_3c	10	2115	a_mostly_last_96	kept	0.370300	west	0.811562	
+app	a_main_3c	10	2115	a_mostly_last_90	kept	0.329956	west	0.758776	
+app	a_main_3c	10	2115	a_mostly_last_80	kept	0.204045	west	0.500151	
+app	a_main_3c	11	2215	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	11	2215	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	11	2215	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	11	2215	a_changed_01	excluded:predicts_target	0.989479	east	0.991031	
+app	a_main_3c	11	2215	a_changed_02	warned:rule3	0.976534	west	0.988148	
+app	a_main_3c	11	2215	a_changed_05	warned:rule3	0.927127	east	0.938028	
+app	a_main_3c	11	2215	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	11	2215	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	11	2215	a_only_last	excluded:missing_by_class				
+app	a_main_3c	11	2215	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	11	2215	a_mostly_1st_90	kept	0.534995	east	0.785298	
+app	a_main_3c	11	2215	a_mostly_1st_80	kept	0.399030	east	0.579088	
+app	a_main_3c	11	2215	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	11	2215	a_mostly_2nd_90	kept	0.660673	north	0.805911	
+app	a_main_3c	11	2215	a_mostly_2nd_80	kept	0.502827	north	0.610753	
+app	a_main_3c	11	2215	a_mostly_last_96	kept	0.399161	west	0.868958	
+app	a_main_3c	11	2215	a_mostly_last_90	kept	0.315677	west	0.730765	
+app	a_main_3c	11	2215	a_mostly_last_80	kept	0.215574	west	0.498588	
+app	a_main_3c	12	2315	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	12	2315	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	12	2315	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	12	2315	a_changed_01	warned:rule3	0.968363	east	0.970489	
+app	a_main_3c	12	2315	a_changed_02	warned:rule3	0.967546	west	0.982868	
+app	a_main_3c	12	2315	a_changed_05	warned:rule3	0.911161	west	0.927795	
+app	a_main_3c	12	2315	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	12	2315	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	12	2315	a_only_last	excluded:missing_by_class				
+app	a_main_3c	12	2315	a_mostly_1st_96	kept	0.611458	east	0.886681	
+app	a_main_3c	12	2315	a_mostly_1st_90	kept	0.534124	east	0.778765	
+app	a_main_3c	12	2315	a_mostly_1st_80	kept	0.397277	east	0.587513	
+app	a_main_3c	12	2315	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	12	2315	a_mostly_2nd_90	kept	0.643144	north	0.752111	
+app	a_main_3c	12	2315	a_mostly_2nd_80	kept	0.454845	north	0.594992	
+app	a_main_3c	12	2315	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	12	2315	a_mostly_last_90	kept	0.299668	west	0.667879	
+app	a_main_3c	12	2315	a_mostly_last_80	kept	0.247712	west	0.551995	
+app	a_main_3c	13	2415	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	13	2415	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	13	2415	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	13	2415	a_changed_01	excluded:predicts_target	0.992058	east	0.996741	
+app	a_main_3c	13	2415	a_changed_02	warned:rule3	0.966085	east	0.969589	
+app	a_main_3c	13	2415	a_changed_05	warned:rule3	0.917539	north	0.923020	
+app	a_main_3c	13	2415	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	13	2415	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	13	2415	a_only_last	excluded:missing_by_class				
+app	a_main_3c	13	2415	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	13	2415	a_mostly_1st_90	kept	0.528716	east	0.772492	
+app	a_main_3c	13	2415	a_mostly_1st_80	kept	0.352217	east	0.557669	
+app	a_main_3c	13	2415	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	13	2415	a_mostly_2nd_90	kept	0.655811	north	0.791943	
+app	a_main_3c	13	2415	a_mostly_2nd_80	kept	0.486238	north	0.576082	
+app	a_main_3c	13	2415	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	13	2415	a_mostly_last_90	kept	0.350936	west	0.752536	
+app	a_main_3c	13	2415	a_mostly_last_80	kept	0.233742	west	0.543239	
+app	a_main_3c	14	2515	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	14	2515	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	14	2515	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	14	2515	a_changed_01	warned:rule3	0.978956	west	0.992562	
+app	a_main_3c	14	2515	a_changed_02	warned:rule3	0.959318	north	0.968090	
+app	a_main_3c	14	2515	a_changed_05	warned:rule3	0.912923	west	0.951585	
+app	a_main_3c	14	2515	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	14	2515	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	14	2515	a_only_last	excluded:missing_by_class				
+app	a_main_3c	14	2515	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	14	2515	a_mostly_1st_90	kept	0.508708	east	0.758758	
+app	a_main_3c	14	2515	a_mostly_1st_80	kept	0.354532	east	0.561244	
+app	a_main_3c	14	2515	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	14	2515	a_mostly_2nd_90	kept	0.622381	north	0.766724	
+app	a_main_3c	14	2515	a_mostly_2nd_80	kept	0.469995	north	0.562451	
+app	a_main_3c	14	2515	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	14	2515	a_mostly_last_90	kept	0.331274	west	0.687959	
+app	a_main_3c	14	2515	a_mostly_last_80	kept	0.222587	west	0.502011	
+app	a_main_3c	15	2615	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	15	2615	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	15	2615	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	15	2615	a_changed_01	warned:rule3	0.973955	west	0.975821	
+app	a_main_3c	15	2615	a_changed_02	warned:rule3	0.976048	west	0.983559	
+app	a_main_3c	15	2615	a_changed_05	warned:rule3	0.929978	east	0.950436	
+app	a_main_3c	15	2615	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	15	2615	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	15	2615	a_only_last	excluded:missing_by_class				
+app	a_main_3c	15	2615	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	15	2615	a_mostly_1st_90	kept	0.558062	east	0.794531	
+app	a_main_3c	15	2615	a_mostly_1st_80	kept	0.366542	east	0.552357	
+app	a_main_3c	15	2615	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	15	2615	a_mostly_2nd_90	kept	0.643480	north	0.778005	
+app	a_main_3c	15	2615	a_mostly_2nd_80	kept	0.486851	north	0.594991	
+app	a_main_3c	15	2615	a_mostly_last_96	kept	0.387768	west	0.858281	
+app	a_main_3c	15	2615	a_mostly_last_90	kept	0.327815	west	0.734374	
+app	a_main_3c	15	2615	a_mostly_last_80	kept	0.232879	west	0.554524	
+app	a_main_3c	16	2715	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	16	2715	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	16	2715	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	16	2715	a_changed_01	excluded:predicts_target	0.981776	north	0.990553	
+app	a_main_3c	16	2715	a_changed_02	warned:rule3	0.972322	west	0.981898	
+app	a_main_3c	16	2715	a_changed_05	warned:rule3	0.932284	east	0.940154	
+app	a_main_3c	16	2715	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	16	2715	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	16	2715	a_only_last	excluded:missing_by_class				
+app	a_main_3c	16	2715	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	16	2715	a_mostly_1st_90	kept	0.556191	east	0.800056	
+app	a_main_3c	16	2715	a_mostly_1st_80	kept	0.391260	east	0.584965	
+app	a_main_3c	16	2715	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	16	2715	a_mostly_2nd_90	kept	0.645721	north	0.769315	
+app	a_main_3c	16	2715	a_mostly_2nd_80	kept	0.443184	north	0.553715	
+app	a_main_3c	16	2715	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	16	2715	a_mostly_last_90	kept	0.302661	west	0.736908	
+app	a_main_3c	16	2715	a_mostly_last_80	kept	0.257057	west	0.596066	
+app	a_main_3c	17	2815	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	17	2815	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	17	2815	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	17	2815	a_changed_01	warned:rule3	0.959889	east	0.981307	
+app	a_main_3c	17	2815	a_changed_02	warned:rule3	0.964193	west	0.965149	
+app	a_main_3c	17	2815	a_changed_05	warned:rule3	0.911371	east	0.924592	
+app	a_main_3c	17	2815	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	17	2815	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	17	2815	a_only_last	excluded:missing_by_class				
+app	a_main_3c	17	2815	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	17	2815	a_mostly_1st_90	kept	0.557441	east	0.794052	
+app	a_main_3c	17	2815	a_mostly_1st_80	kept	0.371761	east	0.552484	
+app	a_main_3c	17	2815	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	17	2815	a_mostly_2nd_90	kept	0.653838	north	0.787420	
+app	a_main_3c	17	2815	a_mostly_2nd_80	kept	0.436231	north	0.573946	
+app	a_main_3c	17	2815	a_mostly_last_96	kept	0.396730	west	0.856101	
+app	a_main_3c	17	2815	a_mostly_last_90	kept	0.325682	west	0.721063	
+app	a_main_3c	17	2815	a_mostly_last_80	kept	0.232745	west	0.503340	
+app	a_main_3c	18	2915	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	18	2915	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	18	2915	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	18	2915	a_changed_01	excluded:predicts_target	0.983885	east	0.994682	
+app	a_main_3c	18	2915	a_changed_02	warned:rule3	0.965849	west	0.969712	
+app	a_main_3c	18	2915	a_changed_05	warned:rule3	0.937346	west	0.949040	
+app	a_main_3c	18	2915	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	18	2915	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	18	2915	a_only_last	excluded:missing_by_class				
+app	a_main_3c	18	2915	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	18	2915	a_mostly_1st_90	kept	0.550070	east	0.774759	
+app	a_main_3c	18	2915	a_mostly_1st_80	kept	0.393660	east	0.561335	
+app	a_main_3c	18	2915	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	18	2915	a_mostly_2nd_90	kept	0.675625	north	0.810543	
+app	a_main_3c	18	2915	a_mostly_2nd_80	kept	0.452632	north	0.544925	
+app	a_main_3c	18	2915	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	18	2915	a_mostly_last_90	kept	0.337851	west	0.766963	
+app	a_main_3c	18	2915	a_mostly_last_80	kept	0.214518	west	0.513975	
+app	a_main_3c	19	3015	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	19	3015	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	19	3015	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	19	3015	a_changed_01	warned:rule3	0.958772	north	0.970660	
+app	a_main_3c	19	3015	a_changed_02	warned:rule3	0.953035	north	0.961758	
+app	a_main_3c	19	3015	a_changed_05	warned:rule3	0.925455	east	0.950395	
+app	a_main_3c	19	3015	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	19	3015	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	19	3015	a_only_last	excluded:missing_by_class				
+app	a_main_3c	19	3015	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	19	3015	a_mostly_1st_90	kept	0.522086	east	0.781446	
+app	a_main_3c	19	3015	a_mostly_1st_80	kept	0.381256	east	0.569773	
+app	a_main_3c	19	3015	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	19	3015	a_mostly_2nd_90	kept	0.663587	north	0.783832	
+app	a_main_3c	19	3015	a_mostly_2nd_80	kept	0.531261	north	0.627977	
+app	a_main_3c	19	3015	a_mostly_last_96	kept	0.402000	west	0.865243	
+app	a_main_3c	19	3015	a_mostly_last_90	kept	0.359819	west	0.766306	
+app	a_main_3c	19	3015	a_mostly_last_80	kept	0.224770	west	0.468172	
+app	a_main_3c	20	3115	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	20	3115	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	20	3115	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	20	3115	a_changed_01	excluded:predicts_target	0.983780	east	0.996660	
+app	a_main_3c	20	3115	a_changed_02	warned:rule3	0.954700	north	0.965807	
+app	a_main_3c	20	3115	a_changed_05	warned:rule3	0.908238	north	0.913106	
+app	a_main_3c	20	3115	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	20	3115	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	20	3115	a_only_last	excluded:missing_by_class				
+app	a_main_3c	20	3115	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	20	3115	a_mostly_1st_90	kept	0.496622	east	0.771954	
+app	a_main_3c	20	3115	a_mostly_1st_80	kept	0.378749	east	0.600950	
+app	a_main_3c	20	3115	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	20	3115	a_mostly_2nd_90	kept	0.655340	north	0.769546	
+app	a_main_3c	20	3115	a_mostly_2nd_80	kept	0.459320	north	0.561391	
+app	a_main_3c	20	3115	a_mostly_last_96	kept	0.394169	west	0.862951	
+app	a_main_3c	20	3115	a_mostly_last_90	kept	0.344125	west	0.781555	
+app	a_main_3c	20	3115	a_mostly_last_80	kept	0.215384	west	0.476135	
+app	a_main_3c	21	3215	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	21	3215	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	21	3215	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	21	3215	a_changed_01	warned:rule3	0.967450	east	0.986479	
+app	a_main_3c	21	3215	a_changed_02	warned:rule3	0.939925	north	0.950825	
+app	a_main_3c	21	3215	a_changed_05	warned:rule3	0.928802	west	0.932877	
+app	a_main_3c	21	3215	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	21	3215	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	21	3215	a_only_last	excluded:missing_by_class				
+app	a_main_3c	21	3215	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	21	3215	a_mostly_1st_90	kept	0.519942	east	0.772100	
+app	a_main_3c	21	3215	a_mostly_1st_80	kept	0.356455	east	0.532169	
+app	a_main_3c	21	3215	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	21	3215	a_mostly_2nd_90	kept	0.635310	north	0.790848	
+app	a_main_3c	21	3215	a_mostly_2nd_80	kept	0.467238	north	0.556576	
+app	a_main_3c	21	3215	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	21	3215	a_mostly_last_90	kept	0.360608	west	0.755254	
+app	a_main_3c	21	3215	a_mostly_last_80	kept	0.288334	west	0.613074	
+app	a_main_3c	22	3315	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	22	3315	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	22	3315	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	22	3315	a_changed_01	excluded:predicts_target	0.985307	west	0.995342	
+app	a_main_3c	22	3315	a_changed_02	warned:rule3	0.972020	west	0.982340	
+app	a_main_3c	22	3315	a_changed_05	warned:rule3	0.906256	east	0.917149	
+app	a_main_3c	22	3315	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	22	3315	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	22	3315	a_only_last	excluded:missing_by_class				
+app	a_main_3c	22	3315	a_mostly_1st_96	kept	0.608308	east	0.894889	
+app	a_main_3c	22	3315	a_mostly_1st_90	kept	0.550648	east	0.801644	
+app	a_main_3c	22	3315	a_mostly_1st_80	kept	0.388689	east	0.536583	
+app	a_main_3c	22	3315	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	22	3315	a_mostly_2nd_90	kept	0.642297	north	0.770203	
+app	a_main_3c	22	3315	a_mostly_2nd_80	kept	0.497990	north	0.597286	
+app	a_main_3c	22	3315	a_mostly_last_96	kept	0.376350	west	0.848176	
+app	a_main_3c	22	3315	a_mostly_last_90	kept	0.322455	west	0.728092	
+app	a_main_3c	22	3315	a_mostly_last_80	kept	0.209603	west	0.510285	
+app	a_main_3c	23	3415	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	23	3415	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	23	3415	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	23	3415	a_changed_01	warned:rule3	0.977897	west	0.990583	
+app	a_main_3c	23	3415	a_changed_02	warned:rule3	0.963931	east	0.968728	
+app	a_main_3c	23	3415	a_changed_05	warned:rule3	0.922586	east	0.928059	
+app	a_main_3c	23	3415	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	23	3415	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	23	3415	a_only_last	excluded:missing_by_class				
+app	a_main_3c	23	3415	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	23	3415	a_mostly_1st_90	kept	0.533336	east	0.787310	
+app	a_main_3c	23	3415	a_mostly_1st_80	kept	0.395105	east	0.579810	
+app	a_main_3c	23	3415	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	23	3415	a_mostly_2nd_90	kept	0.637667	north	0.768402	
+app	a_main_3c	23	3415	a_mostly_2nd_80	kept	0.479066	north	0.567315	
+app	a_main_3c	23	3415	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	23	3415	a_mostly_last_90	kept	0.324631	west	0.726192	
+app	a_main_3c	23	3415	a_mostly_last_80	kept	0.213888	west	0.511730	
+app	a_main_3c	24	3515	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	24	3515	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	24	3515	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	24	3515	a_changed_01	excluded:predicts_target	0.987136	west	0.990024	
+app	a_main_3c	24	3515	a_changed_02	warned:rule3	0.969140	east	0.984896	
+app	a_main_3c	24	3515	a_changed_05	kept	0.899686	east	0.911063	
+app	a_main_3c	24	3515	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	24	3515	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	24	3515	a_only_last	excluded:missing_by_class				
+app	a_main_3c	24	3515	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	24	3515	a_mostly_1st_90	kept	0.518400	east	0.774270	
+app	a_main_3c	24	3515	a_mostly_1st_80	kept	0.360282	east	0.542686	
+app	a_main_3c	24	3515	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	24	3515	a_mostly_2nd_90	kept	0.636743	north	0.773589	
+app	a_main_3c	24	3515	a_mostly_2nd_80	kept	0.482497	north	0.571138	
+app	a_main_3c	24	3515	a_mostly_last_96	kept	0.366397	west	0.807584	
+app	a_main_3c	24	3515	a_mostly_last_90	kept	0.352691	west	0.805105	
+app	a_main_3c	24	3515	a_mostly_last_80	kept	0.244912	west	0.559653	
+app	a_main_3c	25	3615	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	25	3615	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	25	3615	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	25	3615	a_changed_01	excluded:predicts_target	0.983838	north	0.987402	
+app	a_main_3c	25	3615	a_changed_02	warned:rule3	0.947855	north	0.951601	
+app	a_main_3c	25	3615	a_changed_05	kept	0.891855	east	0.921477	
+app	a_main_3c	25	3615	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	25	3615	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	25	3615	a_only_last	excluded:missing_by_class				
+app	a_main_3c	25	3615	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	25	3615	a_mostly_1st_90	kept	0.540108	east	0.813585	
+app	a_main_3c	25	3615	a_mostly_1st_80	kept	0.374240	east	0.573495	
+app	a_main_3c	25	3615	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	25	3615	a_mostly_2nd_90	kept	0.653481	north	0.785562	
+app	a_main_3c	25	3615	a_mostly_2nd_80	kept	0.477519	north	0.577777	
+app	a_main_3c	25	3615	a_mostly_last_96	kept	0.408070	west	0.878945	
+app	a_main_3c	25	3615	a_mostly_last_90	kept	0.328829	west	0.729310	
+app	a_main_3c	25	3615	a_mostly_last_80	kept	0.223782	west	0.497991	
+app	a_main_3c	26	3715	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	26	3715	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	26	3715	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	26	3715	a_changed_01	excluded:predicts_target	0.983521	north	0.990259	
+app	a_main_3c	26	3715	a_changed_02	warned:rule3	0.929811	east	0.967186	
+app	a_main_3c	26	3715	a_changed_05	warned:rule3	0.904351	east	0.924742	
+app	a_main_3c	26	3715	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	26	3715	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	26	3715	a_only_last	excluded:missing_by_class				
+app	a_main_3c	26	3715	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	26	3715	a_mostly_1st_90	kept	0.503075	east	0.744697	
+app	a_main_3c	26	3715	a_mostly_1st_80	kept	0.401231	east	0.569018	
+app	a_main_3c	26	3715	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	26	3715	a_mostly_2nd_90	kept	0.666828	north	0.794089	
+app	a_main_3c	26	3715	a_mostly_2nd_80	kept	0.470233	north	0.571867	
+app	a_main_3c	26	3715	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	26	3715	a_mostly_last_90	kept	0.338251	west	0.741189	
+app	a_main_3c	26	3715	a_mostly_last_80	kept	0.225906	west	0.494202	
+app	a_main_3c	27	3815	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	27	3815	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	27	3815	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	27	3815	a_changed_01	warned:rule3	0.965760	east	0.974788	
+app	a_main_3c	27	3815	a_changed_02	warned:rule3	0.961566	east	0.970162	
+app	a_main_3c	27	3815	a_changed_05	warned:rule3	0.904457	east	0.914307	
+app	a_main_3c	27	3815	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	27	3815	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	27	3815	a_only_last	excluded:missing_by_class				
+app	a_main_3c	27	3815	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	27	3815	a_mostly_1st_90	kept	0.521500	east	0.753455	
+app	a_main_3c	27	3815	a_mostly_1st_80	kept	0.391372	east	0.572782	
+app	a_main_3c	27	3815	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	27	3815	a_mostly_2nd_90	kept	0.641760	north	0.761912	
+app	a_main_3c	27	3815	a_mostly_2nd_80	kept	0.484780	north	0.581658	
+app	a_main_3c	27	3815	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	27	3815	a_mostly_last_90	kept	0.337476	west	0.695037	
+app	a_main_3c	27	3815	a_mostly_last_80	kept	0.244094	west	0.517836	
+app	a_main_3c	28	3915	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	28	3915	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	28	3915	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	28	3915	a_changed_01	excluded:predicts_target	0.989637	west	0.990685	
+app	a_main_3c	28	3915	a_changed_02	warned:rule3	0.969310	west	0.984216	
+app	a_main_3c	28	3915	a_changed_05	warned:rule3	0.941780	west	0.972594	
+app	a_main_3c	28	3915	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	28	3915	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	28	3915	a_only_last	excluded:missing_by_class				
+app	a_main_3c	28	3915	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	28	3915	a_mostly_1st_90	kept	0.545562	east	0.785884	
+app	a_main_3c	28	3915	a_mostly_1st_80	kept	0.376397	east	0.569194	
+app	a_main_3c	28	3915	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	28	3915	a_mostly_2nd_90	kept	0.663900	north	0.793528	
+app	a_main_3c	28	3915	a_mostly_2nd_80	kept	0.480359	north	0.607510	
+app	a_main_3c	28	3915	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	28	3915	a_mostly_last_90	kept	0.324359	west	0.736092	
+app	a_main_3c	28	3915	a_mostly_last_80	kept	0.200808	west	0.539546	
+app	a_main_3c	29	4015	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	29	4015	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	29	4015	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_3c	29	4015	a_changed_01	excluded:predicts_target	0.982430	west	0.990994	
+app	a_main_3c	29	4015	a_changed_02	warned:rule3	0.960408	west	0.965214	
+app	a_main_3c	29	4015	a_changed_05	warned:rule3	0.923969	east	0.929301	
+app	a_main_3c	29	4015	a_only_1st	excluded:missing_by_class				
+app	a_main_3c	29	4015	a_only_2nd	excluded:missing_by_class				
+app	a_main_3c	29	4015	a_only_last	excluded:missing_by_class				
+app	a_main_3c	29	4015	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_3c	29	4015	a_mostly_1st_90	kept	0.525260	east	0.795517	
+app	a_main_3c	29	4015	a_mostly_1st_80	kept	0.383289	east	0.593674	
+app	a_main_3c	29	4015	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_3c	29	4015	a_mostly_2nd_90	kept	0.648653	north	0.810838	
+app	a_main_3c	29	4015	a_mostly_2nd_80	kept	0.486079	north	0.578788	
+app	a_main_3c	29	4015	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_3c	29	4015	a_mostly_last_90	kept	0.306174	west	0.684382	
+app	a_main_3c	29	4015	a_mostly_last_80	kept	0.238050	west	0.528594	
+app	a_main_4c	0	1115	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	0	1115	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	0	1115	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	0	1115	a_changed_01	excluded:predicts_target	0.980072	east	0.987433	
+app	a_main_4c	0	1115	a_changed_02	warned:rule3	0.961137	north	0.985752	
+app	a_main_4c	0	1115	a_changed_05	warned:rule3	0.901977	north	0.937957	
+app	a_main_4c	0	1115	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	0	1115	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	0	1115	a_only_last	excluded:missing_by_class				
+app	a_main_4c	0	1115	a_mostly_1st_96	kept	0.430237	east	0.895163	
+app	a_main_4c	0	1115	a_mostly_1st_90	kept	0.365649	east	0.753212	
+app	a_main_4c	0	1115	a_mostly_1st_80	kept	0.261665	east	0.565453	
+app	a_main_4c	0	1115	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	0	1115	a_mostly_2nd_90	kept	0.383449	north	0.789544	
+app	a_main_4c	0	1115	a_mostly_2nd_80	kept	0.248436	north	0.537580	
+app	a_main_4c	0	1115	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	0	1115	a_mostly_last_90	kept	0.374845	west	0.765063	
+app	a_main_4c	0	1115	a_mostly_last_80	kept	0.288981	west	0.586646	
+app	a_main_4c	1	1215	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	1	1215	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	1	1215	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	1	1215	a_changed_01	excluded:predicts_target	0.984235	east	0.992549	
+app	a_main_4c	1	1215	a_changed_02	warned:rule3	0.961332	south	0.985076	
+app	a_main_4c	1	1215	a_changed_05	warned:rule3	0.914549	west	0.940188	
+app	a_main_4c	1	1215	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	1	1215	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	1	1215	a_only_last	excluded:missing_by_class				
+app	a_main_4c	1	1215	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	1	1215	a_mostly_1st_90	kept	0.357834	east	0.777395	
+app	a_main_4c	1	1215	a_mostly_1st_80	kept	0.268443	east	0.567637	
+app	a_main_4c	1	1215	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	1	1215	a_mostly_2nd_90	kept	0.372342	north	0.783525	
+app	a_main_4c	1	1215	a_mostly_2nd_80	kept	0.256756	north	0.522014	
+app	a_main_4c	1	1215	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	1	1215	a_mostly_last_90	kept	0.377278	west	0.762274	
+app	a_main_4c	1	1215	a_mostly_last_80	kept	0.254351	west	0.534464	
+app	a_main_4c	2	1315	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	2	1315	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	2	1315	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	2	1315	a_changed_01	excluded:predicts_target	0.980897	south	0.990469	
+app	a_main_4c	2	1315	a_changed_02	warned:rule3	0.960490	north	0.985960	
+app	a_main_4c	2	1315	a_changed_05	warned:rule3	0.928354	east	0.943627	
+app	a_main_4c	2	1315	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	2	1315	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	2	1315	a_only_last	excluded:missing_by_class				
+app	a_main_4c	2	1315	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	2	1315	a_mostly_1st_90	kept	0.351240	east	0.748713	
+app	a_main_4c	2	1315	a_mostly_1st_80	kept	0.256696	east	0.531695	
+app	a_main_4c	2	1315	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	2	1315	a_mostly_2nd_90	kept	0.388345	north	0.792187	
+app	a_main_4c	2	1315	a_mostly_2nd_80	kept	0.258461	north	0.546722	
+app	a_main_4c	2	1315	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	2	1315	a_mostly_last_90	kept	0.382047	west	0.783996	
+app	a_main_4c	2	1315	a_mostly_last_80	kept	0.259153	west	0.576042	
+app	a_main_4c	3	1415	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	3	1415	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	3	1415	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	3	1415	a_changed_01	excluded:predicts_target	0.980367	west	0.984627	
+app	a_main_4c	3	1415	a_changed_02	warned:rule3	0.973593	west	0.988927	
+app	a_main_4c	3	1415	a_changed_05	warned:rule3	0.915145	north	0.924061	
+app	a_main_4c	3	1415	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	3	1415	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	3	1415	a_only_last	excluded:missing_by_class				
+app	a_main_4c	3	1415	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	3	1415	a_mostly_1st_90	kept	0.370465	east	0.774434	
+app	a_main_4c	3	1415	a_mostly_1st_80	kept	0.265673	east	0.559237	
+app	a_main_4c	3	1415	a_mostly_2nd_96	kept	0.412940	north	0.886238	
+app	a_main_4c	3	1415	a_mostly_2nd_90	kept	0.346271	north	0.750073	
+app	a_main_4c	3	1415	a_mostly_2nd_80	kept	0.229829	north	0.501426	
+app	a_main_4c	3	1415	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	3	1415	a_mostly_last_90	kept	0.386655	west	0.761245	
+app	a_main_4c	3	1415	a_mostly_last_80	kept	0.265413	west	0.517527	
+app	a_main_4c	4	1515	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	4	1515	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	4	1515	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	4	1515	a_changed_01	excluded:predicts_target	0.984472	west	0.990966	
+app	a_main_4c	4	1515	a_changed_02	warned:rule3	0.974576	west	0.981544	
+app	a_main_4c	4	1515	a_changed_05	warned:rule3	0.906143	east	0.931396	
+app	a_main_4c	4	1515	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	4	1515	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	4	1515	a_only_last	excluded:missing_by_class				
+app	a_main_4c	4	1515	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	4	1515	a_mostly_1st_90	kept	0.360974	east	0.761462	
+app	a_main_4c	4	1515	a_mostly_1st_80	kept	0.255584	east	0.564067	
+app	a_main_4c	4	1515	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	4	1515	a_mostly_2nd_90	kept	0.354262	north	0.754118	
+app	a_main_4c	4	1515	a_mostly_2nd_80	kept	0.272284	north	0.584058	
+app	a_main_4c	4	1515	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	4	1515	a_mostly_last_90	kept	0.374889	west	0.743922	
+app	a_main_4c	4	1515	a_mostly_last_80	kept	0.267975	west	0.538956	
+app	a_main_4c	5	1615	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	5	1615	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	5	1615	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	5	1615	a_changed_01	excluded:predicts_target	0.988968	east	0.996847	
+app	a_main_4c	5	1615	a_changed_02	warned:rule3	0.972625	west	0.990210	
+app	a_main_4c	5	1615	a_changed_05	warned:rule3	0.915288	west	0.955555	
+app	a_main_4c	5	1615	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	5	1615	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	5	1615	a_only_last	excluded:missing_by_class				
+app	a_main_4c	5	1615	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	5	1615	a_mostly_1st_90	kept	0.354443	east	0.744981	
+app	a_main_4c	5	1615	a_mostly_1st_80	kept	0.253984	east	0.559666	
+app	a_main_4c	5	1615	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	5	1615	a_mostly_2nd_90	kept	0.388498	north	0.834230	
+app	a_main_4c	5	1615	a_mostly_2nd_80	kept	0.241263	north	0.532451	
+app	a_main_4c	5	1615	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	5	1615	a_mostly_last_90	kept	0.386402	west	0.813241	
+app	a_main_4c	5	1615	a_mostly_last_80	kept	0.258364	west	0.566280	
+app	a_main_4c	6	1715	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	6	1715	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	6	1715	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	6	1715	a_changed_01	excluded:predicts_target	0.985316	west	0.993602	
+app	a_main_4c	6	1715	a_changed_02	warned:rule3	0.970585	west	0.988321	
+app	a_main_4c	6	1715	a_changed_05	warned:rule3	0.915962	south	0.921672	
+app	a_main_4c	6	1715	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	6	1715	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	6	1715	a_only_last	excluded:missing_by_class				
+app	a_main_4c	6	1715	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	6	1715	a_mostly_1st_90	kept	0.379349	east	0.785967	
+app	a_main_4c	6	1715	a_mostly_1st_80	kept	0.276839	east	0.546525	
+app	a_main_4c	6	1715	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	6	1715	a_mostly_2nd_90	kept	0.354149	north	0.749963	
+app	a_main_4c	6	1715	a_mostly_2nd_80	kept	0.247431	north	0.548452	
+app	a_main_4c	6	1715	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	6	1715	a_mostly_last_90	kept	0.372984	west	0.760099	
+app	a_main_4c	6	1715	a_mostly_last_80	kept	0.246823	west	0.541976	
+app	a_main_4c	7	1815	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	7	1815	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	7	1815	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	7	1815	a_changed_01	excluded:predicts_target	0.983605	west	0.993628	
+app	a_main_4c	7	1815	a_changed_02	warned:rule3	0.962917	east	0.970385	
+app	a_main_4c	7	1815	a_changed_05	warned:rule3	0.912607	west	0.936188	
+app	a_main_4c	7	1815	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	7	1815	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	7	1815	a_only_last	excluded:missing_by_class				
+app	a_main_4c	7	1815	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	7	1815	a_mostly_1st_90	kept	0.356972	east	0.768522	
+app	a_main_4c	7	1815	a_mostly_1st_80	kept	0.279346	east	0.565808	
+app	a_main_4c	7	1815	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	7	1815	a_mostly_2nd_90	kept	0.332757	north	0.744543	
+app	a_main_4c	7	1815	a_mostly_2nd_80	kept	0.250034	north	0.553531	
+app	a_main_4c	7	1815	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	7	1815	a_mostly_last_90	kept	0.382819	west	0.806592	
+app	a_main_4c	7	1815	a_mostly_last_80	kept	0.270791	west	0.566037	
+app	a_main_4c	8	1915	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	8	1915	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	8	1915	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	8	1915	a_changed_01	excluded:predicts_target	0.982357	west	0.994767	
+app	a_main_4c	8	1915	a_changed_02	warned:rule3	0.955355	west	0.977886	
+app	a_main_4c	8	1915	a_changed_05	warned:rule3	0.939342	north	0.964964	
+app	a_main_4c	8	1915	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	8	1915	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	8	1915	a_only_last	excluded:missing_by_class				
+app	a_main_4c	8	1915	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	8	1915	a_mostly_1st_90	kept	0.359740	east	0.762679	
+app	a_main_4c	8	1915	a_mostly_1st_80	kept	0.277025	east	0.590988	
+app	a_main_4c	8	1915	a_mostly_2nd_96	kept	0.424154	north	0.881273	
+app	a_main_4c	8	1915	a_mostly_2nd_90	kept	0.357615	north	0.762682	
+app	a_main_4c	8	1915	a_mostly_2nd_80	kept	0.264186	north	0.574832	
+app	a_main_4c	8	1915	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	8	1915	a_mostly_last_90	kept	0.376317	west	0.741547	
+app	a_main_4c	8	1915	a_mostly_last_80	kept	0.268044	west	0.550161	
+app	a_main_4c	9	2015	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	9	2015	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	9	2015	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	9	2015	a_changed_01	warned:rule3	0.978769	west	0.987800	
+app	a_main_4c	9	2015	a_changed_02	warned:rule3	0.961441	west	0.970127	
+app	a_main_4c	9	2015	a_changed_05	warned:rule3	0.906213	south	0.932184	
+app	a_main_4c	9	2015	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	9	2015	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	9	2015	a_only_last	excluded:missing_by_class				
+app	a_main_4c	9	2015	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	9	2015	a_mostly_1st_90	kept	0.375868	east	0.783731	
+app	a_main_4c	9	2015	a_mostly_1st_80	kept	0.246752	east	0.548105	
+app	a_main_4c	9	2015	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	9	2015	a_mostly_2nd_90	kept	0.367533	north	0.756947	
+app	a_main_4c	9	2015	a_mostly_2nd_80	kept	0.284920	north	0.584718	
+app	a_main_4c	9	2015	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	9	2015	a_mostly_last_90	kept	0.370005	west	0.748382	
+app	a_main_4c	9	2015	a_mostly_last_80	kept	0.265005	west	0.533636	
+app	a_main_4c	10	2115	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	10	2115	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	10	2115	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	10	2115	a_changed_01	excluded:predicts_target	0.982940	south	0.987415	
+app	a_main_4c	10	2115	a_changed_02	warned:rule3	0.963757	east	0.973414	
+app	a_main_4c	10	2115	a_changed_05	warned:rule3	0.911311	west	0.932583	
+app	a_main_4c	10	2115	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	10	2115	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	10	2115	a_only_last	excluded:missing_by_class				
+app	a_main_4c	10	2115	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	10	2115	a_mostly_1st_90	kept	0.349908	east	0.715128	
+app	a_main_4c	10	2115	a_mostly_1st_80	kept	0.259808	east	0.544339	
+app	a_main_4c	10	2115	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	10	2115	a_mostly_2nd_90	kept	0.382960	north	0.792042	
+app	a_main_4c	10	2115	a_mostly_2nd_80	kept	0.245733	north	0.568802	
+app	a_main_4c	10	2115	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	10	2115	a_mostly_last_90	kept	0.382982	west	0.780656	
+app	a_main_4c	10	2115	a_mostly_last_80	kept	0.238268	west	0.509881	
+app	a_main_4c	11	2215	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	11	2215	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	11	2215	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	11	2215	a_changed_01	excluded:predicts_target	0.981166	south	0.994293	
+app	a_main_4c	11	2215	a_changed_02	warned:rule3	0.966832	east	0.978508	
+app	a_main_4c	11	2215	a_changed_05	warned:rule3	0.913660	east	0.957071	
+app	a_main_4c	11	2215	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	11	2215	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	11	2215	a_only_last	excluded:missing_by_class				
+app	a_main_4c	11	2215	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	11	2215	a_mostly_1st_90	kept	0.379948	east	0.780310	
+app	a_main_4c	11	2215	a_mostly_1st_80	kept	0.271403	east	0.556064	
+app	a_main_4c	11	2215	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	11	2215	a_mostly_2nd_90	kept	0.362825	north	0.768478	
+app	a_main_4c	11	2215	a_mostly_2nd_80	kept	0.267887	north	0.563902	
+app	a_main_4c	11	2215	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	11	2215	a_mostly_last_90	kept	0.364105	west	0.759352	
+app	a_main_4c	11	2215	a_mostly_last_80	kept	0.270988	west	0.572198	
+app	a_main_4c	12	2315	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	12	2315	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	12	2315	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	12	2315	a_changed_01	excluded:predicts_target	0.981332	east	0.988060	
+app	a_main_4c	12	2315	a_changed_02	warned:rule3	0.964874	west	0.978623	
+app	a_main_4c	12	2315	a_changed_05	warned:rule3	0.913437	north	0.936797	
+app	a_main_4c	12	2315	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	12	2315	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	12	2315	a_only_last	excluded:missing_by_class				
+app	a_main_4c	12	2315	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	12	2315	a_mostly_1st_90	kept	0.369019	east	0.768903	
+app	a_main_4c	12	2315	a_mostly_1st_80	kept	0.264967	east	0.538730	
+app	a_main_4c	12	2315	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	12	2315	a_mostly_2nd_90	kept	0.343207	north	0.729108	
+app	a_main_4c	12	2315	a_mostly_2nd_80	kept	0.249134	north	0.533842	
+app	a_main_4c	12	2315	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	12	2315	a_mostly_last_90	kept	0.388908	west	0.757939	
+app	a_main_4c	12	2315	a_mostly_last_80	kept	0.289236	west	0.579699	
+app	a_main_4c	13	2415	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	13	2415	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	13	2415	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	13	2415	a_changed_01	warned:rule3	0.973971	east	0.982630	
+app	a_main_4c	13	2415	a_changed_02	warned:rule3	0.965647	west	0.981972	
+app	a_main_4c	13	2415	a_changed_05	warned:rule3	0.921031	north	0.936180	
+app	a_main_4c	13	2415	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	13	2415	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	13	2415	a_only_last	excluded:missing_by_class				
+app	a_main_4c	13	2415	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	13	2415	a_mostly_1st_90	kept	0.380842	east	0.760529	
+app	a_main_4c	13	2415	a_mostly_1st_80	kept	0.252944	east	0.524586	
+app	a_main_4c	13	2415	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	13	2415	a_mostly_2nd_90	kept	0.373760	north	0.762341	
+app	a_main_4c	13	2415	a_mostly_2nd_80	kept	0.285566	north	0.583325	
+app	a_main_4c	13	2415	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	13	2415	a_mostly_last_90	kept	0.370539	west	0.765209	
+app	a_main_4c	13	2415	a_mostly_last_80	kept	0.260420	west	0.558904	
+app	a_main_4c	14	2515	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	14	2515	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	14	2515	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	14	2515	a_changed_01	excluded:predicts_target	0.981076	west	0.989849	
+app	a_main_4c	14	2515	a_changed_02	warned:rule3	0.968105	east	0.975720	
+app	a_main_4c	14	2515	a_changed_05	warned:rule3	0.907862	east	0.918008	
+app	a_main_4c	14	2515	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	14	2515	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	14	2515	a_only_last	excluded:missing_by_class				
+app	a_main_4c	14	2515	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	14	2515	a_mostly_1st_90	kept	0.380831	east	0.809395	
+app	a_main_4c	14	2515	a_mostly_1st_80	kept	0.239372	east	0.520188	
+app	a_main_4c	14	2515	a_mostly_2nd_96	kept	0.454011	north	0.903826	
+app	a_main_4c	14	2515	a_mostly_2nd_90	kept	0.404848	north	0.800761	
+app	a_main_4c	14	2515	a_mostly_2nd_80	kept	0.274270	north	0.568727	
+app	a_main_4c	14	2515	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	14	2515	a_mostly_last_90	kept	0.359360	west	0.750825	
+app	a_main_4c	14	2515	a_mostly_last_80	kept	0.269124	west	0.581469	
+app	a_main_4c	15	2615	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	15	2615	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	15	2615	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	15	2615	a_changed_01	excluded:predicts_target	0.983279	south	0.988655	
+app	a_main_4c	15	2615	a_changed_02	warned:rule3	0.960970	west	0.984989	
+app	a_main_4c	15	2615	a_changed_05	warned:rule3	0.903872	east	0.927036	
+app	a_main_4c	15	2615	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	15	2615	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	15	2615	a_only_last	excluded:missing_by_class				
+app	a_main_4c	15	2615	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	15	2615	a_mostly_1st_90	kept	0.374063	east	0.801789	
+app	a_main_4c	15	2615	a_mostly_1st_80	kept	0.264176	east	0.568457	
+app	a_main_4c	15	2615	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	15	2615	a_mostly_2nd_90	kept	0.376071	north	0.771723	
+app	a_main_4c	15	2615	a_mostly_2nd_80	kept	0.276594	north	0.575786	
+app	a_main_4c	15	2615	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	15	2615	a_mostly_last_90	kept	0.372297	west	0.777552	
+app	a_main_4c	15	2615	a_mostly_last_80	kept	0.275603	west	0.580620	
+app	a_main_4c	16	2715	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	16	2715	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	16	2715	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	16	2715	a_changed_01	excluded:predicts_target	0.982516	west	0.989140	
+app	a_main_4c	16	2715	a_changed_02	warned:rule3	0.964446	west	0.981884	
+app	a_main_4c	16	2715	a_changed_05	warned:rule3	0.929702	south	0.944179	
+app	a_main_4c	16	2715	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	16	2715	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	16	2715	a_only_last	excluded:missing_by_class				
+app	a_main_4c	16	2715	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	16	2715	a_mostly_1st_90	kept	0.357188	east	0.753289	
+app	a_main_4c	16	2715	a_mostly_1st_80	kept	0.269514	east	0.539756	
+app	a_main_4c	16	2715	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	16	2715	a_mostly_2nd_90	kept	0.370852	north	0.776011	
+app	a_main_4c	16	2715	a_mostly_2nd_80	kept	0.268473	north	0.567530	
+app	a_main_4c	16	2715	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	16	2715	a_mostly_last_90	kept	0.395140	west	0.793771	
+app	a_main_4c	16	2715	a_mostly_last_80	kept	0.254574	west	0.520019	
+app	a_main_4c	17	2815	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	17	2815	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	17	2815	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	17	2815	a_changed_01	warned:rule3	0.977874	north	0.985456	
+app	a_main_4c	17	2815	a_changed_02	warned:rule3	0.971277	north	0.978438	
+app	a_main_4c	17	2815	a_changed_05	warned:rule3	0.919236	north	0.936633	
+app	a_main_4c	17	2815	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	17	2815	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	17	2815	a_only_last	excluded:missing_by_class				
+app	a_main_4c	17	2815	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	17	2815	a_mostly_1st_90	kept	0.365972	east	0.796756	
+app	a_main_4c	17	2815	a_mostly_1st_80	kept	0.253388	east	0.561070	
+app	a_main_4c	17	2815	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	17	2815	a_mostly_2nd_90	kept	0.351130	north	0.748296	
+app	a_main_4c	17	2815	a_mostly_2nd_80	kept	0.262518	north	0.569351	
+app	a_main_4c	17	2815	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	17	2815	a_mostly_last_90	kept	0.383546	west	0.754683	
+app	a_main_4c	17	2815	a_mostly_last_80	kept	0.273081	west	0.530195	
+app	a_main_4c	18	2915	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	18	2915	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	18	2915	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	18	2915	a_changed_01	excluded:predicts_target	0.981530	south	0.991084	
+app	a_main_4c	18	2915	a_changed_02	warned:rule3	0.963187	east	0.971050	
+app	a_main_4c	18	2915	a_changed_05	warned:rule3	0.934061	south	0.951105	
+app	a_main_4c	18	2915	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	18	2915	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	18	2915	a_only_last	excluded:missing_by_class				
+app	a_main_4c	18	2915	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	18	2915	a_mostly_1st_90	kept	0.341097	east	0.740209	
+app	a_main_4c	18	2915	a_mostly_1st_80	kept	0.254425	east	0.550998	
+app	a_main_4c	18	2915	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	18	2915	a_mostly_2nd_90	kept	0.364445	north	0.754652	
+app	a_main_4c	18	2915	a_mostly_2nd_80	kept	0.265821	north	0.562105	
+app	a_main_4c	18	2915	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	18	2915	a_mostly_last_90	kept	0.375676	west	0.752923	
+app	a_main_4c	18	2915	a_mostly_last_80	kept	0.292009	west	0.597427	
+app	a_main_4c	19	3015	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	19	3015	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	19	3015	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	19	3015	a_changed_01	warned:rule3	0.973820	south	0.976872	
+app	a_main_4c	19	3015	a_changed_02	warned:rule3	0.972224	north	0.979359	
+app	a_main_4c	19	3015	a_changed_05	warned:rule3	0.938024	north	0.965588	
+app	a_main_4c	19	3015	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	19	3015	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	19	3015	a_only_last	excluded:missing_by_class				
+app	a_main_4c	19	3015	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	19	3015	a_mostly_1st_90	kept	0.365938	east	0.767926	
+app	a_main_4c	19	3015	a_mostly_1st_80	kept	0.228616	east	0.474016	
+app	a_main_4c	19	3015	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	19	3015	a_mostly_2nd_90	kept	0.359443	north	0.770785	
+app	a_main_4c	19	3015	a_mostly_2nd_80	kept	0.269420	north	0.575807	
+app	a_main_4c	19	3015	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	19	3015	a_mostly_last_90	kept	0.398707	west	0.807558	
+app	a_main_4c	19	3015	a_mostly_last_80	kept	0.277242	west	0.579876	
+app	a_main_4c	20	3115	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	20	3115	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	20	3115	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	20	3115	a_changed_01	excluded:predicts_target	0.981720	east	0.993793	
+app	a_main_4c	20	3115	a_changed_02	warned:rule3	0.958694	north	0.977656	
+app	a_main_4c	20	3115	a_changed_05	warned:rule3	0.922633	south	0.946066	
+app	a_main_4c	20	3115	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	20	3115	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	20	3115	a_only_last	excluded:missing_by_class				
+app	a_main_4c	20	3115	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	20	3115	a_mostly_1st_90	kept	0.349913	east	0.771217	
+app	a_main_4c	20	3115	a_mostly_1st_80	kept	0.221876	east	0.540568	
+app	a_main_4c	20	3115	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	20	3115	a_mostly_2nd_90	kept	0.394058	north	0.772862	
+app	a_main_4c	20	3115	a_mostly_2nd_80	kept	0.284447	north	0.577152	
+app	a_main_4c	20	3115	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	20	3115	a_mostly_last_90	kept	0.377035	west	0.784716	
+app	a_main_4c	20	3115	a_mostly_last_80	kept	0.241909	west	0.522361	
+app	a_main_4c	21	3215	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	21	3215	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	21	3215	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	21	3215	a_changed_01	excluded:predicts_target	0.982598	west	0.994286	
+app	a_main_4c	21	3215	a_changed_02	warned:rule3	0.961817	west	0.975977	
+app	a_main_4c	21	3215	a_changed_05	warned:rule3	0.924092	north	0.940699	
+app	a_main_4c	21	3215	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	21	3215	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	21	3215	a_only_last	excluded:missing_by_class				
+app	a_main_4c	21	3215	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	21	3215	a_mostly_1st_90	kept	0.391146	east	0.779025	
+app	a_main_4c	21	3215	a_mostly_1st_80	kept	0.244151	east	0.522470	
+app	a_main_4c	21	3215	a_mostly_2nd_96	kept	0.395796	north	0.872383	
+app	a_main_4c	21	3215	a_mostly_2nd_90	kept	0.369066	north	0.821006	
+app	a_main_4c	21	3215	a_mostly_2nd_80	kept	0.230793	north	0.514608	
+app	a_main_4c	21	3215	a_mostly_last_96	kept	0.441975	west	0.897199	
+app	a_main_4c	21	3215	a_mostly_last_90	kept	0.369829	west	0.780517	
+app	a_main_4c	21	3215	a_mostly_last_80	kept	0.256421	west	0.538947	
+app	a_main_4c	22	3315	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	22	3315	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	22	3315	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	22	3315	a_changed_01	warned:rule3	0.979533	north	0.994520	
+app	a_main_4c	22	3315	a_changed_02	warned:rule3	0.967184	south	0.991468	
+app	a_main_4c	22	3315	a_changed_05	warned:rule3	0.912758	east	0.939842	
+app	a_main_4c	22	3315	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	22	3315	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	22	3315	a_only_last	excluded:missing_by_class				
+app	a_main_4c	22	3315	a_mostly_1st_96	kept	0.440734	east	0.879192	
+app	a_main_4c	22	3315	a_mostly_1st_90	kept	0.387067	east	0.788821	
+app	a_main_4c	22	3315	a_mostly_1st_80	kept	0.280266	east	0.576162	
+app	a_main_4c	22	3315	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	22	3315	a_mostly_2nd_90	kept	0.376106	north	0.761007	
+app	a_main_4c	22	3315	a_mostly_2nd_80	kept	0.257888	north	0.569461	
+app	a_main_4c	22	3315	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	22	3315	a_mostly_last_90	kept	0.344898	west	0.704870	
+app	a_main_4c	22	3315	a_mostly_last_80	kept	0.268907	west	0.570629	
+app	a_main_4c	23	3415	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	23	3415	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	23	3415	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	23	3415	a_changed_01	excluded:predicts_target	0.980952	south	0.989226	
+app	a_main_4c	23	3415	a_changed_02	warned:rule3	0.947069	south	0.961792	
+app	a_main_4c	23	3415	a_changed_05	warned:rule3	0.924985	east	0.941982	
+app	a_main_4c	23	3415	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	23	3415	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	23	3415	a_only_last	excluded:missing_by_class				
+app	a_main_4c	23	3415	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	23	3415	a_mostly_1st_90	kept	0.390348	east	0.792709	
+app	a_main_4c	23	3415	a_mostly_1st_80	kept	0.255778	east	0.522023	
+app	a_main_4c	23	3415	a_mostly_2nd_96	kept	0.445787	north	0.888468	
+app	a_main_4c	23	3415	a_mostly_2nd_90	kept	0.387818	north	0.778702	
+app	a_main_4c	23	3415	a_mostly_2nd_80	kept	0.263739	north	0.538675	
+app	a_main_4c	23	3415	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	23	3415	a_mostly_last_90	kept	0.382809	west	0.777600	
+app	a_main_4c	23	3415	a_mostly_last_80	kept	0.264451	west	0.552010	
+app	a_main_4c	24	3515	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	24	3515	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	24	3515	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	24	3515	a_changed_01	excluded:predicts_target	0.985759	east	0.996697	
+app	a_main_4c	24	3515	a_changed_02	warned:rule3	0.964229	north	0.981221	
+app	a_main_4c	24	3515	a_changed_05	warned:rule3	0.916989	north	0.934883	
+app	a_main_4c	24	3515	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	24	3515	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	24	3515	a_only_last	excluded:missing_by_class				
+app	a_main_4c	24	3515	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	24	3515	a_mostly_1st_90	kept	0.386647	east	0.753421	
+app	a_main_4c	24	3515	a_mostly_1st_80	kept	0.271683	east	0.550835	
+app	a_main_4c	24	3515	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	24	3515	a_mostly_2nd_90	kept	0.375418	north	0.775738	
+app	a_main_4c	24	3515	a_mostly_2nd_80	kept	0.263016	north	0.555670	
+app	a_main_4c	24	3515	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	24	3515	a_mostly_last_90	kept	0.370302	west	0.781323	
+app	a_main_4c	24	3515	a_mostly_last_80	kept	0.270002	west	0.575346	
+app	a_main_4c	25	3615	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	25	3615	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	25	3615	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	25	3615	a_changed_01	excluded:predicts_target	0.982833	east	0.994303	
+app	a_main_4c	25	3615	a_changed_02	warned:rule3	0.960552	west	0.977406	
+app	a_main_4c	25	3615	a_changed_05	warned:rule3	0.916622	north	0.939875	
+app	a_main_4c	25	3615	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	25	3615	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	25	3615	a_only_last	excluded:missing_by_class				
+app	a_main_4c	25	3615	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	25	3615	a_mostly_1st_90	kept	0.371415	east	0.758425	
+app	a_main_4c	25	3615	a_mostly_1st_80	kept	0.286848	east	0.598063	
+app	a_main_4c	25	3615	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	25	3615	a_mostly_2nd_90	kept	0.364304	north	0.747609	
+app	a_main_4c	25	3615	a_mostly_2nd_80	kept	0.284419	north	0.602768	
+app	a_main_4c	25	3615	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	25	3615	a_mostly_last_90	kept	0.381468	west	0.784709	
+app	a_main_4c	25	3615	a_mostly_last_80	kept	0.256333	west	0.521570	
+app	a_main_4c	26	3715	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	26	3715	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	26	3715	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	26	3715	a_changed_01	excluded:predicts_target	0.983562	north	0.988041	
+app	a_main_4c	26	3715	a_changed_02	warned:rule3	0.961822	north	0.976648	
+app	a_main_4c	26	3715	a_changed_05	warned:rule3	0.926375	south	0.949754	
+app	a_main_4c	26	3715	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	26	3715	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	26	3715	a_only_last	excluded:missing_by_class				
+app	a_main_4c	26	3715	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	26	3715	a_mostly_1st_90	kept	0.348532	east	0.757333	
+app	a_main_4c	26	3715	a_mostly_1st_80	kept	0.250956	east	0.561937	
+app	a_main_4c	26	3715	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	26	3715	a_mostly_2nd_90	kept	0.381409	north	0.769303	
+app	a_main_4c	26	3715	a_mostly_2nd_80	kept	0.276860	north	0.547161	
+app	a_main_4c	26	3715	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	26	3715	a_mostly_last_90	kept	0.372370	west	0.757177	
+app	a_main_4c	26	3715	a_mostly_last_80	kept	0.268695	west	0.564087	
+app	a_main_4c	27	3815	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	27	3815	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	27	3815	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	27	3815	a_changed_01	excluded:predicts_target	0.981937	south	0.994495	
+app	a_main_4c	27	3815	a_changed_02	warned:rule3	0.969576	north	0.976450	
+app	a_main_4c	27	3815	a_changed_05	warned:rule3	0.929732	east	0.956700	
+app	a_main_4c	27	3815	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	27	3815	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	27	3815	a_only_last	excluded:missing_by_class				
+app	a_main_4c	27	3815	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	27	3815	a_mostly_1st_90	kept	0.388267	east	0.773624	
+app	a_main_4c	27	3815	a_mostly_1st_80	kept	0.256100	east	0.542731	
+app	a_main_4c	27	3815	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	27	3815	a_mostly_2nd_90	kept	0.384264	north	0.755694	
+app	a_main_4c	27	3815	a_mostly_2nd_80	kept	0.273326	north	0.555461	
+app	a_main_4c	27	3815	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	27	3815	a_mostly_last_90	kept	0.361216	west	0.743725	
+app	a_main_4c	27	3815	a_mostly_last_80	kept	0.243549	west	0.529757	
+app	a_main_4c	28	3915	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	28	3915	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	28	3915	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	28	3915	a_changed_01	excluded:predicts_target	0.984525	south	0.993144	
+app	a_main_4c	28	3915	a_changed_02	warned:rule3	0.957275	east	0.969297	
+app	a_main_4c	28	3915	a_changed_05	warned:rule3	0.924337	south	0.944481	
+app	a_main_4c	28	3915	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	28	3915	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	28	3915	a_only_last	excluded:missing_by_class				
+app	a_main_4c	28	3915	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	28	3915	a_mostly_1st_90	kept	0.353172	east	0.777163	
+app	a_main_4c	28	3915	a_mostly_1st_80	kept	0.293269	east	0.610732	
+app	a_main_4c	28	3915	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	28	3915	a_mostly_2nd_90	kept	0.372334	north	0.769838	
+app	a_main_4c	28	3915	a_mostly_2nd_80	kept	0.278162	north	0.580069	
+app	a_main_4c	28	3915	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	28	3915	a_mostly_last_90	kept	0.376442	west	0.773786	
+app	a_main_4c	28	3915	a_mostly_last_80	kept	0.250090	west	0.531844	
+app	a_main_4c	29	4015	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	29	4015	a_code	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	29	4015	a_text	excluded:predicts_target	1.000000	east	1.000000	
+app	a_main_4c	29	4015	a_changed_01	warned:rule3	0.978513	west	0.996778	
+app	a_main_4c	29	4015	a_changed_02	warned:rule3	0.967122	east	0.984476	
+app	a_main_4c	29	4015	a_changed_05	warned:rule3	0.934891	east	0.943100	
+app	a_main_4c	29	4015	a_only_1st	excluded:missing_by_class				
+app	a_main_4c	29	4015	a_only_2nd	excluded:missing_by_class				
+app	a_main_4c	29	4015	a_only_last	excluded:missing_by_class				
+app	a_main_4c	29	4015	a_mostly_1st_96	excluded:missing_by_class				
+app	a_main_4c	29	4015	a_mostly_1st_90	kept	0.379333	east	0.769412	
+app	a_main_4c	29	4015	a_mostly_1st_80	kept	0.266739	east	0.558083	
+app	a_main_4c	29	4015	a_mostly_2nd_96	excluded:missing_by_class				
+app	a_main_4c	29	4015	a_mostly_2nd_90	kept	0.334449	north	0.696387	
+app	a_main_4c	29	4015	a_mostly_2nd_80	kept	0.268922	north	0.561457	
+app	a_main_4c	29	4015	a_mostly_last_96	excluded:missing_by_class				
+app	a_main_4c	29	4015	a_mostly_last_90	kept	0.379464	west	0.800804	
+app	a_main_4c	29	4015	a_mostly_last_80	kept	0.243310	west	0.509099	
+ref	a_levels150_3c	0	1115	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	1	1215	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	2	1315	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	3	1415	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	4	1515	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	5	1615	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	6	1715	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	7	1815	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	8	1915	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	9	2015	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	10	2115	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	11	2215	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	12	2315	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	13	2415	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	14	2515	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	15	2615	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	16	2715	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	17	2815	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	18	2915	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	19	3015	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	20	3115	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	21	3215	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	22	3315	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	23	3415	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	24	3515	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	25	3615	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	26	3715	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	27	3815	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	28	3915	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_3c	29	4015	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	0	1115	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	1	1215	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	2	1315	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	3	1415	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	4	1515	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	5	1615	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	6	1715	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	7	1815	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	8	1915	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	9	2015	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	10	2115	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	11	2215	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	12	2315	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	13	2415	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	14	2515	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	15	2615	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	16	2715	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	17	2815	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	18	2915	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	19	3015	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	20	3115	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	21	3215	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	22	3315	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	23	3415	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	24	3515	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	25	3615	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	26	3715	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	27	3815	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	28	3915	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels150_4c	29	4015	a_levels_150	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	0	1115	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	1	1215	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	2	1315	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	3	1415	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	4	1515	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	5	1615	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	6	1715	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	7	1815	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	8	1915	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	9	2015	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	10	2115	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	11	2215	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	12	2315	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	13	2415	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	14	2515	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	15	2615	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	16	2715	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	17	2815	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	18	2915	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	19	3015	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	20	3115	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	21	3215	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	22	3315	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	23	3415	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	24	3515	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	25	3615	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	26	3715	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	27	3815	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	28	3915	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_3c	29	4015	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	0	1115	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	1	1215	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	2	1315	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	3	1415	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	4	1515	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	5	1615	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	6	1715	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	7	1815	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	8	1915	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	9	2015	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	10	2115	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	11	2215	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	12	2315	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	13	2415	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	14	2515	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	15	2615	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	16	2715	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	17	2815	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	18	2915	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	19	3015	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	20	3115	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	21	3215	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	22	3315	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	23	3415	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	24	3515	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	25	3615	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	26	3715	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	27	3815	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	28	3915	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_levels40_4c	29	4015	a_levels_40	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	0	1115	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	0	1115	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	0	1115	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	0	1115	a_changed_01	excluded:predicts_target	0.991047	east	0.994019	
+ref	a_main_3c	0	1115	a_changed_02	warned:rule3	0.969502	east	0.975101	
+ref	a_main_3c	0	1115	a_changed_05	warned:rule3	0.916674	west	0.943937	
+ref	a_main_3c	0	1115	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	0	1115	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	0	1115	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	0	1115	a_mostly_1st_96	kept	0.609136	east	0.893962	
+ref	a_main_3c	0	1115	a_mostly_1st_90	kept	0.502258	east	0.760165	
+ref	a_main_3c	0	1115	a_mostly_1st_80	kept	0.400134	east	0.573484	
+ref	a_main_3c	0	1115	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	0	1115	a_mostly_2nd_90	kept	0.656426	north	0.793675	
+ref	a_main_3c	0	1115	a_mostly_2nd_80	kept	0.486768	north	0.590121	
+ref	a_main_3c	0	1115	a_mostly_last_96	kept	0.398655	west	0.865728	
+ref	a_main_3c	0	1115	a_mostly_last_90	kept	0.333492	west	0.726660	
+ref	a_main_3c	0	1115	a_mostly_last_80	kept	0.242449	west	0.549347	
+ref	a_main_3c	1	1215	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	1	1215	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	1	1215	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	1	1215	a_changed_01	excluded:predicts_target	0.981390	north	0.989669	
+ref	a_main_3c	1	1215	a_changed_02	warned:rule3	0.959512	west	0.986455	
+ref	a_main_3c	1	1215	a_changed_05	warned:rule3	0.909564	east	0.926950	
+ref	a_main_3c	1	1215	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	1	1215	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	1	1215	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	1	1215	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	1	1215	a_mostly_1st_90	kept	0.514586	east	0.783024	
+ref	a_main_3c	1	1215	a_mostly_1st_80	kept	0.386264	east	0.572196	
+ref	a_main_3c	1	1215	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	1	1215	a_mostly_2nd_90	kept	0.644730	north	0.775332	
+ref	a_main_3c	1	1215	a_mostly_2nd_80	kept	0.469627	north	0.579437	
+ref	a_main_3c	1	1215	a_mostly_last_96	kept	0.411791	west	0.876738	
+ref	a_main_3c	1	1215	a_mostly_last_90	kept	0.318853	west	0.721462	
+ref	a_main_3c	1	1215	a_mostly_last_80	kept	0.252690	west	0.568507	
+ref	a_main_3c	2	1315	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	2	1315	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	2	1315	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	2	1315	a_changed_01	excluded:predicts_target	0.983071	west	0.993733	
+ref	a_main_3c	2	1315	a_changed_02	warned:rule3	0.971172	east	0.974765	
+ref	a_main_3c	2	1315	a_changed_05	warned:rule3	0.922406	north	0.927095	
+ref	a_main_3c	2	1315	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	2	1315	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	2	1315	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	2	1315	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	2	1315	a_mostly_1st_90	kept	0.560983	east	0.810785	
+ref	a_main_3c	2	1315	a_mostly_1st_80	kept	0.417456	east	0.608065	
+ref	a_main_3c	2	1315	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	2	1315	a_mostly_2nd_90	kept	0.667422	north	0.787091	
+ref	a_main_3c	2	1315	a_mostly_2nd_80	kept	0.512184	north	0.611904	
+ref	a_main_3c	2	1315	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	2	1315	a_mostly_last_90	kept	0.357876	west	0.773348	
+ref	a_main_3c	2	1315	a_mostly_last_80	kept	0.268714	west	0.566473	
+ref	a_main_3c	3	1415	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	3	1415	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	3	1415	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	3	1415	a_changed_01	warned:rule3	0.964147	east	0.977112	
+ref	a_main_3c	3	1415	a_changed_02	warned:rule3	0.949504	west	0.953308	
+ref	a_main_3c	3	1415	a_changed_05	warned:rule3	0.934275	west	0.959565	
+ref	a_main_3c	3	1415	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	3	1415	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	3	1415	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	3	1415	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	3	1415	a_mostly_1st_90	kept	0.532085	east	0.764956	
+ref	a_main_3c	3	1415	a_mostly_1st_80	kept	0.385815	east	0.571268	
+ref	a_main_3c	3	1415	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	3	1415	a_mostly_2nd_90	kept	0.660846	north	0.808051	
+ref	a_main_3c	3	1415	a_mostly_2nd_80	kept	0.496705	north	0.583644	
+ref	a_main_3c	3	1415	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	3	1415	a_mostly_last_90	kept	0.352047	west	0.802273	
+ref	a_main_3c	3	1415	a_mostly_last_80	kept	0.169326	west	0.438294	
+ref	a_main_3c	4	1515	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	4	1515	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	4	1515	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	4	1515	a_changed_01	warned:rule3	0.978222	west	0.993869	
+ref	a_main_3c	4	1515	a_changed_02	warned:rule3	0.957517	west	0.970152	
+ref	a_main_3c	4	1515	a_changed_05	kept	0.892753	east	0.918381	
+ref	a_main_3c	4	1515	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	4	1515	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	4	1515	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	4	1515	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	4	1515	a_mostly_1st_90	kept	0.537288	east	0.790447	
+ref	a_main_3c	4	1515	a_mostly_1st_80	kept	0.351916	east	0.566800	
+ref	a_main_3c	4	1515	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	4	1515	a_mostly_2nd_90	kept	0.629129	north	0.752764	
+ref	a_main_3c	4	1515	a_mostly_2nd_80	kept	0.454882	north	0.566100	
+ref	a_main_3c	4	1515	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	4	1515	a_mostly_last_90	kept	0.302268	west	0.732869	
+ref	a_main_3c	4	1515	a_mostly_last_80	kept	0.227869	west	0.479259	
+ref	a_main_3c	5	1615	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	5	1615	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	5	1615	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	5	1615	a_changed_01	warned:rule3	0.972127	east	0.989771	
+ref	a_main_3c	5	1615	a_changed_02	warned:rule3	0.961139	west	0.969205	
+ref	a_main_3c	5	1615	a_changed_05	warned:rule3	0.900471	east	0.915125	
+ref	a_main_3c	5	1615	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	5	1615	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	5	1615	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	5	1615	a_mostly_1st_96	kept	0.617366	east	0.889196	
+ref	a_main_3c	5	1615	a_mostly_1st_90	kept	0.527286	east	0.748019	
+ref	a_main_3c	5	1615	a_mostly_1st_80	kept	0.425672	east	0.587606	
+ref	a_main_3c	5	1615	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	5	1615	a_mostly_2nd_90	kept	0.645092	north	0.795499	
+ref	a_main_3c	5	1615	a_mostly_2nd_80	kept	0.447929	north	0.548394	
+ref	a_main_3c	5	1615	a_mostly_last_96	kept	0.403071	west	0.893768	
+ref	a_main_3c	5	1615	a_mostly_last_90	kept	0.342349	west	0.795299	
+ref	a_main_3c	5	1615	a_mostly_last_80	kept	0.239450	west	0.566736	
+ref	a_main_3c	6	1715	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	6	1715	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	6	1715	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	6	1715	a_changed_01	warned:rule3	0.965968	north	0.974112	
+ref	a_main_3c	6	1715	a_changed_02	warned:rule3	0.969739	east	0.973311	
+ref	a_main_3c	6	1715	a_changed_05	warned:rule3	0.902173	north	0.910198	
+ref	a_main_3c	6	1715	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	6	1715	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	6	1715	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	6	1715	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	6	1715	a_mostly_1st_90	kept	0.561040	east	0.843682	
+ref	a_main_3c	6	1715	a_mostly_1st_80	kept	0.336781	east	0.543409	
+ref	a_main_3c	6	1715	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	6	1715	a_mostly_2nd_90	kept	0.652730	north	0.793594	
+ref	a_main_3c	6	1715	a_mostly_2nd_80	kept	0.479537	north	0.578547	
+ref	a_main_3c	6	1715	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	6	1715	a_mostly_last_90	kept	0.366858	west	0.780733	
+ref	a_main_3c	6	1715	a_mostly_last_80	kept	0.244308	west	0.475658	
+ref	a_main_3c	7	1815	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	7	1815	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	7	1815	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	7	1815	a_changed_01	excluded:predicts_target	0.987674	west	0.992544	
+ref	a_main_3c	7	1815	a_changed_02	warned:rule3	0.956859	west	0.968295	
+ref	a_main_3c	7	1815	a_changed_05	warned:rule3	0.914861	east	0.922591	
+ref	a_main_3c	7	1815	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	7	1815	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	7	1815	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	7	1815	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	7	1815	a_mostly_1st_90	kept	0.530585	east	0.782010	
+ref	a_main_3c	7	1815	a_mostly_1st_80	kept	0.377455	east	0.532637	
+ref	a_main_3c	7	1815	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	7	1815	a_mostly_2nd_90	kept	0.609699	north	0.743834	
+ref	a_main_3c	7	1815	a_mostly_2nd_80	kept	0.473639	north	0.582053	
+ref	a_main_3c	7	1815	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	7	1815	a_mostly_last_90	kept	0.312878	west	0.729630	
+ref	a_main_3c	7	1815	a_mostly_last_80	kept	0.231020	west	0.529286	
+ref	a_main_3c	8	1915	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	8	1915	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	8	1915	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	8	1915	a_changed_01	excluded:predicts_target	0.992151	north	0.993270	
+ref	a_main_3c	8	1915	a_changed_02	warned:rule3	0.924056	east	0.960130	
+ref	a_main_3c	8	1915	a_changed_05	warned:rule3	0.923604	north	0.937275	
+ref	a_main_3c	8	1915	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	8	1915	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	8	1915	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	8	1915	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	8	1915	a_mostly_1st_90	kept	0.555369	east	0.777091	
+ref	a_main_3c	8	1915	a_mostly_1st_80	kept	0.418143	east	0.576280	
+ref	a_main_3c	8	1915	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	8	1915	a_mostly_2nd_90	kept	0.646059	north	0.796795	
+ref	a_main_3c	8	1915	a_mostly_2nd_80	kept	0.467902	north	0.573605	
+ref	a_main_3c	8	1915	a_mostly_last_96	kept	0.376356	west	0.858741	
+ref	a_main_3c	8	1915	a_mostly_last_90	kept	0.272709	west	0.635655	
+ref	a_main_3c	8	1915	a_mostly_last_80	kept	0.187642	west	0.466308	
+ref	a_main_3c	9	2015	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	9	2015	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	9	2015	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	9	2015	a_changed_01	excluded:predicts_target	0.986370	west	0.990064	
+ref	a_main_3c	9	2015	a_changed_02	warned:rule3	0.968851	east	0.976657	
+ref	a_main_3c	9	2015	a_changed_05	warned:rule3	0.925057	north	0.932283	
+ref	a_main_3c	9	2015	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	9	2015	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	9	2015	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	9	2015	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	9	2015	a_mostly_1st_90	kept	0.521917	east	0.767278	
+ref	a_main_3c	9	2015	a_mostly_1st_80	kept	0.348306	east	0.536077	
+ref	a_main_3c	9	2015	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	9	2015	a_mostly_2nd_90	kept	0.671512	north	0.781728	
+ref	a_main_3c	9	2015	a_mostly_2nd_80	kept	0.470828	north	0.573611	
+ref	a_main_3c	9	2015	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	9	2015	a_mostly_last_90	kept	0.351584	west	0.810803	
+ref	a_main_3c	9	2015	a_mostly_last_80	kept	0.192069	west	0.439690	
+ref	a_main_3c	10	2115	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	10	2115	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	10	2115	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	10	2115	a_changed_01	warned:rule3	0.966177	east	0.981271	
+ref	a_main_3c	10	2115	a_changed_02	warned:rule3	0.961016	north	0.970876	
+ref	a_main_3c	10	2115	a_changed_05	warned:rule3	0.917680	west	0.946287	
+ref	a_main_3c	10	2115	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	10	2115	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	10	2115	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	10	2115	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	10	2115	a_mostly_1st_90	kept	0.536541	east	0.770271	
+ref	a_main_3c	10	2115	a_mostly_1st_80	kept	0.343934	east	0.545752	
+ref	a_main_3c	10	2115	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	10	2115	a_mostly_2nd_90	kept	0.645044	north	0.767198	
+ref	a_main_3c	10	2115	a_mostly_2nd_80	kept	0.490536	north	0.597858	
+ref	a_main_3c	10	2115	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	10	2115	a_mostly_last_90	kept	0.322845	west	0.735531	
+ref	a_main_3c	10	2115	a_mostly_last_80	kept	0.226261	west	0.508345	
+ref	a_main_3c	11	2215	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	11	2215	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	11	2215	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	11	2215	a_changed_01	excluded:predicts_target	0.986473	west	0.989037	
+ref	a_main_3c	11	2215	a_changed_02	warned:rule3	0.970531	west	0.988148	
+ref	a_main_3c	11	2215	a_changed_05	warned:rule3	0.915668	east	0.926234	
+ref	a_main_3c	11	2215	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	11	2215	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	11	2215	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	11	2215	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	11	2215	a_mostly_1st_90	kept	0.526699	east	0.780005	
+ref	a_main_3c	11	2215	a_mostly_1st_80	kept	0.398043	east	0.556377	
+ref	a_main_3c	11	2215	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	11	2215	a_mostly_2nd_90	kept	0.644665	north	0.780335	
+ref	a_main_3c	11	2215	a_mostly_2nd_80	kept	0.473120	north	0.561784	
+ref	a_main_3c	11	2215	a_mostly_last_96	kept	0.403304	west	0.886459	
+ref	a_main_3c	11	2215	a_mostly_last_90	kept	0.295887	west	0.658548	
+ref	a_main_3c	11	2215	a_mostly_last_80	kept	0.215316	west	0.555457	
+ref	a_main_3c	12	2315	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	12	2315	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	12	2315	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	12	2315	a_changed_01	warned:rule3	0.968826	east	0.980274	
+ref	a_main_3c	12	2315	a_changed_02	warned:rule3	0.972874	west	0.986766	
+ref	a_main_3c	12	2315	a_changed_05	warned:rule3	0.921027	west	0.924656	
+ref	a_main_3c	12	2315	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	12	2315	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	12	2315	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	12	2315	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	12	2315	a_mostly_1st_90	kept	0.569641	east	0.815961	
+ref	a_main_3c	12	2315	a_mostly_1st_80	kept	0.392254	east	0.572556	
+ref	a_main_3c	12	2315	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	12	2315	a_mostly_2nd_90	kept	0.651805	north	0.787005	
+ref	a_main_3c	12	2315	a_mostly_2nd_80	kept	0.454908	north	0.576225	
+ref	a_main_3c	12	2315	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	12	2315	a_mostly_last_90	kept	0.332961	west	0.721854	
+ref	a_main_3c	12	2315	a_mostly_last_80	kept	0.243672	west	0.550136	
+ref	a_main_3c	13	2415	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	13	2415	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	13	2415	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	13	2415	a_changed_01	excluded:predicts_target	0.990733	east	0.994208	
+ref	a_main_3c	13	2415	a_changed_02	warned:rule3	0.956740	east	0.967533	
+ref	a_main_3c	13	2415	a_changed_05	warned:rule3	0.907332	west	0.911676	
+ref	a_main_3c	13	2415	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	13	2415	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	13	2415	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	13	2415	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	13	2415	a_mostly_1st_90	kept	0.537960	east	0.799717	
+ref	a_main_3c	13	2415	a_mostly_1st_80	kept	0.339979	east	0.537493	
+ref	a_main_3c	13	2415	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	13	2415	a_mostly_2nd_90	kept	0.665941	north	0.778016	
+ref	a_main_3c	13	2415	a_mostly_2nd_80	kept	0.512657	north	0.596992	
+ref	a_main_3c	13	2415	a_mostly_last_96	kept	0.398659	west	0.868303	
+ref	a_main_3c	13	2415	a_mostly_last_90	kept	0.307609	west	0.699496	
+ref	a_main_3c	13	2415	a_mostly_last_80	kept	0.210424	west	0.492564	
+ref	a_main_3c	14	2515	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	14	2515	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	14	2515	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	14	2515	a_changed_01	warned:rule3	0.974762	east	0.977136	
+ref	a_main_3c	14	2515	a_changed_02	warned:rule3	0.962084	north	0.968639	
+ref	a_main_3c	14	2515	a_changed_05	warned:rule3	0.906325	west	0.925738	
+ref	a_main_3c	14	2515	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	14	2515	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	14	2515	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	14	2515	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	14	2515	a_mostly_1st_90	kept	0.530370	east	0.808239	
+ref	a_main_3c	14	2515	a_mostly_1st_80	kept	0.342820	east	0.548838	
+ref	a_main_3c	14	2515	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	14	2515	a_mostly_2nd_90	kept	0.643615	north	0.793999	
+ref	a_main_3c	14	2515	a_mostly_2nd_80	kept	0.511702	north	0.602986	
+ref	a_main_3c	14	2515	a_mostly_last_96	kept	0.401534	west	0.879510	
+ref	a_main_3c	14	2515	a_mostly_last_90	kept	0.346126	west	0.769776	
+ref	a_main_3c	14	2515	a_mostly_last_80	kept	0.217892	west	0.492992	
+ref	a_main_3c	15	2615	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	15	2615	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	15	2615	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	15	2615	a_changed_01	excluded:predicts_target	0.980613	east	0.983687	
+ref	a_main_3c	15	2615	a_changed_02	warned:rule3	0.964190	west	0.982613	
+ref	a_main_3c	15	2615	a_changed_05	warned:rule3	0.923427	east	0.950116	
+ref	a_main_3c	15	2615	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	15	2615	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	15	2615	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	15	2615	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	15	2615	a_mostly_1st_90	kept	0.548935	east	0.763990	
+ref	a_main_3c	15	2615	a_mostly_1st_80	kept	0.384797	east	0.534994	
+ref	a_main_3c	15	2615	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	15	2615	a_mostly_2nd_90	kept	0.665719	north	0.815922	
+ref	a_main_3c	15	2615	a_mostly_2nd_80	kept	0.448372	north	0.556654	
+ref	a_main_3c	15	2615	a_mostly_last_96	kept	0.398320	west	0.868625	
+ref	a_main_3c	15	2615	a_mostly_last_90	kept	0.300031	west	0.659019	
+ref	a_main_3c	15	2615	a_mostly_last_80	kept	0.207703	west	0.494220	
+ref	a_main_3c	16	2715	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	16	2715	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	16	2715	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	16	2715	a_changed_01	excluded:predicts_target	0.988386	west	0.990189	
+ref	a_main_3c	16	2715	a_changed_02	warned:rule3	0.968873	west	0.982119	
+ref	a_main_3c	16	2715	a_changed_05	warned:rule3	0.923443	east	0.932311	
+ref	a_main_3c	16	2715	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	16	2715	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	16	2715	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	16	2715	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	16	2715	a_mostly_1st_90	kept	0.538560	east	0.760700	
+ref	a_main_3c	16	2715	a_mostly_1st_80	kept	0.370213	east	0.538702	
+ref	a_main_3c	16	2715	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	16	2715	a_mostly_2nd_90	kept	0.649304	north	0.784333	
+ref	a_main_3c	16	2715	a_mostly_2nd_80	kept	0.492211	north	0.580593	
+ref	a_main_3c	16	2715	a_mostly_last_96	kept	0.380797	west	0.871618	
+ref	a_main_3c	16	2715	a_mostly_last_90	kept	0.328045	west	0.758984	
+ref	a_main_3c	16	2715	a_mostly_last_80	kept	0.214842	west	0.537418	
+ref	a_main_3c	17	2815	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	17	2815	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	17	2815	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	17	2815	a_changed_01	warned:rule3	0.976267	east	0.984788	
+ref	a_main_3c	17	2815	a_changed_02	warned:rule3	0.974194	west	0.991045	
+ref	a_main_3c	17	2815	a_changed_05	warned:rule3	0.912293	east	0.935858	
+ref	a_main_3c	17	2815	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	17	2815	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	17	2815	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	17	2815	a_mostly_1st_96	kept	0.636027	east	0.899224	
+ref	a_main_3c	17	2815	a_mostly_1st_90	kept	0.531736	east	0.761969	
+ref	a_main_3c	17	2815	a_mostly_1st_80	kept	0.376776	east	0.567304	
+ref	a_main_3c	17	2815	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	17	2815	a_mostly_2nd_90	kept	0.639663	north	0.777980	
+ref	a_main_3c	17	2815	a_mostly_2nd_80	kept	0.422135	north	0.548379	
+ref	a_main_3c	17	2815	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	17	2815	a_mostly_last_90	kept	0.339422	west	0.739832	
+ref	a_main_3c	17	2815	a_mostly_last_80	kept	0.251451	west	0.582929	
+ref	a_main_3c	18	2915	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	18	2915	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	18	2915	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	18	2915	a_changed_01	warned:rule3	0.977424	east	0.984285	
+ref	a_main_3c	18	2915	a_changed_02	warned:rule3	0.972990	north	0.981219	
+ref	a_main_3c	18	2915	a_changed_05	warned:rule3	0.918923	west	0.924390	
+ref	a_main_3c	18	2915	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	18	2915	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	18	2915	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	18	2915	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	18	2915	a_mostly_1st_90	kept	0.544490	east	0.768267	
+ref	a_main_3c	18	2915	a_mostly_1st_80	kept	0.395435	east	0.603647	
+ref	a_main_3c	18	2915	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	18	2915	a_mostly_2nd_90	kept	0.623731	north	0.765791	
+ref	a_main_3c	18	2915	a_mostly_2nd_80	kept	0.475640	north	0.577049	
+ref	a_main_3c	18	2915	a_mostly_last_96	kept	0.367225	west	0.822032	
+ref	a_main_3c	18	2915	a_mostly_last_90	kept	0.307978	west	0.696357	
+ref	a_main_3c	18	2915	a_mostly_last_80	kept	0.196709	west	0.493892	
+ref	a_main_3c	19	3015	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	19	3015	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	19	3015	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	19	3015	a_changed_01	excluded:predicts_target	0.981975	north	0.988767	
+ref	a_main_3c	19	3015	a_changed_02	warned:rule3	0.958096	east	0.968571	
+ref	a_main_3c	19	3015	a_changed_05	warned:rule3	0.920140	east	0.950369	
+ref	a_main_3c	19	3015	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	19	3015	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	19	3015	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	19	3015	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	19	3015	a_mostly_1st_90	kept	0.522536	east	0.772832	
+ref	a_main_3c	19	3015	a_mostly_1st_80	kept	0.362003	east	0.524859	
+ref	a_main_3c	19	3015	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	19	3015	a_mostly_2nd_90	kept	0.673123	north	0.802637	
+ref	a_main_3c	19	3015	a_mostly_2nd_80	kept	0.476885	north	0.568317	
+ref	a_main_3c	19	3015	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	19	3015	a_mostly_last_90	kept	0.352512	west	0.763116	
+ref	a_main_3c	19	3015	a_mostly_last_80	kept	0.219986	west	0.509123	
+ref	a_main_3c	20	3115	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	20	3115	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	20	3115	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	20	3115	a_changed_01	excluded:predicts_target	0.982088	north	0.986516	
+ref	a_main_3c	20	3115	a_changed_02	warned:rule3	0.957296	north	0.963370	
+ref	a_main_3c	20	3115	a_changed_05	warned:rule3	0.904127	east	0.910544	
+ref	a_main_3c	20	3115	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	20	3115	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	20	3115	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	20	3115	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	20	3115	a_mostly_1st_90	kept	0.516561	east	0.780994	
+ref	a_main_3c	20	3115	a_mostly_1st_80	kept	0.363342	east	0.531923	
+ref	a_main_3c	20	3115	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	20	3115	a_mostly_2nd_90	kept	0.667353	north	0.794909	
+ref	a_main_3c	20	3115	a_mostly_2nd_80	kept	0.484329	north	0.580776	
+ref	a_main_3c	20	3115	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	20	3115	a_mostly_last_90	kept	0.323283	west	0.725487	
+ref	a_main_3c	20	3115	a_mostly_last_80	kept	0.215233	west	0.488415	
+ref	a_main_3c	21	3215	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	21	3215	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	21	3215	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	21	3215	a_changed_01	warned:rule3	0.964823	east	0.984564	
+ref	a_main_3c	21	3215	a_changed_02	warned:rule3	0.954629	north	0.965553	
+ref	a_main_3c	21	3215	a_changed_05	warned:rule3	0.929826	west	0.932036	
+ref	a_main_3c	21	3215	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	21	3215	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	21	3215	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	21	3215	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	21	3215	a_mostly_1st_90	kept	0.526249	east	0.761983	
+ref	a_main_3c	21	3215	a_mostly_1st_80	kept	0.409107	east	0.599893	
+ref	a_main_3c	21	3215	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	21	3215	a_mostly_2nd_90	kept	0.632200	north	0.775958	
+ref	a_main_3c	21	3215	a_mostly_2nd_80	kept	0.464241	north	0.583808	
+ref	a_main_3c	21	3215	a_mostly_last_96	kept	0.415165	west	0.882530	
+ref	a_main_3c	21	3215	a_mostly_last_90	kept	0.377226	west	0.791521	
+ref	a_main_3c	21	3215	a_mostly_last_80	kept	0.275339	west	0.604616	
+ref	a_main_3c	22	3315	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	22	3315	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	22	3315	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	22	3315	a_changed_01	excluded:predicts_target	0.988442	west	0.995278	
+ref	a_main_3c	22	3315	a_changed_02	warned:rule3	0.969657	west	0.982254	
+ref	a_main_3c	22	3315	a_changed_05	warned:rule3	0.909715	east	0.924222	
+ref	a_main_3c	22	3315	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	22	3315	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	22	3315	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	22	3315	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	22	3315	a_mostly_1st_90	kept	0.537152	east	0.786928	
+ref	a_main_3c	22	3315	a_mostly_1st_80	kept	0.403718	east	0.553894	
+ref	a_main_3c	22	3315	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	22	3315	a_mostly_2nd_90	kept	0.634472	north	0.773407	
+ref	a_main_3c	22	3315	a_mostly_2nd_80	kept	0.473612	north	0.594665	
+ref	a_main_3c	22	3315	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	22	3315	a_mostly_last_90	kept	0.326346	west	0.756232	
+ref	a_main_3c	22	3315	a_mostly_last_80	kept	0.196741	west	0.537670	
+ref	a_main_3c	23	3415	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	23	3415	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	23	3415	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	23	3415	a_changed_01	warned:rule3	0.978228	north	0.982610	
+ref	a_main_3c	23	3415	a_changed_02	warned:rule3	0.949682	east	0.958620	
+ref	a_main_3c	23	3415	a_changed_05	warned:rule3	0.905979	east	0.909765	
+ref	a_main_3c	23	3415	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	23	3415	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	23	3415	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	23	3415	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	23	3415	a_mostly_1st_90	kept	0.563111	east	0.817727	
+ref	a_main_3c	23	3415	a_mostly_1st_80	kept	0.359114	east	0.539894	
+ref	a_main_3c	23	3415	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	23	3415	a_mostly_2nd_90	kept	0.646730	north	0.778724	
+ref	a_main_3c	23	3415	a_mostly_2nd_80	kept	0.506845	north	0.612298	
+ref	a_main_3c	23	3415	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	23	3415	a_mostly_last_90	kept	0.334608	west	0.755004	
+ref	a_main_3c	23	3415	a_mostly_last_80	kept	0.235280	west	0.520899	
+ref	a_main_3c	24	3515	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	24	3515	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	24	3515	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	24	3515	a_changed_01	excluded:predicts_target	0.988535	west	0.995268	
+ref	a_main_3c	24	3515	a_changed_02	warned:rule3	0.973642	east	0.979238	
+ref	a_main_3c	24	3515	a_changed_05	kept	0.886119	east	0.904536	
+ref	a_main_3c	24	3515	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	24	3515	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	24	3515	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	24	3515	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	24	3515	a_mostly_1st_90	kept	0.520646	east	0.790199	
+ref	a_main_3c	24	3515	a_mostly_1st_80	kept	0.401416	east	0.583768	
+ref	a_main_3c	24	3515	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	24	3515	a_mostly_2nd_90	kept	0.630338	north	0.769149	
+ref	a_main_3c	24	3515	a_mostly_2nd_80	kept	0.470931	north	0.566906	
+ref	a_main_3c	24	3515	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	24	3515	a_mostly_last_90	kept	0.341792	west	0.794186	
+ref	a_main_3c	24	3515	a_mostly_last_80	kept	0.184434	west	0.443564	
+ref	a_main_3c	25	3615	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	25	3615	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	25	3615	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	25	3615	a_changed_01	excluded:predicts_target	0.983644	west	0.989889	
+ref	a_main_3c	25	3615	a_changed_02	warned:rule3	0.963632	west	0.975117	
+ref	a_main_3c	25	3615	a_changed_05	warned:rule3	0.908360	east	0.933893	
+ref	a_main_3c	25	3615	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	25	3615	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	25	3615	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	25	3615	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	25	3615	a_mostly_1st_90	kept	0.524852	east	0.772352	
+ref	a_main_3c	25	3615	a_mostly_1st_80	kept	0.411240	east	0.586931	
+ref	a_main_3c	25	3615	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	25	3615	a_mostly_2nd_90	kept	0.663336	north	0.796821	
+ref	a_main_3c	25	3615	a_mostly_2nd_80	kept	0.463617	north	0.567768	
+ref	a_main_3c	25	3615	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	25	3615	a_mostly_last_90	kept	0.331656	west	0.704937	
+ref	a_main_3c	25	3615	a_mostly_last_80	kept	0.235999	west	0.514781	
+ref	a_main_3c	26	3715	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	26	3715	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	26	3715	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	26	3715	a_changed_01	warned:rule3	0.977756	north	0.983600	
+ref	a_main_3c	26	3715	a_changed_02	warned:rule3	0.949367	east	0.963305	
+ref	a_main_3c	26	3715	a_changed_05	kept	0.885277	east	0.930089	
+ref	a_main_3c	26	3715	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	26	3715	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	26	3715	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	26	3715	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	26	3715	a_mostly_1st_90	kept	0.535814	east	0.788499	
+ref	a_main_3c	26	3715	a_mostly_1st_80	kept	0.372118	east	0.560645	
+ref	a_main_3c	26	3715	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	26	3715	a_mostly_2nd_90	kept	0.642989	north	0.782948	
+ref	a_main_3c	26	3715	a_mostly_2nd_80	kept	0.474163	north	0.570889	
+ref	a_main_3c	26	3715	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	26	3715	a_mostly_last_90	kept	0.325822	west	0.748761	
+ref	a_main_3c	26	3715	a_mostly_last_80	kept	0.220357	west	0.461034	
+ref	a_main_3c	27	3815	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	27	3815	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	27	3815	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	27	3815	a_changed_01	warned:rule3	0.977237	east	0.989238	
+ref	a_main_3c	27	3815	a_changed_02	warned:rule3	0.957209	east	0.969265	
+ref	a_main_3c	27	3815	a_changed_05	warned:rule3	0.923241	east	0.934783	
+ref	a_main_3c	27	3815	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	27	3815	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	27	3815	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	27	3815	a_mostly_1st_96	kept	0.616041	east	0.898558	
+ref	a_main_3c	27	3815	a_mostly_1st_90	kept	0.541137	east	0.785205	
+ref	a_main_3c	27	3815	a_mostly_1st_80	kept	0.365736	east	0.567183	
+ref	a_main_3c	27	3815	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	27	3815	a_mostly_2nd_90	kept	0.624033	north	0.749672	
+ref	a_main_3c	27	3815	a_mostly_2nd_80	kept	0.444599	north	0.554242	
+ref	a_main_3c	27	3815	a_mostly_last_96	kept	0.417911	west	0.908377	
+ref	a_main_3c	27	3815	a_mostly_last_90	kept	0.351896	west	0.782090	
+ref	a_main_3c	27	3815	a_mostly_last_80	kept	0.266954	west	0.561791	
+ref	a_main_3c	28	3915	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	28	3915	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	28	3915	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	28	3915	a_changed_01	excluded:predicts_target	0.981807	north	0.987193	
+ref	a_main_3c	28	3915	a_changed_02	warned:rule3	0.966944	east	0.968988	
+ref	a_main_3c	28	3915	a_changed_05	warned:rule3	0.942915	west	0.946567	
+ref	a_main_3c	28	3915	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	28	3915	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	28	3915	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	28	3915	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	28	3915	a_mostly_1st_90	kept	0.550674	east	0.792983	
+ref	a_main_3c	28	3915	a_mostly_1st_80	kept	0.358790	east	0.564366	
+ref	a_main_3c	28	3915	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	28	3915	a_mostly_2nd_90	kept	0.650542	north	0.774344	
+ref	a_main_3c	28	3915	a_mostly_2nd_80	kept	0.460927	north	0.570703	
+ref	a_main_3c	28	3915	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	28	3915	a_mostly_last_90	kept	0.323829	west	0.752048	
+ref	a_main_3c	28	3915	a_mostly_last_80	kept	0.217421	west	0.494739	
+ref	a_main_3c	29	4015	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	29	4015	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	29	4015	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_3c	29	4015	a_changed_01	excluded:predicts_target	0.981624	north	0.987401	
+ref	a_main_3c	29	4015	a_changed_02	warned:rule3	0.970433	west	0.988965	
+ref	a_main_3c	29	4015	a_changed_05	warned:rule3	0.935301	west	0.948200	
+ref	a_main_3c	29	4015	a_only_1st	excluded:missing_by_class				
+ref	a_main_3c	29	4015	a_only_2nd	excluded:missing_by_class				
+ref	a_main_3c	29	4015	a_only_last	excluded:missing_by_class				
+ref	a_main_3c	29	4015	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_3c	29	4015	a_mostly_1st_90	kept	0.510642	east	0.768944	
+ref	a_main_3c	29	4015	a_mostly_1st_80	kept	0.360714	east	0.585110	
+ref	a_main_3c	29	4015	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_3c	29	4015	a_mostly_2nd_90	kept	0.634630	north	0.766594	
+ref	a_main_3c	29	4015	a_mostly_2nd_80	kept	0.491054	north	0.579562	
+ref	a_main_3c	29	4015	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_3c	29	4015	a_mostly_last_90	kept	0.354952	west	0.749193	
+ref	a_main_3c	29	4015	a_mostly_last_80	kept	0.232933	west	0.550333	
+ref	a_main_4c	0	1115	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	0	1115	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	0	1115	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	0	1115	a_changed_01	excluded:predicts_target	0.983575	east	0.994343	
+ref	a_main_4c	0	1115	a_changed_02	warned:rule3	0.971528	north	0.990027	
+ref	a_main_4c	0	1115	a_changed_05	warned:rule3	0.909869	north	0.937548	
+ref	a_main_4c	0	1115	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	0	1115	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	0	1115	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	0	1115	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	0	1115	a_mostly_1st_90	kept	0.361424	east	0.751853	
+ref	a_main_4c	0	1115	a_mostly_1st_80	kept	0.255611	east	0.540627	
+ref	a_main_4c	0	1115	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	0	1115	a_mostly_2nd_90	kept	0.353633	north	0.750183	
+ref	a_main_4c	0	1115	a_mostly_2nd_80	kept	0.269611	north	0.587969	
+ref	a_main_4c	0	1115	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	0	1115	a_mostly_last_90	kept	0.376452	west	0.779453	
+ref	a_main_4c	0	1115	a_mostly_last_80	kept	0.263695	west	0.578850	
+ref	a_main_4c	1	1215	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	1	1215	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	1	1215	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	1	1215	a_changed_01	excluded:predicts_target	0.980510	east	0.992549	
+ref	a_main_4c	1	1215	a_changed_02	warned:rule3	0.969238	south	0.980775	
+ref	a_main_4c	1	1215	a_changed_05	warned:rule3	0.903759	west	0.916447	
+ref	a_main_4c	1	1215	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	1	1215	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	1	1215	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	1	1215	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	1	1215	a_mostly_1st_90	kept	0.374198	east	0.771461	
+ref	a_main_4c	1	1215	a_mostly_1st_80	kept	0.244167	east	0.520145	
+ref	a_main_4c	1	1215	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	1	1215	a_mostly_2nd_90	kept	0.366105	north	0.744283	
+ref	a_main_4c	1	1215	a_mostly_2nd_80	kept	0.258216	north	0.536604	
+ref	a_main_4c	1	1215	a_mostly_last_96	kept	0.429769	west	0.882810	
+ref	a_main_4c	1	1215	a_mostly_last_90	kept	0.372374	west	0.750545	
+ref	a_main_4c	1	1215	a_mostly_last_80	kept	0.241144	west	0.495000	
+ref	a_main_4c	2	1315	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	2	1315	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	2	1315	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	2	1315	a_changed_01	excluded:predicts_target	0.980179	south	0.991499	
+ref	a_main_4c	2	1315	a_changed_02	warned:rule3	0.958874	north	0.982688	
+ref	a_main_4c	2	1315	a_changed_05	warned:rule3	0.932850	west	0.943227	
+ref	a_main_4c	2	1315	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	2	1315	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	2	1315	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	2	1315	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	2	1315	a_mostly_1st_90	kept	0.365457	east	0.786645	
+ref	a_main_4c	2	1315	a_mostly_1st_80	kept	0.253374	east	0.543059	
+ref	a_main_4c	2	1315	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	2	1315	a_mostly_2nd_90	kept	0.369655	north	0.780338	
+ref	a_main_4c	2	1315	a_mostly_2nd_80	kept	0.273943	north	0.569953	
+ref	a_main_4c	2	1315	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	2	1315	a_mostly_last_90	kept	0.380580	west	0.789657	
+ref	a_main_4c	2	1315	a_mostly_last_80	kept	0.229809	west	0.507928	
+ref	a_main_4c	3	1415	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	3	1415	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	3	1415	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	3	1415	a_changed_01	warned:rule3	0.970106	west	0.982755	
+ref	a_main_4c	3	1415	a_changed_02	warned:rule3	0.972027	west	0.985900	
+ref	a_main_4c	3	1415	a_changed_05	warned:rule3	0.908564	south	0.920237	
+ref	a_main_4c	3	1415	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	3	1415	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	3	1415	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	3	1415	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	3	1415	a_mostly_1st_90	kept	0.377019	east	0.776004	
+ref	a_main_4c	3	1415	a_mostly_1st_80	kept	0.291320	east	0.612041	
+ref	a_main_4c	3	1415	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	3	1415	a_mostly_2nd_90	kept	0.347480	north	0.765743	
+ref	a_main_4c	3	1415	a_mostly_2nd_80	kept	0.225945	north	0.504318	
+ref	a_main_4c	3	1415	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	3	1415	a_mostly_last_90	kept	0.384850	west	0.764491	
+ref	a_main_4c	3	1415	a_mostly_last_80	kept	0.270106	west	0.569700	
+ref	a_main_4c	4	1515	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	4	1515	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	4	1515	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	4	1515	a_changed_01	warned:rule3	0.974600	west	0.985992	
+ref	a_main_4c	4	1515	a_changed_02	warned:rule3	0.974578	west	0.981738	
+ref	a_main_4c	4	1515	a_changed_05	warned:rule3	0.924904	south	0.935075	
+ref	a_main_4c	4	1515	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	4	1515	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	4	1515	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	4	1515	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	4	1515	a_mostly_1st_90	kept	0.365842	east	0.764309	
+ref	a_main_4c	4	1515	a_mostly_1st_80	kept	0.245494	east	0.563641	
+ref	a_main_4c	4	1515	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	4	1515	a_mostly_2nd_90	kept	0.363827	north	0.764316	
+ref	a_main_4c	4	1515	a_mostly_2nd_80	kept	0.272213	north	0.591484	
+ref	a_main_4c	4	1515	a_mostly_last_96	kept	0.441196	west	0.869493	
+ref	a_main_4c	4	1515	a_mostly_last_90	kept	0.394061	west	0.770519	
+ref	a_main_4c	4	1515	a_mostly_last_80	kept	0.256689	west	0.549280	
+ref	a_main_4c	5	1615	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	5	1615	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	5	1615	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	5	1615	a_changed_01	warned:rule3	0.976792	east	0.985523	
+ref	a_main_4c	5	1615	a_changed_02	warned:rule3	0.974742	west	0.990192	
+ref	a_main_4c	5	1615	a_changed_05	warned:rule3	0.917555	east	0.951324	
+ref	a_main_4c	5	1615	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	5	1615	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	5	1615	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	5	1615	a_mostly_1st_96	kept	0.428568	east	0.883024	
+ref	a_main_4c	5	1615	a_mostly_1st_90	kept	0.347883	east	0.741691	
+ref	a_main_4c	5	1615	a_mostly_1st_80	kept	0.269780	east	0.576069	
+ref	a_main_4c	5	1615	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	5	1615	a_mostly_2nd_90	kept	0.369832	north	0.760627	
+ref	a_main_4c	5	1615	a_mostly_2nd_80	kept	0.289398	north	0.614304	
+ref	a_main_4c	5	1615	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	5	1615	a_mostly_last_90	kept	0.387421	west	0.799998	
+ref	a_main_4c	5	1615	a_mostly_last_80	kept	0.269740	west	0.573317	
+ref	a_main_4c	6	1715	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	6	1715	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	6	1715	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	6	1715	a_changed_01	excluded:predicts_target	0.981384	north	0.989665	
+ref	a_main_4c	6	1715	a_changed_02	warned:rule3	0.956285	west	0.975657	
+ref	a_main_4c	6	1715	a_changed_05	warned:rule3	0.914500	west	0.937893	
+ref	a_main_4c	6	1715	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	6	1715	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	6	1715	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	6	1715	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	6	1715	a_mostly_1st_90	kept	0.378567	east	0.781401	
+ref	a_main_4c	6	1715	a_mostly_1st_80	kept	0.261819	east	0.548117	
+ref	a_main_4c	6	1715	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	6	1715	a_mostly_2nd_90	kept	0.355137	north	0.764701	
+ref	a_main_4c	6	1715	a_mostly_2nd_80	kept	0.257442	north	0.574360	
+ref	a_main_4c	6	1715	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	6	1715	a_mostly_last_90	kept	0.384816	west	0.786950	
+ref	a_main_4c	6	1715	a_mostly_last_80	kept	0.275826	west	0.588684	
+ref	a_main_4c	7	1815	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	7	1815	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	7	1815	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	7	1815	a_changed_01	excluded:predicts_target	0.980859	west	0.987965	
+ref	a_main_4c	7	1815	a_changed_02	warned:rule3	0.971809	north	0.979343	
+ref	a_main_4c	7	1815	a_changed_05	warned:rule3	0.909426	west	0.936360	
+ref	a_main_4c	7	1815	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	7	1815	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	7	1815	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	7	1815	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	7	1815	a_mostly_1st_90	kept	0.370429	east	0.752877	
+ref	a_main_4c	7	1815	a_mostly_1st_80	kept	0.268322	east	0.567038	
+ref	a_main_4c	7	1815	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	7	1815	a_mostly_2nd_90	kept	0.360170	north	0.767163	
+ref	a_main_4c	7	1815	a_mostly_2nd_80	kept	0.270566	north	0.572084	
+ref	a_main_4c	7	1815	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	7	1815	a_mostly_last_90	kept	0.361251	west	0.761492	
+ref	a_main_4c	7	1815	a_mostly_last_80	kept	0.256180	west	0.557991	
+ref	a_main_4c	8	1915	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	8	1915	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	8	1915	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	8	1915	a_changed_01	excluded:predicts_target	0.986350	west	0.994829	
+ref	a_main_4c	8	1915	a_changed_02	warned:rule3	0.961394	south	0.985601	
+ref	a_main_4c	8	1915	a_changed_05	warned:rule3	0.930525	south	0.944007	
+ref	a_main_4c	8	1915	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	8	1915	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	8	1915	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	8	1915	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	8	1915	a_mostly_1st_90	kept	0.356831	east	0.761779	
+ref	a_main_4c	8	1915	a_mostly_1st_80	kept	0.245768	east	0.534772	
+ref	a_main_4c	8	1915	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	8	1915	a_mostly_2nd_90	kept	0.364470	north	0.793472	
+ref	a_main_4c	8	1915	a_mostly_2nd_80	kept	0.254850	north	0.566643	
+ref	a_main_4c	8	1915	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	8	1915	a_mostly_last_90	kept	0.382465	west	0.753415	
+ref	a_main_4c	8	1915	a_mostly_last_80	kept	0.282858	west	0.584809	
+ref	a_main_4c	9	2015	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	9	2015	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	9	2015	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	9	2015	a_changed_01	excluded:predicts_target	0.981092	west	0.987809	
+ref	a_main_4c	9	2015	a_changed_02	warned:rule3	0.965468	east	0.971647	
+ref	a_main_4c	9	2015	a_changed_05	warned:rule3	0.921167	north	0.945105	
+ref	a_main_4c	9	2015	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	9	2015	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	9	2015	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	9	2015	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	9	2015	a_mostly_1st_90	kept	0.365341	east	0.751931	
+ref	a_main_4c	9	2015	a_mostly_1st_80	kept	0.233606	east	0.530476	
+ref	a_main_4c	9	2015	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	9	2015	a_mostly_2nd_90	kept	0.386733	north	0.795847	
+ref	a_main_4c	9	2015	a_mostly_2nd_80	kept	0.281755	north	0.587908	
+ref	a_main_4c	9	2015	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	9	2015	a_mostly_last_90	kept	0.373328	west	0.747800	
+ref	a_main_4c	9	2015	a_mostly_last_80	kept	0.279561	west	0.560991	
+ref	a_main_4c	10	2115	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	10	2115	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	10	2115	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	10	2115	a_changed_01	excluded:predicts_target	0.984094	north	0.986740	
+ref	a_main_4c	10	2115	a_changed_02	warned:rule3	0.975931	south	0.987367	
+ref	a_main_4c	10	2115	a_changed_05	warned:rule3	0.915689	west	0.937230	
+ref	a_main_4c	10	2115	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	10	2115	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	10	2115	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	10	2115	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	10	2115	a_mostly_1st_90	kept	0.378463	east	0.770225	
+ref	a_main_4c	10	2115	a_mostly_1st_80	kept	0.272056	east	0.544572	
+ref	a_main_4c	10	2115	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	10	2115	a_mostly_2nd_90	kept	0.369118	north	0.766093	
+ref	a_main_4c	10	2115	a_mostly_2nd_80	kept	0.286046	north	0.589717	
+ref	a_main_4c	10	2115	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	10	2115	a_mostly_last_90	kept	0.385106	west	0.779199	
+ref	a_main_4c	10	2115	a_mostly_last_80	kept	0.257241	west	0.545894	
+ref	a_main_4c	11	2215	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	11	2215	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	11	2215	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	11	2215	a_changed_01	excluded:predicts_target	0.983039	south	0.994321	
+ref	a_main_4c	11	2215	a_changed_02	warned:rule3	0.963999	west	0.976264	
+ref	a_main_4c	11	2215	a_changed_05	warned:rule3	0.924309	east	0.933795	
+ref	a_main_4c	11	2215	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	11	2215	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	11	2215	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	11	2215	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	11	2215	a_mostly_1st_90	kept	0.391219	east	0.774377	
+ref	a_main_4c	11	2215	a_mostly_1st_80	kept	0.260153	east	0.559834	
+ref	a_main_4c	11	2215	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	11	2215	a_mostly_2nd_90	kept	0.367680	north	0.783955	
+ref	a_main_4c	11	2215	a_mostly_2nd_80	kept	0.263565	north	0.570041	
+ref	a_main_4c	11	2215	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	11	2215	a_mostly_last_90	kept	0.369898	west	0.773496	
+ref	a_main_4c	11	2215	a_mostly_last_80	kept	0.255323	west	0.541270	
+ref	a_main_4c	12	2315	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	12	2315	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	12	2315	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	12	2315	a_changed_01	excluded:predicts_target	0.984030	north	0.985534	
+ref	a_main_4c	12	2315	a_changed_02	warned:rule3	0.970133	north	0.977053	
+ref	a_main_4c	12	2315	a_changed_05	warned:rule3	0.920442	north	0.932855	
+ref	a_main_4c	12	2315	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	12	2315	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	12	2315	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	12	2315	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	12	2315	a_mostly_1st_90	kept	0.367366	east	0.744483	
+ref	a_main_4c	12	2315	a_mostly_1st_80	kept	0.263792	east	0.543798	
+ref	a_main_4c	12	2315	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	12	2315	a_mostly_2nd_90	kept	0.357376	north	0.732655	
+ref	a_main_4c	12	2315	a_mostly_2nd_80	kept	0.279190	north	0.590424	
+ref	a_main_4c	12	2315	a_mostly_last_96	kept	0.449638	west	0.874503	
+ref	a_main_4c	12	2315	a_mostly_last_90	kept	0.393249	west	0.790493	
+ref	a_main_4c	12	2315	a_mostly_last_80	kept	0.280673	west	0.547775	
+ref	a_main_4c	13	2415	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	13	2415	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	13	2415	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	13	2415	a_changed_01	excluded:predicts_target	0.982706	west	0.989989	
+ref	a_main_4c	13	2415	a_changed_02	warned:rule3	0.966666	west	0.982732	
+ref	a_main_4c	13	2415	a_changed_05	warned:rule3	0.935176	west	0.949611	
+ref	a_main_4c	13	2415	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	13	2415	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	13	2415	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	13	2415	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	13	2415	a_mostly_1st_90	kept	0.349396	east	0.731127	
+ref	a_main_4c	13	2415	a_mostly_1st_80	kept	0.256454	east	0.536038	
+ref	a_main_4c	13	2415	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	13	2415	a_mostly_2nd_90	kept	0.354573	north	0.733361	
+ref	a_main_4c	13	2415	a_mostly_2nd_80	kept	0.280983	north	0.589670	
+ref	a_main_4c	13	2415	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	13	2415	a_mostly_last_90	kept	0.369781	west	0.755094	
+ref	a_main_4c	13	2415	a_mostly_last_80	kept	0.246428	west	0.539661	
+ref	a_main_4c	14	2515	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	14	2515	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	14	2515	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	14	2515	a_changed_01	warned:rule3	0.973625	east	0.984319	
+ref	a_main_4c	14	2515	a_changed_02	warned:rule3	0.974120	east	0.977829	
+ref	a_main_4c	14	2515	a_changed_05	warned:rule3	0.918737	east	0.929268	
+ref	a_main_4c	14	2515	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	14	2515	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	14	2515	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	14	2515	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	14	2515	a_mostly_1st_90	kept	0.369687	east	0.798386	
+ref	a_main_4c	14	2515	a_mostly_1st_80	kept	0.277839	east	0.619167	
+ref	a_main_4c	14	2515	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	14	2515	a_mostly_2nd_90	kept	0.402216	north	0.772934	
+ref	a_main_4c	14	2515	a_mostly_2nd_80	kept	0.264307	north	0.559517	
+ref	a_main_4c	14	2515	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	14	2515	a_mostly_last_90	kept	0.364822	west	0.785487	
+ref	a_main_4c	14	2515	a_mostly_last_80	kept	0.257688	west	0.566802	
+ref	a_main_4c	15	2615	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	15	2615	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	15	2615	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	15	2615	a_changed_01	excluded:predicts_target	0.983547	south	0.988700	
+ref	a_main_4c	15	2615	a_changed_02	warned:rule3	0.969043	west	0.985812	
+ref	a_main_4c	15	2615	a_changed_05	warned:rule3	0.903999	east	0.926927	
+ref	a_main_4c	15	2615	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	15	2615	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	15	2615	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	15	2615	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	15	2615	a_mostly_1st_90	kept	0.367366	east	0.790291	
+ref	a_main_4c	15	2615	a_mostly_1st_80	kept	0.262032	east	0.585481	
+ref	a_main_4c	15	2615	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	15	2615	a_mostly_2nd_90	kept	0.368570	north	0.782126	
+ref	a_main_4c	15	2615	a_mostly_2nd_80	kept	0.286690	north	0.615539	
+ref	a_main_4c	15	2615	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	15	2615	a_mostly_last_90	kept	0.360974	west	0.739418	
+ref	a_main_4c	15	2615	a_mostly_last_80	kept	0.277504	west	0.581519	
+ref	a_main_4c	16	2715	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	16	2715	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	16	2715	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	16	2715	a_changed_01	excluded:predicts_target	0.981252	west	0.994190	
+ref	a_main_4c	16	2715	a_changed_02	warned:rule3	0.961649	west	0.970594	
+ref	a_main_4c	16	2715	a_changed_05	warned:rule3	0.927801	south	0.956716	
+ref	a_main_4c	16	2715	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	16	2715	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	16	2715	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	16	2715	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	16	2715	a_mostly_1st_90	kept	0.374540	east	0.764774	
+ref	a_main_4c	16	2715	a_mostly_1st_80	kept	0.259696	east	0.537462	
+ref	a_main_4c	16	2715	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	16	2715	a_mostly_2nd_90	kept	0.378582	north	0.765705	
+ref	a_main_4c	16	2715	a_mostly_2nd_80	kept	0.258403	north	0.573660	
+ref	a_main_4c	16	2715	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	16	2715	a_mostly_last_90	kept	0.375934	west	0.766588	
+ref	a_main_4c	16	2715	a_mostly_last_80	kept	0.267695	west	0.557651	
+ref	a_main_4c	17	2815	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	17	2815	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	17	2815	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	17	2815	a_changed_01	excluded:predicts_target	0.982184	north	0.994483	
+ref	a_main_4c	17	2815	a_changed_02	warned:rule3	0.968016	south	0.975625	
+ref	a_main_4c	17	2815	a_changed_05	warned:rule3	0.932102	east	0.944732	
+ref	a_main_4c	17	2815	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	17	2815	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	17	2815	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	17	2815	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	17	2815	a_mostly_1st_90	kept	0.344742	east	0.735842	
+ref	a_main_4c	17	2815	a_mostly_1st_80	kept	0.262092	east	0.572514	
+ref	a_main_4c	17	2815	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	17	2815	a_mostly_2nd_90	kept	0.341712	north	0.750659	
+ref	a_main_4c	17	2815	a_mostly_2nd_80	kept	0.237272	north	0.548550	
+ref	a_main_4c	17	2815	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	17	2815	a_mostly_last_90	kept	0.384888	west	0.748964	
+ref	a_main_4c	17	2815	a_mostly_last_80	kept	0.287197	west	0.535529	
+ref	a_main_4c	18	2915	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	18	2915	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	18	2915	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	18	2915	a_changed_01	warned:rule3	0.973616	south	0.991113	
+ref	a_main_4c	18	2915	a_changed_02	warned:rule3	0.971047	north	0.985827	
+ref	a_main_4c	18	2915	a_changed_05	warned:rule3	0.931234	west	0.947341	
+ref	a_main_4c	18	2915	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	18	2915	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	18	2915	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	18	2915	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	18	2915	a_mostly_1st_90	kept	0.348170	east	0.768170	
+ref	a_main_4c	18	2915	a_mostly_1st_80	kept	0.251568	east	0.552467	
+ref	a_main_4c	18	2915	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	18	2915	a_mostly_2nd_90	kept	0.373751	north	0.757284	
+ref	a_main_4c	18	2915	a_mostly_2nd_80	kept	0.243936	north	0.530179	
+ref	a_main_4c	18	2915	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	18	2915	a_mostly_last_90	kept	0.365672	west	0.753152	
+ref	a_main_4c	18	2915	a_mostly_last_80	kept	0.271876	west	0.557443	
+ref	a_main_4c	19	3015	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	19	3015	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	19	3015	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	19	3015	a_changed_01	excluded:predicts_target	0.982244	west	0.987212	
+ref	a_main_4c	19	3015	a_changed_02	warned:rule3	0.978093	north	0.987017	
+ref	a_main_4c	19	3015	a_changed_05	warned:rule3	0.917048	north	0.949600	
+ref	a_main_4c	19	3015	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	19	3015	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	19	3015	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	19	3015	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	19	3015	a_mostly_1st_90	kept	0.365703	east	0.775344	
+ref	a_main_4c	19	3015	a_mostly_1st_80	kept	0.270809	east	0.583593	
+ref	a_main_4c	19	3015	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	19	3015	a_mostly_2nd_90	kept	0.334240	north	0.723298	
+ref	a_main_4c	19	3015	a_mostly_2nd_80	kept	0.243824	north	0.571481	
+ref	a_main_4c	19	3015	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	19	3015	a_mostly_last_90	kept	0.390621	west	0.757711	
+ref	a_main_4c	19	3015	a_mostly_last_80	kept	0.302393	west	0.595528	
+ref	a_main_4c	20	3115	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	20	3115	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	20	3115	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	20	3115	a_changed_01	excluded:predicts_target	0.984567	east	0.993793	
+ref	a_main_4c	20	3115	a_changed_02	warned:rule3	0.962883	south	0.964502	
+ref	a_main_4c	20	3115	a_changed_05	warned:rule3	0.940321	south	0.950261	
+ref	a_main_4c	20	3115	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	20	3115	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	20	3115	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	20	3115	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	20	3115	a_mostly_1st_90	kept	0.355582	east	0.764097	
+ref	a_main_4c	20	3115	a_mostly_1st_80	kept	0.234733	east	0.551420	
+ref	a_main_4c	20	3115	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	20	3115	a_mostly_2nd_90	kept	0.388297	north	0.772484	
+ref	a_main_4c	20	3115	a_mostly_2nd_80	kept	0.264480	north	0.552806	
+ref	a_main_4c	20	3115	a_mostly_last_96	kept	0.427006	west	0.883640	
+ref	a_main_4c	20	3115	a_mostly_last_90	kept	0.369459	west	0.765187	
+ref	a_main_4c	20	3115	a_mostly_last_80	kept	0.286928	west	0.592864	
+ref	a_main_4c	21	3215	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	21	3215	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	21	3215	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	21	3215	a_changed_01	excluded:predicts_target	0.981958	south	0.984306	
+ref	a_main_4c	21	3215	a_changed_02	warned:rule3	0.969465	west	0.976034	
+ref	a_main_4c	21	3215	a_changed_05	warned:rule3	0.913575	west	0.940160	
+ref	a_main_4c	21	3215	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	21	3215	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	21	3215	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	21	3215	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	21	3215	a_mostly_1st_90	kept	0.365765	east	0.726403	
+ref	a_main_4c	21	3215	a_mostly_1st_80	kept	0.274353	east	0.565855	
+ref	a_main_4c	21	3215	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	21	3215	a_mostly_2nd_90	kept	0.355340	north	0.779333	
+ref	a_main_4c	21	3215	a_mostly_2nd_80	kept	0.267735	north	0.587669	
+ref	a_main_4c	21	3215	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	21	3215	a_mostly_last_90	kept	0.384425	west	0.804868	
+ref	a_main_4c	21	3215	a_mostly_last_80	kept	0.256580	west	0.529107	
+ref	a_main_4c	22	3315	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	22	3315	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	22	3315	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	22	3315	a_changed_01	excluded:predicts_target	0.980314	south	0.991163	
+ref	a_main_4c	22	3315	a_changed_02	warned:rule3	0.966607	south	0.979343	
+ref	a_main_4c	22	3315	a_changed_05	warned:rule3	0.909409	east	0.938866	
+ref	a_main_4c	22	3315	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	22	3315	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	22	3315	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	22	3315	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	22	3315	a_mostly_1st_90	kept	0.382830	east	0.787779	
+ref	a_main_4c	22	3315	a_mostly_1st_80	kept	0.263748	east	0.565009	
+ref	a_main_4c	22	3315	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	22	3315	a_mostly_2nd_90	kept	0.357939	north	0.737933	
+ref	a_main_4c	22	3315	a_mostly_2nd_80	kept	0.264236	north	0.554460	
+ref	a_main_4c	22	3315	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	22	3315	a_mostly_last_90	kept	0.361337	west	0.750879	
+ref	a_main_4c	22	3315	a_mostly_last_80	kept	0.265845	west	0.543817	
+ref	a_main_4c	23	3415	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	23	3415	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	23	3415	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	23	3415	a_changed_01	excluded:predicts_target	0.983648	south	0.996923	
+ref	a_main_4c	23	3415	a_changed_02	warned:rule3	0.967974	south	0.976752	
+ref	a_main_4c	23	3415	a_changed_05	warned:rule3	0.922264	east	0.934503	
+ref	a_main_4c	23	3415	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	23	3415	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	23	3415	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	23	3415	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	23	3415	a_mostly_1st_90	kept	0.364290	east	0.746226	
+ref	a_main_4c	23	3415	a_mostly_1st_80	kept	0.272222	east	0.554060	
+ref	a_main_4c	23	3415	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	23	3415	a_mostly_2nd_90	kept	0.374275	north	0.749963	
+ref	a_main_4c	23	3415	a_mostly_2nd_80	kept	0.286995	north	0.577853	
+ref	a_main_4c	23	3415	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	23	3415	a_mostly_last_90	kept	0.370715	west	0.745272	
+ref	a_main_4c	23	3415	a_mostly_last_80	kept	0.252751	west	0.535165	
+ref	a_main_4c	24	3515	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	24	3515	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	24	3515	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	24	3515	a_changed_01	warned:rule3	0.978866	east	0.987192	
+ref	a_main_4c	24	3515	a_changed_02	warned:rule3	0.965478	north	0.972146	
+ref	a_main_4c	24	3515	a_changed_05	warned:rule3	0.923107	north	0.950278	
+ref	a_main_4c	24	3515	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	24	3515	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	24	3515	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	24	3515	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	24	3515	a_mostly_1st_90	kept	0.394419	east	0.770016	
+ref	a_main_4c	24	3515	a_mostly_1st_80	kept	0.267627	east	0.555265	
+ref	a_main_4c	24	3515	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	24	3515	a_mostly_2nd_90	kept	0.352273	north	0.717790	
+ref	a_main_4c	24	3515	a_mostly_2nd_80	kept	0.271344	north	0.583896	
+ref	a_main_4c	24	3515	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	24	3515	a_mostly_last_90	kept	0.372315	west	0.781584	
+ref	a_main_4c	24	3515	a_mostly_last_80	kept	0.248940	west	0.540367	
+ref	a_main_4c	25	3615	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	25	3615	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	25	3615	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	25	3615	a_changed_01	excluded:predicts_target	0.980348	east	0.992530	
+ref	a_main_4c	25	3615	a_changed_02	warned:rule3	0.961693	north	0.972721	
+ref	a_main_4c	25	3615	a_changed_05	warned:rule3	0.936262	north	0.971267	
+ref	a_main_4c	25	3615	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	25	3615	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	25	3615	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	25	3615	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	25	3615	a_mostly_1st_90	kept	0.358863	east	0.724717	
+ref	a_main_4c	25	3615	a_mostly_1st_80	kept	0.286548	east	0.580247	
+ref	a_main_4c	25	3615	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	25	3615	a_mostly_2nd_90	kept	0.380608	north	0.762141	
+ref	a_main_4c	25	3615	a_mostly_2nd_80	kept	0.270867	north	0.578423	
+ref	a_main_4c	25	3615	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	25	3615	a_mostly_last_90	kept	0.387467	west	0.788853	
+ref	a_main_4c	25	3615	a_mostly_last_80	kept	0.283156	west	0.596109	
+ref	a_main_4c	26	3715	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	26	3715	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	26	3715	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	26	3715	a_changed_01	excluded:predicts_target	0.983966	north	0.993904	
+ref	a_main_4c	26	3715	a_changed_02	warned:rule3	0.964805	east	0.976511	
+ref	a_main_4c	26	3715	a_changed_05	warned:rule3	0.905508	west	0.923939	
+ref	a_main_4c	26	3715	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	26	3715	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	26	3715	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	26	3715	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	26	3715	a_mostly_1st_90	kept	0.370730	east	0.790801	
+ref	a_main_4c	26	3715	a_mostly_1st_80	kept	0.221026	east	0.485071	
+ref	a_main_4c	26	3715	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	26	3715	a_mostly_2nd_90	kept	0.390743	north	0.781881	
+ref	a_main_4c	26	3715	a_mostly_2nd_80	kept	0.264456	north	0.524276	
+ref	a_main_4c	26	3715	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	26	3715	a_mostly_last_90	kept	0.364961	west	0.746209	
+ref	a_main_4c	26	3715	a_mostly_last_80	kept	0.277452	west	0.579728	
+ref	a_main_4c	27	3815	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	27	3815	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	27	3815	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	27	3815	a_changed_01	excluded:predicts_target	0.986916	east	0.993270	
+ref	a_main_4c	27	3815	a_changed_02	warned:rule3	0.973415	east	0.982574	
+ref	a_main_4c	27	3815	a_changed_05	warned:rule3	0.919528	east	0.946265	
+ref	a_main_4c	27	3815	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	27	3815	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	27	3815	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	27	3815	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	27	3815	a_mostly_1st_90	kept	0.382602	east	0.749300	
+ref	a_main_4c	27	3815	a_mostly_1st_80	kept	0.262675	east	0.553035	
+ref	a_main_4c	27	3815	a_mostly_2nd_96	kept	0.456741	north	0.892562	
+ref	a_main_4c	27	3815	a_mostly_2nd_90	kept	0.403276	north	0.797273	
+ref	a_main_4c	27	3815	a_mostly_2nd_80	kept	0.258114	north	0.554777	
+ref	a_main_4c	27	3815	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	27	3815	a_mostly_last_90	kept	0.364625	west	0.750729	
+ref	a_main_4c	27	3815	a_mostly_last_80	kept	0.248045	west	0.523737	
+ref	a_main_4c	28	3915	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	28	3915	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	28	3915	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	28	3915	a_changed_01	excluded:predicts_target	0.984733	south	0.993163	
+ref	a_main_4c	28	3915	a_changed_02	warned:rule3	0.964636	south	0.969245	
+ref	a_main_4c	28	3915	a_changed_05	warned:rule3	0.923671	north	0.931992	
+ref	a_main_4c	28	3915	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	28	3915	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	28	3915	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	28	3915	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	28	3915	a_mostly_1st_90	kept	0.363188	east	0.757284	
+ref	a_main_4c	28	3915	a_mostly_1st_80	kept	0.269251	east	0.582282	
+ref	a_main_4c	28	3915	a_mostly_2nd_96	excluded:missing_by_class				
+ref	a_main_4c	28	3915	a_mostly_2nd_90	kept	0.393430	north	0.774553	
+ref	a_main_4c	28	3915	a_mostly_2nd_80	kept	0.287685	north	0.587739	
+ref	a_main_4c	28	3915	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	28	3915	a_mostly_last_90	kept	0.368682	west	0.756231	
+ref	a_main_4c	28	3915	a_mostly_last_80	kept	0.265340	west	0.587831	
+ref	a_main_4c	29	4015	a_copy	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	29	4015	a_code	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	29	4015	a_text	excluded:predicts_target	1.000000	east	1.000000	
+ref	a_main_4c	29	4015	a_changed_01	excluded:predicts_target	0.982776	west	0.996778	
+ref	a_main_4c	29	4015	a_changed_02	warned:rule3	0.974584	north	0.986635	
+ref	a_main_4c	29	4015	a_changed_05	warned:rule3	0.911001	west	0.933492	
+ref	a_main_4c	29	4015	a_only_1st	excluded:missing_by_class				
+ref	a_main_4c	29	4015	a_only_2nd	excluded:missing_by_class				
+ref	a_main_4c	29	4015	a_only_last	excluded:missing_by_class				
+ref	a_main_4c	29	4015	a_mostly_1st_96	excluded:missing_by_class				
+ref	a_main_4c	29	4015	a_mostly_1st_90	kept	0.365140	east	0.751870	
+ref	a_main_4c	29	4015	a_mostly_1st_80	kept	0.272162	east	0.563270	
+ref	a_main_4c	29	4015	a_mostly_2nd_96	kept	0.421223	north	0.870344	
+ref	a_main_4c	29	4015	a_mostly_2nd_90	kept	0.363204	north	0.780890	
+ref	a_main_4c	29	4015	a_mostly_2nd_80	kept	0.249465	north	0.547985	
+ref	a_main_4c	29	4015	a_mostly_last_96	excluded:missing_by_class				
+ref	a_main_4c	29	4015	a_mostly_last_90	kept	0.379511	west	0.787635	
+ref	a_main_4c	29	4015	a_mostly_last_80	kept	0.250668	west	0.529077	

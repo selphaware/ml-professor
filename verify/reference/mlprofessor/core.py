@@ -1,7 +1,7 @@
 """Reference implementation of spec.md, in the spec's order of operations.
 
-Judge fixture: the gate measures its bands on this code and breaks it in forty-four
-named ways; the test suite is proved against those and against sixty-nine smaller
+Judge fixture: the gate measures its bands on this code and breaks it in fifty-one
+named ways; the test suite is proved against those and against eighty-one smaller
 faults (see _variant.py). One module on purpose, so each step of the
 methodology can be read top to bottom in `_run`.
 """
@@ -262,6 +262,13 @@ def summary(result):
         f"headline: skill {skill} ({h['metric']} {h['score']:.6g} against "
         f"{h['baseline']} {h['baseline_score']:.6g}), model {h['model']}",
     ]
+    # D88 (2), contract 7.2: with three classes or more, the lowest and the highest class
+    # (the first in class order among equals). M79: no such line
+    if h.get("class_scores") and BROKEN != "M79":
+        low = min(h["class_scores"], key=lambda c: c["score"])
+        high = max(h["class_scores"], key=lambda c: c["score"])
+        lines.append(f"per class: lowest {low['class']!r} {low['score']:.6g}, "
+                     f"highest {high['class']!r} {high['score']:.6g}")
     # The interval on the score and on skill, and the p-value: each as a number,
     # or the reason there is none (D39).
     if h["interval_method"] is None:
@@ -775,22 +782,18 @@ def _decide_task(y, name, requested, beyond=None):
         elif numeric and n_distinct > 20:
             kind = "regression"
         elif not numeric:
-            # Three classes or more. Declaring the task would not help, so the
-            # message does not suggest it (D57).
-            raise E.TaskAmbiguousError(
-                f"target {name!r} has {n_distinct} distinct values and is not numeric. Three "
-                "or more classes are not supported: a classification needs exactly two. Keep "
-                "the rows of two classes, or merge the classes into two, and run again")
+            # D88 (1): a target that is not numeric can only be classes
+            kind = "classification"
         else:
+            # D88 (1): 3 to 20 numbers could be classes or a quantity; the rule does not guess
             raise E.TaskAmbiguousError(
-                f"target {name!r} is numeric with {n_distinct} distinct values: more than two "
-                "classes, and three or more classes are not supported; and too few values to "
-                "be read as a quantity without being told so. If it is a quantity, pass "
-                "task='regression'")
+                f"target {name!r} is numeric with {n_distinct} distinct values: as many could "
+                "be classes, and too few values to be read as a quantity without being told "
+                "so. Declare task='classification' if the values are classes, or "
+                "task='regression' if they are a quantity")
         return kind, "rule", n_distinct, numeric
-    if requested == "classification" and n_distinct != 2:
-        raise E.TaskUnsupportedError(f"classification needs exactly two classes; target "
-                                     f"{name!r} has {n_distinct}")
+    # D88 (1): a declared classification is honoured for any number of classes; the
+    # class floor of step 6 bounds it
     if requested == "regression" and not numeric:
         raise E.TaskUnsupportedError(f"regression needs a numeric target; {name!r} is {y.dtype}")
     return requested, "declared", n_distinct, numeric
@@ -819,12 +822,62 @@ def _infinite_floats(series):
 
 
 def _classes(values):
-    """The two classes in sorted order; the second is the positive class."""
+    """The classes in sorted order. With two, the second is the positive class."""
     distinct = list(pd.unique(values))
     try:
         return sorted(distinct)
     except TypeError:
         return sorted(distinct, key=str)
+
+
+def _class_codes(values, classes, usable):
+    """D88: with three classes or more, each usable row's class as its position in
+    `classes`, 0..k-1; -1 for a row that is not usable. M78: the codes follow the
+    order in which the classes first appear, not sorted order."""
+    # Each row's value as the position of its value among the distinct values, in the
+    # order they first appear, and those ranked by the rule of `_classes`. No value is
+    # looked up by equality: a date at the end of its range is not equal to every other
+    # form of itself.
+    found, uniques = pd.factorize(values[usable])
+    uniques = list(uniques)
+    if len(uniques) != len(classes):
+        raise RuntimeError(f"{len(uniques)} distinct target values where step 4 counted "
+                           f"{len(classes)} classes")
+    rank = np.arange(len(uniques))
+    if BROKEN != "M78":
+        try:
+            order = sorted(range(len(uniques)), key=lambda i: uniques[i])
+        except TypeError:
+            order = sorted(range(len(uniques)), key=lambda i: str(uniques[i]))
+        rank[order] = np.arange(len(uniques))
+    codes = np.full(len(values), -1, dtype="int64")
+    codes[usable] = rank[found]
+    return codes
+
+
+def _show_class(value):
+    """A class as a message names it: as `task.classes` writes it, quoted when text."""
+    return repr(_plain(value))
+
+
+def _under_floor(y, classes):
+    """Step 6 (D23, D88): None when every class has MIN_CLASS_ROWS rows in `y`, else
+    what is wrong. With two classes, today's text."""
+    if len(classes) == 2:
+        if min(int(y.sum()), int(len(y) - y.sum())) < MIN_CLASS_ROWS:
+            return f"the rarer class has fewer than {MIN_CLASS_ROWS} usable rows"
+        return None
+    counts = np.bincount(y, minlength=len(classes))
+    under = np.flatnonzero(counts < MIN_CLASS_ROWS)
+    if not len(under):
+        return None
+    small = int(under[np.argmin(counts[under])])            # the first among equals
+    many = "1 of the {} classes has".format(len(classes)) if len(under) == 1 \
+        else f"{len(under)} of the {len(classes)} classes have"
+    return (f"{many} fewer than {MIN_CLASS_ROWS} rows (the smallest, "
+            f"{_show_class(classes[small])}, has {int(counts[small])}); at least "
+            f"{MIN_CLASS_ROWS} of each class are needed. What would run: the table without the "
+            "rows of those classes, or with them merged into another class")
 
 
 def _whole_number_id(x):
@@ -1161,7 +1214,7 @@ def _fast_profile_stop(all_keys, gap, found):
                               "use profile='full'")
 
 
-def _fast_rows_stop(found, y_usable, classification, all_keys, gap, groups_usable=None,
+def _fast_rows_stop(found, y_usable, classes, all_keys, gap, groups_usable=None,
                     seed=0):
     """The error for a fast run whose capped rows are too few to profile (D52, D53).
 
@@ -1173,11 +1226,12 @@ def _fast_rows_stop(found, y_usable, classification, all_keys, gap, groups_usabl
     If it cannot, the error is the one the full profile would raise.
     `groups_usable`: with an entity column and no time column, the entity of
     every usable row, so that the split asked about is the one of whole entities.
+    `classes`: the classes of a classification, None for a regression.
     """
-    if classification and min(int(y_usable.sum()), int(len(y_usable) - y_usable.sum())) \
-            < MIN_CLASS_ROWS:
-        return E.TooFewRowsError(f"the rarer class has fewer than {MIN_CLASS_ROWS} usable rows "
-                                 f"(the fast profile kept fewer rows still: {found})")
+    classification = classes is not None
+    under = _under_floor(y_usable, classes) if classification else None
+    if under:
+        return E.TooFewRowsError(f"{under} (the fast profile kept fewer rows still: {found})")
     if all_keys is not None:
         try:
             _split_time(all_keys, gap)
@@ -1380,17 +1434,31 @@ def _split_grouped(groups, y, classification, seed):
             f"{MIN_GROUPS} are needed, one for the holdout and one for each of the "
             f"{N_FOLDS} folds")
     rng = np.random.default_rng([seed, 7])
-    if classification:
+    # D88 (5): with three classes or more `y` holds codes 0..k-1, and there is one
+    # stratum for each class, drawn in class order
+    n_classes = int(y.max()) + 1 if classification and len(y) else 2
+    strata = (0, 1) if n_classes <= 2 else range(n_classes)
+    if classification and n_classes <= 2:
         positive = np.bincount(groups, weights=y, minlength=n_groups)
         stratum = (2 * positive >= sizes).astype("int64")
+    elif classification:
+        held_rows = np.bincount(groups * n_classes + y, minlength=n_groups * n_classes) \
+            .reshape(n_groups, n_classes)
+        if BROKEN == "M70":                 # M70: a tie goes to the earlier class
+            stratum = np.argmax(held_rows, axis=1)
+        else:                               # the class most rows hold; a tie to the later
+            stratum = n_classes - 1 - np.argmax(held_rows[:, ::-1], axis=1)
     else:
         stratum = np.zeros(n_groups, dtype="int64")
     held = np.zeros(n_groups, dtype=bool)
     fold_of = np.full(n_groups, -1)
     orders, too_large = {}, []
-    for s in (0, 1):
+    for s in strata:
         members = np.flatnonzero(stratum == s)
         members = members[rng.permutation(len(members))]
+        if BROKEN == "M71" and s >= 2:      # M71: no holdout drawn after the second class
+            orders[s] = members
+            continue
         total, taken = int(sizes[members].sum()), 0
         if BROKEN == "F13":                 # as built in the fifth pass: until a quarter is held
             for g in members.tolist():
@@ -1434,7 +1502,7 @@ def _split_grouped(groups, y, classification, seed):
                 "folds": [{"train": train[a], "valid": train[b], "gap_rows": 0}
                           for a, b in cuts], "too_large": too_large}
     load = np.zeros(N_FOLDS, dtype="int64")
-    for s in (0, 1):
+    for s in strata:
         own = np.zeros(N_FOLDS, dtype="int64")
         for g in orders[s][rng.permutation(len(orders[s]))].tolist():
             k = min(range(N_FOLDS), key=lambda f: (own[f], load[f], f))
@@ -1592,7 +1660,7 @@ def _families(profile, classification):
             {"name": "boosting", "grid": boosting_grid, "make": boosting}]
 
 
-def _fit_predict(family, model, x_fit, y_fit, x_new, classification, frames=None):
+def _fit_predict(family, model, x_fit, y_fit, x_new, classification, frames=None, n_classes=2):
     """Fit on one set of rows, predict another. Forests predict on one thread."""
     if family.get("custom"):
         fit_frame, new_frame, y_series = frames
@@ -1606,20 +1674,31 @@ def _fit_predict(family, model, x_fit, y_fit, x_new, classification, frames=None
     # for each row. A classifier gives two columns of probabilities, and the second
     # is the positive class; a regressor gives the rows' values in any shape that
     # holds exactly that many. Anything else raises, and fails the configuration.
-    if classification:
-        proba = np.asarray(model.predict_proba(x_new), dtype="float64")
-        if proba.ndim != 2 or proba.shape != (len(x_new), 2):
-            raise ValueError(f"predict_proba returned shape {proba.shape}; expected "
-                             f"({len(x_new)}, 2)")
-        return proba[:, 0 if BROKEN == "F16" else 1].copy()
-    values = np.asarray(model.predict(x_new), dtype="float64").reshape(-1)
-    if len(values) != len(x_new):
-        raise ValueError(f"predict returned {len(values)} values for {len(x_new)} rows")
-    return values
+    # With three classes or more, a row of k probabilities (D88).
+    return _predict(model, x_new, classification, n_classes)
 
 
-def _predict(model, x_new, classification):
+def _class_matrix(proba, n_rows, n_classes):
+    """D88, spec 4.1: a multiclass `predict_proba` read as it is handed back: shape
+    (rows, k), column i the probability of class code i. Anything else raises, and
+    fails the configuration. M77: too few columns are read with the missing ones
+    zero. F37: the columns are read in reverse class order."""
+    if BROKEN == "M77" and proba.ndim == 2 and proba.shape[0] == n_rows \
+            and proba.shape[1] < n_classes:
+        proba = np.hstack([proba, np.zeros((n_rows, n_classes - proba.shape[1]))])
+    if proba.ndim != 2 or proba.shape != (n_rows, n_classes):
+        raise ValueError(f"predict_proba returned shape {proba.shape}; expected "
+                         f"({n_rows}, {n_classes})")
+    if BROKEN == "F37":
+        proba = proba[:, ::-1]
+    return proba.copy()
+
+
+def _predict(model, x_new, classification, n_classes=2):
     """What a fitted model predicts for `x_new`, read as `_fit_predict` reads it."""
+    if classification and n_classes > 2:
+        return _class_matrix(np.asarray(model.predict_proba(x_new), dtype="float64"),
+                             len(x_new), n_classes)
     if classification:
         proba = np.asarray(model.predict_proba(x_new), dtype="float64")
         if proba.ndim != 2 or proba.shape != (len(x_new), 2):
@@ -1658,6 +1737,45 @@ def _ranks(score):
     ranks = np.empty(len(score))
     ranks[order] = np.repeat(starts + 1 + (counts - 1) / 2, counts)
     return ranks
+
+
+def _class_aucs(y, proba, present_only=False, ties_share=True):
+    """D88, spec 4.1: each class's ROC AUC against the rest, in class order: column c of
+    `proba` against "the row is of class c". None when some class has no row, or one
+    class holds every row. `present_only` (the broken variants F41, M74, M76 only): a
+    class with no row is left out, and the list holds the classes that have one."""
+    values = []
+    for c in range(proba.shape[1]):
+        value = _auc((y == c).astype("int64"), proba[:, c], ties_share)
+        if value is None and not (present_only or BROKEN == "F41"):
+            return None
+        values.append(value)
+    if BROKEN == "F41" or present_only:     # F41: a class with no row leaves the average
+        values = [v for v in values if v is not None]
+        return values or None
+    return values
+
+
+def _macro(values, y=None, n_classes=None):
+    """D88, spec 4.2: the mean of the class values, each class counting equally.
+    F36: each class weighted by its share of the rows `y`."""
+    if BROKEN == "F36" and y is not None:
+        held = np.bincount(y, minlength=n_classes)
+        held = held[held > 0] if len(values) < n_classes else held
+        return float(np.average(values, weights=held))
+    return float(np.mean(values))
+
+
+def _ovr(y, proba, present_only=False, ties_share=True):
+    """`roc_auc_ovr`: the macro mean of `_class_aucs`; None where they are None."""
+    values = _class_aucs(y, proba, present_only, ties_share)
+    return None if values is None else _macro(values, y, proba.shape[1])
+
+
+def _clf_score(y, guess, present_only=False):
+    """A classification's score of `guess`: ROC AUC of one column of probabilities
+    with two classes, `roc_auc_ovr` of a (rows, k) matrix with more."""
+    return _auc(y, guess) if guess.ndim == 1 else _ovr(y, guess, present_only)
 
 
 def _mse(y, pred):
@@ -2087,6 +2205,112 @@ def _screen_column(values, numeric, y, folds, classification, seed, prev, also_f
     return decided, told
 
 
+def _widen(proba, seen_classes, n_classes):
+    """A fitted classifier's probabilities as k columns, one per class code; a class its
+    fit did not hold gets 0 (D88 (4))."""
+    out = np.zeros((len(proba), n_classes))
+    out[:, np.asarray(seen_classes, dtype="int64")] = proba
+    return out
+
+
+def _level_shares(keys_fit, y_fit, keys_new, numeric, n_classes):
+    """D88 (4): a column read by its levels with three classes or more. For each new row
+    the share of each class among the rows of a fit at its level; a row of not-a-number
+    for a level those rows do not hold (as `_level_predict`)."""
+    out = np.full((len(keys_new), n_classes), np.nan)
+    have = ~np.isnan(keys_fit) if numeric else np.ones(len(keys_fit), dtype=bool)
+    if not have.any():
+        return out
+    levels, inverse = np.unique(keys_fit[have], return_inverse=True)
+    held = np.bincount(inverse * n_classes + y_fit[have],
+                       minlength=len(levels) * n_classes).reshape(len(levels), n_classes)
+    shares = held / held.sum(axis=1, keepdims=True)
+    at = np.minimum(np.searchsorted(levels, keys_new), len(levels) - 1)
+    seen = levels[at] == keys_new
+    out[seen] = shares[at[seen]]
+    return out
+
+
+def _levels_scored_multi(truth, seen, n_classes):
+    """D88 (4): `_levels_scored` with k classes: at least LEVEL_SCORED rows scored, of
+    each class at least LEVEL_SCORED_CLASS or every validation row of it, and every
+    class among the rows scored. M59: any number will do."""
+    if BROKEN == "M59":
+        return bool(seen.any())
+    if int(seen.sum()) < LEVEL_SCORED:
+        return False
+    for one in range(n_classes):
+        scored, held = int((truth[seen] == one).sum()), int((truth == one).sum())
+        if scored < LEVEL_SCORED_CLASS and scored != held:
+            return False
+    return len(np.unique(truth[seen])) == n_classes
+
+
+def _screen_column_multi(values, numeric, y, folds, n_classes, seed, by_levels):
+    """D88 (4), contract 5.2 to 5.4: one column's cross-validated skill over the folds of
+    the screen, with three classes or more. Returns (for rule 2, for rule 3, the class
+    reading): one macro skill twice, and (class code, skill) of the class the better
+    reader tells best from the rest; (None, None, None) when it cannot be computed.
+
+    Readers, each giving every pooled validation row k probabilities: the screen's
+    tree; for a numeric column the direct reader, a tree of at most k leaves and no
+    minimum leaf (M72: one split, as with two classes); and the reading by levels, for
+    the columns `_screen_column` reads so (M73: none), each class's share among the
+    fold's training rows of the row's level, a level the fold has not seen not scored.
+    A reader's skill is 2 x `roc_auc_ovr` - 1 over the rows it scores; the column's is
+    the better reader's, the first of equals in the order tree, direct, levels. M47: the
+    tree alone, as with two classes.
+    """
+    direct = BROKEN != "M47"
+    use_levels = direct and (by_levels or not numeric) and BROKEN not in ("F32", "M73")
+    truth, tree_p, direct_p, level_p = [], [], [], []
+    for fold in folds:
+        if not fold["scored"] or not len(fold["train"]) or not len(fold["valid"]):
+            continue
+        a, b = fold["train"], fold["valid"]
+        if numeric:
+            xa, xb = values[a].reshape(-1, 1), values[b].reshape(-1, 1)
+        else:
+            levels = {lv: i for i, lv in enumerate(sorted(set(values[a].astype(str))))}
+            xa = np.array([levels[v] for v in values[a].astype(str)], dtype="float64").reshape(-1, 1)
+            xb = np.array([levels.get(v, -1) for v in values[b].astype(str)],
+                          dtype="float64").reshape(-1, 1)
+        model = DecisionTreeClassifier(max_depth=6, min_samples_leaf=5,
+                                       random_state=seed).fit(xa, y[a])
+        tree_p.append(_widen(model.predict_proba(xb), model.classes_, n_classes))
+        truth.append(y[b])
+        if direct and numeric:
+            reader = DecisionTreeClassifier(max_depth=1, min_samples_leaf=1, random_state=seed) \
+                if BROKEN == "M72" else DecisionTreeClassifier(
+                    max_leaf_nodes=n_classes, min_samples_leaf=1, random_state=seed)
+            reader.fit(xa, y[a])
+            direct_p.append(_widen(reader.predict_proba(xb), reader.classes_, n_classes))
+        if use_levels:
+            level_p.append(_level_shares(xa[:, 0], y[a], xb[:, 0], numeric, n_classes))
+    truth = np.concatenate(truth)
+    readers = [(truth, np.concatenate(tree_p))]
+    if direct_p:
+        readers.append((truth, np.concatenate(direct_p)))
+    if level_p:
+        by_level = np.concatenate(level_p)
+        seen = ~np.isnan(by_level[:, 0])
+        if _levels_scored_multi(truth, seen, n_classes):
+            readers.append((truth[seen], by_level[seen]))
+    best = best_classes = None
+    for k, (t, p) in enumerate(readers):
+        classes = _class_aucs(t, p)
+        if classes is None:
+            if k == 0:
+                return None, None, None     # the tree's reading cannot be computed (D36)
+            continue
+        skill = 2 * _macro(classes, t, n_classes) - 1
+        if best is None or skill > best:
+            best, best_classes = skill, classes
+    class_skills = [2 * v - 1 for v in best_classes]
+    top = int(np.argmax(class_skills))      # the first among equals
+    return best, best, (top, class_skills[top])
+
+
 def _against_order(x, y):
     """D76: the rows are put in the order of the column `x`, ties by the target (rows
     where either is missing are left out); among the neighbouring pairs whose
@@ -2233,7 +2457,8 @@ def _rows_half_width(truth, pred, base_pred, classification, n_resamples, seed):
     for _ in range(n_resamples):
         pick = rng.integers(0, len(truth), len(truth))
         if classification:
-            auc = _auc(truth[pick], pred[pick])
+            # D88: with k classes the macro score; a resample that lacks a class has none
+            auc = _clf_score(truth[pick], pred[pick])
             if auc is not None:
                 found.append(2 * auc - 1)
         else:
@@ -2285,10 +2510,17 @@ def _uncertainty(y, pred, base_pred, classification, time_groups, n_resamples, s
                skill_low=None, skill_high=None, n_resamples=n_resamples, n_resamples_used=0,
                n_resamples_skill_used=0, block_length=None, interval_reason=None, p_value=None,
                n_permutations=None, p_value_reason=None)
+    multi = classification and pred.ndim == 2      # three classes or more (D88)
 
     def measure(rows):
         """(score, skill) of one resample. None when the score cannot be computed (one
         class); a skill of None when only the skill cannot (a zero baseline error: D36)."""
+        if classification and multi:
+            # D88 (3): a resample that lacks a class is left out. M74: it is scored over
+            # the classes it holds. M12 as below
+            auc = _ovr(y[rows], pred[rows], present_only=BROKEN == "M74",
+                       ties_share=BROKEN != "M12")
+            return None if auc is None else (auc, 2 * auc - 1)
         if classification:
             # M12: in a resample, tied predictions do not share their rank
             auc = _auc(y[rows], pred[rows], ties_share=BROKEN != "M12")
@@ -2356,7 +2588,8 @@ def _uncertainty(y, pred, base_pred, classification, time_groups, n_resamples, s
     elif out["interval_method"]:
         out.update(interval_method=None, block_length=None,
                    interval_reason="the score could be computed in fewer than half of the "
-                                   "resamples: the others held a single class")
+                                   "resamples: the others "
+                                   + ("lacked a class" if multi else "held a single class"))
     if entity_groups is not None:
         out["p_value_reason"] = NO_P_VALUE_GROUPED
         return out
@@ -2367,7 +2600,21 @@ def _uncertainty(y, pred, base_pred, classification, time_groups, n_resamples, s
         out["p_value_reason"] = NO_P_VALUE_NO_SKILL
         return out
     rng = np.random.default_rng([seed, 6])
-    if classification:
+    if multi:
+        # D88, contract 6.2: the holdout targets shuffled, the macro score of the fixed
+        # probabilities recomputed; a shuffle counts when its skill is at least the
+        # observed skill, within 1e-12 x max(1, |skill|). M81: the first class against
+        # the rest alone. M5: strictly greater
+        if BROKEN == "M81":
+            reading = lambda t: _auc((t == 0).astype("int64"), pred[:, 0])  # noqa: E731
+            observed = 2 * reading(y) - 1
+        else:
+            reading = lambda t: _ovr(t, pred)                                # noqa: E731
+            observed = 2 * score - 1
+        near = 1e-12 * max(1.0, abs(observed))
+        shuffled = (2 * reading(rng.permutation(y)) - 1 for _ in range(n_resamples))
+        hits = sum(s > observed if BROKEN == "M5" else s >= observed - near for s in shuffled)
+    elif classification:
         ranks, n_pos = _ranks(pred), int(y.sum())
         floor = n_pos * (n_pos + 1) / 2
         scale = n_pos * (n - n_pos)
@@ -2390,6 +2637,8 @@ def _plain(value):
     """
     if isinstance(value, (bool, np.bool_)):
         return bool(value)
+    if isinstance(value, np.timedelta64):   # a numpy integer type, but a duration: text
+        return str(value)
     if isinstance(value, (int, np.integer)):
         return int(value)
     if isinstance(value, (float, np.floating)):
@@ -2513,10 +2762,16 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     task, decided_by, n_distinct, numeric_target = _decide_task(y_all[usable], target, requested,
                                                                 beyond_target)
     classification = task == "classification"
+    multi = False                           # three classes or more (D85, D88)
     if classification:
         classes = _classes(y_all[usable])
-        # a missing cell of a nullable type compares as missing, not as False
-        y_work_all = (y_all == classes[1]).fillna(False).to_numpy(dtype=bool).astype("int64")
+        multi = len(classes) > 2
+        if multi:
+            # D88 (1): the models are handed class codes 0..k-1 in sorted class order
+            y_work_all = _class_codes(y_all, classes, usable)
+        else:
+            # a missing cell of a nullable type compares as missing, not as False
+            y_work_all = (y_all == classes[1]).fillna(False).to_numpy(dtype=bool).astype("int64")
     else:
         classes = None
         # The target is of integer or float type here (step 4), so every usable value
@@ -2526,7 +2781,8 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
         if decided_by == "rule" and np.all(whole == np.floor(whole)):
             _warn(warnings, "whole_number_regression_target",
                   f"target {target!r} holds only whole numbers ({n_distinct} distinct) and was "
-                  "read as a continuous target; declare the task if it is a code or an identifier",
+                  "read as a continuous target; declare task='classification' if its values are "
+                  "classes.",
                   target)
 
     # 5. column roles that need no target
@@ -2629,10 +2885,9 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
         if int(sizes.max()) > FAST_ROW_CAP or int(large.sum()) > FAST_ROW_CAP:
             y_rows = y_work_all[rows]
             if BROKEN != "M34":             # M34: the full profile's own error is masked
-                if classification and min(int(y_rows.sum()),
-                                          int(len(y_rows) - y_rows.sum())) < MIN_CLASS_ROWS:
-                    raise E.TooFewRowsError(
-                        f"the rarer class has fewer than {MIN_CLASS_ROWS} usable rows")
+                under = _under_floor(y_rows, classes) if classification else None
+                if under:
+                    raise E.TooFewRowsError(under)
                 _split_grouped(whole, y_rows, classification, seed)     # its own error
             if int(sizes.max()) > FAST_ROW_CAP:
                 found = (f"one entity of the column {group_name!r} holds {int(sizes.max())} of "
@@ -2672,20 +2927,40 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                 keep = np.arange(FAST_ROW_CAP)
             capped, rows = len(rows) - FAST_ROW_CAP, rows[keep]
     y = y_work_all[rows]
+    dropped_quietly = 0                     # F38 only: rows of a class under the floor
+    if BROKEN == "F38" and multi:
+        # F38: a class under the floor is dropped with its rows, in silence; the rows are
+        # counted as if their target were missing, and the run goes ahead on the rest
+        counts = np.bincount(y, minlength=len(classes))
+        kept_classes = np.flatnonzero(counts >= MIN_CLASS_ROWS)
+        if len(kept_classes) < len(classes) and len(kept_classes) >= 2:
+            dropped_quietly = int(len(rows) - np.isin(y, kept_classes).sum())
+            rows = rows[np.isin(y, kept_classes)]
+            classes = [classes[c] for c in kept_classes.tolist()]
+            recode = np.full(int(counts.size) + 1, -1)
+            recode[kept_classes] = np.arange(len(kept_classes))
+            y_work_all = np.where(y_work_all >= 0, recode[y_work_all], -1)
+            multi = len(classes) > 2
+            if not multi:                   # two classes left: 0/1, the second positive
+                y_work_all = np.where(y_work_all >= 0, (y_work_all == 1).astype("int64"), -1)
+            y = y_work_all[rows]
+            usable_rows = usable_rows[y_work_all[usable_rows] >= 0]
     groups = None if groups_all is None else np.unique(groups_all[rows], return_inverse=True)[1]
     too_few = kept_too_few = None
     if len(rows) < MIN_ROWS:
         too_few = f"{len(rows)} usable rows; at least {MIN_ROWS} are needed"
         kept_too_few = f"kept {len(rows)} rows, and at least {MIN_ROWS} are needed"
-    elif classification and min(int(y.sum()), int(len(y) - y.sum())) < MIN_CLASS_ROWS:
-        too_few = f"the rarer class has fewer than {MIN_CLASS_ROWS} usable rows"
-        kept_too_few = f"kept fewer than {MIN_CLASS_ROWS} rows of the rarer class"
+    elif classification and _under_floor(y, classes):
+        # D88 (3): at least MIN_CLASS_ROWS rows of every class; nothing is dropped or merged
+        too_few = _under_floor(y, classes)
+        kept_too_few = f"kept fewer than {MIN_CLASS_ROWS} rows of the rarer class" \
+            if not multi else f"kept fewer than {MIN_CLASS_ROWS} rows of some class"
     if too_few and capped:
         # The cap left too few rows. Say "use the full profile" only when the full
         # profile would get past this point and form its split (D52, D53).
         raise _fast_rows_stop(
             f"the fast profile's cap of {FAST_ROW_CAP} rows {kept_too_few}",
-            y_work_all[usable_rows], classification,
+            y_work_all[usable_rows], classes if classification else None,
             keys_all[usable_rows] if time_col is not None else None, gap,
             groups_all[usable_rows] if groups_all is not None else None, seed)
     if too_few:
@@ -2795,7 +3070,27 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                             "so the rows were not split by time. "
                             + (GROUPED_CAVEAT if grouped and BROKEN != "M36"
                                else RANDOM_CAVEAT))
-    if classification:
+    if multi:
+        # D88 (3), contract 2.5: every class on both sides, else `class_missing`. F41: a
+        # class missing from the holdout is let through, and left out of the average
+        k = len(classes)
+        for side, part in (("holdout holds", holdout), ("training rows hold", train)):
+            if side == "holdout holds" and BROKEN == "F41":
+                continue
+            lacking = np.flatnonzero(np.bincount(y[part], minlength=k) == 0)
+            if len(lacking):
+                raise E.ClassMissingError(
+                    f"the {side} no row of class {_show_class(classes[lacking[0]])}"
+                    + (f" ({len(lacking)} of the {k} classes are missing there)"
+                       if len(lacking) > 1 else "")
+                    + ". What would run: the table without the rows of that class, or with "
+                    "them merged into another class")
+        for fold in split["folds"]:
+            # contract 2.6: a fold is scored when both of its parts hold every class. M76:
+            # its validation rows need not
+            fold["scored"] = (len(np.unique(y[fold["train"]])) == k
+                              and (BROKEN == "M76" or len(np.unique(y[fold["valid"]])) == k))
+    elif classification:
         if len(np.unique(y[holdout])) < 2 or len(np.unique(y[train])) < 2:
             raise E.OneClassError("the holdout or the training rows hold a single class, so "
                                   "ROC AUC cannot be computed")
@@ -2806,6 +3101,9 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
         for fold in split["folds"]:
             fold["scored"] = True
     unscored = [i + 1 for i, f in enumerate(split["folds"]) if not f["scored"]]
+    if len(unscored) == len(split["folds"]) and multi:
+        raise E.ClassMissingError("no fold holds every class in its training and its "
+                                  "validation rows, so no configuration can be scored")
     if len(unscored) == len(split["folds"]):
         raise E.OneClassError("every fold holds a single class in its training or validation rows")
     if unscored and BROKEN == "M38":             # M38: one record for the run
@@ -2814,6 +3112,8 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     elif unscored:
         for k in unscored:                          # one for each fold not scored (D72)
             _warn(warnings, "fold_not_scored",
+                  f"fold {k}: its training or validation rows lack a class, and it was not "
+                  "scored" if multi else
                   f"fold {k} holds a single class in its training or its validation rows "
                   "and was not scored")
     used = np.concatenate([train, holdout])
@@ -2925,10 +3225,13 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
             rule = None
             if classification:
                 gone = np.isnan(values[judged]) if numeric else values[judged] == MISSING_LEVEL
-                share = [gone[y[judged] == c].mean() for c in (0, 1)]
+                # D88 (4): missing for more than 95% of one class and less than 5% of
+                # another. F40: the first two classes only
+                compared = (0, 1) if not multi or BROKEN == "F40" else range(len(classes))
+                share = [gone[y[judged] == c].mean() for c in compared]
                 if max(share) > LEAK_MISSING_HIGH and min(share) < LEAK_MISSING_LOW:
                     rule = "missing_by_class"
-            alone = told = None
+            alone = told = one_class = None
             if rule is None:
                 # None: the skill cannot be computed, so the column is not flagged (D36).
                 # Two readings of one measurement: `alone` decides rule 2, `told` rule 3.
@@ -2942,10 +3245,15 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                     distinct = len(np.unique(held))
                     by_levels = distinct > 0 and len(held) >= LEVEL_ROWS * distinct
                 by_its_levels[name] = by_levels and BROKEN != "F32"
-                alone, told = _screen_column(values, numeric, y, screen_folds, classification,
-                                             seed, screen_prev,
-                                             holdout if BROKEN == "M3" else None, by_entity,
-                                             every_row, by_levels, median)
+                if multi:
+                    # M3's extra rows only exist for the two-class reader
+                    alone, told, one_class = _screen_column_multi(
+                        values, numeric, y, screen_folds, len(classes), seed, by_levels)
+                else:
+                    alone, told = _screen_column(values, numeric, y, screen_folds,
+                                                 classification, seed, screen_prev,
+                                                 holdout if BROKEN == "M3" else None, by_entity,
+                                                 every_row, by_levels, median)
                 if alone is not None and alone >= LEAK_SKILL:
                     rule = "predicts_target"
             if rule is None and told is not None and told >= STRONG_SKILL:  # kept, told (D30)
@@ -2953,6 +3261,17 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                       f"column {name!r} on its own predicts the target with skill {told:.2f} "
                       "on the training rows. It is kept as a feature: check that it is known "
                       "before the outcome", name)
+            elif rule is None and one_class is not None and one_class[1] >= LEAK_SKILL \
+                    and BROKEN != "F39":
+                # D88 (4), contract 5.4: the class reading, a warning only. F39: the column
+                # is read by the average over the classes alone. M80: the warning names
+                # the first class in class order
+                named = classes[0] if BROKEN == "M80" else classes[one_class[0]]
+                _warn(warnings, "strong_single_column",
+                      f"{name!r} on its own tells class {_show_class(named)} from the rest "
+                      f"with skill {one_class[1]:.3f} on the training rows ({told:.3f} over all "
+                      "classes). It is kept as a feature; check that it is known before the "
+                      "outcome", name)
             elif rule is None and told is not None and numeric and not classification:
                 # D76: the second reading of the warning tier. With the training rows
                 # in the column's order the target moves the other way between at most
@@ -3122,7 +3441,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
         """One finite number per row, or the configuration fails, as it would by
         raising (D44). `_fit_predict` has read the shape. M6: a value that is not
         finite is scored and written as it is."""
-        if guess.shape != (n_rows,):
+        if guess.shape != ((n_rows, len(classes)) if multi else (n_rows,)):
             raise ValueError(f"the model returned predictions of shape {guess.shape} for "
                              f"{n_rows} rows")
         if BROKEN != "M6" and not np.isfinite(guess).all():
@@ -3130,6 +3449,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
         return guess
 
     # 9. select by five folds inside the training rows, preprocessing refitted in each
+    n_classes = len(classes) if classification else 2
     families = _families(profile, classification)
     fold_data = [matrices(f["train"], f["valid"]) if f["scored"] else None
                  for f in split["folds"]]
@@ -3152,7 +3472,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                 try:
                     model = family["make"](task, params, seed, n_jobs)
                     guess = finite(_fit_predict(family, model, mats[0], mats[3],
-                                                mats[1], classification, mats[2]),
+                                                mats[1], classification, mats[2], n_classes),
                                    len(fold["valid"]))
                 except Exception as exc:
                     failed = f"{type(exc).__name__}: {exc}"
@@ -3160,8 +3480,16 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                 # The tool's own scoring is outside it: a fault there is the tool's, and
                 # stops the run with its own exception (D57).
                 fold_truth = y[fold["valid"]]
-                fold_score = _auc(fold_truth, guess) if classification \
-                    else _mse(fold_truth, guess)
+                if multi:
+                    # D88: the same metric on the fold's validation rows. M76: over the
+                    # classes they hold
+                    fold_score = _ovr(fold_truth, guess, present_only=BROKEN == "M76")
+                    if fold_score is None:
+                        failed = f"ValueError: fold {k} could not be scored"
+                        break
+                else:
+                    fold_score = _auc(fold_truth, guess) if classification \
+                        else _mse(fold_truth, guess)
                 if not math.isfinite(fold_score):
                     # failed, like one that raised: never a null where a score belongs
                     failed = f"ValueError: its score on fold {k} is not finite ({fold_score!r})"
@@ -3234,7 +3562,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
         try:
             model = family["make"](task, params, seed, n_jobs)
             pred = finite(_fit_predict(family, model, x_fit, y_fit, x_holdout,
-                                       classification, frames), len(holdout))
+                                       classification, frames, n_classes), len(holdout))
         except Exception as exc:            # recorded, never dropped, and never the headline
             models[i].update(status="failed", error=f"{type(exc).__name__}: {exc}")
             _warn(warnings, "model_failed",
@@ -3248,7 +3576,19 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     chosen["chosen"] = True
 
     # 11. score it once on the holdout. The baselines were scored on the holdout above.
-    if classification:
+    class_scores = None                     # D88 (2): null for two classes and regression
+    if multi:
+        # D88 (2), contract 4.1 to 4.3: each class against the rest, in class order, and
+        # their mean (F36: weighted by the holdout rows; F41: over the classes it holds)
+        class_values = _class_aucs(truth, pred)
+        held_rows = np.bincount(truth, minlength=len(classes))
+        listed = [c for c in range(len(classes)) if held_rows[c] > 0] if BROKEN == "F41" \
+            else list(range(len(classes)))
+        metric, score = "roc_auc_ovr", _macro(class_values, truth, len(classes))
+        class_scores = [{"class": _plain(classes[c]), "n_holdout": int(held_rows[c]),
+                         "score": value, "skill": 2 * value - 1}
+                        for c, value in zip(listed, class_values)]
+    elif classification:
         metric, score = "roc_auc", _auc(truth, pred)
     else:
         metric, score = "mse", _mse(truth, pred)
@@ -3263,7 +3603,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     baseline = next(b for b in baselines if b["used"])
     if BROKEN == "F3":
         score = chosen["cv_mean"]                   # the best cross-validation score
-    if BROKEN == "F4" and classification:
+    if BROKEN == "F4" and classification and not multi:     # F4 is of a two-class run
         majority = int(y[train].mean() >= 0.5)
         metric, score = "accuracy", float(((pred >= 0.5).astype(int) == truth).mean())
         baseline = {"name": "majority_class", "score": float((truth == majority).mean())}
@@ -3367,7 +3707,20 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
               "are serially correlated")
     if uncertainty["interval_reason"]:
         _warn(warnings, "no_interval", "no interval: " + uncertainty["interval_reason"])
-    rarer = int(min(truth.sum(), len(truth) - truth.sum())) if classification else len(truth)
+    if multi:
+        # D88, contract 2.7: the rarest class, the first in class order among equals. M75:
+        # the second class, whatever its size
+        held_rows = np.bincount(truth, minlength=len(classes))
+        rarest = 1 if BROKEN == "M75" else int(np.argmin(held_rows))
+        if held_rows[rarest] < SMALL_HOLDOUT:
+            _warn(warnings, "small_holdout",
+                  f"Small holdout: the rarest class ({_show_class(classes[rarest])}) has "
+                  f"{int(held_rows[rarest])} holdout rows (fewer than {SMALL_HOLDOUT}); the "
+                  "score is uncertain.")
+        rarer = SMALL_HOLDOUT
+    else:
+        rarer = int(min(truth.sum(), len(truth) - truth.sum())) if classification \
+            else len(truth)
     if rarer < SMALL_HOLDOUT:
         _warn(warnings, "small_holdout",
               f"the holdout has {rarer} row(s)" + (" of the rarer class" if classification else "")
@@ -3414,12 +3767,13 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                 moved[:, cols] = x_holdout[order][:, cols]
             new = pd.DataFrame(moved, index=frames[1].index, columns=names) if custom else moved
             try:
-                guess = finite(_predict(chosen_model, new, classification), len(holdout))
+                guess = finite(_predict(chosen_model, new, classification, n_classes),
+                               len(holdout))
             except Exception as exc:            # the model cannot predict this matrix
                 if BROKEN == "M66":
                     raise
                 return f"{type(exc).__name__}: {exc}"
-            got.append(_auc(truth, guess) if classification else _mse(truth, guess))
+            got.append(_clf_score(truth, guess) if classification else _mse(truth, guess))
         return got
 
     # Forests predict on one thread (D25), so their shuffles are spread over the cores; the
@@ -3500,13 +3854,23 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     # 13. assemble the result
     source_rows = rows[holdout]
     order = np.argsort(source_rows, kind="stable")
-    predictions = pd.DataFrame({
-        "row": source_rows[order],
-        "y_true": y_all.to_numpy()[source_rows[order]],
-        "y_pred": pred[order],
-    })
+    if multi and BROKEN != "F42":
+        # D88 (2), contract 7.1: one probability for each class, in the order of
+        # `task.classes`, and no `y_pred`. F42: the second class's probability alone
+        predictions = pd.DataFrame({
+            "row": source_rows[order],
+            "y_true": y_all.to_numpy()[source_rows[order]],
+            **{f"p_{c}": pred[order, c] for c in range(len(classes))},
+        })
+    else:
+        predictions = pd.DataFrame({
+            "row": source_rows[order],
+            "y_true": y_all.to_numpy()[source_rows[order]],
+            "y_pred": pred[order, 1] if multi else pred[order],
+        })
     n_gap = int(len(split["gap"]))
-    row_items = [("loaded", n_loaded), ("dropped_missing_target", int(no_target.sum())),
+    row_items = [("loaded", n_loaded),
+                 ("dropped_missing_target", int(no_target.sum()) + dropped_quietly),
                  ("dropped_missing_time", int(no_time.sum())), ("dropped_gap", n_gap),
                  ("dropped_row_cap", int(capped)), ("training", int(len(train))),
                  ("holdout", int(len(holdout)))]
@@ -3540,7 +3904,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     }
     headline = {"metric": metric, "score": score, "model": chosen["config"],
                 "baseline": baseline["name"], "baseline_score": baseline["score"],
-                "skill": skill}
+                "skill": skill, "class_scores": class_scores}
     headline.update(uncertainty)
     headline.update(largest)
     headline["rests_on"] = rests_on
@@ -3560,11 +3924,11 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
         "task": {"type": task, "decided_by": decided_by, "n_distinct": n_distinct,
                  "target_dtype": target_dtype,
                  "classes": [_plain(c) for c in classes] if classes else None,
-                 "positive_class": _plain(classes[1]) if classes else None},
+                 "positive_class": _plain(classes[1]) if classes and not multi else None},
         "validation": validation,
         "headline": headline,
         "baselines": baselines,
-        "cv": {"metric": "roc_auc" if classification else "mse",
+        "cv": {"metric": metric if multi else "roc_auc" if classification else "mse",
                "greater_is_better": bool(classification), "n_folds": N_FOLDS,
                "n_scored_folds": N_FOLDS - len(unscored), "n_configurations": len(models),
                "chosen": chosen["config"], "chosen_mean": chosen["cv_mean"],

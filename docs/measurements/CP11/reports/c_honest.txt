@@ -1,0 +1,110 @@
+C. Honest and noise columns beside a target of three or more classes (random scheme, fast profile, tool seed 0)
+
+(1) Signal tables, 1,000 rows: f1, f2 honest (they set the classes apart); the rest noise. Cell: excluded / warned out of n; macro skill range.
+-- 3c, application (30 runs; errors 0)
+   f1          exc  0/30  warn  0/30  macro +0.279 to +0.387  best class skill +0.441 to +0.587
+   f2          exc  0/30  warn  0/30  macro +0.300 to +0.425  best class skill +0.715 to +0.910
+   seg         exc  0/30  warn  0/30  macro -0.092 to +0.060  best class skill -0.074 to +0.140
+   n1          exc  0/30  warn  0/30  macro -0.043 to +0.088  best class skill -0.019 to +0.196
+   n2          exc  0/30  warn  0/30  macro -0.071 to +0.065  best class skill -0.054 to +0.145
+   n3          exc  0/30  warn  0/30  macro -0.057 to +0.063  best class skill -0.015 to +0.120
+   area        exc  0/30  warn  0/30  macro -0.134 to +0.054  best class skill -0.117 to +0.119
+   n4          exc  0/30  warn  0/30  macro -0.055 to +0.080  best class skill -0.032 to +0.159
+   n5          exc  0/30  warn  0/30  macro -0.060 to +0.094  best class skill -0.035 to +0.144
+   n6          exc  0/30  warn  0/30  macro -0.054 to +0.127  best class skill -0.046 to +0.171
+   int_noise   exc  0/30  warn  0/30  macro -0.092 to +0.054  best class skill -0.059 to +0.140
+   code_noise  exc  0/30  warn  0/30  macro -0.079 to +0.105  best class skill -0.072 to +0.267
+   tables with any of these columns excluded or warned: 0 of 30
+-- 3c, reference (30 runs; errors 0)
+   f1          exc  0/30  warn  0/30  macro +0.280 to +0.395  best class skill +0.425 to +0.573
+   f2          exc  0/30  warn  0/30  macro +0.326 to +0.435  best class skill +0.674 to +0.906
+   seg         exc  0/30  warn  0/30  macro -0.119 to +0.050  best class skill -0.057 to +0.108
+   n1          exc  0/30  warn  0/30  macro -0.061 to +0.107  best class skill -0.032 to +0.169
+   n2          exc  0/30  warn  0/30  macro -0.058 to +0.123  best class skill -0.026 to +0.155
+   n3          exc  0/30  warn  0/30  macro -0.051 to +0.060  best class skill -0.037 to +0.167
+   area        exc  0/30  warn  0/30  macro -0.113 to +0.076  best class skill -0.048 to +0.152
+   n4          exc  0/30  warn  0/30  macro -0.116 to +0.072  best class skill -0.095 to +0.124
+   n5          exc  0/30  warn  0/30  macro -0.055 to +0.078  best class skill -0.030 to +0.147
+   n6          exc  0/30  warn  0/30  macro -0.058 to +0.091  best class skill -0.047 to +0.125
+   int_noise   exc  0/30  warn  0/30  macro -0.078 to +0.068  best class skill -0.059 to +0.112
+   code_noise  exc  0/30  warn  0/30  macro -0.080 to +0.102  best class skill -0.063 to +0.192
+   tables with any of these columns excluded or warned: 0 of 30
+-- 4c, application (30 runs; errors 0)
+   f1          exc  0/30  warn  0/30  macro +0.341 to +0.445  best class skill +0.586 to +0.709
+   f2          exc  0/30  warn  0/30  macro +0.384 to +0.464  best class skill +0.828 to +0.914
+   seg         exc  0/30  warn  0/30  macro -0.059 to +0.041  best class skill -0.036 to +0.107
+   n1          exc  0/30  warn  0/30  macro -0.045 to +0.079  best class skill -0.032 to +0.137
+   n2          exc  0/30  warn  0/30  macro -0.036 to +0.050  best class skill -0.005 to +0.115
+   n3          exc  0/30  warn  0/30  macro -0.057 to +0.047  best class skill -0.011 to +0.122
+   area        exc  0/30  warn  0/30  macro -0.112 to +0.041  best class skill -0.080 to +0.148
+   n4          exc  0/30  warn  0/30  macro -0.041 to +0.078  best class skill -0.011 to +0.116
+   n5          exc  0/30  warn  0/30  macro -0.051 to +0.040  best class skill -0.007 to +0.168
+   n6          exc  0/30  warn  0/30  macro -0.069 to +0.040  best class skill -0.060 to +0.130
+   int_noise   exc  0/30  warn  0/30  macro -0.130 to +0.061  best class skill -0.079 to +0.098
+   code_noise  exc  0/30  warn  0/30  macro -0.048 to +0.089  best class skill -0.020 to +0.184
+   tables with any of these columns excluded or warned: 0 of 30
+-- 4c, reference (30 runs; errors 0)
+   f1          exc  0/30  warn  0/30  macro +0.347 to +0.455  best class skill +0.583 to +0.725
+   f2          exc  0/30  warn  0/30  macro +0.363 to +0.459  best class skill +0.782 to +0.900
+   seg         exc  0/30  warn  0/30  macro -0.081 to +0.032  best class skill -0.041 to +0.112
+   n1          exc  0/30  warn  0/30  macro -0.073 to +0.038  best class skill -0.066 to +0.131
+   n2          exc  0/30  warn  0/30  macro -0.062 to +0.034  best class skill -0.037 to +0.114
+   n3          exc  0/30  warn  0/30  macro -0.074 to +0.058  best class skill -0.055 to +0.117
+   area        exc  0/30  warn  0/30  macro -0.075 to +0.051  best class skill -0.039 to +0.126
+   n4          exc  0/30  warn  0/30  macro -0.069 to +0.066  best class skill -0.035 to +0.160
+   n5          exc  0/30  warn  0/30  macro -0.051 to +0.062  best class skill +0.001 to +0.126
+   n6          exc  0/30  warn  0/30  macro -0.054 to +0.049  best class skill -0.015 to +0.119
+   int_noise   exc  0/30  warn  0/30  macro -0.095 to +0.046  best class skill -0.067 to +0.099
+   code_noise  exc  0/30  warn  0/30  macro -0.035 to +0.076  best class skill -0.009 to +0.168
+   tables with any of these columns excluded or warned: 0 of 30
+
+(2) One class at N(d, 1), the others at N(0, 1), in one honest column (3 classes; 1,000 rows).
+    warn = warned (class = by the class reading); class skill = of the best-told class.
+-- application (30 runs)
+   class     d    exc   warn named          class skill        macro skill
+   west    2.5   0/30  0/30 -              +0.675 to +0.897   +0.300 to +0.423
+   west      3   0/30  0/30 -              +0.812 to +0.955   +0.369 to +0.470
+   west      4   0/30  5/30 west 5         +0.896 to +0.994   +0.394 to +0.528  [class 5]
+   west      5   0/30 20/30 west 20        +0.927 to +1.000   +0.410 to +0.513  [class 20]
+   west      6   0/30 30/30 west 30        +0.983 to +1.000   +0.431 to +0.505  [class 30]
+   west      8   0/30 30/30 west 30        +0.986 to +1.000   +0.419 to +0.554  [class 30]
+   east    2.5   0/30  0/30 -              +0.790 to +0.909   +0.535 to +0.625
+   east      3   0/30  0/30 -              +0.863 to +0.942   +0.589 to +0.665
+   east      4   0/30  8/30 east 8         +0.934 to +0.991   +0.625 to +0.723  [class 8]
+   east      5   0/30 30/30 east 30        +0.980 to +1.000   +0.658 to +0.740  [class 30]
+   east      6   0/30 30/30 east 30        +0.992 to +1.000   +0.632 to +0.731  [class 30]
+   east      8   0/30 30/30 east 30        +1.000 to +1.000   +0.655 to +0.752  [class 30]
+   north   2.5   0/30  0/30 -              +0.813 to +0.920   +0.657 to +0.731
+   north     3   0/30  0/30 -              +0.835 to +0.939   +0.692 to +0.793
+   north     4   0/30  3/30 north 3        +0.941 to +0.990   +0.783 to +0.848  [class 3]
+   north     5   0/30 28/30 north 28       +0.979 to +0.997   +0.791 to +0.849  [class 28]
+   north     6   0/30 30/30 north 30       +0.985 to +1.000   +0.791 to +0.858  [class 30]
+   north     8   0/30 30/30 north 30       +0.996 to +1.000   +0.797 to +0.862  [class 30]
+-- reference (30 runs)
+   class     d    exc   warn named          class skill        macro skill
+   west    2.5   0/30  0/30 -              +0.707 to +0.907   +0.321 to +0.438
+   west      3   0/30  0/30 -              +0.820 to +0.942   +0.343 to +0.510
+   west      4   0/30  7/30 west 7         +0.895 to +0.989   +0.394 to +0.500  [class 7]
+   west      5   0/30 16/30 west 16        +0.942 to +1.000   +0.416 to +0.518  [class 16]
+   west      6   0/30 29/30 west 29        +0.975 to +1.000   +0.427 to +0.535  [class 29]
+   west      8   0/30 30/30 west 30        +1.000 to +1.000   +0.421 to +0.505  [class 30]
+   east    2.5   0/30  0/30 -              +0.772 to +0.909   +0.521 to +0.639
+   east      3   0/30  0/30 -              +0.845 to +0.936   +0.584 to +0.675
+   east      4   0/30 11/30 east 11        +0.946 to +0.989   +0.616 to +0.709  [class 11]
+   east      5   0/30 29/30 east 29        +0.978 to +1.000   +0.647 to +0.729  [class 29]
+   east      6   0/30 30/30 east 30        +0.986 to +1.000   +0.640 to +0.757  [class 30]
+   east      8   0/30 30/30 east 30        +0.996 to +1.000   +0.659 to +0.742  [class 30]
+   north   2.5   0/30  0/30 -              +0.807 to +0.900   +0.652 to +0.747
+   north     3   0/30  0/30 -              +0.881 to +0.936   +0.717 to +0.790
+   north     4   0/30  5/30 north 5        +0.952 to +0.986   +0.779 to +0.846  [class 5]
+   north     5   0/30 27/30 north 27       +0.976 to +0.997   +0.802 to +0.841  [class 27]
+   north     6   0/30 30/30 north 30       +0.985 to +1.000   +0.800 to +0.861  [class 30]
+   north     8   0/30 30/30 north 30       +0.996 to +1.000   +0.802 to +0.860  [class 30]
+
+(3) 300 noise columns, four balanced classes, 1,500 rows (as noise_multi).
+-- application: tables with a column excluded or warned: 0 of 30; columns: 0
+   largest macro skill of any of the 300 columns, per table: +0.051 to +0.092; largest class skill: +0.121 to +0.192
+-- reference: tables with a column excluded or warned: 0 of 30; columns: 0
+   largest macro skill of any of the 300 columns, per table: +0.059 to +0.106; largest class skill: +0.113 to +0.197
+
+per-seed table: ../per_seed/c_honest.tsv (2520 lines)

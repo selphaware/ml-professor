@@ -25,7 +25,10 @@ the call, and asserts that the conclusion still holds:
 
 and, on every run that finishes, the reconciliation rules of spec 5.3 and the
 share of the squared error that its largest row carries, as the judge counts
-it from predictions.csv (D74 point 3).
+it from predictions.csv (D74 point 3). With three classes or more (D85, D88)
+predictions.csv is `row,y_true,p_0,...,p_{k-1}`: the judge recomputes each
+class's ROC AUC against the rest from its column, holds `headline.class_scores`
+to them and the headline to their plain mean (spec 5.3 rules 22 and 23).
 
     python verify/battery.py <package folder> [--only run[:change],...]
                              [--jobs N] [--list] [--json FILE] [--work FOLDER]
@@ -83,14 +86,17 @@ Exit codes
 
 Four things to know.
 
-- It is not part of the gate, and no gate check runs it: it starts 1,229
-  processes and, for the pairs whose skill is outside the band, about 140
-  more of the judge's own. On the reference, with nothing else on the
-  machine, that takes 274 to 296 seconds at 32 side by side, the default, and
-  about 8,000 seconds of tool time (two runs on 2026-11-25; at 16 side by
-  side it took 716 seconds, with the same verdict on every pair; until the
-  eighth pass it was 794 processes and 190 to 230 seconds), where the
-  per-edit gate has 20 seconds. The
+- It is not part of the gate, and no gate check runs it: since the tenth pass
+  it starts 1,725 processes (42 gate runs as they are and 1,683 pairs; 1,845
+  pairs are left out, each with its reason), and, for the pairs whose skill is
+  outside the band, more of the judge's own. The ninth pass left it at 1,562
+  (37 runs and 1,525 pairs). When it was 1,229 the reference took, with
+  nothing else on the machine, 274 to 296 seconds at 32 side by side, the
+  default, and about 8,000 seconds of tool time (two runs on 2026-11-25; at 16
+  side by side 716 seconds, with the same verdict on every pair). The 163 tool
+  runs of the five runs of the tenth pass took about 820 seconds of tool time
+  on a two-core machine (2026-12-12); the whole battery has not been timed
+  since. The per-edit gate has 20 seconds. The
   loop runs it through tests/test_judge_tools.py once a pass's last task is
   reached, and the lead runs it by hand before a review (D72). A builder runs
   it, or the pairs of one run, when a task changes a rule of steps 1 to 8.
@@ -273,6 +279,22 @@ RUNSPEC = {
     "messy_shuffled": dict(claims=["band:messy", "messy_roles", "messy_coercion",
                                    "undeclared_date:signup_date"], num="f1", cat="seg",
                            date="signup_date"),
+    # Added with the tenth pass (D85, D88): a target of three or more classes, written as
+    # text. `area` is the categorical feature (`region` is the target).
+    # Three classes told apart by f1 and f2: the band, and the task by the rule with three
+    # classes, roc_auc_ovr, no positive class, `task.classes` the sorted classes of the
+    # source. The headline is recomputed from the p_i columns on every finished run.
+    "signal_multi": dict(claims=["band:signal_multi", "task_multi:3"], num="f1", cat="area"),
+    # Four classes drawn independently of 300 columns of noise: no skill.
+    "noise_multi": dict(claims=["band:noise_multi", "task_multi:4"], num="n001"),
+    # `west` has 6 rows, under the floor of 10 rows of every class: the stop names it.
+    "rare_class": dict(stop="too_few_rows", mentions=["west"], num="f1", cat="area"),
+    # An exact copy of the class (`region_code`), a number filled in for west only
+    # (`refund_amount`) and a flag of west (`west_flag`). No band is asserted: none is
+    # measured for this table, as for the gate's own check.
+    "leak_multi": dict(claims=["leak_multi_roles", "task_multi:3"], num="f1", cat="area"),
+    # Under time order the holdout, the latest quarter of the days, holds no row of west.
+    "late_class": dict(stop="class_missing", mentions=["west"], num="f1", cat="area"),
 }
 # Runs of the gate that are left out, and why.
 LEFT_OUT_RUNS = {
@@ -356,6 +378,7 @@ class Case:
         self.claims = list(info.get("claims", []))
         self.extra = []                         # claims the change adds
         self.alias = {}                         # a column's name in the gate -> its name here
+        self.class_alias = {}                   # a class as the gate spells it -> its spelling here
         self.same = False                       # nothing may move against the unperturbed run
         self.touched = []                       # the rows a change altered, for the report
         self.rounds = 1                         # calls of its own the judge may make
@@ -424,6 +447,21 @@ class Case:
             return None
         values = sorted({c.strip() for c in self.target_cells() if not g.is_missing(c)})
         return values if len(values) == 2 else None
+
+    def multiclasses(self):
+        """The classes in sorted order when the target is three or more classes by the rule
+        (a target that is not numeric, with three or more values: D85, D88), else None. A
+        numeric target of 3 to 20 values is `task_ambiguous`, not classes."""
+        if self.info.get("malformed"):
+            return None
+        values = sorted({c.strip() for c in self.target_cells() if not g.is_missing(c)})
+        if len(values) < 3 or all(norm_number(v) is not None for v in values):
+            return None
+        return values
+
+    def class_name(self, original):
+        """A class's spelling here, after a change that respelt the classes."""
+        return self.class_alias.get(original, original)
 
     def regression(self):
         if self.info.get("malformed") or self.classes():
@@ -606,8 +644,9 @@ def ch_copy_two_valued(case, rng):
 def ch_copy_distinct(case, rng):
     if case.info.get("malformed"):
         cells = [str(i) for i in range(len(case.rows))]
-    elif case.classes():
-        code = {c: i for i, c in enumerate(case.classes())}
+    elif case.classes() or case.multiclasses():
+        # two classes, or k classes (D85, D88): the class's code in sorted class order
+        code = {c: i for i, c in enumerate(case.classes() or case.multiclasses())}
         cells = ["" if g.is_missing(c) else f"{code[c.strip()] + i * 1e-6:.6f}"
                  for i, c in enumerate(case.target_cells())]
     else:
@@ -782,9 +821,51 @@ def ch_target_respelt_flipped(case, rng):
     return ch_target_respelt(case, rng, flipped=True)
 
 
+def ch_target_respelt_multi(case, rng):
+    """The classes of a target of three or more classes respelt so that their sorted order
+    changes: the class first in sorted order is spelt last, and so on (D85, D88; spec
+    8.2). The models are handed other codes for the same rows, so the numbers move; what
+    is asserted is the run's conclusion, and that the task reads the new spellings."""
+    classes = case.multiclasses()
+    if not classes:
+        return "the target is not three or more classes (a target that is not numeric, with " \
+               "three or more values)"
+    if len(classes) > len(RESPELT_MULTI):
+        return f"the target has more than {len(RESPELT_MULTI)} classes"
+    names = dict(zip(classes, RESPELT_MULTI))      # zulu, yankee, ...: the order reversed
+    t = case.header.index(case.target)
+    for row in case.rows:
+        if not g.is_missing(row[t]):
+            row[t] = names[row[t].strip()]
+    case.class_alias = dict(names)
+    new = sorted(names.values())
+    what = ("the classes respelt so that their sorted order is reversed ("
+            + ", ".join(f"{old} as {names[old]}" for old in classes)
+            + "): the rows of each class are those of a class before, and only the codes the "
+              "models are handed change")
+    if _stops(case):
+        case.mentions = [case.class_name(text) for text in case.mentions]
+        case.kind = "stop"
+        case.must = (f"the same stop, `{case.stop}`, naming "
+                     + " and ".join(f"`{text}`" for text in case.mentions)
+                     + f", the class's new spelling: {what}")
+        return None
+    _holds(case, what + ". The task is still a classification by the rule of "
+                        f"{len(classes)} classes, `task.classes` is {new}, the positive class "
+                        "null, and the headline recomputes from the p_i columns")
+    case.extra.append(("multiclasses", new))
+    return None
+
+
+RESPELT_MULTI = ["zulu", "yankee", "xray", "whiskey", "victor", "uniform", "tango", "sierra",
+                 "romeo", "quebec", "papa", "oscar", "november", "mike", "lima", "kilo", "juliett",
+                 "india", "hotel", "golf"]
+
+
 def ch_white_space_cells(case, rng):
     where = []
-    if case.classes() and not all(re.fullmatch(r"-?\d+", c) for c in case.classes()):
+    classes = case.classes() or case.multiclasses()     # two classes or k (D85, D88)
+    if classes and not all(re.fullmatch(r"-?\d+", c) for c in classes):
         where.append((case.header.index(case.target), "{} "))
     if case.info.get("cat") and not case.info.get("malformed"):
         where.append((case.col(case.info["cat"]), " {} "))
@@ -862,6 +943,7 @@ def _sentinel_iso(value, in_range):
                          "earliest and the split, counted by the judge, is by time as before")
         elif case.stop != "time_column_invalid":
             case.stop, case.claims, case.extra, case.flags = "time_column_invalid", [], [], []
+            case.mentions = []      # the run's own stop's texts (`late_class`: the class) are not this one's
             case.kind = "stop"
             case.must = (f"the stop `time_column_invalid`: {value!r} in the time column is "
                          + ("a date no nanosecond timestamp can hold" if value[:1].isdigit()
@@ -1065,6 +1147,11 @@ def _rows_repeated(share):
 def ch_row_other_target(case, rng):
     if not isinstance(case.time, str):
         return "the run declares no time column"
+    if case.multiclasses():
+        return ("with three or more classes there is no one other class, and which is given "
+                "can move the conclusion: on `late_class` a row of `west` written into the "
+                "latest days gives the holdout a row of the class whose absence is the "
+                "conclusion")
     k = case.pick(rng)
     row, t = list(case.rows[k]), case.header.index(case.target)
     classes = case.classes()
@@ -1125,8 +1212,18 @@ def _gap_two(repeat):
     return change
 
 
-def _copy_change(make, what, rotate=0, cell=None, target_cell=None):
+def _copy_change(make, what, rotate=0, cell=None, target_cell=None, multi=None):
     def change(case, rng):
+        if multi and case.multiclasses():
+            # k classes (D85, D88): the target's own cells, a text column of k levels
+            case.add_column("target_copy", ["" if g.is_missing(c) else c.strip()
+                                            for c in case.target_cells()])
+            _added(case, "target_copy", "excluded", "suspected_leak", "predicts_target",
+                   "suspected_leak")
+            _same(case, multi)
+            if not _stops(case):
+                case.extra.append(("roles_as_base",))
+            return None
         if not case.regression():
             return ("the target is not a regression target (a two-valued target has "
                     "`copy_two_valued` and `copy_distinct`)")
@@ -1406,7 +1503,12 @@ CHANGES.update({
     "gap_2_row_repeated": _gap_two(True),
     "copy_exact": _copy_change(lambda value, i, cell: cell.strip(),
                                "an exact copy of the target is excluded by the leak screen, "
-                               "after the split, so nothing else moves"),
+                               "after the split, so nothing else moves",
+                               multi="an exact copy of a target of three or more classes, its "
+                                     "text as it is, is a categorical column whose every level "
+                                     "holds one class: the leak screen reads it by its levels "
+                                     "and excludes it (rule 2, `predicts_target`), after the "
+                                     "split, so nothing else moves (D88 point 4)"),
     "copy_negative_scale": _copy_change(lambda value, i, cell: g._f(-2.5 * value + 40, 9),
                                         "a copy of the target with a negative scale "
                                         "(-2.5 x target + 40) is excluded by the leak screen, "
@@ -1529,6 +1631,18 @@ def _coded(kind):
                 cells[i] = f"code_{name:03d}" if kind == "text" else str(100 + name)
             what = (f"a code of {CODES_ADDED} levels, each of which holds one class, the labels "
                     "in random order, as " + ("text" if kind == "text" else "numbers"))
+        elif case.multiclasses():
+            # k classes (D85, D88): the 40 levels dealt among the classes in turn
+            classes = case.multiclasses()
+            names = list(range(CODES_ADDED))
+            rng.shuffle(names)
+            of_class = {c: names[j::len(classes)] for j, c in enumerate(classes)}
+            for i in usable:
+                name = rng.choice(of_class[case.rows[i][t].strip()])
+                cells[i] = f"code_{name:03d}" if kind == "text" else str(100 + name)
+            what = (f"a code of {CODES_ADDED} levels dealt among the {len(classes)} classes, each "
+                    "level holding one class, the labels in random order, as "
+                    + ("text" if kind == "text" else "numbers"))
         elif case.regression():
             names = list(range(BANDS_ADDED))
             rng.shuffle(names)
@@ -1554,6 +1668,10 @@ def ch_two_together(case, rng):
     if case.duplicates == "group":
         return ("two columns drawn afresh in every row leave no two rows that agree: nothing "
                 "is left of what this run is about")
+    if case.multiclasses():
+        return ("a target of three or more classes has no number of its own to add a noise "
+                "to: any code would put the classes in an order the judge has made up, and "
+                "what two columns then give is that code, not the classes")
     usable, t = _usable_rows(case), case.header.index(case.target)
     classes = case.classes()
     if classes:
@@ -1705,6 +1823,18 @@ CHANGES.update({
     "feature_rounded_10": _feature_rounded(10),
 })
 
+# --------------------------------------- the change of the tenth pass --
+# Added with D85 and D88 (contract 8.6): a target of three or more classes. Every change
+# above applies to the five runs of the pass wherever its own precondition holds; those
+# that need exactly two classes or a regression target leave them out with their reason.
+# Four are extended to k classes with a claim stated exactly: `copy_distinct` (the class
+# code in sorted order plus a millionth of the row number), `copy_exact` (the target's
+# text), `white_space_cells` (the target's cells padded) and `coded_copy_*` (40 levels
+# dealt among the classes).
+CHANGES.update({
+    "target_respelt_multi": ch_target_respelt_multi,
+})
+
 
 def build_pairs(only=None):
     """Every pair in scope, and every pair left out with its reason."""
@@ -1796,7 +1926,20 @@ def read_outputs(result):
     result["doc"] = json.loads(profile.read_text(encoding="utf-8"),
                                parse_constant=lambda token: bad.append(token) or token)
     result["bad_numbers"] = bad
-    _, lines = g.read_source(predictions)
+    header, lines = g.read_source(predictions)
+    result["prediction_columns"] = list(header)
+    k = len(header) - 2
+    if k >= 3 and header == g.prediction_columns(k):
+        # k classes (D85, D88): `row,y_true,p_0,...,p_{k-1}`; the guess is the k
+        # probabilities, in class order
+        if any(len(line) != len(header) for line in lines):
+            result["unreadable"] = (f"predictions.csv has the header {header} and a line of "
+                                    "another length")
+            result["predictions"] = []
+            return result
+        result["predictions"] = [(int(line[0]), line[1], [float(v) for v in line[2:]])
+                                 for line in lines]
+        return result
     result["predictions"] = [(int(p), truth, float(guess)) for p, truth, guess in lines]
     return result
 
@@ -1928,6 +2071,9 @@ class Judge:
             self.fails.append(("finish", f"exit {r['rc']}, `{r['code']}`: "
                                          + g._tail(r["stderr"], 300)))
             return self.fails
+        if r.get("unreadable"):
+            self.fails.append(("predictions", r["unreadable"]))
+            return self.fails
         for name in ("u_rows", "u_columns", "u_headline", "u_statements", "u_random_counts",
                      "u_copies", "u_finite", "u_largest_row", "u_rests_on"):
             self.claim(name, getattr(self, name))
@@ -2004,6 +2150,10 @@ class Judge:
         score, kind = self.number("headline.score"), self.at("task.type")
         truths = [truth for _, truth, _ in self.r["predictions"]]
         guesses = [guess for _, _, guess in self.r["predictions"]]
+        classes = self.at("task.classes") if kind == "classification" else None
+        if isinstance(classes, list) and len(classes) >= 3:
+            self.multiclass_headline(score, classes)
+            return
         if kind == "classification":
             positive = str(self.at("task.positive_class"))
             if isinstance(self.at("task.positive_class"), bool):
@@ -2033,6 +2183,62 @@ class Judge:
                          [g.mean(training)] * len(sides[1]))
             self.require(g.close(base, want, 1e-7), f"the training-mean baseline scores "
                                                     f"{base!r}; the judge computes {want!r}")
+
+    def multiclass_headline(self, score, classes):
+        """Three or more classes (D85, D88; spec 5.3 rules 22 and 23): each class's ROC AUC
+        against the rest, recomputed from the column p_i of predictions.csv by the judge's
+        own arithmetic, equals `headline.class_scores[i]` with its class, holdout rows and
+        skill; the headline is their plain mean, skill 2 x score - 1, the metric
+        roc_auc_ovr, the baseline chance 0.5, no positive class."""
+        k = len(classes)
+        columns = self.r.get("prediction_columns")
+        self.require(columns == g.prediction_columns(k),
+                     f"predictions.csv has the columns {columns}; with {k} classes it is "
+                     f"exactly {g.prediction_columns(k)}")
+        for path in ("headline.metric", "cv.metric"):
+            self.require(self.at(path) == "roc_auc_ovr",
+                         f"{path} is {self.at(path)!r}; with {k} classes it is roc_auc_ovr")
+        self.require(self.at("task.positive_class") is None,
+                     f"task.positive_class is {self.at('task.positive_class')!r} with {k} classes")
+        self.require(self.at("headline.baseline") == "chance"
+                     and self.at("headline.baseline_score") == 0.5,
+                     f"the baseline is {self.at('headline.baseline')!r}, "
+                     f"{self.at('headline.baseline_score')!r}; expected chance, 0.5")
+        truths = [truth for _, truth, _ in self.r["predictions"]]
+        for position, truth, _ in self.r["predictions"]:
+            hits = [c for c in classes if g.same_cell(truth, str(c))]
+            self.require(len(hits) == 1, f"y_true {truth!r} at row {position} is "
+                                         f"{'none' if not hits else 'more than one'} of "
+                                         f"task.classes {classes}")
+        mine = []
+        for i, cls in enumerate(classes):
+            labels = [1 if g.same_cell(truth, str(cls)) else 0 for truth in truths]
+            self.require(0 < sum(labels) < len(labels),
+                         f"the holdout holds {sum(labels)} of {len(labels)} rows of class "
+                         f"{cls!r}: a class missing from the holdout must stop the run "
+                         "(class_missing)")
+            mine.append((cls, sum(labels),
+                         g.auc(labels, [guess[i] for _, _, guess in self.r["predictions"]])))
+        reported = self.at("headline.class_scores")
+        self.require(isinstance(reported, list) and len(reported) == k
+                     and all(isinstance(r, dict) for r in reported),
+                     f"headline.class_scores is {reported!r}; one record for each of the {k} "
+                     "classes, in the order of task.classes")
+        for i, ((cls, n, value), record) in enumerate(zip(mine, reported)):
+            got = tuple(record.get(key) for key in ("class", "n_holdout", "score", "skill"))
+            numbers = all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                          for v in got[2:])
+            self.require(got[0] == cls and got[1] == n and numbers and g.close(got[2], value)
+                         and g.close(got[3], 2 * value - 1),
+                         f"headline.class_scores[{i}] is {record}; the judge counts {n} holdout "
+                         f"rows of {cls!r} and recomputes its ROC AUC against the rest from "
+                         f"p_{i} as {value!r} (skill {2 * value - 1!r})")
+        want = g.mean([value for _, _, value in mine])
+        self.require(g.close(score, want),
+                     f"headline.score {score!r}; the plain mean of the class values the judge "
+                     f"recomputes from predictions.csv is {want!r}")
+        self.require(g.close(self.number("headline.skill"), 2 * want - 1),
+                     f"headline.skill {self.at('headline.skill')!r} is not 2 x {want!r} - 1")
 
     def expected_scheme(self):
         c = self.c
@@ -2204,6 +2410,51 @@ class Judge:
         got = (self.at("task.type"), self.at("task.decided_by"), self.at("task.n_distinct"),
                self.at("headline.metric"))
         self.require(got == ("classification", "rule", 2, "roc_auc"), f"the task is {got}")
+
+    def c_task_multi(self, k):
+        """A target of three or more classes (D85, D88): a classification by the rule with
+        k classes, roc_auc_ovr in the headline and in the folds, no positive class, and
+        `task.classes` the sorted classes the judge reads from the source's usable rows."""
+        k = int(k)
+        got = (self.at("task.type"), self.at("task.decided_by"), self.at("task.n_distinct"),
+               self.at("headline.metric"), self.at("cv.metric"), self.at("task.positive_class"))
+        self.require(got == ("classification", "rule", k, "roc_auc_ovr", "roc_auc_ovr", None),
+                     f"the task (type, decided_by, n_distinct, headline.metric, cv.metric, "
+                     f"positive_class) is {got}; expected classification by the rule of {k} "
+                     "classes, roc_auc_ovr, no positive class")
+        t = self.r["header"].index(self.c.target)
+        want = sorted({self.r["source"][i][t].strip() for i in self.usable()})
+        classes = [str(v) for v in self.at("task.classes")]
+        self.require(classes == want, f"task.classes is {classes}; the source's classes, "
+                                      f"sorted, are {want}")
+
+    def c_leak_multi_roles(self):
+        """`leak_multi` (D88 point 4, the gate's `multi.leak_excluded` and
+        `multi.class_leak_warned`): the exact copy of the class excluded by rule 2, the
+        number filled in for west only excluded by rule 1, each named by a
+        `suspected_leak` warning; the flag of west kept as a feature with exactly one
+        `strong_single_column` warning, which names west; `f1` a feature that neither
+        tier of the screen names."""
+        self.role_is("region_code", "excluded", "suspected_leak", "predicts_target")
+        self.role_is("refund_amount", "excluded", "suspected_leak", "missing_by_class")
+        leaks = self.names_warned("suspected_leak")
+        for name in ("region_code", "refund_amount"):
+            self.require(self.c.name(name) in leaks, f"no `suspected_leak` warning names {name}")
+        self.role_is("west_flag", "feature", None)
+        flag = self.c.name("west_flag")
+        warned = [w for w in self.warned("strong_single_column") if w["column"] == flag]
+        self.require(len(warned) == 1,
+                     f"{len(warned)} `strong_single_column` warning(s) name `{flag}`: "
+                     f"{[w['message'] for w in warned]}; the class reading warns once")
+        west = self.c.class_name("west")
+        self.require(west in warned[0]["message"].replace(flag, ""),
+                     f"the `strong_single_column` warning for `{flag}` says "
+                     f"{warned[0]['message']!r}: it must name the class `{west}`")
+        self.role_is("f1", "feature", None)
+        f1 = self.c.name("f1")
+        named = [w["code"] for w in self.at("warnings") if w.get("column") == f1
+                 and w["code"] in ("strong_single_column", "suspected_leak")]
+        self.require(not named, f"`{f1}` is named by {named}")
 
     def c_messy_roles(self):
         for original, (role, reason, kind) in g.MESSY_ROLES.items():
@@ -3050,6 +3301,17 @@ class Judge:
                      f"task.classes is {got}, positive {self.at('task.positive_class')!r}; "
                      f"expected {classes}, {positive!r}")
 
+    def x_multiclasses(self, classes):
+        got = [str(v) for v in self.at("task.classes")]
+        self.require(got == classes and self.at("task.positive_class") is None
+                     and self.at("task.n_distinct") == len(classes)
+                     and self.at("task.type") == "classification"
+                     and self.at("task.decided_by") == "rule",
+                     f"task.classes is {got}, positive {self.at('task.positive_class')!r}, "
+                     f"n_distinct {self.at('task.n_distinct')!r}, decided by "
+                     f"{self.at('task.decided_by')!r}; expected {classes} by the rule, no "
+                     "positive class")
+
     def same_as_base(self):
         base = self.base
         self.require(base is not None and base.get("finished"),
@@ -3071,9 +3333,18 @@ class Judge:
         a, b = self.r["predictions"], base["predictions"]
         if [p for p, _, _ in a] != [p for p, _, _ in b]:
             moved.append("the holdout rows of predictions.csv")
-        elif not all(g.close(x[2], y[2]) for x, y in zip(a, b)):
-            moved.append("y_pred in predictions.csv")
+        elif not all(_same_guess(x[2], y[2]) for x, y in zip(a, b)):
+            moved.append("y_pred in predictions.csv" if not a or not isinstance(a[0][2], list)
+                         else "p_i in predictions.csv")
         self.require(not moved, "moved against the unperturbed run: " + "; ".join(moved[:6]))
+
+
+def _same_guess(a, b):
+    """One line's prediction against another's: a number, or k probabilities (D88)."""
+    if isinstance(a, list) or isinstance(b, list):
+        return isinstance(a, list) and isinstance(b, list) and len(a) == len(b) \
+            and all(g.close(x, y) for x, y in zip(a, b))
+    return g.close(a, b)
 
 
 def observed(result, case):
@@ -3092,7 +3363,8 @@ def observed(result, case):
         watch = {"const_added", "row_id_added", "ref_added", "added_date", "noise_added",
                  "status_copy", "target_copy", "noise_rounded", "noise_score", "target_code",
                  "pair_a", "pair_b", case.name("day"), case.name("record_id"),
-                 case.name("status")}
+                 case.name("status"), case.name("region_code"), case.name("west_flag"),
+                 case.name("refund_amount")}
         rows = {r["item"]: r["count"] for r in doc["rows"]}
         seen["cap"] = rows.get("dropped_row_cap")
         for key, label in (("largest_row_share", "share"),
@@ -3222,6 +3494,8 @@ CHANGE_WORDS = {
     "feature_written_twice": "a numeric feature is written twice, under a second name",
     "feature_rounded_40": "a numeric feature is put into 40 bands of equal width",
     "feature_rounded_10": "a numeric feature is put into 10 bands of equal width",
+    "target_respelt_multi": "the three or more classes are respelt so that their sorted order "
+                            "is reversed (zulu, yankee, xray, ...)",
 }
 
 

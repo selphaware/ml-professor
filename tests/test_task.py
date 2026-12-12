@@ -89,11 +89,15 @@ def test_f5_few_distinct_numbers_are_ambiguous(k):
         stages.decide_task(values)
 
 
-def test_more_than_two_text_values_ambiguous():
-    from mlprofessor import errors, stages
+def test_more_than_two_text_values_are_classes():
+    """D59, D88 (1): until the tenth pass three text values were `task_ambiguous`; text can
+    only be classes, so they are a classification decided by the rule."""
+    from mlprofessor import stages
 
-    with pytest.raises(errors.TaskAmbiguousError):
-        stages.decide_task(pd.Series(["a", "b", "c"] * 30))
+    res = stages.decide_task(pd.Series(["a", "b", "c"] * 30))
+    assert res["type"] == "classification" and res["decided_by"] == "rule"
+    assert res["n_distinct"] == 3 and res["classes"] == ["a", "b", "c"]
+    assert res["positive_class"] is None and res["warnings"] == []
 
 
 def test_declared_task_honoured():
@@ -110,10 +114,11 @@ def test_declared_task_honoured():
     assert res["decided_by"] == "declared" and res["warnings"] == []
 
 
+# D59, D88 (1): the first three cases were refused until the tenth pass, classification
+# needing exactly two classes; a declared classification is now honoured for any number of
+# classes (`test_declared_classification_of_any_number_of_classes`). Regression on text
+# stays refused.
 @pytest.mark.parametrize("values,task", [
-    (["a", "b", "c"] * 10, "classification"),
-    ([0, 1, 2] * 10, "classification"),
-    (list(range(60)), "classification"),
     (["a", "b"] * 10, "regression"),
 ])
 def test_declared_task_refused(values, task):
@@ -121,6 +126,21 @@ def test_declared_task_refused(values, task):
 
     with pytest.raises(errors.TaskUnsupportedError):
         stages.decide_task(pd.Series(values), task=task)
+
+
+@pytest.mark.parametrize("values,classes", [
+    (["a", "b", "c"] * 10, ["a", "b", "c"]),
+    ([0, 1, 2] * 10, [0, 1, 2]),
+    (list(range(60)), list(range(60))),
+])
+def test_declared_classification_of_any_number_of_classes(values, classes):
+    """D59, D88 (1): honoured for any number of classes; the class floor is step 6's."""
+    from mlprofessor import stages
+
+    res = stages.decide_task(pd.Series(values), task="classification")
+    assert res["type"] == "classification" and res["decided_by"] == "declared"
+    assert res["n_distinct"] == len(classes) and res["classes"] == classes
+    assert res["positive_class"] is None
 
 
 @pytest.mark.parametrize("task", ["auto", "classification", "regression"])

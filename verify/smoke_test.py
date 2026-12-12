@@ -79,13 +79,31 @@ but the first, a check that names it and a broken copy:
       row: a copy of a long-tailed target with five cells moved is kept
   F35 under time order a holdout of half of the rows or more is not named
 
+The tenth pass added seven (D85, D88): classification now takes three classes or more,
+scored by the mean of the classes' ROC AUC against the rest. Five datasets of their
+own, a target `region` of three or four classes written as text:
+  F36 the multiclass headline weights each class by its share of the holdout rows,
+      not equally
+  F37 the probability columns of a multiclass run are out of class order (reversed)
+      wherever they are read: the score and the written columns
+  F38 a class under the floor of 10 rows is dropped with its rows, in silence, and
+      the run goes ahead on the rest
+  F39 the leak screen reads a multiclass column by the average over the classes
+      alone: a column that gives one class away is not named
+  F40 the missing-by-class rule compares the first two classes only
+  F41 a class with no row in the holdout is left out of the average in silence,
+      where the run must stop
+  F42 a multiclass run writes `row,y_true,y_pred` with the probability of the second
+      class only: the headline cannot be recomputed
+That makes 67 checks, 51 broken copies and 67 pairs of a check and a mode it names.
+
 The self-test proves more than gatekit asks. gatekit accepts a failure mode as
 soon as one check that names it fails on its fixture. Here every check that
 names a mode must fail on that mode's own fixture, and the self-test prints
 the table that shows it (see `ProvenGate`).
 
-The judge's own arithmetic (ROC AUC, squared error, row counts, which rows are
-the holdout) is standard library only, so it shares no bug with pandas, numpy
+The judge's own arithmetic (ROC AUC, each class's ROC AUC against the rest,
+squared error, row counts, which rows are the holdout) is standard library only, so it shares no bug with pandas, numpy
 or scikit-learn. Every score is asserted as a band; every band was measured on
 the reference implementation in verify/reference/ over 30 data seeds, and the
 measurements are written beside it.
@@ -359,6 +377,17 @@ BANDS = {
     # made all the same): the tree on 2 seeds of 30, -0.872 and -0.806, and inside the
     # band on the other 28, where the missing warning is what fails.
     "dominant_entity": (-0.03, 0.02),
+    # Three classes, north 60%, east 30%, west 10%, told apart by f1 and f2 (CP11, data seeds
+    # 1115 + 100k, k = 0..29, one thread). Good 0.626..0.780 (mean 0.718, sd 0.038), the
+    # linear model on 30 of 30 and `west` the highest class on 30 of 30; the application
+    # 0.642..0.794 (mean 0.723, sd 0.041), the same. F37 (the probability columns reversed):
+    # -0.077..+0.053, `west` the highest on 0 of 30. Gap from F37 to the band: 0.49.
+    "signal_multi": (0.54, 0.89),
+    # Four classes drawn with equal shares, independently of 300 noise columns (CP11, the
+    # same seeds). Good -0.061..+0.063 (mean -0.005, sd 0.033); the application
+    # -0.110..+0.071 (mean +0.001, sd 0.041). F1 (refit on all rows): +0.553..+1.000 (1.000
+    # where the tree is chosen, 17 of 30). Gap from F1 to the band: 0.40.
+    "noise_multi": (-0.16, 0.15),
 }
 # The fast profile's p-value takes the values k/201. On noise_clf: good 0.0100..0.965
 # (never at the floor in 30 seeds); F1 exactly 1/201 = 0.004975 on all 30. The cut-off
@@ -468,9 +497,13 @@ def make_signal_reg(seed, n=1500, leak=False):
     return header + ["amount"], rows, ()
 
 
-def make_noise(seed, n=1500, columns=300, kind="clf", share=0.5, region=False):
+def make_noise(seed, n=1500, columns=300, kind="clf", share=0.5, region=False, classes=None):
     """Nothing here predicts the target. Many columns, so that a model refitted on
-    the holdout rows (F1) shows skill whichever model the tool chose."""
+    the holdout rows (F1) shows skill whichever model the tool chose.
+
+    With `classes` (D85, D88) the target is `region`, one of those classes drawn with
+    equal shares, in place of `outcome`; every other draw is as for a coin flip.
+    """
     rng = random.Random(seed)
     header = [f"n{i + 1:03d}" for i in range(columns)] + (["region"] if region else [])
     rows = []
@@ -478,12 +511,15 @@ def make_noise(seed, n=1500, columns=300, kind="clf", share=0.5, region=False):
         row = [_f(rng.gauss(0, 1)) for _ in range(columns)]
         if region:
             row.append(rng.choice(REGIONS))
-        if kind == "clf":
+        if classes:
+            row.append(rng.choice(classes))
+        elif kind == "clf":
             row.append("yes" if rng.random() < share else "no")
         else:
             row.append(_f(rng.gauss(0, 1)))
         rows.append(row)
-    return header + ["outcome" if kind == "clf" else "amount"], rows, ()
+    target = "region" if classes else "outcome" if kind == "clf" else "amount"
+    return header + [target], rows, ()
 
 
 def make_ambiguous(seed, n=1500):
@@ -1109,6 +1145,88 @@ def make_last_stamp(seed, n=1000, stamps=200):
     return ["date", "n1", "n2", "amount"], rows, ()
 
 
+# ------------------------------------------------- the tenth pass (D85, D88) --
+# A target `region` of three classes written as text. Their sorted order, east, north,
+# west, is neither the order in which they first appear nor the order of their sizes,
+# so a build that numbers the classes in any other order shows it.
+MULTI_SHARES = {"north": 60, "east": 30, "west": 10}
+MULTI_MEANS = {"north": (0.0, 0.0), "east": (1.2, 0.0), "west": (0.0, 2.5)}
+MULTI_CLASSES = sorted(MULTI_SHARES)                    # east, north, west
+NOISE_CLASSES = ("east", "north", "south", "west")
+REGION_CODES = {"north": 2, "east": 7, "west": 4}       # an exact copy of the class
+AREAS = ["k1", "k2", "k3", "k4"]                        # an irrelevant column of four levels
+RARE_CLASS_ROWS = 6                                     # below the class floor of 10
+LATE_DAYS, LATE_WEST_UNTIL, LATE_WEST_SHARE = 1000, 600, 0.1
+
+
+def _multi_row(rng, cls):
+    """`f1` and `f2` set the classes apart: west furthest, on `f2`; east on `f1`. The
+    other columns are those `signal_clf` carries, of the same kinds, and here all are
+    irrelevant: a category of four levels, three numbers and a category of four more."""
+    mu1, mu2 = MULTI_MEANS[cls]
+    return ([_f(rng.gauss(mu1, 1)), _f(rng.gauss(mu2, 1)), rng.choice("ABCD")]
+            + [_f(rng.gauss(0, 1)) for _ in range(3)] + [rng.choice(AREAS)])
+
+
+MULTI_HEADER = ["f1", "f2", "seg", "n1", "n2", "n3", "area"]
+
+
+def make_signal_multi(seed, n=1500, leak=False, west_rows=None):
+    """Three classes, north 60%, east 30% and west 10%, told apart by `f1` and `f2`
+    (D85, D88). Measured on the reference (CP11, 30 data seeds): `west` has the highest
+    class score on 30 of 30, and the headline skill is far from zero.
+
+    `west_rows` fixes the number of rows of west, at positions drawn from the seed; the
+    other rows are north or east, 2 to 1. With `leak` three columns follow the others:
+    `region_code`, a whole number for each class (an exact copy); `west_flag`, 1 for the
+    rows of west, else 0; and `refund_amount`, a number different in each row, filled in
+    for the rows of west only, so that step 5 keeps it as a numeric feature and the leak
+    screen is what removes it, as with `settlement_amount` in `leak`.
+    """
+    rng = random.Random(seed)
+    header = MULTI_HEADER + (["region_code", "west_flag", "refund_amount"] if leak else [])
+    west_at = set(rng.sample(range(n), west_rows)) if west_rows is not None else set()
+    names, weights = list(MULTI_SHARES), list(MULTI_SHARES.values())
+    rows, refunds = [], set()
+    for i in range(n):
+        if west_rows is None:
+            cls = rng.choices(names, weights)[0]
+        else:
+            cls = "west" if i in west_at else rng.choices(["north", "east"], [2, 1])[0]
+        row = _multi_row(rng, cls)
+        if leak:
+            refund = ""
+            while cls == "west" and (not refund or refund in refunds):
+                refund = _f(rng.uniform(20, 5000), 2)
+            refunds.add(refund)
+            row += [str(REGION_CODES[cls]), "1" if cls == "west" else "0", refund]
+        rows.append(row + [cls])
+    return header + ["region"], rows, ()
+
+
+def make_late_class(seed, days=LATE_DAYS):
+    """One row a day for 1,000 consecutive days, and a class that stops (D85, D88).
+
+    East and north throughout, 2 to 1, told apart by `f1` as in `signal_multi`; in the
+    first 600 days each row is west with probability 0.1, and after them never. The
+    holdout is the latest quarter of the days, which holds no row of west: there is no
+    honest score of three classes to give, and the run must stop with `class_missing`.
+    Rows are written in shuffled order, so the tool has to sort by the time column.
+    """
+    rng = random.Random(seed)
+    start = datetime.date(2020, 1, 1)
+    rows = []
+    for d in range(days):
+        if d < LATE_WEST_UNTIL and rng.random() < LATE_WEST_SHARE:
+            cls = "west"
+        else:
+            cls = rng.choices(["east", "north"], [2, 1])[0]
+        rows.append([(start + datetime.timedelta(days=d)).isoformat()] + _multi_row(rng, cls)
+                    + [cls])
+    rng.shuffle(rows)
+    return ["date"] + MULTI_HEADER + ["region"], rows, ()
+
+
 # name -> (builder, target column). Seeds are SEED + position.
 DATASETS = {
     "signal_clf": (lambda s: make_signal_clf(s), "outcome"),
@@ -1161,6 +1279,12 @@ DATASETS = {
     "noise_tied": (lambda s: make_noise_tied(s), "amount"),
     "skewed_copy": (lambda s: make_skewed_copy(s), "amount"),
     "last_stamp": (lambda s: make_last_stamp(s), "amount"),
+    # Added with the tenth pass (D85, D88), last, so no seed above moves.
+    "signal_multi": (lambda s: make_signal_multi(s), "region"),
+    "noise_multi": (lambda s: make_noise(s, classes=NOISE_CLASSES), "region"),
+    "rare_class": (lambda s: make_signal_multi(s, n=600, west_rows=RARE_CLASS_ROWS), "region"),
+    "leak_multi": (lambda s: make_signal_multi(s, leak=True), "region"),
+    "late_class": (lambda s: make_late_class(s), "region"),
 }
 
 
@@ -1413,6 +1537,12 @@ RUNS = {
     "noise_tied": ("noise_tied", NEITHER, "fast", 1),
     "skewed_copy": ("skewed_copy", NEITHER, "fast", 1),
     "last_stamp": ("last_stamp", ["--time-col", "date"] + NO_ENTITIES, "fast", 1),
+    # Added with the tenth pass (D85, D88), last, so the order above stays.
+    "signal_multi": ("signal_multi", NEITHER, "fast", 1),
+    "noise_multi": ("noise_multi", NEITHER, "fast", 1),
+    "rare_class": ("rare_class", NEITHER, "fast", 1),
+    "leak_multi": ("leak_multi", NEITHER, "fast", 1),
+    "late_class": ("late_class", ["--time-col", "date"] + NO_ENTITIES, "fast", 1),
 }
 # Time limits per run. Measured on the reference: a fast run 3 to 6 seconds, a full
 # run 9 to 17 alone and about 20 when eight run side by side. Two waves of hung fast
@@ -1482,6 +1612,13 @@ CHECK_RUNS = {
     "leak.tied_noise_quiet": ["noise_tied"],
     "leak.changed_cells_excluded": ["skewed_copy"],
     "time.large_holdout_named": ["last_stamp"],
+    "multi.headline_recomputed": ["signal_multi"],
+    "multi.signal": ["signal_multi"],
+    "multi.noise": ["noise_multi"],
+    "multi.rare_class_stops": ["rare_class"],
+    "multi.leak_excluded": ["leak_multi"],
+    "multi.class_leak_warned": ["leak_multi"],
+    "multi.class_missing_stops": ["late_class"],
 }
 SLOW_CHECKS = {"model.selection_full", "output.same_at_any_n_jobs"}
 
@@ -1612,25 +1749,62 @@ def outputs(ctx, name):
         raise CheckFailed(f"profile.json on `{result['dataset']}` is not valid JSON: {exc}")
     with open(predictions_path, newline="", encoding="utf-8") as fh:
         table = [row for row in csv.reader(fh) if row]
-    if not table or table[0] != ["row", "y_true", "y_pred"]:
-        raise CheckFailed(f"predictions.csv on `{result['dataset']}` must have exactly the "
-                          f"columns row, y_true, y_pred; found {table[0] if table else 'nothing'}")
+    k = multiclass_k(doc)
+    columns = prediction_columns(k)
+    if not table or table[0] != columns:
+        raise CheckFailed(
+            f"predictions.csv on `{result['dataset']}` must have exactly the columns "
+            f"{', '.join(columns)}; found {table[0] if table else 'nothing'}. "
+            + (f"profile.json says the task is a classification of {k} classes "
+               f"(task.classes), so the file holds one probability for each class, in the "
+               "order of task.classes, and no y_pred: the headline is recomputed from them "
+               "(D88; spec.md 7.1)" if k else
+               "A binary classification or a regression writes y_pred, one number per "
+               "holdout row, and nothing else (D88: a binary or regression run is unchanged)"))
     predictions = []
     for line in table[1:]:
-        try:
-            position, guess = int(line[0]), float(line[2])
-        except (ValueError, IndexError):
-            raise CheckFailed(f"predictions.csv on `{result['dataset']}` has a row that is not "
-                              f"(whole number, value, number): {line}")
-        if not math.isfinite(guess):
-            raise CheckFailed(f"predictions.csv on `{result['dataset']}` holds a non-finite "
-                              f"y_pred at row {position}")
+        if k:
+            try:
+                if len(line) != len(columns):
+                    raise ValueError
+                position, guess = int(line[0]), tuple(float(cell) for cell in line[2:])
+            except ValueError:
+                raise CheckFailed(f"predictions.csv on `{result['dataset']}` has a row that is "
+                                  f"not (whole number, value, {k} numbers): {line}")
+            if not all(math.isfinite(g) for g in guess):
+                raise CheckFailed(f"predictions.csv on `{result['dataset']}` holds a non-finite "
+                                  f"probability at row {position}: {line[2:]}")
+        else:
+            try:
+                position, guess = int(line[0]), float(line[2])
+            except (ValueError, IndexError):
+                raise CheckFailed(f"predictions.csv on `{result['dataset']}` has a row that is "
+                                  f"not (whole number, value, number): {line}")
+            if not math.isfinite(guess):
+                raise CheckFailed(f"predictions.csv on `{result['dataset']}` holds a non-finite "
+                                  f"y_pred at row {position}")
         predictions.append((position, line[1], guess))
     header, rows = read_source(result["data"])
     result.update(doc=doc, bad_numbers=bad_numbers, predictions=predictions, header=header,
-                  source=rows, profile_text=text,
+                  source=rows, profile_text=text, k=k, prediction_columns=columns,
                   predictions_bytes=predictions_path.read_bytes())
     return result
+
+
+def multiclass_k(doc):
+    """The number of classes when profile.json says the task is a classification of three
+    or more (D85, D88), else 0: a binary classification or a regression."""
+    task = doc.get("task") if isinstance(doc, dict) else None
+    if not isinstance(task, dict) or task.get("type") != "classification":
+        return 0
+    classes = task.get("classes")
+    return len(classes) if isinstance(classes, list) and len(classes) >= 3 else 0
+
+
+def prediction_columns(k):
+    """The exact header of predictions.csv: `row,y_true,y_pred` for a binary
+    classification or a regression, `row,y_true,p_0,...,p_{k-1}` for k classes."""
+    return ["row", "y_true"] + ([f"p_{i}" for i in range(k)] if k else ["y_pred"])
 
 
 def at(result, path, kind=None):
@@ -1717,12 +1891,39 @@ def recomputed_auc(result, positive):
                [guess for _, _, guess in result["predictions"]])
 
 
+def recomputed_class_aucs(result, classes):
+    """Each class's ROC AUC against the rest, recomputed from a multiclass predictions.csv
+    (D85, D88; contract 4.1): for class i, column p_i against "the row is of class i", ties
+    sharing their average rank, by the gate's own `auc`. Returns [(class, holdout rows,
+    AUC)] in the order of `classes`; the headline is their plain mean, each class counting
+    equally."""
+    label = result["dataset"]
+    truths = [truth for _, truth, _ in result["predictions"]]
+    for position, truth, _ in result["predictions"]:
+        hits = [c for c in classes if same_cell(truth, c)]
+        if len(hits) != 1:
+            raise CheckFailed(f"predictions.csv on `{label}`: y_true {truth!r} at row {position} "
+                              f"is {'none' if not hits else 'more than one'} of task.classes "
+                              f"{classes}")
+    values = []
+    for i, cls in enumerate(classes):
+        labels = [1 if same_cell(truth, cls) else 0 for truth in truths]
+        if not 0 < sum(labels) < len(labels):
+            raise CheckFailed(f"the holdout in predictions.csv on `{label}` holds "
+                              f"{sum(labels)} rows of class {cls!r} out of {len(labels)}, so "
+                              "its ROC AUC against the rest cannot be recomputed: a class "
+                              "missing from the holdout must stop the run (class_missing)")
+        values.append((cls, sum(labels), auc(labels, [guess[i] for _, _, guess in
+                                                      result["predictions"]])))
+    return values
+
+
 def _runs_dir(ctx):
     """The folder this invocation's tool runs write into.
 
     A gate run on a build writes to verify/artifacts/runs, the folder a failure
     message and CLAUDE.md send the builder to. The self-test runs the reference
-    and forty-four broken copies of it through the same checks; it writes to a folder
+    and fifty-one broken copies of it through the same checks; it writes to a folder
     per fixture under verify/artifacts/selftest_runs, so that after it `runs/`
     still holds the last gate run on the build and not a broken fixture's output
     (D46; second review, finding 6).
@@ -3662,14 +3863,20 @@ def result_matches_json(ctx):
     ctx.require(found is None, f"ProfileResult.to_json(path) differs from profile.json: {found}")
     frame = payload["frames"]["predictions"]
     ctx.record("api predictions", len(frame))
+    # The columns of the task at hand, exactly those of predictions.csv (D88): row, y_true,
+    # y_pred for a binary classification or a regression; row, y_true, p_0 .. p_{k-1} for
+    # k classes.
+    columns = result["prediction_columns"]
     ctx.require(len(frame) == len(result["predictions"])
-                and all(isinstance(r, dict) and set(r) == {"row", "y_true", "y_pred"}
-                        for r in frame),
-                "ProfileResult.predictions must have the columns row, y_true, y_pred and one "
+                and all(isinstance(r, dict) and set(r) == set(columns) for r in frame),
+                f"ProfileResult.predictions must have the columns {', '.join(columns)} and one "
                 "row per row of predictions.csv")
     for mine, (position, truth, guess) in zip(frame, result["predictions"]):
+        values = [mine[f"p_{i}"] for i in range(result["k"])] if result["k"] else [mine["y_pred"]]
+        wanted = list(guess) if result["k"] else [guess]
         ctx.require(mine["row"] == position and same_cell(mine["y_true"], truth)
-                    and close(mine["y_pred"], guess),
+                    and all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                            and close(v, w) for v, w in zip(values, wanted)),
                     f"ProfileResult.predictions differs from predictions.csv at row {position}")
 
 
@@ -3685,7 +3892,8 @@ REQUIRED = {
     "headline": ["metric", "score", "model", "baseline", "baseline_score", "skill",
                  "interval_method", "interval_level", "interval_low", "interval_high",
                  "skill_low", "skill_high", "n_resamples", "n_resamples_used", "block_length",
-                 "interval_reason", "p_value", "n_permutations", "p_value_reason"],
+                 "interval_reason", "p_value", "n_permutations", "p_value_reason",
+                 "class_scores"],
     "cv": ["metric", "greater_is_better", "n_folds", "n_scored_folds", "n_configurations",
            "chosen", "chosen_mean", "chosen_std"],
 }
@@ -3700,12 +3908,14 @@ RECORD_KEYS = {
 }
 # On signal_clf (random scheme, classification) these may be null; everything else may not.
 # `input.time_col` and `input.group_col` are never null in a finished run: each is the
-# caller's statement, a name or `false` (D63).
+# caller's statement, a name or `false` (D63). `headline.class_scores` is present in every
+# run and null in every run but one of three classes or more (D85, D88): output.complete
+# requires it null on signal_clf.
 MAY_BE_NULL = {"validation.time_col", "validation.time_form",
                "validation.train_end", "validation.holdout_start", "validation.holdout_end",
                "validation.n_train_timestamps", "validation.n_holdout_timestamps",
                "validation.timestamps_unique", "headline.block_length",
-               "headline.interval_reason", "headline.p_value_reason"}
+               "headline.interval_reason", "headline.p_value_reason", "headline.class_scores"}
 
 
 @gate.check("output.complete", catches=["F20"],
@@ -3730,6 +3940,11 @@ def output_complete(ctx):
             ctx.require(path in MAY_BE_NULL or (value is not None and value != ""),
                         f"`{path}` in profile.json is {value!r} on `signal_clf`: it must be "
                         "populated on a classification run under the random scheme")
+    ctx.require(doc["headline"]["class_scores"] is None,
+                f"`headline.class_scores` in profile.json is {doc['headline']['class_scores']!r} "
+                "on `signal_clf`, a classification of two classes: it is null for two classes "
+                "and for a regression, and a list of one record per class only for three or "
+                "more (D88; contract 4.3). A binary run changes in nothing else")
     for section, keys in RECORD_KEYS.items():
         items = records(result, section, keys)
         ctx.require(items or section == "warnings", f"`{section}` in profile.json is empty")
@@ -4072,6 +4287,208 @@ def time_large_holdout_named(ctx):
                 "and why (D77 point 6, D78 point 7; spec.md 2.5)")
 
 
+# The seven checks of the tenth pass (D85, D88): a target of three classes or more. Each
+# reads a run of its own but `multi.signal`, which reads the run of
+# `multi.headline_recomputed`, and `multi.class_leak_warned`, which reads that of
+# `multi.leak_excluded`.
+
+MULTI_HINT = "This run passes `--no-time-order --no-entities` (spec.md 2.1; D63)."
+
+
+@gate.check("multi.headline_recomputed", catches=["F36", "F42"],
+            doc="three classes: the gate recomputes each class's ROC AUC against the rest from "
+                "the p_i columns of predictions.csv, and the headline as their plain mean")
+def multi_headline_recomputed(ctx):
+    result = outputs(ctx, "signal_multi")
+    task = {key: at(result, f"task.{key}") for key in
+            ("type", "decided_by", "n_distinct", "classes", "positive_class")}
+    ctx.record("signal_multi task", f"{task['type']}/{task['decided_by']}/{task['n_distinct']}/"
+                                    f"{task['classes']}/{task['positive_class']}")
+    ctx.require(task == {"type": "classification", "decided_by": "rule", "n_distinct": 3,
+                         "classes": MULTI_CLASSES, "positive_class": None},
+                f"task on `signal_multi` is {task}. The target is text with three values, so "
+                "the rule makes it a classification (text can only be classes), n_distinct 3, "
+                f"the classes in sorted order {MULTI_CLASSES}, and no positive class with three "
+                "classes or more (D88 point 1; contract 1.1, 1.3)")
+    for path in ("headline.metric", "cv.metric"):
+        ctx.require(at(result, path) == "roc_auc_ovr",
+                    f"{path} on `signal_multi` is {at(result, path)!r}; with three classes or "
+                    "more the metric is roc_auc_ovr, the mean of the classes' ROC AUC against "
+                    "the rest (D88 point 2); never accuracy, and not roc_auc, which names "
+                    "another measure")
+    ctx.require(at(result, "headline.baseline") == "chance"
+                and at(result, "headline.baseline_score") == 0.5,
+                f"the baseline on `signal_multi` is {at(result, 'headline.baseline')!r} with "
+                f"score {at(result, 'headline.baseline_score')!r}; the baseline of roc_auc_ovr "
+                "is chance, 0.5, as for roc_auc (contract 4.1)")
+    columns = prediction_columns(3)
+    ctx.require(result["prediction_columns"] == columns,
+                f"predictions.csv on `signal_multi` was read with the columns "
+                f"{result['prediction_columns']}; with three classes it is exactly "
+                f"{','.join(columns)}")
+    holdout_check(ctx, result, "signal_multi")
+    mine = recomputed_class_aucs(result, MULTI_CLASSES)
+    reported = at(result, "headline.class_scores", list)
+    ctx.require(len(reported) == len(mine) and all(isinstance(r, dict) for r in reported),
+                f"headline.class_scores on `signal_multi` is {reported!r}; it holds one record "
+                "for each class, in the order of task.classes (contract 4.3)")
+    for i, ((cls, n_holdout, value), record) in enumerate(zip(mine, reported)):
+        ctx.record(f"signal_multi recomputed AUC of {cls}", value)
+        got = tuple(record.get(key) for key in ("class", "n_holdout", "score", "skill"))
+        numbers = all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in got[2:])
+        ctx.require(got[0] == cls and got[1] == n_holdout and numbers
+                    and close(got[2], value) and close(got[3], 2 * value - 1),
+                    f"headline.class_scores[{i}] on `signal_multi` is {record}; the gate counts "
+                    f"{n_holdout} holdout rows of {cls!r} in predictions.csv, and recomputes its "
+                    f"ROC AUC against the rest from column p_{i} as {value:.6g} (skill "
+                    f"{2 * value - 1:.6g}). Record i is the class task.classes[i], scored on "
+                    "column p_i: a record out of order, or a column out of class order, "
+                    "reports one class's score under another's name")
+    want = mean([value for _, _, value in mine])
+    score = at(result, "headline.score", "number")
+    ctx.record("signal_multi recomputed macro AUC", want)
+    shares = mean([n * value for _, n, value in mine]) * len(mine) / len(result["predictions"])
+    ctx.require(close(score, want),
+                f"headline.score on `signal_multi` is {score:.6g}; the plain mean of the three "
+                f"class values the gate recomputes from predictions.csv is {want:.6g} (weighted "
+                f"by the classes' holdout rows it would be {shares:.6g}). Each class counts "
+                "equally (D85, D88 point 2): weighted by its share, the common classes decide "
+                "the headline and a rare one hardly counts")
+    ctx.require(close(at(result, "headline.skill", "number"), 2 * want - 1),
+                f"headline.skill on `signal_multi` is {at(result, 'headline.skill'):.6g}; "
+                f"2 x score - 1 is {2 * want - 1:.6g}")
+    _not_a_cv_score(ctx, result, score, "signal_multi")
+
+
+@gate.check("multi.signal", catches=["F37"],
+            doc="clear skill on three classes, and `west`, the class the features set furthest "
+                "apart, has the highest class score")
+def multi_signal(ctx):
+    result = outputs(ctx, "signal_multi")
+    mine = recomputed_class_aucs(result, MULTI_CLASSES)
+    top = max(value for _, _, value in mine)
+    ctx.record("signal_multi top class", [cls for cls, _, value in mine if value == top])
+    values = ", ".join(f"{cls} {value:.4f}" for cls, _, value in mine)
+    band(ctx, at(result, "headline.skill", "number"), "signal_multi", "skill on signal_multi",
+         f"the classes are told apart by f1 and f2 (class values recomputed from "
+         f"predictions.csv: {values}). Near zero: the probability columns are out of class "
+         "order where they are read, so each class is scored on another's column. Too high: "
+         "something leaks")
+    west = dict((cls, value) for cls, _, value in mine)["west"]
+    ctx.require(all(west > value for cls, _, value in mine if cls != "west"),
+                f"on `signal_multi` the class values recomputed from predictions.csv are "
+                f"{values}: `west` (mean f2 of 2.5 against 0) is the class the features set "
+                "furthest apart and must have the highest. Column p_i must be the probability "
+                "of task.classes[i] (contract 3.2, 7.1): columns in another order give each "
+                "class the score of another")
+
+
+@gate.check("multi.noise", catches=["F1"],
+            doc="no skill where four classes are drawn independently of 300 noise columns")
+def multi_noise(ctx):
+    result = outputs(ctx, "noise_multi")
+    band(ctx, at(result, "headline.skill", "number"), "noise_multi", "skill on noise_multi",
+         "the four classes are drawn with equal shares independently of all 300 columns, so "
+         "honest skill is about zero. The chosen model was refitted on rows that include the "
+         "holdout, or a fitted step saw the holdout")
+
+
+@gate.check("multi.rare_class_stops", catches=["F38"],
+            doc="a class of 6 rows, under the floor of 10, stops the run with `too_few_rows` "
+                "naming it")
+def multi_rare_class_stops(ctx):
+    what = (f"`west` has {RARE_CLASS_ROWS} rows, under the floor of 10 rows of every class; "
+            "nothing is dropped or merged on the caller's behalf (D88 point 3; contract 2.1)")
+    stopped(ctx, "rare_class", "too_few_rows", what)
+    result = run(ctx, "rare_class")
+    ctx.require("west" in result["stderr"],
+                f"the tool stopped on `rare_class` with `too_few_rows` but did not name the "
+                f"class `west`: {what}, and the message names the classes under the floor. "
+                f"stderr was: {_tail(result['stderr'], 400)}")
+
+
+@gate.check("multi.leak_excluded", catches=["F2", "F40"],
+            doc="three classes: an exact copy of the class and a number filled in for one "
+                "class only are excluded with their rules; f1 stays a feature")
+def multi_leak_excluded(ctx):
+    result = outputs(ctx, "leak_multi")
+    columns = {c["name"]: c for c in records(result, "columns", ["name", "role", "reason",
+                                                                 "leak_rule"])}
+    skill = at(result, "headline.skill", "number")
+    for name, rule, why in (("region_code", "predicts_target",
+                             "it is a whole number for each class, an exact copy of the class"),
+                            ("refund_amount", "missing_by_class",
+                             "it is filled in only for the rows of `west`, the last class in "
+                             "class order: missing for all of `north` and none of `west`")):
+        got = columns.get(name, {})
+        ctx.record(f"leak_multi {name}",
+                   f"{got.get('role')}/{got.get('reason')}/{got.get('leak_rule')}")
+        ctx.require((got.get("role"), got.get("reason"), got.get("leak_rule")) ==
+                    ("excluded", "suspected_leak", rule),
+                    f"`{name}` on `leak_multi` has role {got.get('role')!r}, reason "
+                    f"{got.get('reason')!r}, leak_rule {got.get('leak_rule')!r}: {why}, so it "
+                    f"must be excluded as a suspected leak by {rule!r} (skill is {skill:.4f}). "
+                    "With three classes rule 1 compares every class: missing for more than 95% "
+                    "of one and less than 5% of another, whichever two they are (D88 point 4; "
+                    "contract 5.1); rule 2 reads the macro skill of every reader (5.2, 5.3)")
+        ctx.require(any(w["column"] == name for w in warnings_of(result, "suspected_leak")),
+                    f"no warning with code `suspected_leak` names `{name}` on `leak_multi`")
+    f1 = columns.get("f1", {})
+    named = [w["code"] for w in records(result, "warnings", ["code", "column", "message"])
+             if w["column"] == "f1"]
+    ctx.record("leak_multi f1", f"{f1.get('role')}/{named}")
+    ctx.require(f1.get("role") == "feature" and not named,
+                f"`f1` on `leak_multi` has role {f1.get('role')!r} and the warnings {named} name "
+                "it. It is an honest feature that sets east apart (mean 1.2 against 0), far "
+                "from either cut-off of the screen: a screen that flags it throws signal away "
+                "(D11)")
+
+
+@gate.check("multi.class_leak_warned", catches=["F39"],
+            doc="a column that gives one class of three away stays a feature, with one "
+                "`strong_single_column` warning that names the class")
+def multi_class_leak_warned(ctx):
+    result = outputs(ctx, "leak_multi")
+    got = {c["name"]: c for c in records(result, "columns", ["name", "role", "reason",
+                                                             "leak_rule"])}.get("west_flag", {})
+    warned = [w for w in warnings_of(result, "strong_single_column")
+              if w["column"] == "west_flag"]
+    ctx.record("leak_multi west_flag", f"{got.get('role')}/{len(warned)}")
+    ctx.require(got.get("role") == "feature",
+                f"`west_flag` on `leak_multi` has role {got.get('role')!r} (reason "
+                f"{got.get('reason')!r}, leak_rule {got.get('leak_rule')!r}). It is 1 for the "
+                "rows of west and 0 otherwise: it tells one class from the rest cleanly and the "
+                "other two not at all, so its macro skill is about one half, below both "
+                "cut-offs. It is kept, and warned about by the class reading (D88 point 4; "
+                "contract 5.4); one class that an honest column separates is common")
+    ctx.require(len(warned) == 1,
+                f"{len(warned)} `strong_single_column` warning(s) name `west_flag` on "
+                f"`leak_multi`: {[w['message'] for w in warned]}. Read by the average over the "
+                "classes alone its skill is about one half and nothing is said; each class's "
+                "own skill against the rest is read too, and west's is about 1.000, at least "
+                "0.98, so one warning names the column and the class (contract 5.4)")
+    rest = warned[0]["message"].replace("west_flag", "")
+    ctx.require("west" in rest,
+                f"the `strong_single_column` warning for `west_flag` on `leak_multi` says "
+                f"{warned[0]['message']!r}: it must name the class the column tells apart from "
+                "the rest, `west` (contract 5.4)")
+
+
+@gate.check("multi.class_missing_stops", catches=["F41"],
+            doc="under time order a class with no row in the holdout stops the run with "
+                "`class_missing` naming it")
+def multi_class_missing_stops(ctx):
+    what = (f"`west` has rows in the first {LATE_WEST_UNTIL} of {LATE_DAYS} days only, and the "
+            "holdout is the latest quarter of the days, so it holds no row of west: a score "
+            "over the other classes would be about fewer classes in silence (D88 point 3; "
+            "contract 2.5). This run passes `--time-col date --no-entities`")
+    stopped(ctx, "late_class", "class_missing", what)
+    result = run(ctx, "late_class")
+    ctx.require("west" in result["stderr"],
+                f"the tool stopped on `late_class` with `class_missing` but did not name the "
+                f"class `west`: {what}. stderr was: {_tail(result['stderr'], 400)}")
+
+
 # ---------------------------------------------------------------- fixtures --
 
 def _fixture(tmp, broken):
@@ -4369,6 +4786,50 @@ def broken_every_row_scored_when_marked(tmp):
 def broken_large_holdout_unnamed(tmp):
     return _fixture(tmp, "F35")
 
+
+
+# The seven of the tenth pass (D85, D88): a target of three classes or more, each with a
+# rule of multiclass classification taken out or bent.
+
+@gate.failure_mode("F36", "the multiclass headline weights each class by its share of the "
+                          "holdout rows, not equally")
+def broken_weighted_by_share(tmp):
+    return _fixture(tmp, "F36")
+
+
+@gate.failure_mode("F37", "the probability columns of a multiclass run are out of class order "
+                          "(reversed) wherever they are read: the score and the written columns")
+def broken_columns_reversed(tmp):
+    return _fixture(tmp, "F37")
+
+
+@gate.failure_mode("F38", "a class under the floor of 10 rows is dropped with its rows, in "
+                          "silence, and the run goes ahead on the rest")
+def broken_rare_class_dropped(tmp):
+    return _fixture(tmp, "F38")
+
+
+@gate.failure_mode("F39", "the leak screen reads a multiclass column by the average over the "
+                          "classes alone: a column that gives one class away is not named")
+def broken_no_class_reading(tmp):
+    return _fixture(tmp, "F39")
+
+
+@gate.failure_mode("F40", "the missing-by-class rule compares the first two classes only")
+def broken_missing_two_classes(tmp):
+    return _fixture(tmp, "F40")
+
+
+@gate.failure_mode("F41", "a class with no row in the holdout is left out of the average in "
+                          "silence, where the run must stop")
+def broken_missing_class_averaged(tmp):
+    return _fixture(tmp, "F41")
+
+
+@gate.failure_mode("F42", "a multiclass run writes row,y_true,y_pred with the probability of "
+                          "the second class only: the headline cannot be recomputed")
+def broken_one_probability_written(tmp):
+    return _fixture(tmp, "F42")
 
 if __name__ == "__main__":
     gate.main()

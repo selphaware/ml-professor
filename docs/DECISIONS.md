@@ -1528,3 +1528,85 @@ The exception covers this file only: D86 still holds for every data folder.
 this is shipped. The feature script, the profiled table and the run's two
 files are not in the repo, so the run cannot be rebuilt from it; the
 experiment's README says so.
+
+## D88 — 2026-12-12 — Multiclass classification as built: the rulings D85 point 4 asked for (amends D4, D6, D11, D14, D23, D57, D66; completes D85)
+Decision: D85 is built as the tenth pass (CP11), before the neural network
+family with the caller's `max_iter` (D75) and the override of column roles
+(D76 point 5), which stay on the roadmap. D85 points 1 to 3 stand as written. Its point 4 left four things
+to be settled when the change was written; they are settled here, with what
+D85 did not name, and are reported to the owner for approval with the change.
+(1) **The task rule.** Under `task="auto"`: two distinct values are a
+classification and a numeric target of more than 20 is a regression, as
+before; a target that is not numeric with three or more distinct values is a
+classification, decided by the rule, since text can only be classes; a
+numeric target of 3 to 20 values still stops with `task_ambiguous`, because
+it could be classes or a quantity, and the message now says to declare
+either. `task="classification"` is honoured for any number of classes. There
+is no upper limit on the number of classes: the floor of point 3 bounds it.
+`task.type` stays `classification`; `task.positive_class` is null with three
+or more classes. (2) **The metric and what is written.** With three or more
+classes `headline.metric` is `roc_auc_ovr`, the mean of the classes' ROC AUC
+against the rest; `headline.class_scores` holds each class's value, its
+holdout rows and its skill, with no interval; `predictions.csv` is
+`row,y_true,p_0,...`, one probability for each class in the order of
+`task.classes`, with no `y_pred`; the summary prints the lowest and the
+highest class. A binary or regression run gains one key,
+`headline.class_scores`, null, and changes in nothing else. (3) **A class
+below the floor stops the run.** Fewer than 10 rows of any class is
+`too_few_rows`, naming the classes; nothing is dropped or merged for the
+caller. A class with no row in the holdout or in the training rows stops the
+run with a new error, `class_missing`; a fold or a resample that lacks a
+class is not scored. The fast profile's cap stays a simple random sample.
+(4) **The leak screen.** Rule 1 asks for a column missing for more than 95%
+of one class and less than 5% of another. Each reader gives a probability
+for every class and is scored by the same macro skill, against the same
+0.98 and 0.90; the direct reader becomes a tree of as many leaves as there
+are classes; the reading by levels gives each class's share and keeps its
+floor for each class. One reading is new: a column that is not excluded and
+tells one class from the rest with a skill of 0.98 or more is kept with a
+`strong_single_column` warning that names the class. (5) **The grouped
+scheme.** A unit counts with the class most of its rows hold, the last in
+class order among equals, and the holdout is drawn once for each class.
+(6) **Run time.** Linear models and single trees cost about the same at
+any number of classes, and a forest up to 2.3 times as much at 50 classes
+as at 2; boosting fits one tree per class in each iteration:
+on 5,000 rows by 20 columns one fit of its default configuration took 0.2
+seconds with 2 classes, 1.1 with 5, 5.0 with 20 and 13.2 with 50
+(`docs/measurements/CP11`). No cap follows from it; the spec states it.
+Alternatives considered: a numeric target of 3 to 20 values as classes under
+`auto` (rejected: a 1-to-7 rating is as often a quantity, and D4's "the tool
+must not guess" stands); a third value of `task.type` (rejected: the caller
+declares `classification`, and the number of classes is in the output);
+keeping `roc_auc` as the metric's name (rejected: the number is another
+measure, and a reader of `headline.metric` alone must be able to tell);
+`y_pred` as the most probable class (rejected: the same column name would
+hold a probability in one run and a label in the next); the average over
+the classes the holdout holds when one is missing (rejected: the headline
+would silently be about fewer classes; the binary rule is a stop); dropping
+or merging a class below the floor (rejected: never without the caller's
+say); excluding a column that separates one class (rejected: one class that
+an honest column separates cleanly is common, as a species by one
+measurement; the binary rule's cost is not worth paying once per class); a
+tenth limitation sentence (rejected: it would change every binary and
+regression output); a cap on the number of classes (rejected: any number
+would be arbitrary, and the fast profile has no boosting).
+Consequence: seven failure modes (F36 to F42), seven gate checks on five new
+datasets added last, and twelve small faults (M70 to M81). The tests that
+pinned the three-class stop are changed under D59 and D65. The message of
+`task_ambiguous` that D57 pinned is replaced. Stated limits, in spec 11: the
+average can hide classes that cannot be told apart, and no warning names
+it; class scores carry no interval; a numeric target of 3 to 20 values needs
+the caller's declaration. **One measurement goes against what D85 point 2
+expected, and is put to the owner:** the class scores show classes that
+cannot be told apart only where the easy class is small. Beside an easy
+class of 60% of the rows, two classes drawn alike had class skills of 0.39
+to 0.89 over 30 seeds, each being easy to tell from the rest, and about
+nothing when scored against one another (spec 10.12, B). The reading of each
+pair of classes in turn, which D85 rejected as adding nothing, would show
+it. Nothing was changed for it: the methodology is the owner's. The long proofs of the
+pass (the gate's self-test, the mutation check of all 132 variants, the
+whole battery, the whole generated-table test and the gate's check at
+several job counts) are run on the owner's machine before the change is
+merged: the session that wrote it had two cores, and ran the mutation check
+on the 19 new variants, the new runs of the battery and 270 generated
+tables.

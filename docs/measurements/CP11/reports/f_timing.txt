@@ -1,0 +1,10 @@
+package: mlprofessor at the repo root; cores: 2
+profile	classes	seconds	load_1min_before	metric	model	skill
+fast	2	0.8	0.77	roc_auc	linear-0	0.666
+fast	3	0.3	0.79	roc_auc_ovr	linear-0	0.593
+fast	5	0.3	0.79	roc_auc_ovr	linear-0	0.472
+fast	10	0.3	0.79	roc_auc_ovr	linear-0	0.457
+full	2	11.8	0.79	roc_auc	linear-4	0.666
+full	3	22.5	0.83	roc_auc_ovr	linear-5	0.593
+full	5	34.5	0.89	roc_auc_ovr	linear-4	0.472
+full	10	59.4	0.94	roc_auc_ovr	linear-5	0.459

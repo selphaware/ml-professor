@@ -4551,6 +4551,10 @@ with `duplicates="group"` and no entity column, beyond the one case of
 `test_fast_cap_groups.py`. The time the gate takes. What the judge's two
 tools find on a variant of the reference: the lead runs them by hand.
 
+---
+
+# Eighth pass (CP9): everything the judge's two tools listed as open
+
 ## Ground rules of the eighth pass
 
 1. **The application already exists, and this is the eighth pass.**
@@ -6130,3 +6134,465 @@ passes but the three README cases.
 - Coarse bands of the target (four or fewer), and coded copies under time
   order on a wandering target: stated limits (spec 11; D80 point 3); no test
   asserts that they are excluded or warned about.
+
+---
+
+# Tenth pass (CP11): three or more classes
+
+D85 is the decision this pass builds, with the rulings of D88. Read them in
+`docs/DECISIONS.md`, and spec step 4, step 6, step 7, step 8, steps 9 to 12a,
+2.2 to 2.7, 4.1 to 4.3, 5.1 to 5.4 (rules 22 and 23 of 5.3), 7, 8, 8.1, 8.2,
+10.12 and 11, and `docs/change-prompts/CP11-multiclass.md` for how the pass
+was run. The pass was built in one session from a contract fixed in advance:
+the application, the reference and these tests were written apart from it,
+and the names of every guard below were fixed before any of them.
+
+## Ground rules of the tenth pass
+
+1. **The application exists, and the tests pass on it.** Unlike the passes
+   before it, this one was built in one session, not by the loop: the tests
+   were written after the application and run on it. Every test of this
+   section passes against the application as it stands, and every existing
+   test passes too, the loosened ones in their new form (rule 3). There is
+   no red list (see "What must fail today").
+
+2. **The first nine passes are final. Their files were not edited, with the
+   exceptions of rule 3, which D59 and D65 allow and which are given there.**
+   That means every existing test file, `tests/conftest.py`,
+   `tests/mlp_helpers.py`, `tests/cp3_helpers.py` to `tests/cp10_helpers.py`
+   and everything under `tests/fixtures/`, but for one change to
+   `tests/cp4_helpers.py` (rule 3 (g)). New shared helpers are in one new
+   file, `tests/cp11_helpers.py`.
+
+3. **THE LOOSENINGS (D59, D65). Five test files and one helper.** D88 point
+   1 reverses what these cases held: a target that is not numeric with three
+   or more values is a classification by the rule, where it stopped with
+   `task_ambiguous`; the message of `task_ambiguous` that D57 pinned is
+   replaced; and a declared classification is honoured for any number of
+   classes, where it was `task_unsupported` beyond two. D88 point 2 changes
+   what a run of three or more classes writes. Each change makes its test
+   accept the application as D88 has it; each carries a comment naming D59
+   (or D65) and D88. The assertions, old and new:
+
+   | File and test | The old assertion | The new assertion | Contract |
+   |---|---|---|---|
+   | (a) `test_edges.py::test_edge_raises_its_named_error[task_unsupported]` | `reg_frame(150)` with `task="classification"` raises `TaskUnsupportedError` | a text target (`no`/`yes`) with `task="regression"` raises `TaskUnsupportedError` | 1.2 |
+   | (b) `test_edges.py`, new case `[many_classes_declared]` of the same test | (none: the old table) | `reg_frame(150)` with `task="classification"` raises `TooFewRowsError` (150 classes of one row each) | 1.2, 2.1 |
+   | (c) `test_non_finite.py::test_a_complex_target_is_not_numeric` | 40 complex values under `auto`: `TaskAmbiguousError`, in the step function and in `profile()` | under `auto` a classification by the rule, k = 40, no positive class; `profile()` with both statements `False` raises `TooFewRowsError` naming "160 of the 160 classes" | 1.1, 2.1 |
+   | (d) `test_read_once.py::test_a_text_cell_of_an_object_target_in_a_row_with_no_time_value` (M14) | `err.code == "task_ambiguous"` | `err.code == "too_few_rows"`; the half that asserts the code equals the usable row's is kept | 1.1, 2.1 |
+   | (e) `test_review4_small.py::test_the_three_class_message_does_not_suggest_declaring_the_task`, renamed `test_a_three_class_text_target_is_a_classification_by_the_rule` | `task_ambiguous`, "not supported" in the message, no `task=` | the run finishes: a classification by the rule, classes blue, green and red, no positive class, metric `roc_auc_ovr` | 1.1 |
+   | (f) `test_review4_small.py::test_a_numeric_target_of_few_values_still_names_regression` | "hree or more classes are not supported" in the message | `task='classification'` and the number 5 in the message, "not supported" absent; the code and `task='regression'` kept | 1.1 |
+   | (g) `test_task.py::test_more_than_two_text_values_ambiguous`, renamed `test_more_than_two_text_values_are_classes` | `TaskAmbiguousError` | a classification by the rule, classes a, b and c, positive class null, no warnings | 1.1 |
+   | (h) `test_task.py::test_declared_task_refused` | `TaskUnsupportedError` for three declared classifications and one declared regression on text | only the regression on text is left; the three classifications move to a new test, `test_declared_classification_of_any_number_of_classes`: honoured, the classes as given, no positive class | 1.2 |
+   | (i) `cp4_helpers.assert_raw_numbers` (D65), read by `test_type_matrix.py::test_a_result_or_a_named_error` | reads `y_pred` | for a classification of three or more classes the columns are exactly `row`, `y_true`, `p_0` to `p_{k-1}`, every `p_i` finite; otherwise unchanged | 7.1 |
+
+   So seven existing tests in five files change, one case and one test are
+   added beside them, and one helper changes. `test_type_matrix.py` itself is
+   not edited; its target cases of three or more values that are not numeric
+   now end in a result read through (i). The cases that held the stop are
+   now held by `test_multiclass_task.py` and `test_review4_small.py` (e) and
+   (f).
+
+4. **The new files.** Nine test files and the helper, listed below with their
+   tests, under the names given: the mutation check and the guard table of
+   spec 8.1 go by name.
+
+5. **Every new variant fails a test.** Nineteen are new: F36 to F42 and M70 to
+   M81 (spec 8, 8.1; `verify/reference/mlprofessor/`). Each guard below was
+   proved by its author on a copy of the reference with that one fault
+   switched on. The tests that failed on each:
+
+   | Variant | Tests that fail on it |
+   |---|---|
+   | F36 | 11 tests, among them `test_guard_review9.py::test_f36_the_headline_counts_each_class_equally` |
+   | F37 | 10, among them `test_guard_review9.py::test_f37_the_probability_columns_are_in_class_order` |
+   | F38 | 5, among them `test_guard_review9.py::test_f38_a_class_under_the_floor_stops_on_the_command_line` |
+   | F39 | `test_multiclass_screen.py::test_a_column_that_gives_one_class_away_is_warned_about_and_kept`, `::test_m80_...`, `test_guard_review9.py::test_m80_a_flag_of_the_middle_class_names_that_class` |
+   | F40 | `test_multiclass_screen.py::test_rule_1_reads_one_class_against_another`, `test_guard_review9.py::test_f40_rule_1_with_the_telltale_class_third_in_class_order` |
+   | F41 | 8, among them `test_guard_review9.py::test_f41_a_class_missing_from_the_holdout_under_the_grouped_scheme_stops` |
+   | F42 | 31, among them `test_guard_review9.py::test_f42_the_predictions_hold_one_probability_for_each_class` |
+   | M70 | `test_multiclass_groups.py::test_m70_...`, `::test_m71_...`, and both `test_m70_...` of `test_guard_review9.py` |
+   | M71 | `test_multiclass_groups.py::test_m71_...`, `::test_m70_...`, `::test_a_grouped_run_keeps_units_whole_and_every_class_on_both_sides`, `::test_a_large_unit_is_named_by_the_rows_of_the_units_of_its_class`; `test_guard_review9.py`: both `test_m70_...`, `test_m74_...`, `test_m75_...` |
+   | M72 | `test_multiclass_screen.py::test_m72_an_exact_copy_of_a_small_class_is_excluded` |
+   | M73 | `test_multiclass_screen.py::test_m73_the_class_written_as_a_code_is_excluded` |
+   | M74 | `test_multiclass_uncertainty.py::test_m74_...`, `::test_with_fewer_than_half_left_no_interval_and_the_reason_says_a_class_lacked`, `test_guard_review9.py::test_m74_...` |
+   | M75 | `test_multiclass_pipeline.py::test_m75_...`, `::test_the_rarest_class_among_equals_is_the_first_in_class_order`, `test_guard_review9.py::test_m75_...` |
+   | M76 | `test_multiclass_pipeline.py::test_m76_...`, `test_multiclass_screen.py::test_m72_...` |
+   | M77 | `test_multiclass_seam.py::test_m77_...[3]` and `[4]`, `::test_any_other_shape_fails_the_configuration[one_column]`, `::test_with_only_a_short_family_every_configuration_fails`, `test_guard_review9.py::test_m77_...` |
+   | M78 | 32 tests, among them `test_multiclass_pipeline.py::test_m78_...` and `test_guard_review9.py::test_m78_...` |
+   | M79 | `test_multiclass_summary.py::test_m79_...`, `::test_among_equal_class_values_the_first_in_class_order_is_named`, `::test_a_class_with_a_space_a_comma_or_a_quote_is_written_as_its_repr` |
+   | M80 | `test_multiclass_screen.py::test_m80_...`, `::test_a_column_that_gives_one_class_away_is_warned_about_and_kept`, `test_guard_review9.py::test_m80_...` |
+   | M81 | `test_multiclass_uncertainty.py::test_m81_...`, `::test_on_noise_the_p_value_is_near_the_tests_own`, `test_guard_review9.py::test_m81_...` |
+
+   Where a count is given, the author reported the count and the tests named;
+   the others are listed whole. **The owner runs the full mutation check, of
+   all 132 variants, before the pass is merged** (D88). When this section was
+   written, the session had run it on the good reference and M70
+   (`--only good,M70`: the good reference failed none of 2,326 tests, M70
+   failed four).
+
+6. **The judge's tools.** `tests/test_judge_tools_pass10.py` is the strict
+   form, owned by T84: each of its two tests asks `test_judge_tools.run_tool`
+   for the session's one run of the tool and asserts exit code 0. The pass
+   was built in one session, so no list of failures it owns was written, and
+   `tests/test_judge_tools.py`, `tests/test_judge_tools_pass8.py` and
+   `tests/test_judge_tools_pass9.py` are as the ninth pass left them. The
+   mutation check leaves `_pass10` out with the other three.
+
+7. **What is open, and what is pinned.** Which of several classes with equal
+   remainders takes the holdout's extra row is open (spec 11): a test pins
+   the counts only. Which units a grouped split holds out is open; property
+   3 is checked for the units of each class. The wording of the new
+   messages is pinned only as far as spec 5.4 and the contract give it (the
+   class named, the counts, "without the rows", "merged into another
+   class"). A class score is compared with the test's own one-against-rest
+   arithmetic within 1e-12; a p-value with the test's own shuffles within a
+   stated tolerance.
+
+8. **The rules of the earlier passes still hold**: the documented surface
+   only; recompute, do not trust; **no skipped or expected-to-fail test**;
+   nothing written outside `tmp_path`; the application imported inside test
+   functions; small tables and the fast profile; both statements on every
+   call, through `cp11_helpers.run`, `raised` and `run_cli`, which add
+   nothing.
+
+## Files of the tenth pass
+
+Each file belongs to the tasks of `plan/tasks.json` named here. A run of three
+or more classes finishes only once T77 to T81 are built, so a file that
+finishes such runs is listed on T81; the tests that stop early or call a step
+function are also listed, by name, on T77 to T80.
+
+| File | Task | About | Tests |
+|---|---|---|---|
+| `tests/test_multiclass_task.py` | T77 (by name), T78 and T79 (by name), T81 | the task rule, the messages, the step functions, stratification | 42 |
+| `tests/test_multiclass_pipeline.py` | T78 and T80 (by name), T81 | floors, the cap, the split, `class_missing`, folds, `small_holdout`, the codes, selection | 20 |
+| `tests/test_multiclass_groups.py` | T81 | the grouped scheme, `duplicates="group"`, the entity cap, a panel | 7 |
+| `tests/test_multiclass_screen.py` | T81 | the leak screen and the class reading | 8 |
+| `tests/test_multiclass_seam.py` | T81 | (rows, k) through the seam | 11 |
+| `tests/test_multiclass_output.py` | T78 (by name), T81 | what is written, recomputed by hand; binary and regression unchanged | 16 |
+| `tests/test_multiclass_uncertainty.py` | T81 | the interval, the p-value, the statement | 11 |
+| `tests/test_multiclass_summary.py` | T82 | the `per class:` line | 5 |
+| `tests/test_readme_pass10.py` | T83 | the README on this pass | 20 |
+| `tests/test_judge_tools_pass10.py` | T84 | both tools exit 0, strictly | 2 |
+| `tests/test_guard_review9.py` | T84 | second routes for the small faults; F36 to F42 by other routes than the gate's | 14 |
+| `tests/cp11_helpers.py` | none | shared helpers; holds no test | |
+| the files of rule 3 | (as before) | as rule 3 says; nothing else | |
+
+The counts are of collected cases (`--collect-only`): 134 in the
+multiclass files and `test_guard_review9.py`, 20 in the README file, 2 in the
+judge-tools file.
+
+### `tests/cp11_helpers.py`
+
+Builds on `mlp_helpers`, `cp3_helpers`, `cp4_helpers` and `cp7_helpers`;
+nothing imports `mlprofessor` at module level, and nothing makes a statement
+the call did not make (D63).
+
+- **Pinned values**: `MIN_CLASS_ROWS` 10, `SMALL_HOLDOUT` 50, `METRIC`
+  `"roc_auc_ovr"`, `LEAK_SKILL` 0.98, `STRONG_SKILL` 0.90, `FAST_RESAMPLES`
+  200; the regions north, east and west in shares 60%, 30% and 10%, whose
+  sorted order (east, north, west), size order and order of first
+  appearance (west, north, east) all differ.
+- **Arithmetic by hand**: average ranks, one class's AUC against the rest,
+  the class values, their plain mean and the share-weighted mean (F36), skill,
+  the first class alone (M81), a permutation p-value; codes of labels.
+- **Readers of the output**: the `p_i` columns, `recompute(result)` and
+  `assert_headline_recomputed(result)` (every class value from the written
+  predictions, its holdout rows, its skill, the headline their mean), the
+  class scores, warnings of one code, a column's record, the leaks, which
+  folds were scored; the summary's lines and its `per class:` line.
+- **Table makers**: `kclass_frame` (k classes, shares, means, noise columns,
+  the first rows in a chosen order), `noise_kclass`, `kclass_entities`,
+  `kclass_time`, `kclass_panel`; `separating_values`.
+- **Seam families**: `KLookupEstimator` (probabilities the test chose, looked
+  up by row) and `KWrapEstimator` (a fitted multinomial model, cut to a
+  chosen number of columns), with `lookup_family` and `wrap_family`.
+- **Property 3 for each class**: `unit_classes` (a unit's class by the tie
+  rule of step 7) and `assert_property_three_per_class`.
+- **Run wrappers**: `run`, `raised`, `run_cli`, each requiring both
+  statements and adding nothing.
+
+## A: the task and the class codes (task T77)
+
+### `tests/test_multiclass_task.py`
+
+Most of this file calls `stages.decide_task` and fits nothing.
+
+- `test_a_target_that_is_not_numeric_with_three_values_is_classes`, one case
+  for each kind (text as object and as `str`, words, a category, bytes,
+  dates, durations, complex numbers, intervals, mixed objects): a
+  classification by the rule, three classes, no positive class.
+- `test_text_classes_are_sorted_and_have_no_positive_class`, cases `[3]`,
+  `[7]`, `[40]`: the classes sorted whatever the order of the rows.
+- `test_a_numeric_target_of_three_to_twenty_values_is_ambiguous`, cases
+  `[int3]`, `[int10]`, `[int20]`, `[float7]`, `[nullable5]`:
+  `task_ambiguous`, the message holding k, `task='classification'` and
+  `task='regression'`, and not "not supported".
+- `test_the_edges_of_the_rule_are_unchanged`: two values are a
+  classification with the second the positive class; 21 whole numbers a
+  regression.
+- `test_a_declared_classification_is_honoured_for_any_k`, cases `[int5]`,
+  `[float12]`, `[text4]`, `[int300]`.
+- `test_task_unsupported_stays_where_it_was`, four cases;
+  `test_fewer_than_two_values_is_still_constant`, two cases;
+  `test_multiclass_is_not_a_value_of_task` (an `input_error`, nothing written).
+- `test_a_declared_numeric_target_of_five_values_runs_with_whole_number_classes`
+  and `test_a_text_target_runs_as_a_classification_by_the_rule`: finished
+  runs (T81).
+- `test_the_whole_number_warning_says_to_declare_classes`: the message ends
+  "declare task='classification' if its values are classes."
+- `test_class_roc_auc_is_each_class_against_the_rest`, cases `[2]`, `[3]`,
+  `[6]`, `test_class_roc_auc_raises_class_missing_when_a_class_has_no_row`,
+  `test_skill_of_roc_auc_ovr_is_twice_the_score_less_one`: the step functions
+  against the test's own arithmetic, within 1e-12 (T79).
+- `test_split_random_stratifies_on_every_class`, cases `[0]`, `[1]`, `[2]`,
+  and `test_equal_remainders_leave_the_holdout_at_a_quarter`: the random split
+  with four classes, and the counts where remainders are equal (T78).
+
+## B: floors, the split and `class_missing` (task T78)
+
+### `tests/test_multiclass_pipeline.py`
+
+- `test_a_class_under_the_floor_stops_with_its_name_and_count`: 300, 150 and 6
+  rows: `too_few_rows`, "1 of the 3 classes", `'west'`, 6, 10, "without the
+  rows" and "merged into another class"; nothing written.
+- `test_two_classes_under_the_floor_name_the_smallest_first_in_class_order`:
+  two classes of 7: "2 of the 4 classes", `'south'` before `'west'`.
+- `test_with_two_classes_the_floor_message_is_unchanged`: the rarer class's
+  message, none of the k-class parts.
+- `test_under_the_cap_the_fast_profile_rule_holds`, cases
+  `[6-6-fast_profile_too_few_rows]` and `[5-3-too_few_rows]`: under time
+  order, a class under the floor only because the cap left rows out is
+  `fast_profile_too_few_rows`; when the full profile would stop too, `too_few_rows` naming `'west'`.
+- `test_the_split_is_stratified_on_every_class` (T81): from a finished run.
+- `test_a_class_missing_from_the_holdout_stops`,
+  `test_two_classes_missing_from_the_holdout_are_counted`,
+  `test_a_class_missing_from_the_training_rows_stops`: under time order,
+  `class_missing`, the side, the first missing class, how many.
+- `test_no_fold_that_holds_every_class_stops` (T80): no fold holds `'west'` in
+  both parts: `class_missing`, "no fold".
+- `test_with_two_classes_the_same_table_is_one_class`: k = 2 keeps
+  `one_class`.
+- `test_m76_a_fold_that_lacks_a_class_is_not_scored` (M76): 600 days, `'west'`
+  in training blocks 1, 3 and 5 and the holdout: the folds scored are, by
+  hand, [F, T, F, T, F]; with the fault all five are scored.
+- `test_m75_small_holdout_names_the_rarest_class` (M75): a 100, b 400, c 300,
+  so the holdout holds 25, 100 and 75: one `small_holdout` naming `'a'` with
+  25; with the fault the second class (100) is counted and nothing is said.
+- `test_the_rarest_class_among_equals_is_the_first_in_class_order`,
+  `test_no_small_holdout_when_every_class_has_fifty`.
+- `test_m78_the_models_are_handed_codes_in_sorted_class_order` (M78): first
+  appearance west, north, east, sorted east, north, west: every fit's `y` is
+  the sorted codes; `test_with_two_classes_the_models_are_handed_0_and_1`.
+- `test_each_fold_is_scored_by_the_macro_auc_of_its_validation_rows`,
+  `test_the_fast_families_take_k_classes`,
+  `test_the_full_profile_takes_k_classes_with_the_binary_grids`.
+
+### `tests/test_multiclass_groups.py` (T81)
+
+- `test_m70_a_unit_split_equally_counts_with_the_later_class` (M70): 120 units
+  of two rows, 40 with one `a` and one `c`, 40 all `a`, 40 all `b`. By the
+  rule the tie units are the whole `c` pool, and property 3 holds out exactly
+  10 tie units, 10 of `a` and 10 of `b`, on seeds 0 to 9; with the fault the
+  ties join the `a` pool, and the chance of 10 on all ten seeds is about
+  1e-7.
+- `test_m71_the_holdout_is_drawn_for_the_units_of_every_class` (M71): four
+  classes, 160 entities: property 3 for every class's pool; with the fault
+  the pools of the third and fourth class hold nothing out (or the run stops
+  with `class_missing`).
+- `test_a_grouped_run_keeps_units_whole_and_every_class_on_both_sides`,
+  `test_a_large_unit_is_named_by_the_rows_of_the_units_of_its_class`,
+  `test_duplicates_group_keeps_every_combination_on_one_side`,
+  `test_the_fast_cap_keeps_whole_entities_with_k_classes`,
+  `test_a_panel_under_time_order_with_k_classes`.
+
+## C: the metric, the seam and the output (task T79)
+
+### `tests/test_multiclass_seam.py` (T81)
+
+- `test_a_family_that_returns_rows_by_k_is_read_column_by_class`: `p_i` is
+  column i as the model returned it; the headline is that matrix's macro
+  score.
+- `test_m77_too_few_probability_columns_fail_the_configuration`, cases `[3]`
+  and `[4]` (M77): a family returning the first k-1 columns of a fitted
+  multinomial model is failed, the others still fitted; with the fault the
+  missing columns are read as zero and it is fitted.
+- `test_any_other_shape_fails_the_configuration`, cases `[more_columns]`,
+  `[one_column]`, `[flat]`; `test_a_value_that_is_not_finite_fails_the_configuration`;
+  `test_with_only_a_short_family_every_configuration_fails`.
+- `test_fit_is_handed_a_series_of_codes_0_to_k_minus_1`.
+- `test_no_fit_sees_a_holdout_row_nor_its_own_folds_validation_rows`, cases
+  `[random]`, `[time]`.
+
+### `tests/test_multiclass_output.py` (T81; one test T78)
+
+- `test_the_headline_is_recomputed_from_the_written_predictions` (F36, F42):
+  every class value from the `p_i` columns, its holdout rows and skill; the
+  score their unweighted mean.
+- `test_the_headline_is_no_cross_validation_score`,
+  `test_the_metric_the_baseline_and_the_schema` (`roc_auc_ovr`, chance 0.5,
+  schema 1, the nine limitations unchanged, the file is the result),
+  `test_a_class_score_that_is_not_finite_cannot_make_a_result`,
+  `test_whole_number_classes_are_written_as_numbers`.
+- `test_a_two_class_run_writes_what_it_wrote` and
+  `test_a_regression_run_has_a_null_class_scores`: the one invariant.
+- `test_class_missing_is_a_named_error_on_the_command_line` (T78): exit 3,
+  the code on standard error, nothing written.
+- `test_an_unusual_target_of_three_values_ends_in_a_result_or_a_named_error`,
+  one case for each kind (a category, an ordered category, bytes, words,
+  dates, intervals, the `string` type, mixed objects).
+
+## D: the leak screen (task T80)
+
+### `tests/test_multiclass_screen.py` (T81)
+
+- `test_rule_1_reads_one_class_against_another` (F40):
+  `missing_by_class`, whichever class it is; missing at random is kept.
+- `test_rule_2_excludes_an_exact_copy_of_the_class`,
+  `test_honest_columns_are_quiet_features`.
+- `test_a_column_that_gives_one_class_away_is_warned_about_and_kept` (F39,
+  M80): a feature with one `strong_single_column` warning of the third form.
+- `test_m80_the_class_warning_names_the_class_the_column_tells_apart` (M80):
+  `west_flag`, `west` last in class order: the warning names `'west'` and
+  neither other class.
+- `test_m72_an_exact_copy_of_a_small_class_is_excluded` (M72): time order,
+  400 days; `west` has 10 rows, 4 in training and at most 3 in any scored
+  fold's training rows; the copy is the class codes 2, 4 and 7 with a drift
+  of 1e-4 a day, so every value is distinct and the reading by levels does
+  not apply. By hand: the tree 0.839, a tree of one split 0.844, a tree of
+  three leaves 1.0. Excluded; with the fault (one split) kept.
+- `test_m73_the_class_written_as_a_code_is_excluded` (M73): a text code of 150
+  levels on 1,200 rows (about 8 rows a level), each level of one class. By
+  hand the reading by levels gives 0.99 or more and the tree less than 0.9:
+  excluded, the message naming `group_col`; with the fault kept.
+- `test_rule_3_warns_on_the_macro_skill_with_todays_text`: a copy with 5% of
+  its cells drawn again: a macro skill between 0.90 and 0.98, one warning of
+  today's form, naming no class.
+
+## E: uncertainty and the statement (task T81)
+
+### `tests/test_multiclass_uncertainty.py`
+
+- `test_the_interval_is_of_the_macro_score_and_its_skill`.
+- `test_m74_a_resample_that_lacks_a_class_is_left_out` (M74): 150, 80 and 10
+  rows, so `west` has 2 or 3 of 60 holdout rows; the chance that none of 200
+  resamples lacks it is under 1e-3: some resamples are left out; with the
+  fault every one is used.
+- `test_with_fewer_than_half_left_no_interval_and_the_reason_says_a_class_lacked`.
+- `test_on_a_clear_signal_the_p_value_is_one_over_one_plus_the_shuffles`,
+  `test_on_noise_the_p_value_is_near_the_tests_own` (within 0.06 of 2,000
+  shuffles of the test's own).
+- `test_m81_the_p_value_reads_every_class` (M81): `f1` is +2 for one class,
+  -2 for a second and +-2 at random for the first in class order: by hand
+  the first class alone gives a p-value above 0.1 and the macro score one of
+  at most 0.01; the reported p-value is 1/201.
+- `test_the_statement_is_on_the_macro_score`,
+  `test_a_model_that_ignores_its_features_has_no_fall`,
+  `test_a_near_perfect_headline_is_named_in_every_task`,
+  `test_no_largest_row_and_no_extreme_value_for_a_classification`,
+  `test_under_time_order_no_p_value_and_a_block_interval`.
+
+## F: the summary (task T82)
+
+### `tests/test_multiclass_summary.py`
+
+- `test_m79_the_summary_prints_the_lowest_and_the_highest_class` (M79): by the
+  command line on a table of three classes, one `per class:` line directly
+  after `headline:`, in its exact text; with the fault no such line.
+- `test_among_equal_class_values_the_first_in_class_order_is_named`.
+- `test_no_per_class_line_with_two_classes_or_a_regression`, cases
+  `[binary]`, `[regression]`.
+- `test_a_class_with_a_space_a_comma_or_a_quote_is_written_as_its_repr`:
+  `'north east'`, `"o'brien"`, `'west, far'`.
+
+## The README (task T83)
+
+### `tests/test_readme_pass10.py`
+
+Twenty tests that hold `README.md` to the running package: the names the pass
+added (`roc_auc_ovr`, `class_scores`, `class_missing`, `class_roc_auc`,
+`examples/regions.csv` among them), that the README no longer says three
+classes stop, the known limits, the run time it quotes against the measured
+one, each message it quotes against the package's own (the floor,
+`class_missing`, `small_holdout`, the class warning, the whole-number
+warning), the Python snippet it shows, the example table against what
+`examples/make_regions.py` writes, and the summary the README shows against
+the command's own.
+
+## The judge's other tools and the guards (task T84)
+
+### `tests/test_judge_tools_pass10.py`
+
+The strict form, as `tests/test_judge_tools_pass9.py` is:
+`import test_judge_tools as j`, and two tests,
+`test_the_perturbation_battery_exits_0` and
+`test_the_generated_tables_exit_0`, each asking `j.run_tool` for the session's
+run and asserting exit code 0.
+
+### `tests/test_guard_review9.py`
+
+A second route for each small fault of this pass that one test held, and F36
+to F42 by routes other than the gate's:
+
+- `test_m70_a_large_tied_unit_is_named_among_the_units_of_the_later_class`
+  (M70): one unit of 20 rows of `a` and 20 of `c` counts with `c`, a third of
+  the rows of `c`'s units, so it is named as large among them.
+- `test_m70_three_way_and_two_way_ties_go_to_the_last_class` (M70): through
+  `stages.split_random` over ten seeds, property 3 for each class's units.
+- `test_m74_under_the_grouped_scheme_a_resample_without_a_class_is_left_out`
+  (M74): `west` in 3 of 33 holdout entities.
+- `test_m75_under_the_grouped_scheme_the_rarest_class_is_counted` (M75).
+- `test_m77_under_time_order_two_columns_short_fail_too` (M77): five classes,
+  a family of three columns.
+- `test_m78_whole_number_classes_are_coded_in_numeric_order` (M78): declared
+  classes 10, 2 and 7, coded 2, 7, 10.
+- `test_m80_a_flag_of_the_middle_class_names_that_class` (M80, F39):
+  `north_flag` with four classes.
+- `test_m81_through_the_seam_the_first_class_of_noise_does_not_set_the_p_value`
+  (M81).
+- `test_f36_the_headline_counts_each_class_equally` (F36): the plain and the
+  share-weighted means differ by more than 0.1.
+- `test_f37_the_probability_columns_are_in_class_order` (F37): `p_2` is high
+  on the rows of `west`, and `west` scores highest.
+- `test_f38_a_class_under_the_floor_stops_on_the_command_line` (F38): exit 3,
+  `too_few_rows` naming `west`, no `profile.json`.
+- `test_f40_rule_1_with_the_telltale_class_third_in_class_order` (F40): a
+  column filled in only for `south`, third in class order.
+- `test_f41_a_class_missing_from_the_holdout_under_the_grouped_scheme_stops`
+  (F41): every row of `z` in one large unit kept in training:
+  `class_missing`.
+- `test_f42_the_predictions_hold_one_probability_for_each_class` (F42): four
+  declared classes; each `p_i` equals the seam model's column i.
+
+## What must fail today, and what must pass today
+
+**Nothing of this pass is red.** The application was built before the tests,
+in the same session (rule 1), and every test of this section passes against
+it. Measured on the two-core machine of the session, the whole suite on the
+application with the four judge-tools files deselected (eight cases):
+**2,366 passed and 1 failed**. The one failure is
+`tests/test_readme.py::test_every_command_names_things_that_exist`, which
+checks the Windows path of the interpreter the README names and fails on
+Linux whatever the build; on the owner's machine, where that path exists, it
+is expected to pass. Before the pass
+the same run gave 2,211 passed. The new cases are 134 in the multiclass files
+and `test_guard_review9.py` and 20 in `test_readme_pass10.py`; the two of
+`test_judge_tools_pass10.py` were not run in the session (rule 6), and the
+whole suite with them is run on the owner's machine before the pass is merged.
+
+## Not tested in the tenth pass
+
+- That the fast profile's cap under the random scheme is not stratified
+  (contract 2.2).
+- The fold rule of the grouped scheme, "the fewest rows of the unit's class"
+  (step 7).
+- The per-class floor of the reading by levels with three or more classes
+  (the counterpart of M59).
+- The summary with a line break inside a class: no table written as CSV can
+  hold one in a class, and the summary has no Python form to test.
+- Which class takes the extra holdout row among equal remainders, and which
+  units a grouped split holds out (open, spec 11).
+- The run time with many classes (measured in spec 10.12, not asserted).
+- What the judge's two tools find on a variant of the reference: the lead
+  runs them by hand.

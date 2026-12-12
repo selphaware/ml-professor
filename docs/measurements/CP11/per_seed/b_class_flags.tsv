@@ -1,0 +1,1441 @@
+pkg	table	k	data_seed	column	outcome	macro_skill	best_told_class	class_skill	class_named_by_warning
+app	b_flags_random	0	1115	b_flag_west	warned:class	0.453704	west	1.000000	west
+app	b_flags_random	0	1115	b_flip1_west	kept	0.434206	west	0.961480	
+app	b_flags_random	0	1115	b_flip2_west	kept	0.432080	west	0.957809	
+app	b_flags_random	0	1115	b_flip5_west	kept	0.372524	west	0.829783	
+app	b_flags_random	0	1115	b_flag_east	warned:class	0.694499	east	1.000000	east
+app	b_flags_random	0	1115	b_flip1_east	kept	0.676004	east	0.970056	
+app	b_flags_random	0	1115	b_flip2_east	kept	0.653704	east	0.952763	
+app	b_flags_random	0	1115	b_flip5_east	kept	0.614265	east	0.869762	
+app	b_flags_random	0	1115	b_flag_north	warned:class	0.840724	north	1.000000	north
+app	b_flags_random	0	1115	b_flip1_north	kept	0.816400	north	0.965307	
+app	b_flags_random	0	1115	b_flip2_north	kept	0.797672	north	0.945151	
+app	b_flags_random	0	1115	b_flip5_north	kept	0.743036	north	0.885520	
+app	b_flags_random	1	1215	b_flag_west	warned:class	0.464033	west	1.000000	west
+app	b_flags_random	1	1215	b_flip1_west	warned:class	0.453180	west	0.983621	west
+app	b_flags_random	1	1215	b_flip2_west	kept	0.419364	west	0.906704	
+app	b_flags_random	1	1215	b_flip5_west	kept	0.395231	west	0.867660	
+app	b_flags_random	1	1215	b_flag_east	warned:class	0.689772	east	1.000000	east
+app	b_flags_random	1	1215	b_flip1_east	kept	0.669021	east	0.966289	
+app	b_flags_random	1	1215	b_flip2_east	kept	0.649843	east	0.941667	
+app	b_flags_random	1	1215	b_flip5_east	kept	0.595138	east	0.881832	
+app	b_flags_random	1	1215	b_flag_north	warned:class	0.838816	north	1.000000	north
+app	b_flags_random	1	1215	b_flip1_north	warned:class	0.825974	north	0.982933	north
+app	b_flags_random	1	1215	b_flip2_north	kept	0.796823	north	0.942963	
+app	b_flags_random	1	1215	b_flip5_north	kept	0.718653	north	0.865763	
+app	b_flags_random	2	1315	b_flag_west	warned:class	0.470466	west	1.000000	west
+app	b_flags_random	2	1315	b_flip1_west	kept	0.443331	west	0.945284	
+app	b_flags_random	2	1315	b_flip2_west	kept	0.431158	west	0.916810	
+app	b_flags_random	2	1315	b_flip5_west	kept	0.391125	west	0.851261	
+app	b_flags_random	2	1315	b_flag_east	warned:class	0.683457	east	1.000000	east
+app	b_flags_random	2	1315	b_flip1_east	kept	0.668916	east	0.973381	
+app	b_flags_random	2	1315	b_flip2_east	kept	0.637619	east	0.945650	
+app	b_flags_random	2	1315	b_flip5_east	kept	0.598737	east	0.890522	
+app	b_flags_random	2	1315	b_flag_north	warned:class	0.836676	north	1.000000	north
+app	b_flags_random	2	1315	b_flip1_north	kept	0.803092	north	0.964788	
+app	b_flags_random	2	1315	b_flip2_north	kept	0.787678	north	0.951691	
+app	b_flags_random	2	1315	b_flip5_north	kept	0.740130	north	0.887853	
+app	b_flags_random	3	1415	b_flag_west	warned:class	0.474190	west	1.000000	west
+app	b_flags_random	3	1415	b_flip1_west	warned:class	0.460793	west	0.981472	west
+app	b_flags_random	3	1415	b_flip2_west	kept	0.449104	west	0.952630	
+app	b_flags_random	3	1415	b_flip5_west	kept	0.404481	west	0.848627	
+app	b_flags_random	3	1415	b_flag_east	warned:class	0.694292	east	1.000000	east
+app	b_flags_random	3	1415	b_flip1_east	warned:class	0.678981	east	0.984334	east
+app	b_flags_random	3	1415	b_flip2_east	kept	0.656652	east	0.949990	
+app	b_flags_random	3	1415	b_flip5_east	kept	0.604781	east	0.875624	
+app	b_flags_random	3	1415	b_flag_north	warned:class	0.822021	north	1.000000	north
+app	b_flags_random	3	1415	b_flip1_north	kept	0.799639	north	0.968259	
+app	b_flags_random	3	1415	b_flip2_north	kept	0.782608	north	0.953015	
+app	b_flags_random	3	1415	b_flip5_north	kept	0.712352	north	0.873058	
+app	b_flags_random	4	1515	b_flag_west	warned:class	0.448381	west	1.000000	west
+app	b_flags_random	4	1515	b_flip1_west	warned:class	0.439167	west	0.987937	west
+app	b_flags_random	4	1515	b_flip2_west	kept	0.421036	west	0.938856	
+app	b_flags_random	4	1515	b_flip5_west	kept	0.385006	west	0.860864	
+app	b_flags_random	4	1515	b_flag_east	warned:class	0.705092	east	1.000000	east
+app	b_flags_random	4	1515	b_flip1_east	kept	0.675985	east	0.961373	
+app	b_flags_random	4	1515	b_flip2_east	kept	0.669705	east	0.939510	
+app	b_flags_random	4	1515	b_flip5_east	kept	0.613392	east	0.867271	
+app	b_flags_random	4	1515	b_flag_north	warned:class	0.836197	north	1.000000	north
+app	b_flags_random	4	1515	b_flip1_north	kept	0.820743	north	0.976463	
+app	b_flags_random	4	1515	b_flip2_north	kept	0.785572	north	0.947111	
+app	b_flags_random	4	1515	b_flip5_north	kept	0.739058	north	0.883317	
+app	b_flags_random	5	1615	b_flag_west	warned:class	0.454167	west	1.000000	west
+app	b_flags_random	5	1615	b_flip1_west	kept	0.416949	west	0.917101	
+app	b_flags_random	5	1615	b_flip2_west	kept	0.429997	west	0.952521	
+app	b_flags_random	5	1615	b_flip5_west	kept	0.372618	west	0.827899	
+app	b_flags_random	5	1615	b_flag_east	warned:class	0.696574	east	1.000000	east
+app	b_flags_random	5	1615	b_flip1_east	kept	0.661804	east	0.955782	
+app	b_flags_random	5	1615	b_flip2_east	kept	0.660083	east	0.951597	
+app	b_flags_random	5	1615	b_flip5_east	kept	0.607031	east	0.880050	
+app	b_flags_random	5	1615	b_flag_north	warned:class	0.845286	north	1.000000	north
+app	b_flags_random	5	1615	b_flip1_north	kept	0.818293	north	0.964248	
+app	b_flags_random	5	1615	b_flip2_north	kept	0.795664	north	0.941013	
+app	b_flags_random	5	1615	b_flip5_north	kept	0.734025	north	0.888016	
+app	b_flags_random	6	1715	b_flag_west	warned:class	0.468620	west	1.000000	west
+app	b_flags_random	6	1715	b_flip1_west	warned:class	0.459827	west	0.987064	west
+app	b_flags_random	6	1715	b_flip2_west	kept	0.448203	west	0.965971	
+app	b_flags_random	6	1715	b_flip5_west	kept	0.413208	west	0.892690	
+app	b_flags_random	6	1715	b_flag_east	warned:class	0.702458	east	1.000000	east
+app	b_flags_random	6	1715	b_flip1_east	kept	0.677337	east	0.972091	
+app	b_flags_random	6	1715	b_flip2_east	kept	0.651809	east	0.948879	
+app	b_flags_random	6	1715	b_flip5_east	kept	0.601680	east	0.874730	
+app	b_flags_random	6	1715	b_flag_north	warned:class	0.822728	north	1.000000	north
+app	b_flags_random	6	1715	b_flip1_north	kept	0.795040	north	0.969853	
+app	b_flags_random	6	1715	b_flip2_north	kept	0.776674	north	0.948403	
+app	b_flags_random	6	1715	b_flip5_north	kept	0.708846	north	0.866478	
+app	b_flags_random	7	1815	b_flag_west	warned:class	0.463149	west	1.000000	west
+app	b_flags_random	7	1815	b_flip1_west	warned:class	0.448389	west	0.983562	west
+app	b_flags_random	7	1815	b_flip2_west	kept	0.433756	west	0.939599	
+app	b_flags_random	7	1815	b_flip5_west	kept	0.376783	west	0.841012	
+app	b_flags_random	7	1815	b_flag_east	warned:class	0.693670	east	1.000000	east
+app	b_flags_random	7	1815	b_flip1_east	kept	0.662808	east	0.968946	
+app	b_flags_random	7	1815	b_flip2_east	kept	0.665490	east	0.952175	
+app	b_flags_random	7	1815	b_flip5_east	kept	0.601505	east	0.885549	
+app	b_flags_random	7	1815	b_flag_north	warned:class	0.835852	north	1.000000	north
+app	b_flags_random	7	1815	b_flip1_north	kept	0.804103	north	0.964833	
+app	b_flags_random	7	1815	b_flip2_north	kept	0.797473	north	0.957686	
+app	b_flags_random	7	1815	b_flip5_north	kept	0.756576	north	0.903083	
+app	b_flags_random	8	1915	b_flag_west	warned:class	0.453452	west	1.000000	west
+app	b_flags_random	8	1915	b_flip1_west	warned:class	0.443213	west	0.988156	west
+app	b_flags_random	8	1915	b_flip2_west	kept	0.415251	west	0.926839	
+app	b_flags_random	8	1915	b_flip5_west	kept	0.399350	west	0.888859	
+app	b_flags_random	8	1915	b_flag_east	warned:class	0.708066	east	1.000000	east
+app	b_flags_random	8	1915	b_flip1_east	kept	0.683889	east	0.977524	
+app	b_flags_random	8	1915	b_flip2_east	kept	0.663757	east	0.950261	
+app	b_flags_random	8	1915	b_flip5_east	kept	0.620644	east	0.889547	
+app	b_flags_random	8	1915	b_flag_north	warned:class	0.831021	north	1.000000	north
+app	b_flags_random	8	1915	b_flip1_north	kept	0.805113	north	0.973136	
+app	b_flags_random	8	1915	b_flip2_north	kept	0.771721	north	0.942281	
+app	b_flags_random	8	1915	b_flip5_north	kept	0.723907	north	0.880985	
+app	b_flags_random	9	2015	b_flag_west	warned:class	0.436893	west	1.000000	west
+app	b_flags_random	9	2015	b_flip1_west	kept	0.408804	west	0.931309	
+app	b_flags_random	9	2015	b_flip2_west	kept	0.425297	west	0.971306	
+app	b_flags_random	9	2015	b_flip5_west	kept	0.362774	west	0.846273	
+app	b_flags_random	9	2015	b_flag_east	warned:class	0.708577	east	1.000000	east
+app	b_flags_random	9	2015	b_flip1_east	kept	0.690772	east	0.968959	
+app	b_flags_random	9	2015	b_flip2_east	kept	0.663302	east	0.946159	
+app	b_flags_random	9	2015	b_flip5_east	kept	0.616726	east	0.874783	
+app	b_flags_random	9	2015	b_flag_north	warned:class	0.842909	north	1.000000	north
+app	b_flags_random	9	2015	b_flip1_north	kept	0.827131	north	0.978960	
+app	b_flags_random	9	2015	b_flip2_north	kept	0.782116	north	0.934616	
+app	b_flags_random	9	2015	b_flip5_north	kept	0.729684	north	0.862557	
+app	b_flags_random	10	2115	b_flag_west	warned:class	0.459534	west	1.000000	west
+app	b_flags_random	10	2115	b_flip1_west	kept	0.441752	west	0.961339	
+app	b_flags_random	10	2115	b_flip2_west	kept	0.427549	west	0.926475	
+app	b_flags_random	10	2115	b_flip5_west	kept	0.407961	west	0.895890	
+app	b_flags_random	10	2115	b_flag_east	warned:class	0.688933	east	1.000000	east
+app	b_flags_random	10	2115	b_flip1_east	kept	0.668126	east	0.974287	
+app	b_flags_random	10	2115	b_flip2_east	kept	0.665672	east	0.960927	
+app	b_flags_random	10	2115	b_flip5_east	kept	0.604537	east	0.895466	
+app	b_flags_random	10	2115	b_flag_north	warned:class	0.841277	north	1.000000	north
+app	b_flags_random	10	2115	b_flip1_north	kept	0.810039	north	0.961841	
+app	b_flags_random	10	2115	b_flip2_north	kept	0.792577	north	0.940514	
+app	b_flags_random	10	2115	b_flip5_north	kept	0.742201	north	0.896885	
+app	b_flags_random	11	2215	b_flag_west	warned:class	0.446185	west	1.000000	west
+app	b_flags_random	11	2215	b_flip1_west	kept	0.415114	west	0.930578	
+app	b_flags_random	11	2215	b_flip2_west	kept	0.406528	west	0.916878	
+app	b_flags_random	11	2215	b_flip5_west	kept	0.408312	west	0.918293	
+app	b_flags_random	11	2215	b_flag_east	warned:class	0.695408	east	1.000000	east
+app	b_flags_random	11	2215	b_flip1_east	kept	0.672601	east	0.963760	
+app	b_flags_random	11	2215	b_flip2_east	kept	0.665590	east	0.956344	
+app	b_flags_random	11	2215	b_flip5_east	kept	0.588530	east	0.882683	
+app	b_flags_random	11	2215	b_flag_north	warned:class	0.852382	north	1.000000	north
+app	b_flags_random	11	2215	b_flip1_north	kept	0.810023	north	0.959663	
+app	b_flags_random	11	2215	b_flip2_north	kept	0.813344	north	0.959723	
+app	b_flags_random	11	2215	b_flip5_north	kept	0.752348	north	0.879806	
+app	b_flags_random	12	2315	b_flag_west	warned:class	0.463621	west	1.000000	west
+app	b_flags_random	12	2315	b_flip1_west	kept	0.438197	west	0.945946	
+app	b_flags_random	12	2315	b_flip2_west	warned:class	0.448491	west	0.981469	west
+app	b_flags_random	12	2315	b_flip5_west	kept	0.390348	west	0.843655	
+app	b_flags_random	12	2315	b_flag_east	warned:class	0.680746	east	1.000000	east
+app	b_flags_random	12	2315	b_flip1_east	warned:class	0.671331	east	0.983672	east
+app	b_flags_random	12	2315	b_flip2_east	kept	0.634740	east	0.931724	
+app	b_flags_random	12	2315	b_flip5_east	kept	0.590760	east	0.893633	
+app	b_flags_random	12	2315	b_flag_north	warned:class	0.848005	north	1.000000	north
+app	b_flags_random	12	2315	b_flip1_north	kept	0.821231	north	0.971703	
+app	b_flags_random	12	2315	b_flip2_north	kept	0.802970	north	0.948206	
+app	b_flags_random	12	2315	b_flip5_north	kept	0.719547	north	0.856797	
+app	b_flags_random	13	2415	b_flag_west	warned:class	0.459086	west	1.000000	west
+app	b_flags_random	13	2415	b_flip1_west	warned:class	0.453231	west	0.988148	west
+app	b_flags_random	13	2415	b_flip2_west	kept	0.438844	west	0.970667	
+app	b_flags_random	13	2415	b_flip5_west	kept	0.420975	west	0.932148	
+app	b_flags_random	13	2415	b_flag_east	warned:class	0.704532	east	1.000000	east
+app	b_flags_random	13	2415	b_flip1_east	kept	0.683752	east	0.968026	
+app	b_flags_random	13	2415	b_flip2_east	kept	0.653088	east	0.936166	
+app	b_flags_random	13	2415	b_flip5_east	kept	0.621927	east	0.876409	
+app	b_flags_random	13	2415	b_flag_north	warned:class	0.832493	north	1.000000	north
+app	b_flags_random	13	2415	b_flip1_north	kept	0.813364	north	0.974756	
+app	b_flags_random	13	2415	b_flip2_north	kept	0.785536	north	0.954391	
+app	b_flags_random	13	2415	b_flip5_north	kept	0.726511	north	0.874774	
+app	b_flags_random	14	2515	b_flag_west	warned:class	0.462173	west	1.000000	west
+app	b_flags_random	14	2515	b_flip1_west	warned:class	0.454918	west	0.987852	west
+app	b_flags_random	14	2515	b_flip2_west	kept	0.427290	west	0.934163	
+app	b_flags_random	14	2515	b_flip5_west	kept	0.408044	west	0.897640	
+app	b_flags_random	14	2515	b_flag_east	warned:class	0.690799	east	1.000000	east
+app	b_flags_random	14	2515	b_flip1_east	kept	0.668088	east	0.963407	
+app	b_flags_random	14	2515	b_flip2_east	kept	0.640260	east	0.933316	
+app	b_flags_random	14	2515	b_flip5_east	kept	0.616350	east	0.903652	
+app	b_flags_random	14	2515	b_flag_north	warned:class	0.843039	north	1.000000	north
+app	b_flags_random	14	2515	b_flip1_north	kept	0.813201	north	0.969371	
+app	b_flags_random	14	2515	b_flip2_north	kept	0.807392	north	0.950947	
+app	b_flags_random	14	2515	b_flip5_north	kept	0.763990	north	0.899951	
+app	b_flags_random	15	2615	b_flag_west	warned:class	0.465778	west	1.000000	west
+app	b_flags_random	15	2615	b_flip1_west	warned:class	0.457810	west	0.989829	west
+app	b_flags_random	15	2615	b_flip2_west	kept	0.417301	west	0.909710	
+app	b_flags_random	15	2615	b_flip5_west	kept	0.396797	west	0.863697	
+app	b_flags_random	15	2615	b_flag_east	warned:class	0.686073	east	1.000000	east
+app	b_flags_random	15	2615	b_flip1_east	kept	0.664784	east	0.972642	
+app	b_flags_random	15	2615	b_flip2_east	kept	0.635857	east	0.938233	
+app	b_flags_random	15	2615	b_flip5_east	kept	0.595512	east	0.886295	
+app	b_flags_random	15	2615	b_flag_north	warned:class	0.841750	north	1.000000	north
+app	b_flags_random	15	2615	b_flip1_north	kept	0.814247	north	0.972720	
+app	b_flags_random	15	2615	b_flip2_north	kept	0.793243	north	0.935379	
+app	b_flags_random	15	2615	b_flip5_north	kept	0.743027	north	0.883260	
+app	b_flags_random	16	2715	b_flag_west	warned:class	0.448939	west	1.000000	west
+app	b_flags_random	16	2715	b_flip1_west	warned:class	0.440325	west	0.987588	west
+app	b_flags_random	16	2715	b_flip2_west	kept	0.423331	west	0.951334	
+app	b_flags_random	16	2715	b_flip5_west	kept	0.389900	west	0.880619	
+app	b_flags_random	16	2715	b_flag_east	warned:class	0.696901	east	1.000000	east
+app	b_flags_random	16	2715	b_flip1_east	kept	0.679270	east	0.970071	
+app	b_flags_random	16	2715	b_flip2_east	kept	0.658737	east	0.939462	
+app	b_flags_random	16	2715	b_flip5_east	kept	0.606065	east	0.870009	
+app	b_flags_random	16	2715	b_flag_north	warned:class	0.842372	north	1.000000	north
+app	b_flags_random	16	2715	b_flip1_north	kept	0.820307	north	0.970393	
+app	b_flags_random	16	2715	b_flip2_north	kept	0.806038	north	0.955552	
+app	b_flags_random	16	2715	b_flip5_north	kept	0.749723	north	0.881088	
+app	b_flags_random	17	2815	b_flag_west	warned:class	0.474008	west	1.000000	west
+app	b_flags_random	17	2815	b_flip1_west	warned:class	0.463345	west	0.985194	west
+app	b_flags_random	17	2815	b_flip2_west	kept	0.458454	west	0.973729	
+app	b_flags_random	17	2815	b_flip5_west	kept	0.420549	west	0.896469	
+app	b_flags_random	17	2815	b_flag_east	warned:class	0.680502	east	1.000000	east
+app	b_flags_random	17	2815	b_flip1_east	kept	0.667439	east	0.977942	
+app	b_flags_random	17	2815	b_flip2_east	kept	0.629273	east	0.941990	
+app	b_flags_random	17	2815	b_flip5_east	kept	0.588475	east	0.874202	
+app	b_flags_random	17	2815	b_flag_north	warned:class	0.836286	north	1.000000	north
+app	b_flags_random	17	2815	b_flip1_north	kept	0.810015	north	0.970827	
+app	b_flags_random	17	2815	b_flip2_north	kept	0.802169	north	0.953775	
+app	b_flags_random	17	2815	b_flip5_north	kept	0.738042	north	0.874231	
+app	b_flags_random	18	2915	b_flag_west	warned:class	0.459395	west	1.000000	west
+app	b_flags_random	18	2915	b_flip1_west	warned:class	0.451046	west	0.989839	west
+app	b_flags_random	18	2915	b_flip2_west	kept	0.414728	west	0.909681	
+app	b_flags_random	18	2915	b_flip5_west	kept	0.391324	west	0.861849	
+app	b_flags_random	18	2915	b_flag_east	warned:class	0.686708	east	1.000000	east
+app	b_flags_random	18	2915	b_flip1_east	kept	0.652432	east	0.969708	
+app	b_flags_random	18	2915	b_flip2_east	kept	0.656673	east	0.950480	
+app	b_flags_random	18	2915	b_flip5_east	kept	0.612235	east	0.887015	
+app	b_flags_random	18	2915	b_flag_north	warned:class	0.843998	north	1.000000	north
+app	b_flags_random	18	2915	b_flip1_north	warned:class	0.831641	north	0.982959	north
+app	b_flags_random	18	2915	b_flip2_north	kept	0.799577	north	0.945549	
+app	b_flags_random	18	2915	b_flip5_north	kept	0.739147	north	0.880137	
+app	b_flags_random	19	3015	b_flag_west	warned:class	0.458374	west	1.000000	west
+app	b_flags_random	19	3015	b_flip1_west	kept	0.438514	west	0.962393	
+app	b_flags_random	19	3015	b_flip2_west	kept	0.430115	west	0.949014	
+app	b_flags_random	19	3015	b_flip5_west	kept	0.387071	west	0.855359	
+app	b_flags_random	19	3015	b_flag_east	warned:class	0.689350	east	1.000000	east
+app	b_flags_random	19	3015	b_flip1_east	kept	0.673381	east	0.970309	
+app	b_flags_random	19	3015	b_flip2_east	kept	0.657596	east	0.948731	
+app	b_flags_random	19	3015	b_flip5_east	kept	0.597176	east	0.887702	
+app	b_flags_random	19	3015	b_flag_north	warned:class	0.845624	north	1.000000	north
+app	b_flags_random	19	3015	b_flip1_north	kept	0.810882	north	0.964850	
+app	b_flags_random	19	3015	b_flip2_north	kept	0.804414	north	0.955012	
+app	b_flags_random	19	3015	b_flip5_north	kept	0.729955	north	0.863269	
+app	b_flags_random	20	3115	b_flag_west	warned:class	0.479588	west	1.000000	west
+app	b_flags_random	20	3115	b_flip1_west	kept	0.467936	west	0.979848	
+app	b_flags_random	20	3115	b_flip2_west	warned:class	0.468210	west	0.981135	west
+app	b_flags_random	20	3115	b_flip5_west	kept	0.424777	west	0.900148	
+app	b_flags_random	20	3115	b_flag_east	warned:class	0.679752	east	1.000000	east
+app	b_flags_random	20	3115	b_flip1_east	warned:class	0.671241	east	0.984803	east
+app	b_flags_random	20	3115	b_flip2_east	kept	0.644794	east	0.948494	
+app	b_flags_random	20	3115	b_flip5_east	kept	0.576999	east	0.846291	
+app	b_flags_random	20	3115	b_flag_north	warned:class	0.828852	north	1.000000	north
+app	b_flags_random	20	3115	b_flip1_north	kept	0.794254	north	0.967062	
+app	b_flags_random	20	3115	b_flip2_north	kept	0.796185	north	0.956654	
+app	b_flags_random	20	3115	b_flip5_north	kept	0.739096	north	0.894396	
+app	b_flags_random	21	3215	b_flag_west	warned:class	0.447041	west	1.000000	west
+app	b_flags_random	21	3215	b_flip1_west	kept	0.429463	west	0.959160	
+app	b_flags_random	21	3215	b_flip2_west	kept	0.412933	west	0.944713	
+app	b_flags_random	21	3215	b_flip5_west	kept	0.393068	west	0.883517	
+app	b_flags_random	21	3215	b_flag_east	warned:class	0.712801	east	1.000000	east
+app	b_flags_random	21	3215	b_flip1_east	kept	0.692894	east	0.976024	
+app	b_flags_random	21	3215	b_flip2_east	kept	0.665697	east	0.944047	
+app	b_flags_random	21	3215	b_flip5_east	kept	0.588436	east	0.859680	
+app	b_flags_random	21	3215	b_flag_north	warned:class	0.828401	north	1.000000	north
+app	b_flags_random	21	3215	b_flip1_north	kept	0.807232	north	0.968696	
+app	b_flags_random	21	3215	b_flip2_north	kept	0.785246	north	0.948934	
+app	b_flags_random	21	3215	b_flip5_north	kept	0.714642	north	0.861902	
+app	b_flags_random	22	3315	b_flag_west	warned:class	0.453840	west	1.000000	west
+app	b_flags_random	22	3315	b_flip1_west	warned:class	0.440623	west	0.982977	west
+app	b_flags_random	22	3315	b_flip2_west	kept	0.437200	west	0.974192	
+app	b_flags_random	22	3315	b_flip5_west	kept	0.386168	west	0.876183	
+app	b_flags_random	22	3315	b_flag_east	warned:class	0.674939	east	1.000000	east
+app	b_flags_random	22	3315	b_flip1_east	kept	0.657860	east	0.973158	
+app	b_flags_random	22	3315	b_flip2_east	kept	0.635860	east	0.956348	
+app	b_flags_random	22	3315	b_flip5_east	kept	0.578410	east	0.867928	
+app	b_flags_random	22	3315	b_flag_north	warned:class	0.858194	north	1.000000	north
+app	b_flags_random	22	3315	b_flip1_north	kept	0.831810	north	0.973393	
+app	b_flags_random	22	3315	b_flip2_north	kept	0.815422	north	0.941746	
+app	b_flags_random	22	3315	b_flip5_north	kept	0.748506	north	0.868869	
+app	b_flags_random	23	3415	b_flag_west	warned:class	0.452181	west	1.000000	west
+app	b_flags_random	23	3415	b_flip1_west	kept	0.423367	west	0.937837	
+app	b_flags_random	23	3415	b_flip2_west	kept	0.431072	west	0.948860	
+app	b_flags_random	23	3415	b_flip5_west	kept	0.383880	west	0.863564	
+app	b_flags_random	23	3415	b_flag_east	warned:class	0.693508	east	1.000000	east
+app	b_flags_random	23	3415	b_flip1_east	kept	0.675215	east	0.968326	
+app	b_flags_random	23	3415	b_flip2_east	kept	0.640202	east	0.938035	
+app	b_flags_random	23	3415	b_flip5_east	kept	0.600647	east	0.869543	
+app	b_flags_random	23	3415	b_flag_north	warned:class	0.844299	north	1.000000	north
+app	b_flags_random	23	3415	b_flip1_north	kept	0.811929	north	0.964683	
+app	b_flags_random	23	3415	b_flip2_north	kept	0.791709	north	0.931883	
+app	b_flags_random	23	3415	b_flip5_north	kept	0.719875	north	0.870427	
+app	b_flags_random	24	3515	b_flag_west	warned:class	0.464347	west	1.000000	west
+app	b_flags_random	24	3515	b_flip1_west	kept	0.442883	west	0.962225	
+app	b_flags_random	24	3515	b_flip2_west	kept	0.438595	west	0.953392	
+app	b_flags_random	24	3515	b_flip5_west	kept	0.379940	west	0.825130	
+app	b_flags_random	24	3515	b_flag_east	warned:class	0.689542	east	1.000000	east
+app	b_flags_random	24	3515	b_flip1_east	kept	0.666171	east	0.973441	
+app	b_flags_random	24	3515	b_flip2_east	kept	0.655525	east	0.962308	
+app	b_flags_random	24	3515	b_flip5_east	kept	0.606306	east	0.879134	
+app	b_flags_random	24	3515	b_flag_north	warned:class	0.833725	north	1.000000	north
+app	b_flags_random	24	3515	b_flip1_north	warned:class	0.817691	north	0.983292	north
+app	b_flags_random	24	3515	b_flip2_north	kept	0.790609	north	0.945828	
+app	b_flags_random	24	3515	b_flip5_north	kept	0.737847	north	0.892002	
+app	b_flags_random	25	3615	b_flag_west	warned:class	0.459756	west	1.000000	west
+app	b_flags_random	25	3615	b_flip1_west	warned:class	0.453153	west	0.988593	west
+app	b_flags_random	25	3615	b_flip2_west	kept	0.422297	west	0.927962	
+app	b_flags_random	25	3615	b_flip5_west	kept	0.366490	west	0.800528	
+app	b_flags_random	25	3615	b_flag_east	warned:class	0.674805	east	1.000000	east
+app	b_flags_random	25	3615	b_flip1_east	kept	0.639597	east	0.964182	
+app	b_flags_random	25	3615	b_flip2_east	kept	0.633017	east	0.938109	
+app	b_flags_random	25	3615	b_flip5_east	kept	0.599502	east	0.890927	
+app	b_flags_random	25	3615	b_flag_north	warned:class	0.858667	north	1.000000	north
+app	b_flags_random	25	3615	b_flip1_north	kept	0.826410	north	0.964997	
+app	b_flags_random	25	3615	b_flip2_north	kept	0.808546	north	0.946008	
+app	b_flags_random	25	3615	b_flip5_north	kept	0.738782	north	0.881427	
+app	b_flags_random	26	3715	b_flag_west	warned:class	0.473613	west	1.000000	west
+app	b_flags_random	26	3715	b_flip1_west	warned:class	0.465509	west	0.985640	west
+app	b_flags_random	26	3715	b_flip2_west	kept	0.437918	west	0.931378	
+app	b_flags_random	26	3715	b_flip5_west	kept	0.400319	west	0.855205	
+app	b_flags_random	26	3715	b_flag_east	warned:class	0.682374	east	1.000000	east
+app	b_flags_random	26	3715	b_flip1_east	kept	0.659299	east	0.962514	
+app	b_flags_random	26	3715	b_flip2_east	kept	0.653303	east	0.956764	
+app	b_flags_random	26	3715	b_flip5_east	kept	0.557751	east	0.857929	
+app	b_flags_random	26	3715	b_flag_north	warned:class	0.833412	north	1.000000	north
+app	b_flags_random	26	3715	b_flip1_north	kept	0.817417	north	0.979775	
+app	b_flags_random	26	3715	b_flip2_north	kept	0.795660	north	0.946672	
+app	b_flags_random	26	3715	b_flip5_north	kept	0.733365	north	0.876235	
+app	b_flags_random	27	3815	b_flag_west	warned:class	0.474436	west	1.000000	west
+app	b_flags_random	27	3815	b_flip1_west	kept	0.454961	west	0.958816	
+app	b_flags_random	27	3815	b_flip2_west	kept	0.442941	west	0.950236	
+app	b_flags_random	27	3815	b_flip5_west	kept	0.416541	west	0.886003	
+app	b_flags_random	27	3815	b_flag_east	warned:class	0.683948	east	1.000000	east
+app	b_flags_random	27	3815	b_flip1_east	kept	0.662710	east	0.963928	
+app	b_flags_random	27	3815	b_flip2_east	kept	0.642568	east	0.942832	
+app	b_flags_random	27	3815	b_flip5_east	kept	0.581399	east	0.860258	
+app	b_flags_random	27	3815	b_flag_north	warned:class	0.832470	north	1.000000	north
+app	b_flags_random	27	3815	b_flip1_north	kept	0.811733	north	0.971470	
+app	b_flags_random	27	3815	b_flip2_north	kept	0.787124	north	0.942881	
+app	b_flags_random	27	3815	b_flip5_north	kept	0.727705	north	0.882816	
+app	b_flags_random	28	3915	b_flag_west	warned:class	0.478450	west	1.000000	west
+app	b_flags_random	28	3915	b_flip1_west	kept	0.447054	west	0.936274	
+app	b_flags_random	28	3915	b_flip2_west	kept	0.441183	west	0.924944	
+app	b_flags_random	28	3915	b_flip5_west	kept	0.383031	west	0.843286	
+app	b_flags_random	28	3915	b_flag_east	warned:class	0.683728	east	1.000000	east
+app	b_flags_random	28	3915	b_flip1_east	kept	0.656740	east	0.967095	
+app	b_flags_random	28	3915	b_flip2_east	kept	0.636120	east	0.937839	
+app	b_flags_random	28	3915	b_flip5_east	kept	0.606163	east	0.894869	
+app	b_flags_random	28	3915	b_flag_north	warned:class	0.830902	north	1.000000	north
+app	b_flags_random	28	3915	b_flip1_north	kept	0.802568	north	0.970880	
+app	b_flags_random	28	3915	b_flip2_north	kept	0.785370	north	0.948900	
+app	b_flags_random	28	3915	b_flip5_north	kept	0.723142	north	0.876261	
+app	b_flags_random	29	4015	b_flag_west	warned:class	0.465964	west	1.000000	west
+app	b_flags_random	29	4015	b_flip1_west	warned:class	0.457683	west	0.984207	west
+app	b_flags_random	29	4015	b_flip2_west	kept	0.412325	west	0.886538	
+app	b_flags_random	29	4015	b_flip5_west	kept	0.393225	west	0.869182	
+app	b_flags_random	29	4015	b_flag_east	warned:class	0.681832	east	1.000000	east
+app	b_flags_random	29	4015	b_flip1_east	kept	0.650172	east	0.967420	
+app	b_flags_random	29	4015	b_flip2_east	kept	0.637762	east	0.944335	
+app	b_flags_random	29	4015	b_flip5_east	kept	0.581316	east	0.861217	
+app	b_flags_random	29	4015	b_flag_north	warned:class	0.844717	north	1.000000	north
+app	b_flags_random	29	4015	b_flip1_north	kept	0.823590	north	0.971619	
+app	b_flags_random	29	4015	b_flip2_north	kept	0.797470	north	0.949115	
+app	b_flags_random	29	4015	b_flip5_north	kept	0.758877	north	0.892924	
+app	b_flags_time	0	1115	b_flag_west	warned:class	0.453557	west	1.000000	west
+app	b_flags_time	0	1115	b_flip1_west	kept	0.439437	west	0.959010	
+app	b_flags_time	0	1115	b_flip2_west	kept	0.436488	west	0.954084	
+app	b_flags_time	0	1115	b_flip5_west	kept	0.413272	west	0.902542	
+app	b_flags_time	0	1115	b_flag_east	warned:class	0.646577	east	1.000000	east
+app	b_flags_time	0	1115	b_flip1_east	warned:class	0.639685	east	0.984936	east
+app	b_flags_time	0	1115	b_flip2_east	kept	0.620963	east	0.969068	
+app	b_flags_time	0	1115	b_flip5_east	kept	0.583852	east	0.883144	
+app	b_flags_time	0	1115	b_flag_north	warned:class	0.834293	north	1.000000	north
+app	b_flags_time	0	1115	b_flip1_north	kept	0.814241	north	0.974370	
+app	b_flags_time	0	1115	b_flip2_north	kept	0.801931	north	0.955973	
+app	b_flags_time	0	1115	b_flip5_north	kept	0.735327	north	0.895243	
+app	b_flags_time	1	1215	b_flag_west	warned:class	0.416406	west	1.000000	west
+app	b_flags_time	1	1215	b_flip1_west	warned:class	0.408336	west	0.983607	west
+app	b_flags_time	1	1215	b_flip2_west	kept	0.389534	west	0.930967	
+app	b_flags_time	1	1215	b_flip5_west	kept	0.368521	west	0.901668	
+app	b_flags_time	1	1215	b_flag_east	warned:class	0.716068	east	1.000000	east
+app	b_flags_time	1	1215	b_flip1_east	kept	0.702665	east	0.976639	
+app	b_flags_time	1	1215	b_flip2_east	kept	0.690735	east	0.970450	
+app	b_flags_time	1	1215	b_flip5_east	kept	0.651390	east	0.913487	
+app	b_flags_time	1	1215	b_flag_north	warned:class	0.829288	north	1.000000	north
+app	b_flags_time	1	1215	b_flip1_north	warned:class	0.816469	north	0.983200	north
+app	b_flags_time	1	1215	b_flip2_north	kept	0.795917	north	0.957472	
+app	b_flags_time	1	1215	b_flip5_north	kept	0.747857	north	0.894069	
+app	b_flags_time	2	1315	b_flag_west	warned:class	0.469958	west	1.000000	west
+app	b_flags_time	2	1315	b_flip1_west	kept	0.450172	west	0.950319	
+app	b_flags_time	2	1315	b_flip2_west	kept	0.451989	west	0.958792	
+app	b_flags_time	2	1315	b_flip5_west	kept	0.393207	west	0.856860	
+app	b_flags_time	2	1315	b_flag_east	warned:class	0.631918	east	1.000000	east
+app	b_flags_time	2	1315	b_flip1_east	kept	0.621755	east	0.979573	
+app	b_flags_time	2	1315	b_flip2_east	kept	0.618519	east	0.961551	
+app	b_flags_time	2	1315	b_flip5_east	kept	0.548668	east	0.858681	
+app	b_flags_time	2	1315	b_flag_north	warned:class	0.832114	north	1.000000	north
+app	b_flags_time	2	1315	b_flip1_north	warned:class	0.824694	north	0.987847	north
+app	b_flags_time	2	1315	b_flip2_north	kept	0.788497	north	0.948509	
+app	b_flags_time	2	1315	b_flip5_north	kept	0.725788	north	0.862781	
+app	b_flags_time	3	1415	b_flag_west	warned:class	0.431004	west	1.000000	west
+app	b_flags_time	3	1415	b_flip1_west	warned:class	0.427779	west	0.989970	west
+app	b_flags_time	3	1415	b_flip2_west	kept	0.423800	west	0.977211	
+app	b_flags_time	3	1415	b_flip5_west	kept	0.392168	west	0.912507	
+app	b_flags_time	3	1415	b_flag_east	warned:class	0.651276	east	1.000000	east
+app	b_flags_time	3	1415	b_flip1_east	warned:class	0.642710	east	0.984901	east
+app	b_flags_time	3	1415	b_flip2_east	kept	0.610131	east	0.935598	
+app	b_flags_time	3	1415	b_flip5_east	kept	0.582835	east	0.893240	
+app	b_flags_time	3	1415	b_flag_north	warned:class	0.806743	north	1.000000	north
+app	b_flags_time	3	1415	b_flip1_north	kept	0.789470	north	0.976014	
+app	b_flags_time	3	1415	b_flip2_north	kept	0.756942	north	0.935136	
+app	b_flags_time	3	1415	b_flip5_north	kept	0.730541	north	0.902141	
+app	b_flags_time	4	1515	b_flag_west	warned:class	0.408495	west	1.000000	west
+app	b_flags_time	4	1515	b_flip1_west	warned:class	0.389817	west	0.982773	west
+app	b_flags_time	4	1515	b_flip2_west	kept	0.379052	west	0.941062	
+app	b_flags_time	4	1515	b_flip5_west	kept	0.352239	west	0.871327	
+app	b_flags_time	4	1515	b_flag_east	warned:class	0.711890	east	1.000000	east
+app	b_flags_time	4	1515	b_flip1_east	kept	0.690435	east	0.970217	
+app	b_flags_time	4	1515	b_flip2_east	kept	0.670800	east	0.947756	
+app	b_flags_time	4	1515	b_flip5_east	kept	0.622701	east	0.881804	
+app	b_flags_time	4	1515	b_flag_north	warned:class	0.835273	north	1.000000	north
+app	b_flags_time	4	1515	b_flip1_north	kept	0.807139	north	0.968464	
+app	b_flags_time	4	1515	b_flip2_north	kept	0.799880	north	0.961473	
+app	b_flags_time	4	1515	b_flip5_north	kept	0.753204	north	0.899035	
+app	b_flags_time	5	1615	b_flag_west	warned:class	0.421860	west	1.000000	west
+app	b_flags_time	5	1615	b_flip1_west	kept	0.404399	west	0.956534	
+app	b_flags_time	5	1615	b_flip2_west	kept	0.407723	west	0.959327	
+app	b_flags_time	5	1615	b_flip5_west	kept	0.332438	west	0.788758	
+app	b_flags_time	5	1615	b_flag_east	warned:class	0.656233	east	1.000000	east
+app	b_flags_time	5	1615	b_flip1_east	kept	0.629817	east	0.963423	
+app	b_flags_time	5	1615	b_flip2_east	kept	0.626889	east	0.949362	
+app	b_flags_time	5	1615	b_flip5_east	kept	0.595258	east	0.912292	
+app	b_flags_time	5	1615	b_flag_north	warned:class	0.829265	north	1.000000	north
+app	b_flags_time	5	1615	b_flip1_north	kept	0.810004	north	0.968550	
+app	b_flags_time	5	1615	b_flip2_north	kept	0.798193	north	0.956948	
+app	b_flags_time	5	1615	b_flip5_north	kept	0.737979	north	0.888820	
+app	b_flags_time	6	1715	b_flag_west	warned:class	0.461701	west	1.000000	west
+app	b_flags_time	6	1715	b_flip1_west	kept	0.441005	west	0.966605	
+app	b_flags_time	6	1715	b_flip2_west	kept	0.448427	west	0.956829	
+app	b_flags_time	6	1715	b_flip5_west	kept	0.439255	west	0.918978	
+app	b_flags_time	6	1715	b_flag_east	warned:class	0.695926	east	1.000000	east
+app	b_flags_time	6	1715	b_flip1_east	kept	0.678986	east	0.971096	
+app	b_flags_time	6	1715	b_flip2_east	kept	0.652220	east	0.967642	
+app	b_flags_time	6	1715	b_flip5_east	kept	0.653364	east	0.899518	
+app	b_flags_time	6	1715	b_flag_north	warned:class	0.819491	north	1.000000	north
+app	b_flags_time	6	1715	b_flip1_north	kept	0.798929	north	0.973142	
+app	b_flags_time	6	1715	b_flip2_north	kept	0.769699	north	0.954426	
+app	b_flags_time	6	1715	b_flip5_north	kept	0.719491	north	0.883243	
+app	b_flags_time	7	1815	b_flag_west	warned:class	0.422179	west	1.000000	west
+app	b_flags_time	7	1815	b_flip1_west	warned:class	0.410411	west	0.988074	west
+app	b_flags_time	7	1815	b_flip2_west	warned:class	0.415571	west	0.984057	west
+app	b_flags_time	7	1815	b_flip5_west	kept	0.331916	west	0.804105	
+app	b_flags_time	7	1815	b_flag_east	warned:class	0.709399	east	1.000000	east
+app	b_flags_time	7	1815	b_flip1_east	kept	0.691166	east	0.976659	
+app	b_flags_time	7	1815	b_flip2_east	kept	0.681434	east	0.957778	
+app	b_flags_time	7	1815	b_flip5_east	kept	0.622821	east	0.897149	
+app	b_flags_time	7	1815	b_flag_north	warned:class	0.843444	north	1.000000	north
+app	b_flags_time	7	1815	b_flip1_north	kept	0.812827	north	0.976646	
+app	b_flags_time	7	1815	b_flip2_north	kept	0.792201	north	0.950125	
+app	b_flags_time	7	1815	b_flip5_north	kept	0.743097	north	0.877768	
+app	b_flags_time	8	1915	b_flag_west	warned:class	0.422713	west	1.000000	west
+app	b_flags_time	8	1915	b_flip1_west	warned:class	0.414309	west	0.986719	west
+app	b_flags_time	8	1915	b_flip2_west	warned:class	0.416526	west	0.987071	west
+app	b_flags_time	8	1915	b_flip5_west	kept	0.381172	west	0.904619	
+app	b_flags_time	8	1915	b_flag_east	warned:class	0.707585	east	1.000000	east
+app	b_flags_time	8	1915	b_flip1_east	kept	0.691580	east	0.974164	
+app	b_flags_time	8	1915	b_flip2_east	kept	0.672455	east	0.958431	
+app	b_flags_time	8	1915	b_flip5_east	kept	0.637896	east	0.895822	
+app	b_flags_time	8	1915	b_flag_north	warned:class	0.818349	north	1.000000	north
+app	b_flags_time	8	1915	b_flip1_north	warned:class	0.801372	north	0.984096	north
+app	b_flags_time	8	1915	b_flip2_north	kept	0.784389	north	0.970192	
+app	b_flags_time	8	1915	b_flip5_north	kept	0.717129	north	0.889018	
+app	b_flags_time	9	2015	b_flag_west	warned:class	0.434396	west	1.000000	west
+app	b_flags_time	9	2015	b_flip1_west	kept	0.405173	west	0.940822	
+app	b_flags_time	9	2015	b_flip2_west	kept	0.421087	west	0.974798	
+app	b_flags_time	9	2015	b_flip5_west	kept	0.399975	west	0.948296	
+app	b_flags_time	9	2015	b_flag_east	warned:class	0.719147	east	1.000000	east
+app	b_flags_time	9	2015	b_flip1_east	kept	0.695779	east	0.968812	
+app	b_flags_time	9	2015	b_flip2_east	kept	0.655702	east	0.953971	
+app	b_flags_time	9	2015	b_flip5_east	kept	0.605164	east	0.872810	
+app	b_flags_time	9	2015	b_flag_north	warned:class	0.838165	north	1.000000	north
+app	b_flags_time	9	2015	b_flip1_north	kept	0.820611	north	0.975434	
+app	b_flags_time	9	2015	b_flip2_north	kept	0.786017	north	0.942929	
+app	b_flags_time	9	2015	b_flip5_north	kept	0.752799	north	0.885380	
+app	b_flags_time	10	2115	b_flag_west	warned:class	0.431286	west	1.000000	west
+app	b_flags_time	10	2115	b_flip1_west	warned:class	0.429742	west	0.995369	west
+app	b_flags_time	10	2115	b_flip2_west	kept	0.400806	west	0.920560	
+app	b_flags_time	10	2115	b_flip5_west	kept	0.381609	west	0.889764	
+app	b_flags_time	10	2115	b_flag_east	warned:class	0.645424	east	1.000000	east
+app	b_flags_time	10	2115	b_flip1_east	kept	0.638672	east	0.970328	
+app	b_flags_time	10	2115	b_flip2_east	kept	0.620294	east	0.950487	
+app	b_flags_time	10	2115	b_flip5_east	kept	0.575301	east	0.891621	
+app	b_flags_time	10	2115	b_flag_north	warned:class	0.811641	north	1.000000	north
+app	b_flags_time	10	2115	b_flip1_north	kept	0.796279	north	0.976282	
+app	b_flags_time	10	2115	b_flip2_north	kept	0.769130	north	0.947206	
+app	b_flags_time	10	2115	b_flip5_north	kept	0.720453	north	0.904313	
+app	b_flags_time	11	2215	b_flag_west	warned:class	0.468221	west	1.000000	west
+app	b_flags_time	11	2215	b_flip1_west	kept	0.453637	west	0.937827	
+app	b_flags_time	11	2215	b_flip2_west	kept	0.445179	west	0.960789	
+app	b_flags_time	11	2215	b_flip5_west	kept	0.396842	west	0.843042	
+app	b_flags_time	11	2215	b_flag_east	warned:class	0.659123	east	1.000000	east
+app	b_flags_time	11	2215	b_flip1_east	kept	0.641402	east	0.964595	
+app	b_flags_time	11	2215	b_flip2_east	kept	0.635923	east	0.971395	
+app	b_flags_time	11	2215	b_flip5_east	kept	0.577916	east	0.878353	
+app	b_flags_time	11	2215	b_flag_north	warned:class	0.847035	north	1.000000	north
+app	b_flags_time	11	2215	b_flip1_north	kept	0.822189	north	0.970061	
+app	b_flags_time	11	2215	b_flip2_north	kept	0.815144	north	0.961237	
+app	b_flags_time	11	2215	b_flip5_north	kept	0.768004	north	0.906812	
+app	b_flags_time	12	2315	b_flag_west	warned:class	0.449336	west	1.000000	west
+app	b_flags_time	12	2315	b_flip1_west	kept	0.418753	west	0.958256	
+app	b_flags_time	12	2315	b_flip2_west	kept	0.453069	west	0.978281	
+app	b_flags_time	12	2315	b_flip5_west	kept	0.383132	west	0.855420	
+app	b_flags_time	12	2315	b_flag_east	warned:class	0.656938	east	1.000000	east
+app	b_flags_time	12	2315	b_flip1_east	kept	0.626664	east	0.956851	
+app	b_flags_time	12	2315	b_flip2_east	kept	0.634626	east	0.962588	
+app	b_flags_time	12	2315	b_flip5_east	kept	0.573485	east	0.862955	
+app	b_flags_time	12	2315	b_flag_north	warned:class	0.846710	north	1.000000	north
+app	b_flags_time	12	2315	b_flip1_north	kept	0.826714	north	0.973901	
+app	b_flags_time	12	2315	b_flip2_north	kept	0.812226	north	0.958014	
+app	b_flags_time	12	2315	b_flip5_north	kept	0.735426	north	0.865434	
+app	b_flags_time	13	2415	b_flag_west	warned:class	0.464423	west	1.000000	west
+app	b_flags_time	13	2415	b_flip1_west	warned:class	0.457010	west	0.988722	west
+app	b_flags_time	13	2415	b_flip2_west	kept	0.436817	west	0.948407	
+app	b_flags_time	13	2415	b_flip5_west	kept	0.430829	west	0.943727	
+app	b_flags_time	13	2415	b_flag_east	warned:class	0.668549	east	1.000000	east
+app	b_flags_time	13	2415	b_flip1_east	kept	0.658585	east	0.976687	
+app	b_flags_time	13	2415	b_flip2_east	kept	0.648423	east	0.973375	
+app	b_flags_time	13	2415	b_flip5_east	kept	0.614734	east	0.892669	
+app	b_flags_time	13	2415	b_flag_north	warned:class	0.822068	north	1.000000	north
+app	b_flags_time	13	2415	b_flip1_north	kept	0.799092	north	0.970128	
+app	b_flags_time	13	2415	b_flip2_north	kept	0.777154	north	0.953543	
+app	b_flags_time	13	2415	b_flip5_north	kept	0.715361	north	0.876783	
+app	b_flags_time	14	2515	b_flag_west	warned:class	0.429613	west	1.000000	west
+app	b_flags_time	14	2515	b_flip1_west	kept	0.404416	west	0.969841	
+app	b_flags_time	14	2515	b_flip2_west	kept	0.402124	west	0.933530	
+app	b_flags_time	14	2515	b_flip5_west	kept	0.368833	west	0.886894	
+app	b_flags_time	14	2515	b_flag_east	warned:class	0.651194	east	1.000000	east
+app	b_flags_time	14	2515	b_flip1_east	kept	0.635114	east	0.968252	
+app	b_flags_time	14	2515	b_flip2_east	kept	0.622023	east	0.952372	
+app	b_flags_time	14	2515	b_flip5_east	kept	0.562129	east	0.878414	
+app	b_flags_time	14	2515	b_flag_north	warned:class	0.822248	north	1.000000	north
+app	b_flags_time	14	2515	b_flip1_north	kept	0.802231	north	0.976646	
+app	b_flags_time	14	2515	b_flip2_north	kept	0.788901	north	0.950721	
+app	b_flags_time	14	2515	b_flip5_north	kept	0.726429	north	0.883371	
+app	b_flags_time	15	2615	b_flag_west	warned:class	0.441565	west	1.000000	west
+app	b_flags_time	15	2615	b_flip1_west	warned:class	0.433369	west	0.985839	west
+app	b_flags_time	15	2615	b_flip2_west	kept	0.416247	west	0.941043	
+app	b_flags_time	15	2615	b_flip5_west	kept	0.383419	west	0.879316	
+app	b_flags_time	15	2615	b_flag_east	warned:class	0.670274	east	1.000000	east
+app	b_flags_time	15	2615	b_flip1_east	warned:class	0.665319	east	0.986683	east
+app	b_flags_time	15	2615	b_flip2_east	kept	0.645261	east	0.948268	
+app	b_flags_time	15	2615	b_flip5_east	kept	0.588128	east	0.879533	
+app	b_flags_time	15	2615	b_flag_north	warned:class	0.821413	north	1.000000	north
+app	b_flags_time	15	2615	b_flip1_north	kept	0.789938	north	0.958175	
+app	b_flags_time	15	2615	b_flip2_north	kept	0.781606	north	0.945355	
+app	b_flags_time	15	2615	b_flip5_north	kept	0.726374	north	0.899507	
+app	b_flags_time	16	2715	b_flag_west	warned:class	0.411499	west	1.000000	west
+app	b_flags_time	16	2715	b_flip1_west	warned:class	0.408565	west	0.985776	west
+app	b_flags_time	16	2715	b_flip2_west	kept	0.404431	west	0.956609	
+app	b_flags_time	16	2715	b_flip5_west	kept	0.366757	west	0.888004	
+app	b_flags_time	16	2715	b_flag_east	warned:class	0.693034	east	1.000000	east
+app	b_flags_time	16	2715	b_flip1_east	kept	0.669637	east	0.956834	
+app	b_flags_time	16	2715	b_flip2_east	kept	0.675418	east	0.964630	
+app	b_flags_time	16	2715	b_flip5_east	kept	0.594308	east	0.857813	
+app	b_flags_time	16	2715	b_flag_north	warned:class	0.840812	north	1.000000	north
+app	b_flags_time	16	2715	b_flip1_north	kept	0.820670	north	0.973275	
+app	b_flags_time	16	2715	b_flip2_north	kept	0.804541	north	0.956434	
+app	b_flags_time	16	2715	b_flip5_north	kept	0.762695	north	0.901421	
+app	b_flags_time	17	2815	b_flag_west	warned:class	0.453485	west	1.000000	west
+app	b_flags_time	17	2815	b_flip1_west	kept	0.444131	west	0.979238	
+app	b_flags_time	17	2815	b_flip2_west	kept	0.438704	west	0.965604	
+app	b_flags_time	17	2815	b_flip5_west	kept	0.414854	west	0.912045	
+app	b_flags_time	17	2815	b_flag_east	warned:class	0.723858	east	1.000000	east
+app	b_flags_time	17	2815	b_flip1_east	kept	0.707841	east	0.975411	
+app	b_flags_time	17	2815	b_flip2_east	kept	0.674552	east	0.953046	
+app	b_flags_time	17	2815	b_flip5_east	kept	0.658302	east	0.900136	
+app	b_flags_time	17	2815	b_flag_north	warned:class	0.832700	north	1.000000	north
+app	b_flags_time	17	2815	b_flip1_north	warned:class	0.807972	north	0.984436	north
+app	b_flags_time	17	2815	b_flip2_north	kept	0.807556	north	0.958325	
+app	b_flags_time	17	2815	b_flip5_north	kept	0.751902	north	0.900875	
+app	b_flags_time	18	2915	b_flag_west	warned:class	0.437896	west	1.000000	west
+app	b_flags_time	18	2915	b_flip1_west	warned:class	0.432446	west	0.992911	west
+app	b_flags_time	18	2915	b_flip2_west	kept	0.412346	west	0.933797	
+app	b_flags_time	18	2915	b_flip5_west	kept	0.387174	west	0.877930	
+app	b_flags_time	18	2915	b_flag_east	warned:class	0.684099	east	1.000000	east
+app	b_flags_time	18	2915	b_flip1_east	kept	0.665964	east	0.973054	
+app	b_flags_time	18	2915	b_flip2_east	kept	0.655705	east	0.940188	
+app	b_flags_time	18	2915	b_flip5_east	kept	0.613625	east	0.890032	
+app	b_flags_time	18	2915	b_flag_north	warned:class	0.832228	north	1.000000	north
+app	b_flags_time	18	2915	b_flip1_north	kept	0.819517	north	0.977365	
+app	b_flags_time	18	2915	b_flip2_north	kept	0.801975	north	0.961835	
+app	b_flags_time	18	2915	b_flip5_north	kept	0.744879	north	0.870421	
+app	b_flags_time	19	3015	b_flag_west	warned:class	0.449962	west	1.000000	west
+app	b_flags_time	19	3015	b_flip1_west	kept	0.437571	west	0.970667	
+app	b_flags_time	19	3015	b_flip2_west	kept	0.430492	west	0.973281	
+app	b_flags_time	19	3015	b_flip5_west	kept	0.394696	west	0.909943	
+app	b_flags_time	19	3015	b_flag_east	warned:class	0.696259	east	1.000000	east
+app	b_flags_time	19	3015	b_flip1_east	kept	0.685224	east	0.977416	
+app	b_flags_time	19	3015	b_flip2_east	kept	0.662917	east	0.948352	
+app	b_flags_time	19	3015	b_flip5_east	kept	0.618740	east	0.889629	
+app	b_flags_time	19	3015	b_flag_north	warned:class	0.839659	north	1.000000	north
+app	b_flags_time	19	3015	b_flip1_north	kept	0.805855	north	0.956860	
+app	b_flags_time	19	3015	b_flip2_north	kept	0.794391	north	0.950960	
+app	b_flags_time	19	3015	b_flip5_north	kept	0.736694	north	0.890247	
+app	b_flags_time	20	3115	b_flag_west	warned:class	0.464319	west	1.000000	west
+app	b_flags_time	20	3115	b_flip1_west	warned:class	0.459525	west	0.988640	west
+app	b_flags_time	20	3115	b_flip2_west	kept	0.450849	west	0.962492	
+app	b_flags_time	20	3115	b_flip5_west	kept	0.413755	west	0.908710	
+app	b_flags_time	20	3115	b_flag_east	warned:class	0.710386	east	1.000000	east
+app	b_flags_time	20	3115	b_flip1_east	kept	0.698294	east	0.977877	
+app	b_flags_time	20	3115	b_flip2_east	kept	0.659129	east	0.963594	
+app	b_flags_time	20	3115	b_flip5_east	kept	0.640843	east	0.901243	
+app	b_flags_time	20	3115	b_flag_north	warned:class	0.823953	north	1.000000	north
+app	b_flags_time	20	3115	b_flip1_north	kept	0.802707	north	0.972474	
+app	b_flags_time	20	3115	b_flip2_north	kept	0.786692	north	0.951300	
+app	b_flags_time	20	3115	b_flip5_north	kept	0.737637	north	0.894738	
+app	b_flags_time	21	3215	b_flag_west	warned:class	0.436263	west	1.000000	west
+app	b_flags_time	21	3215	b_flip1_west	warned:class	0.429678	west	0.990934	west
+app	b_flags_time	21	3215	b_flip2_west	kept	0.416530	west	0.950934	
+app	b_flags_time	21	3215	b_flip5_west	kept	0.393668	west	0.901236	
+app	b_flags_time	21	3215	b_flag_east	warned:class	0.697322	east	1.000000	east
+app	b_flags_time	21	3215	b_flip1_east	kept	0.675924	east	0.968267	
+app	b_flags_time	21	3215	b_flip2_east	kept	0.667578	east	0.961047	
+app	b_flags_time	21	3215	b_flip5_east	kept	0.609133	east	0.889019	
+app	b_flags_time	21	3215	b_flag_north	warned:class	0.801623	north	1.000000	north
+app	b_flags_time	21	3215	b_flip1_north	kept	0.783465	north	0.972280	
+app	b_flags_time	21	3215	b_flip2_north	kept	0.765557	north	0.946900	
+app	b_flags_time	21	3215	b_flip5_north	kept	0.714972	north	0.872894	
+app	b_flags_time	22	3315	b_flag_west	warned:class	0.470934	west	1.000000	west
+app	b_flags_time	22	3315	b_flip1_west	warned:class	0.458721	west	0.986713	west
+app	b_flags_time	22	3315	b_flip2_west	kept	0.441347	west	0.975051	
+app	b_flags_time	22	3315	b_flip5_west	kept	0.418562	west	0.895075	
+app	b_flags_time	22	3315	b_flag_east	warned:class	0.642614	east	1.000000	east
+app	b_flags_time	22	3315	b_flip1_east	kept	0.615279	east	0.960904	
+app	b_flags_time	22	3315	b_flip2_east	kept	0.615505	east	0.965428	
+app	b_flags_time	22	3315	b_flip5_east	kept	0.565577	east	0.876685	
+app	b_flags_time	22	3315	b_flag_north	warned:class	0.852687	north	1.000000	north
+app	b_flags_time	22	3315	b_flip1_north	warned:class	0.839605	north	0.984285	north
+app	b_flags_time	22	3315	b_flip2_north	kept	0.821353	north	0.960231	
+app	b_flags_time	22	3315	b_flip5_north	kept	0.758461	north	0.887622	
+app	b_flags_time	23	3415	b_flag_west	warned:class	0.426254	west	1.000000	west
+app	b_flags_time	23	3415	b_flip1_west	kept	0.412269	west	0.970115	
+app	b_flags_time	23	3415	b_flip2_west	kept	0.397591	west	0.930235	
+app	b_flags_time	23	3415	b_flip5_west	kept	0.362730	west	0.858919	
+app	b_flags_time	23	3415	b_flag_east	warned:class	0.705023	east	1.000000	east
+app	b_flags_time	23	3415	b_flip1_east	kept	0.686642	east	0.961870	
+app	b_flags_time	23	3415	b_flip2_east	kept	0.665156	east	0.963152	
+app	b_flags_time	23	3415	b_flip5_east	kept	0.627363	east	0.883331	
+app	b_flags_time	23	3415	b_flag_north	warned:class	0.858181	north	1.000000	north
+app	b_flags_time	23	3415	b_flip1_north	warned:class	0.845395	north	0.981252	north
+app	b_flags_time	23	3415	b_flip2_north	kept	0.815523	north	0.944180	
+app	b_flags_time	23	3415	b_flip5_north	kept	0.742968	north	0.875256	
+app	b_flags_time	24	3515	b_flag_west	warned:class	0.450853	west	1.000000	west
+app	b_flags_time	24	3515	b_flip1_west	kept	0.438728	west	0.965334	
+app	b_flags_time	24	3515	b_flip2_west	kept	0.419663	west	0.935315	
+app	b_flags_time	24	3515	b_flip5_west	kept	0.368630	west	0.829047	
+app	b_flags_time	24	3515	b_flag_east	warned:class	0.675910	east	1.000000	east
+app	b_flags_time	24	3515	b_flip1_east	warned:class	0.660387	east	0.981137	east
+app	b_flags_time	24	3515	b_flip2_east	kept	0.658078	east	0.971223	
+app	b_flags_time	24	3515	b_flip5_east	kept	0.619425	east	0.912070	
+app	b_flags_time	24	3515	b_flag_north	warned:class	0.828194	north	1.000000	north
+app	b_flags_time	24	3515	b_flip1_north	kept	0.806698	north	0.978696	
+app	b_flags_time	24	3515	b_flip2_north	kept	0.782052	north	0.942533	
+app	b_flags_time	24	3515	b_flip5_north	kept	0.741724	north	0.900583	
+app	b_flags_time	25	3615	b_flag_west	warned:class	0.449252	west	1.000000	west
+app	b_flags_time	25	3615	b_flip1_west	warned:class	0.435564	west	0.986258	west
+app	b_flags_time	25	3615	b_flip2_west	kept	0.422922	west	0.954532	
+app	b_flags_time	25	3615	b_flip5_west	kept	0.391576	west	0.854697	
+app	b_flags_time	25	3615	b_flag_east	warned:class	0.673506	east	1.000000	east
+app	b_flags_time	25	3615	b_flip1_east	kept	0.630655	east	0.961924	
+app	b_flags_time	25	3615	b_flip2_east	kept	0.657263	east	0.962484	
+app	b_flags_time	25	3615	b_flip5_east	kept	0.612878	east	0.901126	
+app	b_flags_time	25	3615	b_flag_north	warned:class	0.863918	north	1.000000	north
+app	b_flags_time	25	3615	b_flip1_north	warned:class	0.850403	north	0.980449	north
+app	b_flags_time	25	3615	b_flip2_north	kept	0.821142	north	0.952267	
+app	b_flags_time	25	3615	b_flip5_north	kept	0.742790	north	0.864613	
+app	b_flags_time	26	3715	b_flag_west	warned:class	0.494683	west	1.000000	west
+app	b_flags_time	26	3715	b_flip1_west	warned:class	0.486296	west	0.981562	west
+app	b_flags_time	26	3715	b_flip2_west	kept	0.467224	west	0.946942	
+app	b_flags_time	26	3715	b_flip5_west	kept	0.435109	west	0.876922	
+app	b_flags_time	26	3715	b_flag_east	warned:class	0.709609	east	1.000000	east
+app	b_flags_time	26	3715	b_flip1_east	kept	0.690459	east	0.969055	
+app	b_flags_time	26	3715	b_flip2_east	kept	0.686685	east	0.954700	
+app	b_flags_time	26	3715	b_flip5_east	kept	0.611691	east	0.882808	
+app	b_flags_time	26	3715	b_flag_north	warned:class	0.848161	north	1.000000	north
+app	b_flags_time	26	3715	b_flip1_north	kept	0.829830	north	0.974247	
+app	b_flags_time	26	3715	b_flip2_north	kept	0.815792	north	0.954679	
+app	b_flags_time	26	3715	b_flip5_north	kept	0.749018	north	0.872856	
+app	b_flags_time	27	3815	b_flag_west	warned:class	0.437559	west	1.000000	west
+app	b_flags_time	27	3815	b_flip1_west	kept	0.415357	west	0.965915	
+app	b_flags_time	27	3815	b_flip2_west	kept	0.410373	west	0.953533	
+app	b_flags_time	27	3815	b_flip5_west	kept	0.414170	west	0.934998	
+app	b_flags_time	27	3815	b_flag_east	warned:class	0.709665	east	1.000000	east
+app	b_flags_time	27	3815	b_flip1_east	kept	0.687214	east	0.968536	
+app	b_flags_time	27	3815	b_flip2_east	kept	0.645885	east	0.922731	
+app	b_flags_time	27	3815	b_flip5_east	kept	0.592934	east	0.865762	
+app	b_flags_time	27	3815	b_flag_north	warned:class	0.849075	north	1.000000	north
+app	b_flags_time	27	3815	b_flip1_north	kept	0.832805	north	0.978311	
+app	b_flags_time	27	3815	b_flip2_north	kept	0.828385	north	0.973784	
+app	b_flags_time	27	3815	b_flip5_north	kept	0.738644	north	0.877527	
+app	b_flags_time	28	3915	b_flag_west	warned:class	0.470814	west	1.000000	west
+app	b_flags_time	28	3915	b_flip1_west	kept	0.447654	west	0.950374	
+app	b_flags_time	28	3915	b_flip2_west	kept	0.447861	west	0.942957	
+app	b_flags_time	28	3915	b_flip5_west	kept	0.406249	west	0.873851	
+app	b_flags_time	28	3915	b_flag_east	warned:class	0.643126	east	1.000000	east
+app	b_flags_time	28	3915	b_flip1_east	kept	0.614947	east	0.959820	
+app	b_flags_time	28	3915	b_flip2_east	kept	0.608117	east	0.949596	
+app	b_flags_time	28	3915	b_flip5_east	kept	0.575975	east	0.887458	
+app	b_flags_time	28	3915	b_flag_north	warned:class	0.817369	north	1.000000	north
+app	b_flags_time	28	3915	b_flip1_north	kept	0.779542	north	0.966604	
+app	b_flags_time	28	3915	b_flip2_north	kept	0.787340	north	0.947568	
+app	b_flags_time	28	3915	b_flip5_north	kept	0.715195	north	0.886918	
+app	b_flags_time	29	4015	b_flag_west	warned:class	0.431132	west	1.000000	west
+app	b_flags_time	29	4015	b_flip1_west	warned:class	0.426567	west	0.981406	west
+app	b_flags_time	29	4015	b_flip2_west	kept	0.410112	west	0.954936	
+app	b_flags_time	29	4015	b_flip5_west	kept	0.367843	west	0.872961	
+app	b_flags_time	29	4015	b_flag_east	warned:class	0.646119	east	1.000000	east
+app	b_flags_time	29	4015	b_flip1_east	warned:class	0.646995	east	0.982900	east
+app	b_flags_time	29	4015	b_flip2_east	kept	0.620784	east	0.965849	
+app	b_flags_time	29	4015	b_flip5_east	kept	0.559523	east	0.876286	
+app	b_flags_time	29	4015	b_flag_north	warned:class	0.840681	north	1.000000	north
+app	b_flags_time	29	4015	b_flip1_north	kept	0.818410	north	0.969878	
+app	b_flags_time	29	4015	b_flip2_north	kept	0.803556	north	0.960937	
+app	b_flags_time	29	4015	b_flip5_north	kept	0.748742	north	0.895633	
+ref	b_flags_random	0	1115	b_flag_west	warned:class	0.453704	west	1.000000	west
+ref	b_flags_random	0	1115	b_flip1_west	kept	0.433979	west	0.960381	
+ref	b_flags_random	0	1115	b_flip2_west	kept	0.424270	west	0.935821	
+ref	b_flags_random	0	1115	b_flip5_west	kept	0.363573	west	0.846958	
+ref	b_flags_random	0	1115	b_flag_east	warned:class	0.694499	east	1.000000	east
+ref	b_flags_random	0	1115	b_flip1_east	kept	0.668790	east	0.967234	
+ref	b_flags_random	0	1115	b_flip2_east	kept	0.653969	east	0.948299	
+ref	b_flags_random	0	1115	b_flip5_east	kept	0.618296	east	0.873030	
+ref	b_flags_random	0	1115	b_flag_north	warned:class	0.840724	north	1.000000	north
+ref	b_flags_random	0	1115	b_flip1_north	kept	0.815771	north	0.964231	
+ref	b_flags_random	0	1115	b_flip2_north	kept	0.793832	north	0.946591	
+ref	b_flags_random	0	1115	b_flip5_north	kept	0.729082	north	0.872454	
+ref	b_flags_random	1	1215	b_flag_west	warned:class	0.464727	west	1.000000	west
+ref	b_flags_random	1	1215	b_flip1_west	kept	0.440611	west	0.961560	
+ref	b_flags_random	1	1215	b_flip2_west	kept	0.436026	west	0.940275	
+ref	b_flags_random	1	1215	b_flip5_west	kept	0.403500	west	0.875012	
+ref	b_flags_random	1	1215	b_flag_east	warned:class	0.686755	east	1.000000	east
+ref	b_flags_random	1	1215	b_flip1_east	kept	0.666453	east	0.967112	
+ref	b_flags_random	1	1215	b_flip2_east	kept	0.643014	east	0.933995	
+ref	b_flags_random	1	1215	b_flip5_east	kept	0.596090	east	0.881647	
+ref	b_flags_random	1	1215	b_flag_north	warned:class	0.837509	north	1.000000	north
+ref	b_flags_random	1	1215	b_flip1_north	kept	0.818444	north	0.975556	
+ref	b_flags_random	1	1215	b_flip2_north	kept	0.801497	north	0.947556	
+ref	b_flags_random	1	1215	b_flip5_north	kept	0.728916	north	0.874711	
+ref	b_flags_random	2	1315	b_flag_west	warned:class	0.470466	west	1.000000	west
+ref	b_flags_random	2	1315	b_flip1_west	kept	0.441458	west	0.937958	
+ref	b_flags_random	2	1315	b_flip2_west	kept	0.428308	west	0.915001	
+ref	b_flags_random	2	1315	b_flip5_west	kept	0.400808	west	0.854841	
+ref	b_flags_random	2	1315	b_flag_east	warned:class	0.683457	east	1.000000	east
+ref	b_flags_random	2	1315	b_flip1_east	warned:class	0.675426	east	0.984107	east
+ref	b_flags_random	2	1315	b_flip2_east	kept	0.642483	east	0.947737	
+ref	b_flags_random	2	1315	b_flip5_east	kept	0.572372	east	0.845025	
+ref	b_flags_random	2	1315	b_flag_north	warned:class	0.836676	north	1.000000	north
+ref	b_flags_random	2	1315	b_flip1_north	kept	0.806062	north	0.968817	
+ref	b_flags_random	2	1315	b_flip2_north	kept	0.795401	north	0.957567	
+ref	b_flags_random	2	1315	b_flip5_north	kept	0.734916	north	0.879546	
+ref	b_flags_random	3	1415	b_flag_west	warned:class	0.474190	west	1.000000	west
+ref	b_flags_random	3	1415	b_flip1_west	warned:class	0.465988	west	0.983066	west
+ref	b_flags_random	3	1415	b_flip2_west	kept	0.449176	west	0.950546	
+ref	b_flags_random	3	1415	b_flip5_west	kept	0.403497	west	0.860588	
+ref	b_flags_random	3	1415	b_flag_east	warned:class	0.694292	east	1.000000	east
+ref	b_flags_random	3	1415	b_flip1_east	kept	0.674360	east	0.978171	
+ref	b_flags_random	3	1415	b_flip2_east	kept	0.651502	east	0.944344	
+ref	b_flags_random	3	1415	b_flip5_east	kept	0.604893	east	0.871176	
+ref	b_flags_random	3	1415	b_flag_north	warned:class	0.822021	north	1.000000	north
+ref	b_flags_random	3	1415	b_flip1_north	kept	0.789914	north	0.961043	
+ref	b_flags_random	3	1415	b_flip2_north	kept	0.791277	north	0.955848	
+ref	b_flags_random	3	1415	b_flip5_north	kept	0.709130	north	0.869704	
+ref	b_flags_random	4	1515	b_flag_west	warned:class	0.449881	west	1.000000	west
+ref	b_flags_random	4	1515	b_flip1_west	kept	0.418549	west	0.929489	
+ref	b_flags_random	4	1515	b_flip2_west	kept	0.412456	west	0.925824	
+ref	b_flags_random	4	1515	b_flip5_west	kept	0.381493	west	0.854149	
+ref	b_flags_random	4	1515	b_flag_east	warned:class	0.704478	east	1.000000	east
+ref	b_flags_random	4	1515	b_flip1_east	kept	0.674482	east	0.959314	
+ref	b_flags_random	4	1515	b_flip2_east	kept	0.657765	east	0.949788	
+ref	b_flags_random	4	1515	b_flip5_east	kept	0.601016	east	0.854052	
+ref	b_flags_random	4	1515	b_flag_north	warned:class	0.835399	north	1.000000	north
+ref	b_flags_random	4	1515	b_flip1_north	kept	0.805138	north	0.963140	
+ref	b_flags_random	4	1515	b_flip2_north	kept	0.779792	north	0.938172	
+ref	b_flags_random	4	1515	b_flip5_north	kept	0.728141	north	0.872018	
+ref	b_flags_random	5	1615	b_flag_west	warned:class	0.454167	west	1.000000	west
+ref	b_flags_random	5	1615	b_flip1_west	kept	0.436771	west	0.964664	
+ref	b_flags_random	5	1615	b_flip2_west	kept	0.410231	west	0.902353	
+ref	b_flags_random	5	1615	b_flip5_west	kept	0.365557	west	0.813908	
+ref	b_flags_random	5	1615	b_flag_east	warned:class	0.696574	east	1.000000	east
+ref	b_flags_random	5	1615	b_flip1_east	kept	0.673182	east	0.969378	
+ref	b_flags_random	5	1615	b_flip2_east	kept	0.655902	east	0.948839	
+ref	b_flags_random	5	1615	b_flip5_east	kept	0.617826	east	0.882622	
+ref	b_flags_random	5	1615	b_flag_north	warned:class	0.845286	north	1.000000	north
+ref	b_flags_random	5	1615	b_flip1_north	kept	0.822913	north	0.970760	
+ref	b_flags_random	5	1615	b_flip2_north	kept	0.811037	north	0.952373	
+ref	b_flags_random	5	1615	b_flip5_north	kept	0.732708	north	0.882929	
+ref	b_flags_random	6	1715	b_flag_west	warned:class	0.468620	west	1.000000	west
+ref	b_flags_random	6	1715	b_flip1_west	warned:class	0.463850	west	0.992508	west
+ref	b_flags_random	6	1715	b_flip2_west	kept	0.440092	west	0.951337	
+ref	b_flags_random	6	1715	b_flip5_west	kept	0.402696	west	0.890716	
+ref	b_flags_random	6	1715	b_flag_east	warned:class	0.702458	east	1.000000	east
+ref	b_flags_random	6	1715	b_flip1_east	kept	0.677022	east	0.969254	
+ref	b_flags_random	6	1715	b_flip2_east	kept	0.660357	east	0.946559	
+ref	b_flags_random	6	1715	b_flip5_east	kept	0.614634	east	0.890249	
+ref	b_flags_random	6	1715	b_flag_north	warned:class	0.822728	north	1.000000	north
+ref	b_flags_random	6	1715	b_flip1_north	kept	0.793960	north	0.969795	
+ref	b_flags_random	6	1715	b_flip2_north	kept	0.779827	north	0.953749	
+ref	b_flags_random	6	1715	b_flip5_north	kept	0.726561	north	0.881381	
+ref	b_flags_random	7	1815	b_flag_west	warned:class	0.463149	west	1.000000	west
+ref	b_flags_random	7	1815	b_flip1_west	warned:class	0.450832	west	0.982742	west
+ref	b_flags_random	7	1815	b_flip2_west	kept	0.439264	west	0.955587	
+ref	b_flags_random	7	1815	b_flip5_west	kept	0.374179	west	0.826370	
+ref	b_flags_random	7	1815	b_flag_east	warned:class	0.693670	east	1.000000	east
+ref	b_flags_random	7	1815	b_flip1_east	kept	0.664462	east	0.964118	
+ref	b_flags_random	7	1815	b_flip2_east	kept	0.643816	east	0.938010	
+ref	b_flags_random	7	1815	b_flip5_east	kept	0.601080	east	0.887955	
+ref	b_flags_random	7	1815	b_flag_north	warned:class	0.835852	north	1.000000	north
+ref	b_flags_random	7	1815	b_flip1_north	kept	0.808923	north	0.970750	
+ref	b_flags_random	7	1815	b_flip2_north	kept	0.779760	north	0.941499	
+ref	b_flags_random	7	1815	b_flip5_north	kept	0.752441	north	0.893159	
+ref	b_flags_random	8	1915	b_flag_west	warned:class	0.453452	west	1.000000	west
+ref	b_flags_random	8	1915	b_flip1_west	warned:class	0.445219	west	0.988488	west
+ref	b_flags_random	8	1915	b_flip2_west	kept	0.427411	west	0.950777	
+ref	b_flags_random	8	1915	b_flip5_west	kept	0.381930	west	0.862349	
+ref	b_flags_random	8	1915	b_flag_east	warned:class	0.708066	east	1.000000	east
+ref	b_flags_random	8	1915	b_flip1_east	kept	0.685430	east	0.977014	
+ref	b_flags_random	8	1915	b_flip2_east	kept	0.675126	east	0.962021	
+ref	b_flags_random	8	1915	b_flip5_east	kept	0.609164	east	0.871007	
+ref	b_flags_random	8	1915	b_flag_north	warned:class	0.831021	north	1.000000	north
+ref	b_flags_random	8	1915	b_flip1_north	warned:class	0.822848	north	0.988966	north
+ref	b_flags_random	8	1915	b_flip2_north	kept	0.777696	north	0.945740	
+ref	b_flags_random	8	1915	b_flip5_north	kept	0.724768	north	0.882649	
+ref	b_flags_random	9	2015	b_flag_west	warned:class	0.436893	west	1.000000	west
+ref	b_flags_random	9	2015	b_flip1_west	kept	0.417158	west	0.959028	
+ref	b_flags_random	9	2015	b_flip2_west	kept	0.416993	west	0.968974	
+ref	b_flags_random	9	2015	b_flip5_west	kept	0.383092	west	0.884437	
+ref	b_flags_random	9	2015	b_flag_east	warned:class	0.708577	east	1.000000	east
+ref	b_flags_random	9	2015	b_flip1_east	kept	0.692748	east	0.971015	
+ref	b_flags_random	9	2015	b_flip2_east	kept	0.661602	east	0.947566	
+ref	b_flags_random	9	2015	b_flip5_east	kept	0.637018	east	0.903973	
+ref	b_flags_random	9	2015	b_flag_north	warned:class	0.842909	north	1.000000	north
+ref	b_flags_random	9	2015	b_flip1_north	kept	0.822989	north	0.970630	
+ref	b_flags_random	9	2015	b_flip2_north	kept	0.784417	north	0.933680	
+ref	b_flags_random	9	2015	b_flip5_north	kept	0.732207	north	0.866997	
+ref	b_flags_random	10	2115	b_flag_west	warned:class	0.459534	west	1.000000	west
+ref	b_flags_random	10	2115	b_flip1_west	kept	0.441085	west	0.960659	
+ref	b_flags_random	10	2115	b_flip2_west	kept	0.417897	west	0.918459	
+ref	b_flags_random	10	2115	b_flip5_west	kept	0.410798	west	0.897569	
+ref	b_flags_random	10	2115	b_flag_east	warned:class	0.688933	east	1.000000	east
+ref	b_flags_random	10	2115	b_flip1_east	kept	0.663443	east	0.978023	
+ref	b_flags_random	10	2115	b_flip2_east	kept	0.655522	east	0.945400	
+ref	b_flags_random	10	2115	b_flip5_east	kept	0.601169	east	0.892540	
+ref	b_flags_random	10	2115	b_flag_north	warned:class	0.841277	north	1.000000	north
+ref	b_flags_random	10	2115	b_flip1_north	kept	0.813569	north	0.968144	
+ref	b_flags_random	10	2115	b_flip2_north	kept	0.801381	north	0.953566	
+ref	b_flags_random	10	2115	b_flip5_north	kept	0.735891	north	0.891855	
+ref	b_flags_random	11	2215	b_flag_west	warned:class	0.446185	west	1.000000	west
+ref	b_flags_random	11	2215	b_flip1_west	kept	0.419753	west	0.941314	
+ref	b_flags_random	11	2215	b_flip2_west	kept	0.407686	west	0.918944	
+ref	b_flags_random	11	2215	b_flip5_west	kept	0.369377	west	0.843436	
+ref	b_flags_random	11	2215	b_flag_east	warned:class	0.695408	east	1.000000	east
+ref	b_flags_random	11	2215	b_flip1_east	kept	0.670315	east	0.960009	
+ref	b_flags_random	11	2215	b_flip2_east	kept	0.656246	east	0.941678	
+ref	b_flags_random	11	2215	b_flip5_east	kept	0.605280	east	0.895668	
+ref	b_flags_random	11	2215	b_flag_north	warned:class	0.852382	north	1.000000	north
+ref	b_flags_random	11	2215	b_flip1_north	kept	0.819338	north	0.969832	
+ref	b_flags_random	11	2215	b_flip2_north	kept	0.814961	north	0.950976	
+ref	b_flags_random	11	2215	b_flip5_north	kept	0.726268	north	0.851961	
+ref	b_flags_random	12	2315	b_flag_west	warned:class	0.463621	west	1.000000	west
+ref	b_flags_random	12	2315	b_flip1_west	kept	0.445938	west	0.965696	
+ref	b_flags_random	12	2315	b_flip2_west	kept	0.444250	west	0.969874	
+ref	b_flags_random	12	2315	b_flip5_west	kept	0.368286	west	0.814549	
+ref	b_flags_random	12	2315	b_flag_east	warned:class	0.680746	east	1.000000	east
+ref	b_flags_random	12	2315	b_flip1_east	kept	0.653003	east	0.962147	
+ref	b_flags_random	12	2315	b_flip2_east	kept	0.632381	east	0.936753	
+ref	b_flags_random	12	2315	b_flip5_east	kept	0.570895	east	0.877665	
+ref	b_flags_random	12	2315	b_flag_north	warned:class	0.848005	north	1.000000	north
+ref	b_flags_random	12	2315	b_flip1_north	kept	0.829964	north	0.976985	
+ref	b_flags_random	12	2315	b_flip2_north	kept	0.795266	north	0.935167	
+ref	b_flags_random	12	2315	b_flip5_north	kept	0.750616	north	0.884807	
+ref	b_flags_random	13	2415	b_flag_west	warned:class	0.459086	west	1.000000	west
+ref	b_flags_random	13	2415	b_flip1_west	warned:class	0.454731	west	0.987259	west
+ref	b_flags_random	13	2415	b_flip2_west	kept	0.440361	west	0.970074	
+ref	b_flags_random	13	2415	b_flip5_west	kept	0.424730	west	0.940444	
+ref	b_flags_random	13	2415	b_flag_east	warned:class	0.704532	east	1.000000	east
+ref	b_flags_random	13	2415	b_flip1_east	kept	0.684130	east	0.966716	
+ref	b_flags_random	13	2415	b_flip2_east	kept	0.644762	east	0.922950	
+ref	b_flags_random	13	2415	b_flip5_east	kept	0.636021	east	0.893940	
+ref	b_flags_random	13	2415	b_flag_north	warned:class	0.832493	north	1.000000	north
+ref	b_flags_random	13	2415	b_flip1_north	kept	0.814031	north	0.976436	
+ref	b_flags_random	13	2415	b_flip2_north	kept	0.788785	north	0.959614	
+ref	b_flags_random	13	2415	b_flip5_north	kept	0.740167	north	0.887176	
+ref	b_flags_random	14	2515	b_flag_west	warned:class	0.465249	west	1.000000	west
+ref	b_flags_random	14	2515	b_flip1_west	kept	0.442429	west	0.963793	
+ref	b_flags_random	14	2515	b_flip2_west	kept	0.431199	west	0.938548	
+ref	b_flags_random	14	2515	b_flip5_west	kept	0.411294	west	0.897699	
+ref	b_flags_random	14	2515	b_flag_east	warned:class	0.690563	east	1.000000	east
+ref	b_flags_random	14	2515	b_flip1_east	kept	0.674420	east	0.972624	
+ref	b_flags_random	14	2515	b_flip2_east	kept	0.641543	east	0.933139	
+ref	b_flags_random	14	2515	b_flip5_east	kept	0.600767	east	0.881029	
+ref	b_flags_random	14	2515	b_flag_north	warned:class	0.844188	north	1.000000	north
+ref	b_flags_random	14	2515	b_flip1_north	kept	0.816344	north	0.971995	
+ref	b_flags_random	14	2515	b_flip2_north	kept	0.803805	north	0.946031	
+ref	b_flags_random	14	2515	b_flip5_north	kept	0.744447	north	0.879620	
+ref	b_flags_random	15	2615	b_flag_west	warned:class	0.465778	west	1.000000	west
+ref	b_flags_random	15	2615	b_flip1_west	warned:class	0.447632	west	0.981786	west
+ref	b_flags_random	15	2615	b_flip2_west	kept	0.427412	west	0.923864	
+ref	b_flags_random	15	2615	b_flip5_west	kept	0.401932	west	0.884488	
+ref	b_flags_random	15	2615	b_flag_east	warned:class	0.686073	east	1.000000	east
+ref	b_flags_random	15	2615	b_flip1_east	kept	0.661334	east	0.967153	
+ref	b_flags_random	15	2615	b_flip2_east	kept	0.651199	east	0.946123	
+ref	b_flags_random	15	2615	b_flip5_east	kept	0.599207	east	0.887307	
+ref	b_flags_random	15	2615	b_flag_north	warned:class	0.841750	north	1.000000	north
+ref	b_flags_random	15	2615	b_flip1_north	kept	0.812756	north	0.966559	
+ref	b_flags_random	15	2615	b_flip2_north	kept	0.803845	north	0.947040	
+ref	b_flags_random	15	2615	b_flip5_north	kept	0.723645	north	0.863205	
+ref	b_flags_random	16	2715	b_flag_west	warned:class	0.448939	west	1.000000	west
+ref	b_flags_random	16	2715	b_flip1_west	warned:class	0.441847	west	0.988134	west
+ref	b_flags_random	16	2715	b_flip2_west	kept	0.418958	west	0.941610	
+ref	b_flags_random	16	2715	b_flip5_west	kept	0.385787	west	0.874369	
+ref	b_flags_random	16	2715	b_flag_east	warned:class	0.696901	east	1.000000	east
+ref	b_flags_random	16	2715	b_flip1_east	kept	0.671698	east	0.957249	
+ref	b_flags_random	16	2715	b_flip2_east	kept	0.670843	east	0.954746	
+ref	b_flags_random	16	2715	b_flip5_east	kept	0.595012	east	0.871370	
+ref	b_flags_random	16	2715	b_flag_north	warned:class	0.842372	north	1.000000	north
+ref	b_flags_random	16	2715	b_flip1_north	warned:class	0.828934	north	0.980741	north
+ref	b_flags_random	16	2715	b_flip2_north	kept	0.798621	north	0.944250	
+ref	b_flags_random	16	2715	b_flip5_north	kept	0.748257	north	0.877787	
+ref	b_flags_random	17	2815	b_flag_west	warned:class	0.474008	west	1.000000	west
+ref	b_flags_random	17	2815	b_flip1_west	warned:class	0.464567	west	0.987677	west
+ref	b_flags_random	17	2815	b_flip2_west	kept	0.461269	west	0.977527	
+ref	b_flags_random	17	2815	b_flip5_west	kept	0.412637	west	0.891321	
+ref	b_flags_random	17	2815	b_flag_east	warned:class	0.680502	east	1.000000	east
+ref	b_flags_random	17	2815	b_flip1_east	kept	0.661478	east	0.966998	
+ref	b_flags_random	17	2815	b_flip2_east	kept	0.630257	east	0.946930	
+ref	b_flags_random	17	2815	b_flip5_east	kept	0.595485	east	0.880806	
+ref	b_flags_random	17	2815	b_flag_north	warned:class	0.836286	north	1.000000	north
+ref	b_flags_random	17	2815	b_flip1_north	kept	0.808932	north	0.968787	
+ref	b_flags_random	17	2815	b_flip2_north	kept	0.795859	north	0.945394	
+ref	b_flags_random	17	2815	b_flip5_north	kept	0.729959	north	0.873440	
+ref	b_flags_random	18	2915	b_flag_west	warned:class	0.459395	west	1.000000	west
+ref	b_flags_random	18	2915	b_flip1_west	warned:class	0.451841	west	0.990290	west
+ref	b_flags_random	18	2915	b_flip2_west	kept	0.422862	west	0.924492	
+ref	b_flags_random	18	2915	b_flip5_west	kept	0.404487	west	0.894666	
+ref	b_flags_random	18	2915	b_flag_east	warned:class	0.686708	east	1.000000	east
+ref	b_flags_random	18	2915	b_flip1_east	kept	0.669985	east	0.976021	
+ref	b_flags_random	18	2915	b_flip2_east	kept	0.655265	east	0.946501	
+ref	b_flags_random	18	2915	b_flip5_east	kept	0.612246	east	0.893568	
+ref	b_flags_random	18	2915	b_flag_north	warned:class	0.843998	north	1.000000	north
+ref	b_flags_random	18	2915	b_flip1_north	kept	0.824822	north	0.974293	
+ref	b_flags_random	18	2915	b_flip2_north	kept	0.792288	north	0.932576	
+ref	b_flags_random	18	2915	b_flip5_north	kept	0.753831	north	0.893537	
+ref	b_flags_random	19	3015	b_flag_west	warned:class	0.458374	west	1.000000	west
+ref	b_flags_random	19	3015	b_flip1_west	warned:class	0.448618	west	0.986393	west
+ref	b_flags_random	19	3015	b_flip2_west	kept	0.430686	west	0.952789	
+ref	b_flags_random	19	3015	b_flip5_west	kept	0.403572	west	0.901180	
+ref	b_flags_random	19	3015	b_flag_east	warned:class	0.689350	east	1.000000	east
+ref	b_flags_random	19	3015	b_flip1_east	kept	0.672929	east	0.972693	
+ref	b_flags_random	19	3015	b_flip2_east	kept	0.653696	east	0.958182	
+ref	b_flags_random	19	3015	b_flip5_east	kept	0.584757	east	0.867290	
+ref	b_flags_random	19	3015	b_flag_north	warned:class	0.845624	north	1.000000	north
+ref	b_flags_random	19	3015	b_flip1_north	kept	0.817916	north	0.970427	
+ref	b_flags_random	19	3015	b_flip2_north	kept	0.800263	north	0.948499	
+ref	b_flags_random	19	3015	b_flip5_north	kept	0.712263	north	0.855228	
+ref	b_flags_random	20	3115	b_flag_west	warned:class	0.479588	west	1.000000	west
+ref	b_flags_random	20	3115	b_flip1_west	warned:class	0.467036	west	0.981684	west
+ref	b_flags_random	20	3115	b_flip2_west	kept	0.445370	west	0.934599	
+ref	b_flags_random	20	3115	b_flip5_west	kept	0.408794	west	0.865147	
+ref	b_flags_random	20	3115	b_flag_east	warned:class	0.679752	east	1.000000	east
+ref	b_flags_random	20	3115	b_flip1_east	kept	0.659994	east	0.965062	
+ref	b_flags_random	20	3115	b_flip2_east	kept	0.650259	east	0.958356	
+ref	b_flags_random	20	3115	b_flip5_east	kept	0.585484	east	0.861982	
+ref	b_flags_random	20	3115	b_flag_north	warned:class	0.828852	north	1.000000	north
+ref	b_flags_random	20	3115	b_flip1_north	kept	0.801690	north	0.973193	
+ref	b_flags_random	20	3115	b_flip2_north	kept	0.783718	north	0.946656	
+ref	b_flags_random	20	3115	b_flip5_north	kept	0.729561	north	0.876451	
+ref	b_flags_random	21	3215	b_flag_west	warned:class	0.447041	west	1.000000	west
+ref	b_flags_random	21	3215	b_flip1_west	kept	0.430158	west	0.961446	
+ref	b_flags_random	21	3215	b_flip2_west	kept	0.415377	west	0.939193	
+ref	b_flags_random	21	3215	b_flip5_west	kept	0.389564	west	0.874763	
+ref	b_flags_random	21	3215	b_flag_east	warned:class	0.712801	east	1.000000	east
+ref	b_flags_random	21	3215	b_flip1_east	kept	0.680177	east	0.965301	
+ref	b_flags_random	21	3215	b_flip2_east	kept	0.670344	east	0.941980	
+ref	b_flags_random	21	3215	b_flip5_east	kept	0.603154	east	0.865077	
+ref	b_flags_random	21	3215	b_flag_north	warned:class	0.828401	north	1.000000	north
+ref	b_flags_random	21	3215	b_flip1_north	kept	0.806969	north	0.971009	
+ref	b_flags_random	21	3215	b_flip2_north	kept	0.780339	north	0.948578	
+ref	b_flags_random	21	3215	b_flip5_north	kept	0.733356	north	0.895963	
+ref	b_flags_random	22	3315	b_flag_west	warned:class	0.453840	west	1.000000	west
+ref	b_flags_random	22	3315	b_flip1_west	warned:class	0.445028	west	0.985730	west
+ref	b_flags_random	22	3315	b_flip2_west	kept	0.432251	west	0.969778	
+ref	b_flags_random	22	3315	b_flip5_west	kept	0.383935	west	0.879198	
+ref	b_flags_random	22	3315	b_flag_east	warned:class	0.674939	east	1.000000	east
+ref	b_flags_random	22	3315	b_flip1_east	kept	0.657522	east	0.968246	
+ref	b_flags_random	22	3315	b_flip2_east	kept	0.640618	east	0.955015	
+ref	b_flags_random	22	3315	b_flip5_east	kept	0.585602	east	0.876419	
+ref	b_flags_random	22	3315	b_flag_north	warned:class	0.858194	north	1.000000	north
+ref	b_flags_random	22	3315	b_flip1_north	kept	0.823074	north	0.962152	
+ref	b_flags_random	22	3315	b_flip2_north	kept	0.818844	north	0.948806	
+ref	b_flags_random	22	3315	b_flip5_north	kept	0.747925	north	0.870649	
+ref	b_flags_random	23	3415	b_flag_west	warned:class	0.452181	west	1.000000	west
+ref	b_flags_random	23	3415	b_flip1_west	kept	0.423251	west	0.940688	
+ref	b_flags_random	23	3415	b_flip2_west	kept	0.404699	west	0.912639	
+ref	b_flags_random	23	3415	b_flip5_west	kept	0.380989	west	0.857243	
+ref	b_flags_random	23	3415	b_flag_east	warned:class	0.693508	east	1.000000	east
+ref	b_flags_random	23	3415	b_flip1_east	kept	0.671394	east	0.962868	
+ref	b_flags_random	23	3415	b_flip2_east	kept	0.654096	east	0.960322	
+ref	b_flags_random	23	3415	b_flip5_east	kept	0.583661	east	0.864365	
+ref	b_flags_random	23	3415	b_flag_north	warned:class	0.844299	north	1.000000	north
+ref	b_flags_random	23	3415	b_flip1_north	kept	0.812792	north	0.962435	
+ref	b_flags_random	23	3415	b_flip2_north	kept	0.811499	north	0.951927	
+ref	b_flags_random	23	3415	b_flip5_north	kept	0.738296	north	0.888418	
+ref	b_flags_random	24	3515	b_flag_west	warned:class	0.464347	west	1.000000	west
+ref	b_flags_random	24	3515	b_flip1_west	kept	0.446898	west	0.962836	
+ref	b_flags_random	24	3515	b_flip2_west	kept	0.428651	west	0.929964	
+ref	b_flags_random	24	3515	b_flip5_west	kept	0.377743	west	0.823546	
+ref	b_flags_random	24	3515	b_flag_east	warned:class	0.689542	east	1.000000	east
+ref	b_flags_random	24	3515	b_flip1_east	kept	0.676979	east	0.976827	
+ref	b_flags_random	24	3515	b_flip2_east	kept	0.646690	east	0.954015	
+ref	b_flags_random	24	3515	b_flip5_east	kept	0.611750	east	0.896879	
+ref	b_flags_random	24	3515	b_flag_north	warned:class	0.833725	north	1.000000	north
+ref	b_flags_random	24	3515	b_flip1_north	kept	0.805755	north	0.967563	
+ref	b_flags_random	24	3515	b_flip2_north	kept	0.796906	north	0.956427	
+ref	b_flags_random	24	3515	b_flip5_north	kept	0.734893	north	0.886475	
+ref	b_flags_random	25	3615	b_flag_west	warned:class	0.457384	west	1.000000	west
+ref	b_flags_random	25	3615	b_flip1_west	warned:class	0.444970	west	0.983783	west
+ref	b_flags_random	25	3615	b_flip2_west	kept	0.417586	west	0.915299	
+ref	b_flags_random	25	3615	b_flip5_west	kept	0.368041	west	0.805827	
+ref	b_flags_random	25	3615	b_flag_east	warned:class	0.673714	east	1.000000	east
+ref	b_flags_random	25	3615	b_flip1_east	kept	0.643914	east	0.966265	
+ref	b_flags_random	25	3615	b_flip2_east	kept	0.640214	east	0.953798	
+ref	b_flags_random	25	3615	b_flip5_east	kept	0.594815	east	0.889538	
+ref	b_flags_random	25	3615	b_flag_north	warned:class	0.858673	north	1.000000	north
+ref	b_flags_random	25	3615	b_flip1_north	kept	0.837004	north	0.971078	
+ref	b_flags_random	25	3615	b_flip2_north	kept	0.818740	north	0.956478	
+ref	b_flags_random	25	3615	b_flip5_north	kept	0.737284	north	0.868242	
+ref	b_flags_random	26	3715	b_flag_west	warned:class	0.473613	west	1.000000	west
+ref	b_flags_random	26	3715	b_flip1_west	warned:class	0.462423	west	0.985387	west
+ref	b_flags_random	26	3715	b_flip2_west	kept	0.444933	west	0.948321	
+ref	b_flags_random	26	3715	b_flip5_west	kept	0.377995	west	0.823847	
+ref	b_flags_random	26	3715	b_flag_east	warned:class	0.682374	east	1.000000	east
+ref	b_flags_random	26	3715	b_flip1_east	kept	0.665955	east	0.970857	
+ref	b_flags_random	26	3715	b_flip2_east	kept	0.644745	east	0.942730	
+ref	b_flags_random	26	3715	b_flip5_east	kept	0.571718	east	0.857451	
+ref	b_flags_random	26	3715	b_flag_north	warned:class	0.833412	north	1.000000	north
+ref	b_flags_random	26	3715	b_flip1_north	kept	0.816512	north	0.978847	
+ref	b_flags_random	26	3715	b_flip2_north	kept	0.796568	north	0.949516	
+ref	b_flags_random	26	3715	b_flip5_north	kept	0.757506	north	0.903960	
+ref	b_flags_random	27	3815	b_flag_west	warned:class	0.474436	west	1.000000	west
+ref	b_flags_random	27	3815	b_flip1_west	kept	0.462120	west	0.972038	
+ref	b_flags_random	27	3815	b_flip2_west	kept	0.455235	west	0.969329	
+ref	b_flags_random	27	3815	b_flip5_west	kept	0.409491	west	0.884124	
+ref	b_flags_random	27	3815	b_flag_east	warned:class	0.683948	east	1.000000	east
+ref	b_flags_random	27	3815	b_flip1_east	kept	0.655503	east	0.959238	
+ref	b_flags_random	27	3815	b_flip2_east	kept	0.629587	east	0.920322	
+ref	b_flags_random	27	3815	b_flip5_east	kept	0.590832	east	0.870451	
+ref	b_flags_random	27	3815	b_flag_north	warned:class	0.832470	north	1.000000	north
+ref	b_flags_random	27	3815	b_flip1_north	kept	0.802584	north	0.966769	
+ref	b_flags_random	27	3815	b_flip2_north	kept	0.794866	north	0.952217	
+ref	b_flags_random	27	3815	b_flip5_north	kept	0.729709	north	0.884755	
+ref	b_flags_random	28	3915	b_flag_west	warned:class	0.478450	west	1.000000	west
+ref	b_flags_random	28	3915	b_flip1_west	kept	0.448425	west	0.938568	
+ref	b_flags_random	28	3915	b_flip2_west	kept	0.442226	west	0.928709	
+ref	b_flags_random	28	3915	b_flip5_west	kept	0.370625	west	0.793552	
+ref	b_flags_random	28	3915	b_flag_east	warned:class	0.683728	east	1.000000	east
+ref	b_flags_random	28	3915	b_flip1_east	kept	0.655722	east	0.965168	
+ref	b_flags_random	28	3915	b_flip2_east	kept	0.644145	east	0.942635	
+ref	b_flags_random	28	3915	b_flip5_east	kept	0.602993	east	0.885702	
+ref	b_flags_random	28	3915	b_flag_north	warned:class	0.830902	north	1.000000	north
+ref	b_flags_random	28	3915	b_flip1_north	kept	0.804713	north	0.969018	
+ref	b_flags_random	28	3915	b_flip2_north	kept	0.784985	north	0.945601	
+ref	b_flags_random	28	3915	b_flip5_north	kept	0.726546	north	0.871554	
+ref	b_flags_random	29	4015	b_flag_west	warned:class	0.465964	west	1.000000	west
+ref	b_flags_random	29	4015	b_flip1_west	warned:class	0.455435	west	0.981474	west
+ref	b_flags_random	29	4015	b_flip2_west	kept	0.427339	west	0.920213	
+ref	b_flags_random	29	4015	b_flip5_west	kept	0.405748	west	0.890598	
+ref	b_flags_random	29	4015	b_flag_east	warned:class	0.681832	east	1.000000	east
+ref	b_flags_random	29	4015	b_flip1_east	kept	0.660107	east	0.974456	
+ref	b_flags_random	29	4015	b_flip2_east	kept	0.639082	east	0.948424	
+ref	b_flags_random	29	4015	b_flip5_east	kept	0.587655	east	0.878566	
+ref	b_flags_random	29	4015	b_flag_north	warned:class	0.844717	north	1.000000	north
+ref	b_flags_random	29	4015	b_flip1_north	kept	0.826590	north	0.976462	
+ref	b_flags_random	29	4015	b_flip2_north	kept	0.786080	north	0.938531	
+ref	b_flags_random	29	4015	b_flip5_north	kept	0.738593	north	0.871064	
+ref	b_flags_time	0	1115	b_flag_west	warned:class	0.453557	west	1.000000	west
+ref	b_flags_time	0	1115	b_flip1_west	kept	0.439437	west	0.959010	
+ref	b_flags_time	0	1115	b_flip2_west	kept	0.436488	west	0.954084	
+ref	b_flags_time	0	1115	b_flip5_west	kept	0.413272	west	0.902542	
+ref	b_flags_time	0	1115	b_flag_east	warned:class	0.646577	east	1.000000	east
+ref	b_flags_time	0	1115	b_flip1_east	warned:class	0.639685	east	0.984936	east
+ref	b_flags_time	0	1115	b_flip2_east	kept	0.620963	east	0.969068	
+ref	b_flags_time	0	1115	b_flip5_east	kept	0.583852	east	0.883144	
+ref	b_flags_time	0	1115	b_flag_north	warned:class	0.834293	north	1.000000	north
+ref	b_flags_time	0	1115	b_flip1_north	kept	0.814241	north	0.974370	
+ref	b_flags_time	0	1115	b_flip2_north	kept	0.801931	north	0.955973	
+ref	b_flags_time	0	1115	b_flip5_north	kept	0.735327	north	0.895243	
+ref	b_flags_time	1	1215	b_flag_west	warned:class	0.416406	west	1.000000	west
+ref	b_flags_time	1	1215	b_flip1_west	warned:class	0.408336	west	0.983607	west
+ref	b_flags_time	1	1215	b_flip2_west	kept	0.389534	west	0.930967	
+ref	b_flags_time	1	1215	b_flip5_west	kept	0.368521	west	0.901668	
+ref	b_flags_time	1	1215	b_flag_east	warned:class	0.716068	east	1.000000	east
+ref	b_flags_time	1	1215	b_flip1_east	kept	0.702665	east	0.976639	
+ref	b_flags_time	1	1215	b_flip2_east	kept	0.690735	east	0.970450	
+ref	b_flags_time	1	1215	b_flip5_east	kept	0.651390	east	0.913487	
+ref	b_flags_time	1	1215	b_flag_north	warned:class	0.829288	north	1.000000	north
+ref	b_flags_time	1	1215	b_flip1_north	warned:class	0.816469	north	0.983200	north
+ref	b_flags_time	1	1215	b_flip2_north	kept	0.795917	north	0.957472	
+ref	b_flags_time	1	1215	b_flip5_north	kept	0.747857	north	0.894069	
+ref	b_flags_time	2	1315	b_flag_west	warned:class	0.469958	west	1.000000	west
+ref	b_flags_time	2	1315	b_flip1_west	kept	0.450172	west	0.950319	
+ref	b_flags_time	2	1315	b_flip2_west	kept	0.451989	west	0.958792	
+ref	b_flags_time	2	1315	b_flip5_west	kept	0.393207	west	0.856860	
+ref	b_flags_time	2	1315	b_flag_east	warned:class	0.631918	east	1.000000	east
+ref	b_flags_time	2	1315	b_flip1_east	kept	0.621755	east	0.979573	
+ref	b_flags_time	2	1315	b_flip2_east	kept	0.618519	east	0.961551	
+ref	b_flags_time	2	1315	b_flip5_east	kept	0.548668	east	0.858681	
+ref	b_flags_time	2	1315	b_flag_north	warned:class	0.832114	north	1.000000	north
+ref	b_flags_time	2	1315	b_flip1_north	warned:class	0.824694	north	0.987847	north
+ref	b_flags_time	2	1315	b_flip2_north	kept	0.788497	north	0.948509	
+ref	b_flags_time	2	1315	b_flip5_north	kept	0.725788	north	0.862781	
+ref	b_flags_time	3	1415	b_flag_west	warned:class	0.431004	west	1.000000	west
+ref	b_flags_time	3	1415	b_flip1_west	warned:class	0.427779	west	0.989970	west
+ref	b_flags_time	3	1415	b_flip2_west	kept	0.423800	west	0.977211	
+ref	b_flags_time	3	1415	b_flip5_west	kept	0.392168	west	0.912507	
+ref	b_flags_time	3	1415	b_flag_east	warned:class	0.651276	east	1.000000	east
+ref	b_flags_time	3	1415	b_flip1_east	warned:class	0.642710	east	0.984901	east
+ref	b_flags_time	3	1415	b_flip2_east	kept	0.610131	east	0.935598	
+ref	b_flags_time	3	1415	b_flip5_east	kept	0.582835	east	0.893240	
+ref	b_flags_time	3	1415	b_flag_north	warned:class	0.806743	north	1.000000	north
+ref	b_flags_time	3	1415	b_flip1_north	kept	0.789470	north	0.976014	
+ref	b_flags_time	3	1415	b_flip2_north	kept	0.756942	north	0.935136	
+ref	b_flags_time	3	1415	b_flip5_north	kept	0.730541	north	0.902141	
+ref	b_flags_time	4	1515	b_flag_west	warned:class	0.408495	west	1.000000	west
+ref	b_flags_time	4	1515	b_flip1_west	warned:class	0.389817	west	0.982773	west
+ref	b_flags_time	4	1515	b_flip2_west	kept	0.379052	west	0.941062	
+ref	b_flags_time	4	1515	b_flip5_west	kept	0.352239	west	0.871327	
+ref	b_flags_time	4	1515	b_flag_east	warned:class	0.711890	east	1.000000	east
+ref	b_flags_time	4	1515	b_flip1_east	kept	0.690435	east	0.970217	
+ref	b_flags_time	4	1515	b_flip2_east	kept	0.670800	east	0.947756	
+ref	b_flags_time	4	1515	b_flip5_east	kept	0.622701	east	0.881804	
+ref	b_flags_time	4	1515	b_flag_north	warned:class	0.835273	north	1.000000	north
+ref	b_flags_time	4	1515	b_flip1_north	kept	0.807139	north	0.968464	
+ref	b_flags_time	4	1515	b_flip2_north	kept	0.799880	north	0.961473	
+ref	b_flags_time	4	1515	b_flip5_north	kept	0.753204	north	0.899035	
+ref	b_flags_time	5	1615	b_flag_west	warned:class	0.421860	west	1.000000	west
+ref	b_flags_time	5	1615	b_flip1_west	kept	0.404399	west	0.956534	
+ref	b_flags_time	5	1615	b_flip2_west	kept	0.407723	west	0.959327	
+ref	b_flags_time	5	1615	b_flip5_west	kept	0.332438	west	0.788758	
+ref	b_flags_time	5	1615	b_flag_east	warned:class	0.656233	east	1.000000	east
+ref	b_flags_time	5	1615	b_flip1_east	kept	0.629817	east	0.963423	
+ref	b_flags_time	5	1615	b_flip2_east	kept	0.626889	east	0.949362	
+ref	b_flags_time	5	1615	b_flip5_east	kept	0.595258	east	0.912292	
+ref	b_flags_time	5	1615	b_flag_north	warned:class	0.829265	north	1.000000	north
+ref	b_flags_time	5	1615	b_flip1_north	kept	0.810004	north	0.968550	
+ref	b_flags_time	5	1615	b_flip2_north	kept	0.798193	north	0.956948	
+ref	b_flags_time	5	1615	b_flip5_north	kept	0.737979	north	0.888820	
+ref	b_flags_time	6	1715	b_flag_west	warned:class	0.461701	west	1.000000	west
+ref	b_flags_time	6	1715	b_flip1_west	kept	0.441005	west	0.966605	
+ref	b_flags_time	6	1715	b_flip2_west	kept	0.448427	west	0.956829	
+ref	b_flags_time	6	1715	b_flip5_west	kept	0.439255	west	0.918978	
+ref	b_flags_time	6	1715	b_flag_east	warned:class	0.695926	east	1.000000	east
+ref	b_flags_time	6	1715	b_flip1_east	kept	0.678986	east	0.971096	
+ref	b_flags_time	6	1715	b_flip2_east	kept	0.652220	east	0.967642	
+ref	b_flags_time	6	1715	b_flip5_east	kept	0.653364	east	0.899518	
+ref	b_flags_time	6	1715	b_flag_north	warned:class	0.819491	north	1.000000	north
+ref	b_flags_time	6	1715	b_flip1_north	kept	0.798929	north	0.973142	
+ref	b_flags_time	6	1715	b_flip2_north	kept	0.769699	north	0.954426	
+ref	b_flags_time	6	1715	b_flip5_north	kept	0.719491	north	0.883243	
+ref	b_flags_time	7	1815	b_flag_west	warned:class	0.422179	west	1.000000	west
+ref	b_flags_time	7	1815	b_flip1_west	warned:class	0.410411	west	0.988074	west
+ref	b_flags_time	7	1815	b_flip2_west	warned:class	0.415571	west	0.984057	west
+ref	b_flags_time	7	1815	b_flip5_west	kept	0.331916	west	0.804105	
+ref	b_flags_time	7	1815	b_flag_east	warned:class	0.709399	east	1.000000	east
+ref	b_flags_time	7	1815	b_flip1_east	kept	0.691166	east	0.976659	
+ref	b_flags_time	7	1815	b_flip2_east	kept	0.681434	east	0.957778	
+ref	b_flags_time	7	1815	b_flip5_east	kept	0.622821	east	0.897149	
+ref	b_flags_time	7	1815	b_flag_north	warned:class	0.843444	north	1.000000	north
+ref	b_flags_time	7	1815	b_flip1_north	kept	0.812827	north	0.976646	
+ref	b_flags_time	7	1815	b_flip2_north	kept	0.792201	north	0.950125	
+ref	b_flags_time	7	1815	b_flip5_north	kept	0.743097	north	0.877768	
+ref	b_flags_time	8	1915	b_flag_west	warned:class	0.422713	west	1.000000	west
+ref	b_flags_time	8	1915	b_flip1_west	warned:class	0.414309	west	0.986719	west
+ref	b_flags_time	8	1915	b_flip2_west	warned:class	0.416526	west	0.987071	west
+ref	b_flags_time	8	1915	b_flip5_west	kept	0.381172	west	0.904619	
+ref	b_flags_time	8	1915	b_flag_east	warned:class	0.707585	east	1.000000	east
+ref	b_flags_time	8	1915	b_flip1_east	kept	0.691580	east	0.974164	
+ref	b_flags_time	8	1915	b_flip2_east	kept	0.672455	east	0.958431	
+ref	b_flags_time	8	1915	b_flip5_east	kept	0.637896	east	0.895822	
+ref	b_flags_time	8	1915	b_flag_north	warned:class	0.818349	north	1.000000	north
+ref	b_flags_time	8	1915	b_flip1_north	warned:class	0.801372	north	0.984096	north
+ref	b_flags_time	8	1915	b_flip2_north	kept	0.784389	north	0.970192	
+ref	b_flags_time	8	1915	b_flip5_north	kept	0.717129	north	0.889018	
+ref	b_flags_time	9	2015	b_flag_west	warned:class	0.434396	west	1.000000	west
+ref	b_flags_time	9	2015	b_flip1_west	kept	0.405173	west	0.940822	
+ref	b_flags_time	9	2015	b_flip2_west	kept	0.421087	west	0.974798	
+ref	b_flags_time	9	2015	b_flip5_west	kept	0.399975	west	0.948296	
+ref	b_flags_time	9	2015	b_flag_east	warned:class	0.719147	east	1.000000	east
+ref	b_flags_time	9	2015	b_flip1_east	kept	0.695779	east	0.968812	
+ref	b_flags_time	9	2015	b_flip2_east	kept	0.655702	east	0.953971	
+ref	b_flags_time	9	2015	b_flip5_east	kept	0.605164	east	0.872810	
+ref	b_flags_time	9	2015	b_flag_north	warned:class	0.838165	north	1.000000	north
+ref	b_flags_time	9	2015	b_flip1_north	kept	0.820611	north	0.975434	
+ref	b_flags_time	9	2015	b_flip2_north	kept	0.786017	north	0.942929	
+ref	b_flags_time	9	2015	b_flip5_north	kept	0.752799	north	0.885380	
+ref	b_flags_time	10	2115	b_flag_west	warned:class	0.431286	west	1.000000	west
+ref	b_flags_time	10	2115	b_flip1_west	warned:class	0.429742	west	0.995369	west
+ref	b_flags_time	10	2115	b_flip2_west	kept	0.400806	west	0.920560	
+ref	b_flags_time	10	2115	b_flip5_west	kept	0.381609	west	0.889764	
+ref	b_flags_time	10	2115	b_flag_east	warned:class	0.645424	east	1.000000	east
+ref	b_flags_time	10	2115	b_flip1_east	kept	0.638672	east	0.970328	
+ref	b_flags_time	10	2115	b_flip2_east	kept	0.620294	east	0.950487	
+ref	b_flags_time	10	2115	b_flip5_east	kept	0.575301	east	0.891621	
+ref	b_flags_time	10	2115	b_flag_north	warned:class	0.811641	north	1.000000	north
+ref	b_flags_time	10	2115	b_flip1_north	kept	0.796279	north	0.976282	
+ref	b_flags_time	10	2115	b_flip2_north	kept	0.769130	north	0.947206	
+ref	b_flags_time	10	2115	b_flip5_north	kept	0.720453	north	0.904313	
+ref	b_flags_time	11	2215	b_flag_west	warned:class	0.468221	west	1.000000	west
+ref	b_flags_time	11	2215	b_flip1_west	kept	0.453637	west	0.937827	
+ref	b_flags_time	11	2215	b_flip2_west	kept	0.445179	west	0.960789	
+ref	b_flags_time	11	2215	b_flip5_west	kept	0.396842	west	0.843042	
+ref	b_flags_time	11	2215	b_flag_east	warned:class	0.659123	east	1.000000	east
+ref	b_flags_time	11	2215	b_flip1_east	kept	0.641402	east	0.964595	
+ref	b_flags_time	11	2215	b_flip2_east	kept	0.635923	east	0.971395	
+ref	b_flags_time	11	2215	b_flip5_east	kept	0.577916	east	0.878353	
+ref	b_flags_time	11	2215	b_flag_north	warned:class	0.847035	north	1.000000	north
+ref	b_flags_time	11	2215	b_flip1_north	kept	0.822189	north	0.970061	
+ref	b_flags_time	11	2215	b_flip2_north	kept	0.815144	north	0.961237	
+ref	b_flags_time	11	2215	b_flip5_north	kept	0.768004	north	0.906812	
+ref	b_flags_time	12	2315	b_flag_west	warned:class	0.449336	west	1.000000	west
+ref	b_flags_time	12	2315	b_flip1_west	kept	0.418753	west	0.958256	
+ref	b_flags_time	12	2315	b_flip2_west	kept	0.453069	west	0.978281	
+ref	b_flags_time	12	2315	b_flip5_west	kept	0.383132	west	0.855420	
+ref	b_flags_time	12	2315	b_flag_east	warned:class	0.656938	east	1.000000	east
+ref	b_flags_time	12	2315	b_flip1_east	kept	0.626664	east	0.956851	
+ref	b_flags_time	12	2315	b_flip2_east	kept	0.634626	east	0.962588	
+ref	b_flags_time	12	2315	b_flip5_east	kept	0.573485	east	0.862955	
+ref	b_flags_time	12	2315	b_flag_north	warned:class	0.846710	north	1.000000	north
+ref	b_flags_time	12	2315	b_flip1_north	kept	0.826714	north	0.973901	
+ref	b_flags_time	12	2315	b_flip2_north	kept	0.812226	north	0.958014	
+ref	b_flags_time	12	2315	b_flip5_north	kept	0.735426	north	0.865434	
+ref	b_flags_time	13	2415	b_flag_west	warned:class	0.464423	west	1.000000	west
+ref	b_flags_time	13	2415	b_flip1_west	warned:class	0.457010	west	0.988722	west
+ref	b_flags_time	13	2415	b_flip2_west	kept	0.436817	west	0.948407	
+ref	b_flags_time	13	2415	b_flip5_west	kept	0.430829	west	0.943727	
+ref	b_flags_time	13	2415	b_flag_east	warned:class	0.668549	east	1.000000	east
+ref	b_flags_time	13	2415	b_flip1_east	kept	0.658585	east	0.976687	
+ref	b_flags_time	13	2415	b_flip2_east	kept	0.648423	east	0.973375	
+ref	b_flags_time	13	2415	b_flip5_east	kept	0.614734	east	0.892669	
+ref	b_flags_time	13	2415	b_flag_north	warned:class	0.822068	north	1.000000	north
+ref	b_flags_time	13	2415	b_flip1_north	kept	0.799092	north	0.970128	
+ref	b_flags_time	13	2415	b_flip2_north	kept	0.777154	north	0.953543	
+ref	b_flags_time	13	2415	b_flip5_north	kept	0.715361	north	0.876783	
+ref	b_flags_time	14	2515	b_flag_west	warned:class	0.429613	west	1.000000	west
+ref	b_flags_time	14	2515	b_flip1_west	kept	0.404416	west	0.969841	
+ref	b_flags_time	14	2515	b_flip2_west	kept	0.402124	west	0.933530	
+ref	b_flags_time	14	2515	b_flip5_west	kept	0.368833	west	0.886894	
+ref	b_flags_time	14	2515	b_flag_east	warned:class	0.651194	east	1.000000	east
+ref	b_flags_time	14	2515	b_flip1_east	kept	0.635114	east	0.968252	
+ref	b_flags_time	14	2515	b_flip2_east	kept	0.622023	east	0.952372	
+ref	b_flags_time	14	2515	b_flip5_east	kept	0.562129	east	0.878414	
+ref	b_flags_time	14	2515	b_flag_north	warned:class	0.822248	north	1.000000	north
+ref	b_flags_time	14	2515	b_flip1_north	kept	0.802231	north	0.976646	
+ref	b_flags_time	14	2515	b_flip2_north	kept	0.788901	north	0.950721	
+ref	b_flags_time	14	2515	b_flip5_north	kept	0.726429	north	0.883371	
+ref	b_flags_time	15	2615	b_flag_west	warned:class	0.441565	west	1.000000	west
+ref	b_flags_time	15	2615	b_flip1_west	warned:class	0.433369	west	0.985839	west
+ref	b_flags_time	15	2615	b_flip2_west	kept	0.416247	west	0.941043	
+ref	b_flags_time	15	2615	b_flip5_west	kept	0.383419	west	0.879316	
+ref	b_flags_time	15	2615	b_flag_east	warned:class	0.670274	east	1.000000	east
+ref	b_flags_time	15	2615	b_flip1_east	warned:class	0.665319	east	0.986683	east
+ref	b_flags_time	15	2615	b_flip2_east	kept	0.645261	east	0.948268	
+ref	b_flags_time	15	2615	b_flip5_east	kept	0.588128	east	0.879533	
+ref	b_flags_time	15	2615	b_flag_north	warned:class	0.821413	north	1.000000	north
+ref	b_flags_time	15	2615	b_flip1_north	kept	0.789938	north	0.958175	
+ref	b_flags_time	15	2615	b_flip2_north	kept	0.781606	north	0.945355	
+ref	b_flags_time	15	2615	b_flip5_north	kept	0.726374	north	0.899507	
+ref	b_flags_time	16	2715	b_flag_west	warned:class	0.411499	west	1.000000	west
+ref	b_flags_time	16	2715	b_flip1_west	warned:class	0.408565	west	0.985776	west
+ref	b_flags_time	16	2715	b_flip2_west	kept	0.404431	west	0.956609	
+ref	b_flags_time	16	2715	b_flip5_west	kept	0.366757	west	0.888004	
+ref	b_flags_time	16	2715	b_flag_east	warned:class	0.693034	east	1.000000	east
+ref	b_flags_time	16	2715	b_flip1_east	kept	0.669637	east	0.956834	
+ref	b_flags_time	16	2715	b_flip2_east	kept	0.675418	east	0.964630	
+ref	b_flags_time	16	2715	b_flip5_east	kept	0.594308	east	0.857813	
+ref	b_flags_time	16	2715	b_flag_north	warned:class	0.840812	north	1.000000	north
+ref	b_flags_time	16	2715	b_flip1_north	kept	0.820670	north	0.973275	
+ref	b_flags_time	16	2715	b_flip2_north	kept	0.804541	north	0.956434	
+ref	b_flags_time	16	2715	b_flip5_north	kept	0.762695	north	0.901421	
+ref	b_flags_time	17	2815	b_flag_west	warned:class	0.453485	west	1.000000	west
+ref	b_flags_time	17	2815	b_flip1_west	kept	0.444131	west	0.979238	
+ref	b_flags_time	17	2815	b_flip2_west	kept	0.438704	west	0.965604	
+ref	b_flags_time	17	2815	b_flip5_west	kept	0.414854	west	0.912045	
+ref	b_flags_time	17	2815	b_flag_east	warned:class	0.723858	east	1.000000	east
+ref	b_flags_time	17	2815	b_flip1_east	kept	0.707841	east	0.975411	
+ref	b_flags_time	17	2815	b_flip2_east	kept	0.674552	east	0.953046	
+ref	b_flags_time	17	2815	b_flip5_east	kept	0.658302	east	0.900136	
+ref	b_flags_time	17	2815	b_flag_north	warned:class	0.832700	north	1.000000	north
+ref	b_flags_time	17	2815	b_flip1_north	warned:class	0.807972	north	0.984436	north
+ref	b_flags_time	17	2815	b_flip2_north	kept	0.807556	north	0.958325	
+ref	b_flags_time	17	2815	b_flip5_north	kept	0.751902	north	0.900875	
+ref	b_flags_time	18	2915	b_flag_west	warned:class	0.437896	west	1.000000	west
+ref	b_flags_time	18	2915	b_flip1_west	warned:class	0.432446	west	0.992911	west
+ref	b_flags_time	18	2915	b_flip2_west	kept	0.412346	west	0.933797	
+ref	b_flags_time	18	2915	b_flip5_west	kept	0.387174	west	0.877930	
+ref	b_flags_time	18	2915	b_flag_east	warned:class	0.684099	east	1.000000	east
+ref	b_flags_time	18	2915	b_flip1_east	kept	0.665964	east	0.973054	
+ref	b_flags_time	18	2915	b_flip2_east	kept	0.655705	east	0.940188	
+ref	b_flags_time	18	2915	b_flip5_east	kept	0.613625	east	0.890032	
+ref	b_flags_time	18	2915	b_flag_north	warned:class	0.832228	north	1.000000	north
+ref	b_flags_time	18	2915	b_flip1_north	kept	0.819517	north	0.977365	
+ref	b_flags_time	18	2915	b_flip2_north	kept	0.801975	north	0.961835	
+ref	b_flags_time	18	2915	b_flip5_north	kept	0.744879	north	0.870421	
+ref	b_flags_time	19	3015	b_flag_west	warned:class	0.449962	west	1.000000	west
+ref	b_flags_time	19	3015	b_flip1_west	kept	0.437571	west	0.970667	
+ref	b_flags_time	19	3015	b_flip2_west	kept	0.430492	west	0.973281	
+ref	b_flags_time	19	3015	b_flip5_west	kept	0.394696	west	0.909943	
+ref	b_flags_time	19	3015	b_flag_east	warned:class	0.696259	east	1.000000	east
+ref	b_flags_time	19	3015	b_flip1_east	kept	0.685224	east	0.977416	
+ref	b_flags_time	19	3015	b_flip2_east	kept	0.662917	east	0.948352	
+ref	b_flags_time	19	3015	b_flip5_east	kept	0.618740	east	0.889629	
+ref	b_flags_time	19	3015	b_flag_north	warned:class	0.839659	north	1.000000	north
+ref	b_flags_time	19	3015	b_flip1_north	kept	0.805855	north	0.956860	
+ref	b_flags_time	19	3015	b_flip2_north	kept	0.794391	north	0.950960	
+ref	b_flags_time	19	3015	b_flip5_north	kept	0.736694	north	0.890247	
+ref	b_flags_time	20	3115	b_flag_west	warned:class	0.464319	west	1.000000	west
+ref	b_flags_time	20	3115	b_flip1_west	warned:class	0.459525	west	0.988640	west
+ref	b_flags_time	20	3115	b_flip2_west	kept	0.450849	west	0.962492	
+ref	b_flags_time	20	3115	b_flip5_west	kept	0.413755	west	0.908710	
+ref	b_flags_time	20	3115	b_flag_east	warned:class	0.710386	east	1.000000	east
+ref	b_flags_time	20	3115	b_flip1_east	kept	0.698294	east	0.977877	
+ref	b_flags_time	20	3115	b_flip2_east	kept	0.659129	east	0.963594	
+ref	b_flags_time	20	3115	b_flip5_east	kept	0.640843	east	0.901243	
+ref	b_flags_time	20	3115	b_flag_north	warned:class	0.823953	north	1.000000	north
+ref	b_flags_time	20	3115	b_flip1_north	kept	0.802707	north	0.972474	
+ref	b_flags_time	20	3115	b_flip2_north	kept	0.786692	north	0.951300	
+ref	b_flags_time	20	3115	b_flip5_north	kept	0.737637	north	0.894738	
+ref	b_flags_time	21	3215	b_flag_west	warned:class	0.436263	west	1.000000	west
+ref	b_flags_time	21	3215	b_flip1_west	warned:class	0.429678	west	0.990934	west
+ref	b_flags_time	21	3215	b_flip2_west	kept	0.416530	west	0.950934	
+ref	b_flags_time	21	3215	b_flip5_west	kept	0.393668	west	0.901236	
+ref	b_flags_time	21	3215	b_flag_east	warned:class	0.697322	east	1.000000	east
+ref	b_flags_time	21	3215	b_flip1_east	kept	0.675924	east	0.968267	
+ref	b_flags_time	21	3215	b_flip2_east	kept	0.667578	east	0.961047	
+ref	b_flags_time	21	3215	b_flip5_east	kept	0.609133	east	0.889019	
+ref	b_flags_time	21	3215	b_flag_north	warned:class	0.801623	north	1.000000	north
+ref	b_flags_time	21	3215	b_flip1_north	kept	0.783465	north	0.972280	
+ref	b_flags_time	21	3215	b_flip2_north	kept	0.765557	north	0.946900	
+ref	b_flags_time	21	3215	b_flip5_north	kept	0.714972	north	0.872894	
+ref	b_flags_time	22	3315	b_flag_west	warned:class	0.470934	west	1.000000	west
+ref	b_flags_time	22	3315	b_flip1_west	warned:class	0.458721	west	0.986713	west
+ref	b_flags_time	22	3315	b_flip2_west	kept	0.441347	west	0.975051	
+ref	b_flags_time	22	3315	b_flip5_west	kept	0.418562	west	0.895075	
+ref	b_flags_time	22	3315	b_flag_east	warned:class	0.642614	east	1.000000	east
+ref	b_flags_time	22	3315	b_flip1_east	kept	0.615279	east	0.960904	
+ref	b_flags_time	22	3315	b_flip2_east	kept	0.615505	east	0.965428	
+ref	b_flags_time	22	3315	b_flip5_east	kept	0.565577	east	0.876685	
+ref	b_flags_time	22	3315	b_flag_north	warned:class	0.852687	north	1.000000	north
+ref	b_flags_time	22	3315	b_flip1_north	warned:class	0.839605	north	0.984285	north
+ref	b_flags_time	22	3315	b_flip2_north	kept	0.821353	north	0.960231	
+ref	b_flags_time	22	3315	b_flip5_north	kept	0.758461	north	0.887622	
+ref	b_flags_time	23	3415	b_flag_west	warned:class	0.426254	west	1.000000	west
+ref	b_flags_time	23	3415	b_flip1_west	kept	0.412269	west	0.970115	
+ref	b_flags_time	23	3415	b_flip2_west	kept	0.397591	west	0.930235	
+ref	b_flags_time	23	3415	b_flip5_west	kept	0.362730	west	0.858919	
+ref	b_flags_time	23	3415	b_flag_east	warned:class	0.705023	east	1.000000	east
+ref	b_flags_time	23	3415	b_flip1_east	kept	0.686642	east	0.961870	
+ref	b_flags_time	23	3415	b_flip2_east	kept	0.665156	east	0.963152	
+ref	b_flags_time	23	3415	b_flip5_east	kept	0.627363	east	0.883331	
+ref	b_flags_time	23	3415	b_flag_north	warned:class	0.858181	north	1.000000	north
+ref	b_flags_time	23	3415	b_flip1_north	warned:class	0.845395	north	0.981252	north
+ref	b_flags_time	23	3415	b_flip2_north	kept	0.815523	north	0.944180	
+ref	b_flags_time	23	3415	b_flip5_north	kept	0.742968	north	0.875256	
+ref	b_flags_time	24	3515	b_flag_west	warned:class	0.450853	west	1.000000	west
+ref	b_flags_time	24	3515	b_flip1_west	kept	0.438728	west	0.965334	
+ref	b_flags_time	24	3515	b_flip2_west	kept	0.419663	west	0.935315	
+ref	b_flags_time	24	3515	b_flip5_west	kept	0.368630	west	0.829047	
+ref	b_flags_time	24	3515	b_flag_east	warned:class	0.675910	east	1.000000	east
+ref	b_flags_time	24	3515	b_flip1_east	warned:class	0.660387	east	0.981137	east
+ref	b_flags_time	24	3515	b_flip2_east	kept	0.658078	east	0.971223	
+ref	b_flags_time	24	3515	b_flip5_east	kept	0.619425	east	0.912070	
+ref	b_flags_time	24	3515	b_flag_north	warned:class	0.828194	north	1.000000	north
+ref	b_flags_time	24	3515	b_flip1_north	kept	0.806698	north	0.978696	
+ref	b_flags_time	24	3515	b_flip2_north	kept	0.782052	north	0.942533	
+ref	b_flags_time	24	3515	b_flip5_north	kept	0.741724	north	0.900583	
+ref	b_flags_time	25	3615	b_flag_west	warned:class	0.449252	west	1.000000	west
+ref	b_flags_time	25	3615	b_flip1_west	warned:class	0.435564	west	0.986258	west
+ref	b_flags_time	25	3615	b_flip2_west	kept	0.422922	west	0.954532	
+ref	b_flags_time	25	3615	b_flip5_west	kept	0.391576	west	0.854697	
+ref	b_flags_time	25	3615	b_flag_east	warned:class	0.673506	east	1.000000	east
+ref	b_flags_time	25	3615	b_flip1_east	kept	0.630655	east	0.961924	
+ref	b_flags_time	25	3615	b_flip2_east	kept	0.657263	east	0.962484	
+ref	b_flags_time	25	3615	b_flip5_east	kept	0.612878	east	0.901126	
+ref	b_flags_time	25	3615	b_flag_north	warned:class	0.863918	north	1.000000	north
+ref	b_flags_time	25	3615	b_flip1_north	warned:class	0.850403	north	0.980449	north
+ref	b_flags_time	25	3615	b_flip2_north	kept	0.821142	north	0.952267	
+ref	b_flags_time	25	3615	b_flip5_north	kept	0.742790	north	0.864613	
+ref	b_flags_time	26	3715	b_flag_west	warned:class	0.494683	west	1.000000	west
+ref	b_flags_time	26	3715	b_flip1_west	warned:class	0.486296	west	0.981562	west
+ref	b_flags_time	26	3715	b_flip2_west	kept	0.467224	west	0.946942	
+ref	b_flags_time	26	3715	b_flip5_west	kept	0.435109	west	0.876922	
+ref	b_flags_time	26	3715	b_flag_east	warned:class	0.709609	east	1.000000	east
+ref	b_flags_time	26	3715	b_flip1_east	kept	0.690459	east	0.969055	
+ref	b_flags_time	26	3715	b_flip2_east	kept	0.686685	east	0.954700	
+ref	b_flags_time	26	3715	b_flip5_east	kept	0.611691	east	0.882808	
+ref	b_flags_time	26	3715	b_flag_north	warned:class	0.848161	north	1.000000	north
+ref	b_flags_time	26	3715	b_flip1_north	kept	0.829830	north	0.974247	
+ref	b_flags_time	26	3715	b_flip2_north	kept	0.815792	north	0.954679	
+ref	b_flags_time	26	3715	b_flip5_north	kept	0.749018	north	0.872856	
+ref	b_flags_time	27	3815	b_flag_west	warned:class	0.437559	west	1.000000	west
+ref	b_flags_time	27	3815	b_flip1_west	kept	0.415357	west	0.965915	
+ref	b_flags_time	27	3815	b_flip2_west	kept	0.410373	west	0.953533	
+ref	b_flags_time	27	3815	b_flip5_west	kept	0.414170	west	0.934998	
+ref	b_flags_time	27	3815	b_flag_east	warned:class	0.709665	east	1.000000	east
+ref	b_flags_time	27	3815	b_flip1_east	kept	0.687214	east	0.968536	
+ref	b_flags_time	27	3815	b_flip2_east	kept	0.645885	east	0.922731	
+ref	b_flags_time	27	3815	b_flip5_east	kept	0.592934	east	0.865762	
+ref	b_flags_time	27	3815	b_flag_north	warned:class	0.849075	north	1.000000	north
+ref	b_flags_time	27	3815	b_flip1_north	kept	0.832805	north	0.978311	
+ref	b_flags_time	27	3815	b_flip2_north	kept	0.828385	north	0.973784	
+ref	b_flags_time	27	3815	b_flip5_north	kept	0.738644	north	0.877527	
+ref	b_flags_time	28	3915	b_flag_west	warned:class	0.470814	west	1.000000	west
+ref	b_flags_time	28	3915	b_flip1_west	kept	0.447654	west	0.950374	
+ref	b_flags_time	28	3915	b_flip2_west	kept	0.447861	west	0.942957	
+ref	b_flags_time	28	3915	b_flip5_west	kept	0.406249	west	0.873851	
+ref	b_flags_time	28	3915	b_flag_east	warned:class	0.643126	east	1.000000	east
+ref	b_flags_time	28	3915	b_flip1_east	kept	0.614947	east	0.959820	
+ref	b_flags_time	28	3915	b_flip2_east	kept	0.608117	east	0.949596	
+ref	b_flags_time	28	3915	b_flip5_east	kept	0.575975	east	0.887458	
+ref	b_flags_time	28	3915	b_flag_north	warned:class	0.817369	north	1.000000	north
+ref	b_flags_time	28	3915	b_flip1_north	kept	0.779542	north	0.966604	
+ref	b_flags_time	28	3915	b_flip2_north	kept	0.787340	north	0.947568	
+ref	b_flags_time	28	3915	b_flip5_north	kept	0.715195	north	0.886918	
+ref	b_flags_time	29	4015	b_flag_west	warned:class	0.431132	west	1.000000	west
+ref	b_flags_time	29	4015	b_flip1_west	warned:class	0.426567	west	0.981406	west
+ref	b_flags_time	29	4015	b_flip2_west	kept	0.410112	west	0.954936	
+ref	b_flags_time	29	4015	b_flip5_west	kept	0.367843	west	0.872961	
+ref	b_flags_time	29	4015	b_flag_east	warned:class	0.646119	east	1.000000	east
+ref	b_flags_time	29	4015	b_flip1_east	warned:class	0.646995	east	0.982900	east
+ref	b_flags_time	29	4015	b_flip2_east	kept	0.620784	east	0.965849	
+ref	b_flags_time	29	4015	b_flip5_east	kept	0.559523	east	0.876286	
+ref	b_flags_time	29	4015	b_flag_north	warned:class	0.840681	north	1.000000	north
+ref	b_flags_time	29	4015	b_flip1_north	kept	0.818410	north	0.969878	
+ref	b_flags_time	29	4015	b_flip2_north	kept	0.803556	north	0.960937	
+ref	b_flags_time	29	4015	b_flip5_north	kept	0.748742	north	0.895633	

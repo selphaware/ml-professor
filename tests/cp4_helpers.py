@@ -123,7 +123,16 @@ def assert_raw_numbers(result):
     assert is_number(doc["validation"]["holdout_share"]), (
         f"validation.holdout_share = {doc['validation']['holdout_share']!r}")
 
-    y_pred = result.predictions["y_pred"].to_numpy(dtype=float)
+    # D65, D88 (2): with three or more classes there is no `y_pred`: one probability for
+    # each class, `p_0` to `p_{k-1}`, in the order of `task.classes`, every one finite.
+    classes = doc["task"]["classes"]
+    if doc["task"]["type"] == "classification" and len(classes) >= 3:
+        columns = [f"p_{i}" for i in range(len(classes))]
+        assert list(result.predictions.columns) == ["row", "y_true", *columns], (
+            list(result.predictions.columns))
+        y_pred = result.predictions[columns].to_numpy(dtype=float)
+    else:
+        y_pred = result.predictions["y_pred"].to_numpy(dtype=float)
     assert np.isfinite(y_pred).all(), "a y_pred that is not finite"
 
 

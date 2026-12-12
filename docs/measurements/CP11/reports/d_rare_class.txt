@@ -1,0 +1,66 @@
+D. A rare class: 3 classes on 1,000 rows, west with m rows (fast profile, 200 resamples, tool seed 0)
+ran = runs that finished; stops = named errors (class_missing with what its message names: holdout, training or folds); folds = folds scored of 5 (range); used = resamples used of 200 (range); int = runs with a skill interval; width = median width of the skill interval; small = small_holdout raised; named = runs where the leak screen warned about or excluded a column (every column here is honest or noise).
+
+== random ==
+-- application
+       m    ran stops                        folds    used            int   width  small  named
+     bal 30/30  -                            5        200          30/30    0.119  0/30  0/30
+      10 30/30  -                            5        165 to 195   30/30    0.168 30/30  1/30
+      12 30/30  -                            5        184 to 194   30/30    0.156 30/30  1/30
+      15 30/30  -                            5        193 to 199   30/30    0.162 30/30  0/30
+      20 30/30  -                            5        196 to 200   30/30    0.164 30/30  0/30
+      30 30/30  -                            5        199 to 200   30/30    0.160 30/30  0/30
+      50 30/30  -                            5        200          30/30    0.153 30/30  0/30
+     100 30/30  -                            5        200          30/30    0.153 30/30  0/30
+-- reference
+       m    ran stops                        folds    used            int   width  small  named
+     bal 30/30  -                            5        200          30/30    0.119  0/30  0/30
+      10 30/30  -                            5        161 to 192   30/30    0.157 30/30  2/30
+      12 30/30  -                            5        184 to 194   30/30    0.157 30/30  0/30
+      15 30/30  -                            5        193 to 199   30/30    0.161 30/30  0/30
+      20 30/30  -                            5        196 to 200   30/30    0.166 30/30  0/30
+      30 30/30  -                            5        199 to 200   30/30    0.162 30/30  0/30
+      50 30/30  -                            5        200          30/30    0.153 30/30  0/30
+     100 30/30  -                            5        200          30/30    0.147 30/30  0/30
+
+== time ==
+-- application
+       m    ran stops                        folds    used            int   width  small  named
+      10 28/30  class_missing(holdout) 2     2 to 5   50 to 200    26/28    0.148 28/28  0/28
+      12 29/30  class_missing(holdout) 1     2 to 5   31 to 200    28/29    0.148 29/29  1/29
+      15 30/30  -                            3 to 5   170 to 200   30/30    0.156 30/30  0/30
+      20 30/30  -                            4 to 5   170 to 200   30/30    0.158 30/30  0/30
+      30 30/30  -                            4 to 5   171 to 200   30/30    0.169 30/30  0/30
+      50 30/30  -                            5        200          30/30    0.150 30/30  0/30
+     100 30/30  -                            5        200          30/30    0.148 30/30  0/30
+-- reference
+       m    ran stops                        folds    used            int   width  small  named
+      10 28/30  class_missing(holdout) 2     2 to 5   49 to 199    27/28    0.161 28/28  0/28
+      12 29/30  class_missing(holdout) 1     2 to 5   29 to 199    28/29    0.147 29/29  1/29
+      15 30/30  -                            3 to 5   172 to 200   30/30    0.152 30/30  0/30
+      20 30/30  -                            4 to 5   176 to 200   30/30    0.168 30/30  0/30
+      30 30/30  -                            4 to 5   184 to 200   30/30    0.156 30/30  0/30
+      50 30/30  -                            5        200          30/30    0.149 30/30  0/30
+     100 30/30  -                            5        200          30/30    0.147 30/30  0/30
+
+== grouped ==
+-- application
+       m    ran stops                        folds    used            int   width  small  named
+      10  0/30  class_missing(folds) 30      -        -             0/0         -  0/0  0/0
+      12 30/30  -                            2        118 to 145   30/30    0.135 30/30  0/30
+      15 30/30  -                            2        115 to 145   30/30    0.144 30/30  0/30
+      20 30/30  -                            3        115 to 145   30/30    0.138 30/30  0/30
+      30 30/30  -                            4        166 to 183   30/30    0.149 30/30  0/30
+      50 30/30  -                            5        185 to 198   30/30    0.156 30/30  0/30
+     100 30/30  -                            5        197 to 200   30/30    0.147 30/30  0/30
+-- reference
+       m    ran stops                        folds    used            int   width  small  named
+      10  0/30  class_missing(folds) 30      -        -             0/0         -  0/0  0/0
+      12 30/30  -                            2        112 to 141   30/30    0.142 30/30  0/30
+      15 30/30  -                            2        112 to 139   30/30    0.143 30/30  1/30
+      20 30/30  -                            3        112 to 139   30/30    0.140 30/30  0/30
+      30 30/30  -                            4        162 to 182   30/30    0.150 30/30  0/30
+      50 30/30  -                            5        184 to 199   30/30    0.150 30/30  0/30
+     100 30/30  -                            5        195 to 200   30/30    0.155 30/30  0/30
+
+per-seed table: ../per_seed/d_rare_class.tsv (1320 lines)

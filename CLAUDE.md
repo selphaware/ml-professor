@@ -2,7 +2,7 @@
 
 A Python package, `mlprofessor`, that measures how predictable one target
 column of one table is. The contract is `spec.md`. The decisions behind it are
-`docs/DECISIONS.md` (D1 to D81). The build order is `plan/tasks.json`; what the
+`docs/DECISIONS.md` (D1 to D88). The build order is `plan/tasks.json`; what the
 tests prove is `plan/test-plan.md`. The method and the table of common failures
 are in the skill `mlprofessor-build`.
 
@@ -28,15 +28,18 @@ generated-table test ("The judge's two other tools", below; D72). For the
 ninth pass it accepts exactly the failures that pass's plan lists, and so
 does `tests/test_judge_tools_pass8.py`; the strict test of the two tools,
 `tests/test_judge_tools_pass9.py`, belongs to the pass's last task: it is
-red until the tasks before it are built (D78 point 8). While working on another task, run that
+red until the tasks before it are built (D78 point 8). The tenth pass's
+strict test is `tests/test_judge_tools_pass10.py`, owned by T84; that pass
+was built in one session (D88), so no list of failures it owns was written,
+and the three older files are as the ninth pass left them. While working on another task, run that
 task's own test files.
 
 ## The methodology in five lines
 
 1. Count every row and column; drop only rows with no target (or no time value), and say how many.
-2. Decide the task by a stated rule; split off a 25% holdout first: at random, in whole entities when `group_col` names a column, or the latest whole timestamps when `time_col` names one. The caller says which, in every call (D63).
+2. Decide the task by a stated rule (a classification has two classes or more); split off a 25% holdout first: at random, in whole entities when `group_col` names a column, or the latest whole timestamps when `time_col` names one. The caller says which, in every call (D63).
 3. Choose a model by five folds inside the training rows only, with every preprocessing step refitted inside each fold.
-4. Refit the chosen one on the training rows and score it once on the holdout, as skill over a baseline (ROC AUC against 0.5; squared error against the training mean or the previous value). If it raises there, the next in the ranking takes its place: the holdout never takes part in the choice.
+4. Refit the chosen one on the training rows and score it once on the holdout, as skill over a baseline (ROC AUC against 0.5, and with three classes or more the mean of each class's ROC AUC against the rest, against 0.5; squared error against the training mean or the previous value). If it raises there, the next in the ranking takes its place: the holdout never takes part in the choice.
 5. Report it with an interval and a p-value from the holdout predictions, and with every exclusion, warning and limitation. Where a baseline's error is exactly zero, skill has no value and is reported as null, with the reason; the score keeps its interval.
 
 **The headline is computed only on rows no fitted step has seen.**
@@ -243,6 +246,37 @@ holdout of half of the rows or more is named** by `holdout_far_above_quarter`
 defect only when nothing names it and the headline rises with it by more
 than the unperturbed run's floor (D77 point 9, D80, D81; spec 11).
 
+**A classification has two classes or more (D85, D88).** Under
+`task="auto"` a target that is not numeric (text, a category, dates, any
+object) with three or more values is a classification by the rule; a
+numeric target of 3 to 20 values still stops with `task_ambiguous`, whose
+message names both declarations, and runs only when the caller declares
+`task="classification"`. The classes are sorted as before and the models are
+handed codes 0 to *k*−1 in that order; `task.positive_class` is null. The
+metric is `roc_auc_ovr`, the mean of the classes' ROC AUC against the rest,
+each class counting equally, against 0.5; `headline.class_scores` holds each
+class's score, holdout rows and skill, with no interval, and
+`predictions.csv` is `row,y_true,p_0,...,p_{k-1}`, one probability for each
+class in the order of `task.classes`. **Every class needs 10 rows**
+(`too_few_rows` names the classes; nothing is dropped or merged), **a class
+with no row in the holdout or in the training rows stops the run with
+`class_missing`**, and a fold or a resample that lacks a class is not scored.
+Under the grouped scheme a unit counts with the class most of its rows hold,
+the last in class order among equals, and the holdout is drawn once for each
+class. The leak screen's three readers (the tree, a direct tree of at most
+*k* leaves, the reading by levels with its floor for each class) are scored
+by the macro skill against 0.98 and 0.90; **the class reading** warns,
+with `strong_single_column`, about a column that tells one class from the
+rest with a skill of 0.98 or more, and never excludes it. **Every binary and
+regression run is unchanged:** the same rows, numbers and `predictions.csv`;
+`profile.json` gains `headline.class_scores`, null, and the
+`whole_number_regression_target` message a new ending. Stated limits (spec
+11): the mean can hide classes that cannot be told apart, and the class
+scores show it only where the easy class is small (each is a class against
+all the rest); class scores carry no interval; boosting's time grows
+with *k*; a numeric target of 3 to 20 values needs a declaration. **Do not
+add a rule for a stated limit.**
+
 **Nothing is open (D73, D74, D76).** The faults that the judge's two other
 tools listed as open are built in the eighth pass. What is left is stated
 limits, each with its decision and its numbers in spec section 11: under time
@@ -252,9 +286,10 @@ about, not excluded (D76); a lag is excluded as a suspected leak under
 `time_col=False` (D31, D76); a value that is not far outside its column is
 not named; an exact copy of the target is named by no rule where a baseline
 of the screen has no error (D36). **Do not add a rule for a stated limit in a
-task that does not own it:** each needs its decision first. `max_iter` (D75)
-and a caller's override of column roles (D76) are on the roadmap and are not
-built in this pass.
+task that does not own it:** each needs its decision first. Multiclass
+classification (D85) is built, with the tenth pass (D88). `max_iter` (D75)
+and a caller's override of column roles (D76) remain on the roadmap and are
+not built.
 
 **No input ends in an error that is not named (D50 to D52).** Whatever type a
 column has and whatever it holds, in any role, the run ends in a result or in
@@ -282,22 +317,22 @@ document that holds a float that is not finite, in any part of it.
 | `input` | source, kind, target, `time_col` as passed (a name or `false`, never null: D63), task requested, gap, rows, columns, duplicate rows, the `duplicates` argument (D49), `group_col` as passed (a name or `false`, never null: D63) | `to_dict()` |
 | `rows` | seven counts: loaded, four `dropped_` reasons, training, holdout | `.rows` |
 | `columns` | one record per input column: role (`target`, `time`, `group`, `feature`, `excluded`), kind, reason, leak rule, `shuffled_score`, `shuffled_skill` and `skill_fall` (null for a column that reached no model: D77), four counts (`n_infinite` also counts feature values too large for the tree models, above 3.4028234663852886e+38: D48; and the infinite cells of the target and of the time column: D57). `dtype` is the type as loaded: `object` for an object column read as numbers (D51) | `.columns` |
-| `task` | type, decided by rule or declared, distinct values, classes, positive class (a text target is read without the white space round it: D46; a class value is written as a boolean, a number or text: D53) | `to_dict()` |
+| `task` | type (`classification` for any number of classes: D88), decided by rule or declared, distinct values, classes, positive class (null with three classes or more: D88; a text target is read without the white space round it: D46; a class value is written as a boolean, a number or text: D53) | `to_dict()` |
 | `validation` | scheme (`random`, `grouped`, `time_ordered`), holdout share, folds, gap, time form, last training and first holdout timestamp (an exact whole number for integer keys above 2**53: D50), caveat, and with no time column the holdout rows with a copy among the training rows and their share (D49); the entity column, the entities on each side, the holdout rows with no previous value, and under `duplicates="group"` the rows that agree with another in every feature, `n_rows_same_features` (D62, D66) | `to_dict()` |
-| `headline` | metric, score, model, baseline and its score, skill (null when the baseline's error is zero), the interval on the score and on skill (`bootstrap_rows`, `bootstrap_groups` or `bootstrap_blocks`), the resamples used for each, p-value (random scheme only), reasons; for a regression the share of the squared error that the largest holdout row carries and that row, for the model and for the baseline (`largest_row_share`, `largest_row`, `baseline_largest_row_share`, `baseline_largest_row`: D74), null for classification and where the error is zero; `rests_on`, the columns whose fall is at least `rests_on_floor` (D78, D80) | `.headline` |
+| `headline` | metric (`roc_auc_ovr` with three classes or more: D88), score, model, baseline and its score, skill (null when the baseline's error is zero), the interval on the score and on skill (`bootstrap_rows`, `bootstrap_groups` or `bootstrap_blocks`), the resamples used for each, p-value (random scheme only), reasons; for a regression the share of the squared error that the largest holdout row carries and that row, for the model and for the baseline (`largest_row_share`, `largest_row`, `baseline_largest_row_share`, `baseline_largest_row`: D74), null for classification and where the error is zero; `rests_on`, the columns whose fall is at least `rests_on_floor` (D78, D80); `class_scores`, with three classes or more one record per class in the order of `task.classes` (`class`, `n_holdout`, `score`, `skill`), null otherwise (D88) | `.headline` |
 | `baselines` | each baseline scored on the holdout, and which one was used; a regression under time order always has both `training_mean` and `previous_value` (D74) | `to_dict()` |
 | `cv` | metric, folds scored, configurations, the chosen one, its mean and spread; the same four largest-row keys over the selection folds, for the chosen configuration and for the headline baseline (D74) | `to_dict()` |
 | `models` | one record per configuration: params, status, error, fold scores, mean, spread, chosen, and for a regression `largest_row_share` and `largest_row` over the selection folds (D74). One that fails after it was chosen keeps its fold scores | `.models` |
 | `warnings` | records of code, column, message | `.warnings` |
 | `limitations` | nine fixed sentences | `to_dict()` |
-| `predictions.csv` | `row`, `y_true`, `y_pred` for every holdout row | `.predictions` |
+| `predictions.csv` | `row`, `y_true`, `y_pred` for every holdout row; with three classes or more `row`, `y_true`, `p_0` to `p_{k-1}`, the probability of each class in the order of `task.classes`, and no `y_pred` (D88) | `.predictions`, the same columns |
 
 ## Failure modes and the checks that catch them
 
 | Failure mode | Description | Caught by |
 |---|---|---|
-| F1 | the chosen model is refitted on all rows before the holdout is scored | model.noise_clf, model.noise_p_value, model.noise_reg |
-| F2 | the leak screen is removed, so a copy of the target is a feature | leak.excluded, leak.regression, leak.near_leak_warned |
+| F1 | the chosen model is refitted on all rows before the holdout is scored | model.noise_clf, model.noise_p_value, model.noise_reg, multi.noise |
+| F2 | the leak screen is removed, so a copy of the target is a feature | leak.excluded, leak.regression, leak.near_leak_warned, multi.leak_excluded |
 | F3 | the headline is the best cross-validation score, not the holdout score | model.headline_recomputed, model.selection_full |
 | F4 | the headline metric is accuracy | model.headline_recomputed, model.metric_clf |
 | F5 | the task is decided from the column's type alone | task.binary_numeric, task.ambiguous_stops |
@@ -340,6 +375,13 @@ document that holds a float that is not finite, in any part of it.
 | F33 | the order reading puts rows of equal column value in the target's order: noise with repeated values is warned about (D77) | leak.tied_noise_quiet |
 | F34 | where more training rows are marked than may be set aside, rule 2 scores every row: a copy with five cells moved is kept (D77, D78) | leak.changed_cells_excluded |
 | F35 | under time order a holdout of half of the rows or more is not named (D77, D78) | time.large_holdout_named |
+| F36 | the multiclass headline weights each class by its share of the holdout rows, not equally (D85, D88) | multi.headline_recomputed |
+| F37 | the probability columns of a multiclass run are out of class order (reversed) wherever they are read: the score and the written columns (D88) | multi.signal |
+| F38 | a class under the floor of 10 rows is dropped with its rows, in silence, and the run goes ahead on the rest (D88) | multi.rare_class_stops |
+| F39 | the leak screen reads a multiclass column by the average over the classes alone: a column that gives one class away is not named (D88) | multi.class_leak_warned |
+| F40 | the missing-by-class rule compares the first two classes only (D88) | multi.leak_excluded |
+| F41 | a class with no row in the holdout is left out of the average in silence, where the run must stop (D88) | multi.class_missing_stops |
+| F42 | a multiclass run writes `row,y_true,y_pred` with the probability of the second class only: the headline cannot be recomputed (D88) | multi.headline_recomputed |
 
 F6b, F6c, F6d, F7b, F7c, F7d, F8b, F12b and F14b are the other forms of F6,
 F7, F8, F12 and F14, each with a broken copy of the reference of its own (D46,
@@ -347,13 +389,18 @@ D50, D57, D58, D69). F16 to F22 are one broken copy for each of the seven
 checks that used to give a reason in place of a failure mode and had never
 been seen to fail (D64, D71): each is the fault its own check's message names.
 F29 to F35 are the rules of the ninth pass, each taken out of a broken copy
-(D77, D78, D80). F23 to F28 are the faults the judge's two other tools found on their first
+(D77, D78, D80). F36 to F42 are the rules of the tenth pass, multiclass
+classification, each taken out or bent in a broken copy (D85, D88); F1 and
+F2 are also named by a check of that pass. F23 to F28 are the faults the judge's two other tools found on their first
 run (D73), each with a broken copy, a gate run and a check of its own (D74).
 **Every check in this table is seen to fail on the broken copy of the mode it
 names**, in every run of the gate's self-test (`verify/smoke_test.py
---selftest`: forty-four broken copies and 58 pairs of a check and its mode,
-among 60 checks; it takes about 26 minutes), which
-prints the table that proves it and fails if one pair is missing.
+--selftest`: fifty-one broken copies and 67 pairs of a check and its mode,
+among 67 checks; it takes about 26 minutes, measured before the tenth pass), which
+prints the table that proves it and fails if one pair is missing. The nine
+pairs of the tenth pass were proven by hand on a two-core machine, where the
+self-test cannot run; the self-test is to be run on the owner's machine
+before the pass is merged (D88).
 
 Seven checks came with the ninth pass. `result.rests_on_recomputed` reads
 `random_walk`, which has one feature: moving its holdout values moves the
@@ -374,6 +421,30 @@ target and a copy with five cells moved by 20 spreads: excluded.
 `time.large_holdout_named` runs `last_stamp`, 600 of 1,000 rows on the last
 date: one `holdout_far_above_quarter` warning that says `600 of the 1000
 rows`. All seven assert no band.
+
+Seven checks came with the tenth pass, on five datasets added last, each
+with a target `region` written as text (D88). `multi.headline_recomputed`
+runs `signal_multi`, 1,500 rows of north, east and west (60%, 30%, 10%),
+whose sorted order, east, north, west, is neither the order the classes
+first appear in nor that of their sizes: a classification by the rule, no
+positive class, `roc_auc_ovr` against 0.5, `predictions.csv` headed exactly
+`row,y_true,p_0,p_1,p_2`, every class score recomputed by the gate from the
+`p_i` columns, the headline their plain mean. `multi.signal` asserts the
+band of that run and that `west`, the class the features set furthest
+apart, scores highest. `multi.noise` asserts the band of `noise_multi`, four
+classes drawn apart from 300 noise columns. `multi.rare_class_stops` runs
+`rare_class`, with 6 rows of `west`: `too_few_rows` naming it, no
+`profile.json`. `multi.leak_excluded` and `multi.class_leak_warned` run
+`leak_multi`: `region_code`, an exact copy, is excluded by
+`predicts_target`, and `refund_amount`, a number filled in for `west` only,
+by `missing_by_class`; `f1` stays a quiet feature; `west_flag` stays a
+feature with one `strong_single_column` warning that names `west`.
+`multi.class_missing_stops` runs `late_class` under `--time-col date`, with
+no `west` after day 600: `class_missing` naming it, no `profile.json`.
+`multi.signal` and `multi.noise` assert a band (spec 10.1: 0.54 to 0.89,
+and −0.16 to 0.15); the other five are structural. On the two-core machine
+of the session the per-edit gate took 42 seconds with these runs and 35
+before them; the timings below are of the owner's machine.
 
 Six checks came with the eighth pass. `time.previous_value_at_repeats` runs
 `walk_repeated`, the random walk with one row written twice, under
@@ -453,7 +524,7 @@ the holdout, where skill has no value and must be reported as null. Each is
 seen to fail on another mode's broken copy in every self-test: its list of
 checks never seen to fail is empty.
 
-## The judge's two other tools (D56, D71, D72, D73, D74, D76, D77, D78, D80, D81)
+## The judge's two other tools (D56, D71, D72, D73, D74, D76, D77, D78, D80, D81, D85, D88)
 
 Neither is part of the gate, so neither runs on an edit. Each has its own
 command, the gate's exit codes, and writes under `verify/artifacts/` only.
@@ -503,6 +574,19 @@ E:\CODE\ml-professor\mlprof_env\Scripts\python.exe verify/generated_tables.py ml
   columns of those kinds. The lists are fixed in the judge. A failure on neither
   list fails the tool, and a pair that asserts an outcome known to be wrong
   is never counted as holding. Spec 8.2 has both lists.
+- **A target of three classes or more (D85, D88).** The five runs of the tenth pass join
+  the battery with their conclusions (the two bands, the two stops, the roles
+  of `leak_multi` and its class warning); the battery reads the multiclass
+  `predictions.csv` and recomputes the headline from it; the changes that
+  need exactly two classes leave a target of three or more out, with a
+  stated reason; and one change is new, `target_respelt_multi`, which
+  respells the classes so that their sorted order changes and claims the
+  run's band and the same set of classes. The generated tables run targets
+  of three or more classes on both sides, and gain a series of the tenth
+  pass, numbered from 2,000,000 (`--tenth N`, 100 by default), of 3 to 6
+  classes with signal, so that no table below 2,000,000 moves: 1,300 tables
+  by default, the 1,000, 200 of the ninth pass's series and 100 of the
+  tenth's. Nothing is added to the stated limits or to the open list.
 - **One extreme cell.** The battery's claim for it (D74): skill in the run's
   band; or the result names the row or the value, and the same call on the
   table without the named rows is in the band. The judge makes that second
@@ -514,7 +598,13 @@ E:\CODE\ml-professor\mlprof_env\Scripts\python.exe verify/generated_tables.py ml
   and `tests/test_judge_tools_pass8.py` accept exactly the failures the pass's
   plan lists, and the strict test of both tools, `tests/test_judge_tools_pass9.py`,
   is owned by the pass's last task. Both older files are in the loop's
-  ratchet, so neither can be strict while the build is under way. The
+  ratchet, so neither can be strict while the build is under way. For the
+  tenth pass the strict test is `tests/test_judge_tools_pass10.py`, owned by
+  T84. The pass was built in one session (D88), so it has no list of owned
+  failures: the three older files are as the ninth pass left them
+  (`tests/test_judge_tools.py` and `tests/test_judge_tools_pass8.py`
+  accepting, `tests/test_judge_tools_pass9.py` strict), and all four ask for
+  the same run of each tool. The
   lead, by hand before a review, with the mutation check. **No review is run
   while either lists something as open (D73).**
 
@@ -601,6 +691,18 @@ suite, each in the way that can see it:
 | M67 | the floor of the list is 0.05 alone, whatever the headline's uncertainty (D80) | `test_rests_on.py::test_the_floor_is_the_half_width_of_the_skill_interval` |
 | M68 | with no skill interval the floor is 0.05 alone: no stand-in (D80) | `test_rests_on.py::test_where_the_headline_has_no_interval_the_floor_stands_in` |
 | M69 | a negated copy is not a copy, and is shuffled alone (D80) | `test_rests_on.py::test_copies_are_shuffled_together_and_share_one_fall` |
+| M70 | under the grouped scheme a unit whose rows are split equally between classes counts with the earlier class (D88) | `test_multiclass_groups.py::test_m70_a_unit_split_equally_counts_with_the_later_class` |
+| M71 | the grouped holdout is drawn for the units of the first two classes only; the units of every later class stay in training (D88) | `test_multiclass_groups.py::test_m71_the_holdout_is_drawn_for_the_units_of_every_class` |
+| M72 | with three or more classes the direct reader is still a tree of one split: an exact numeric copy of a class with fewer than five rows in a fold is kept (D88) | `test_multiclass_screen.py::test_m72_an_exact_copy_of_a_small_class_is_excluded` |
+| M73 | with three or more classes no column is read by its levels: the class written as a code of many levels is kept (D88) | `test_multiclass_screen.py::test_m73_the_class_written_as_a_code_is_excluded` |
+| M74 | a resample of the holdout that lacks a class is scored over the classes it holds, not left out (D88) | `test_multiclass_uncertainty.py::test_m74_a_resample_that_lacks_a_class_is_left_out` |
+| M75 | `small_holdout` counts the holdout rows of the second class, not of the rarest (D88) | `test_multiclass_pipeline.py::test_m75_small_holdout_names_the_rarest_class` |
+| M76 | a fold whose validation rows lack a class is scored over the classes it holds (D88) | `test_multiclass_pipeline.py::test_m76_a_fold_that_lacks_a_class_is_not_scored` |
+| M77 | a `predict_proba` with fewer columns than classes does not fail its configuration: the missing columns are read as zero (D88) | `test_multiclass_seam.py::test_m77_too_few_probability_columns_fail_the_configuration` |
+| M78 | the class codes handed to the models follow the order in which the classes first appear, not sorted order (D88) | `test_multiclass_pipeline.py::test_m78_the_models_are_handed_codes_in_sorted_class_order` |
+| M79 | the console summary prints no `per class:` line (D88) | `test_multiclass_summary.py::test_m79_the_summary_prints_the_lowest_and_the_highest_class` |
+| M80 | the class reading's warning names the first class in class order, not the class the column tells apart (D88) | `test_multiclass_screen.py::test_m80_the_class_warning_names_the_class_the_column_tells_apart` |
+| M81 | the multiclass p-value is computed from the first class against the rest alone (D88) | `test_multiclass_uncertainty.py::test_m81_the_p_value_reads_every_class` |
 
 A guard that fails means the application is wrong, not the test. Three more
 tests of that kind hold what was decided and the application already does:
@@ -611,11 +713,15 @@ is never skipped, before a header of two columns as before one of three
 (`test_guard_header_lines.py`, which fails on F6d).
 
 The mutation check runs the whole suite against the reference and against
-each of one hundred and thirteen variants of it: the forty-four of the table
-above and M1 to M69. The good reference must fail nothing, and every variant
+each of one hundred and thirty-two variants of it: the fifty-one of the table
+above and M1 to M81. The good reference must fail nothing, and every variant
 at least one test. It leaves out `tests/test_judge_tools.py` and each pass's
-own file of that kind (`_pass8`, `_pass9`), which run the judge's two other
-tools on the application. `--only` runs some cases alone.
+own file of that kind (`_pass8`, `_pass9`, `_pass10`), which run the judge's two other
+tools on the application. `--only` runs some cases alone. In the session of
+the tenth pass it was run on the good reference and the 19 new variants
+(none of 2,327 tests fails on the good one; each variant fails at least
+one); the whole check, with the 113 older variants, is to be run on the
+owner's machine before that pass is merged: the session had two cores (D88).
 
 Eleven of these faults were each held by one test until the seventh pass (M1,
 M5, M6, M8, M10, M11, M12, M17, M21, M23, M28). Each has a second, by another
@@ -642,7 +748,14 @@ training mean was the only baseline and `stages.previous_value` refused
 repeated keys. The ninth pass loosens five (D59, D77): two that pinned the
 holdout reaching the chosen model once, which the statement of what the
 headline rests on now asks again, and three that pinned rule 2 scoring every
-row when too many rows are marked (D77 point 5).
+row when too many rows are marked (D77 point 5). The tenth pass loosens
+seven tests in five files (D59, D88), with one case and one test added
+beside them: those that pinned the stop at three classes or more,
+`task_ambiguous` with the message D57 pinned, or the refusal of a declared
+classification of more than two classes; and one helper (D65),
+`cp4_helpers.assert_raw_numbers`, which now reads the `p_i` columns of a run
+of three classes or more in the type matrix. The test plan gives each
+change exactly.
 
 **The type matrix (D52).** `tests/test_type_matrix.py` runs `profile()` on
 about 800 small tables: every kind of pandas column (each integer and float
@@ -656,7 +769,10 @@ result that keeps the reconciliation rules or in a named error. A raw
 `TypeError`, `ValueError` or `OverflowError` is a failure of the case, and the
 remedy is at the place it starts, never a broad `except` round the run. Spec
 section 7, "The type matrix". `tests/test_type_matrix_group.py` (D57) does the
-same for a fourth role, the entity column: 353 tables.
+same for a fourth role, the entity column: 353 tables. Since the tenth pass
+(D88) a target case with three or more values that are not numeric is a
+classification by the rule, and ends in a multiclass result or in a named
+error; a result's predictions are read as `p_0` to `p_{k-1}`.
 
 ## Environment (measured 2026-11-15; interpreter base and process starts 2026-11-16)
 
@@ -719,6 +835,17 @@ same for a fourth role, the entity column: 353 tables.
   full run on 100,000 rows by 100 columns on all cores takes 174 seconds for
   classification and 202 for regression, against a budget of 600; and a full
   run on 5,000 by 30 writes identical files at `n_jobs` 1 and 64.
+- Many classes (measured 2026-12-12, `docs/measurements/CP11/time_by_classes.txt`,
+  one fit of each family's default configuration on one thread): boosting
+  fits one tree per class in each iteration, so on 5,000 rows by 20 columns
+  it took 0.23 seconds with 2 classes, 1.09 with 5, 4.96 with 20 and 13.16
+  with 50; the linear model and the tree stayed under 0.15 seconds and the
+  forest went from 1.20 to 2.80. Only the full profile has boosting. No cap
+  on the number of classes follows (D88).
+- The tenth pass was built and measured on a two-core Linux machine with the
+  pinned libraries (Python 3.12.3), not on this one. This machine is the
+  reference for every timing, and the long proofs of that pass run here
+  (D88).
 
 ## Code conventions
 
@@ -736,14 +863,15 @@ same for a fourth role, the entity column: 353 tables.
   `tests/`, `loop/`, `.claude/`. If a check, a test or the spec looks wrong,
   stop and say so plainly, with the evidence. Never widen a band.
 - `verify/reference/` is the judge's own fixture, with one hundred and
-  thirteen deliberate faults wired into it (forty-four the gate catches,
-  sixty-nine only the tests are relied on for). It is not a starting point: do not copy from it.
+  thirty-two deliberate faults wired into it (fifty-one the gate catches,
+  eighty-one only the tests are relied on for). It is not a starting point: do not copy from it.
 - `verify/battery.py` and `verify/generated_tables.py` are the judge's too.
   Run them; never edit them, and never add a pair or a finding to their lists.
 - Application code never mentions the gate, the tests or the loop.
 - No git. The human owns every git operation.
 - Write only inside `mlprofessor/` and `examples/`, and `requirements.txt` and
-  `README.md`. `examples/` holds the small table the README's commands use;
+  `README.md`. `examples/` holds the small tables the README's commands use
+  (and `make_regions.py`, which writes `regions.csv`);
   the README names no file under `verify/` or `tests/`.
 - No network at run time.
 - A new dependency must be pinned in `requirements.txt`; phase 1 needs none

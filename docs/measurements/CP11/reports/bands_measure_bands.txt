@@ -1,0 +1,7 @@
+SUMMARY (headline.skill over 30 data seeds)
+noise_multi   F1    n=30 +0.553 to +1.000 (mean +0.825, sd 0.204); mean +- 4.5 sd -0.092 to +1.742; west top on 4; models {'linear-0': 13, 'tree-0': 17}
+noise_multi   app   n=30 -0.110 to +0.071 (mean +0.001, sd 0.041); mean +- 4.5 sd -0.184 to +0.185; west top on 5; models {'linear-0': 17, 'tree-0': 13}
+noise_multi   good  n=30 -0.061 to +0.063 (mean -0.005, sd 0.033); mean +- 4.5 sd -0.151 to +0.142; west top on 9; models {'linear-0': 13, 'tree-0': 17}
+signal_multi  F37   n=30 -0.077 to +0.053 (mean -0.016, sd 0.032); mean +- 4.5 sd -0.160 to +0.129; west top on 0; models {'tree-0': 29, 'linear-0': 1}
+signal_multi  app   n=30 +0.642 to +0.794 (mean +0.723, sd 0.041); mean +- 4.5 sd +0.538 to +0.909; west top on 30; models {'linear-0': 30}
+signal_multi  good  n=30 +0.626 to +0.780 (mean +0.718, sd 0.038); mean +- 4.5 sd +0.547 to +0.888; west top on 30; models {'linear-0': 30}

@@ -14,8 +14,9 @@ held-out rows, and reports that score against a simple baseline, with an
 interval, a p-value, and a complete account of every row and column it used or
 set aside.
 
-Phase 1 covers one table, supervised learning, binary classification and
-regression, and a random or time-ordered validation scheme. It is a measuring
+Phase 1 covers one table, supervised learning, classification (two classes or
+more; see "Three or more classes") and regression, and a random, grouped or
+time-ordered validation scheme. It is a measuring
 tool, not a model-building tool: it does not produce a model you should deploy.
 
 ## Experiments
@@ -494,6 +495,9 @@ The command prints a short plain-text summary to standard output, in this order:
 - the rows loaded, the rows used for training, and the rows held out;
 - the headline: the metric, the score, the chosen model, the baseline and its
   score, and the skill;
+- with three or more classes, a `per class:` line: the class with the lowest
+  score against the rest and the class with the highest (see "Three or more
+  classes");
 - the interval on the score and the interval on the skill, each with its method
   in brackets; where there is no interval, the reason is printed in its place;
 - the p-value and the number of shuffles, or, when there is none, the reason;
@@ -550,7 +554,8 @@ print(result.rows)         # DataFrame: item, count
 print(result.columns)      # one row per input column
 print(result.models)       # one row per model configuration
 print(result.warnings)     # DataFrame: code, column, message
-print(result.predictions)  # DataFrame: row, y_true, y_pred (holdout rows only)
+print(result.predictions)  # DataFrame: row, y_true, y_pred (holdout rows only;
+                           # with three or more classes row, y_true, p_0, p_1, ...)
 doc = result.to_dict()     # the whole of profile.json as a dict
 ```
 
@@ -573,9 +578,9 @@ is raised.
 | `input` | source, kind, target, the time column and the entity column as passed (a name or `false`), task requested, gap, row and column counts, duplicate rows, the `duplicates` argument |
 | `rows` | seven counts: loaded, four reasons for dropping a row, training, holdout |
 | `columns` | one record per input column: role, kind, reason, leak rule, counts, and for each feature `shuffled_score`, `shuffled_skill` and `skill_fall` (see "What the headline rests on") |
-| `task` | type, whether it was decided by rule or declared, distinct values, classes, positive class |
+| `task` | type, whether it was decided by rule or declared, distinct values, classes, positive class (null with three or more classes) |
 | `validation` | scheme, holdout share, folds, gap, time form, last training and first holdout timestamp, caveat, holdout rows with a copy among the training rows and their share (random scheme); with an entity column, the entity column and the entities on each side; under `duplicates="group"`, `n_rows_same_features` |
-| `headline` | metric, score, chosen model, baseline and its score, skill (null when it has no value), interval on the score and on the skill, p-value, reasons; for a regression, `largest_row_share` and `largest_row` for the model and the baseline; `rests_on` and `rests_on_floor` (see "What the headline rests on") |
+| `headline` | metric, score, chosen model, baseline and its score, skill (null when it has no value), `class_scores` (each class's score against the rest with three or more classes, otherwise null), interval on the score and on the skill, p-value, reasons; for a regression, `largest_row_share` and `largest_row` for the model and the baseline; `rests_on` and `rests_on_floor` (see "What the headline rests on") |
 | `baselines` | each baseline scored on the holdout, and which one was used; a regression under time order has both `training_mean` and `previous_value` |
 | `cv` | metric, folds scored, configurations, the chosen one, its mean and spread; for a regression, the largest-row keys over the selection folds |
 | `models` | one record per configuration: parameters, status, error, fold scores, mean, spread, chosen; for a regression, `largest_row_share` and `largest_row` over the selection folds |
@@ -584,8 +589,11 @@ is raised.
 
 **`predictions.csv`** has a header `row,y_true,y_pred` and one line per holdout
 row. `row` is the zero-based position in the source, counted before any row is
-dropped. For classification `y_pred` is the predicted probability of the
-positive class; for regression it is the predicted value.
+dropped. For a classification of two classes `y_pred` is the predicted
+probability of the positive class; for regression it is the predicted value.
+With three or more classes the header is `row,y_true,p_0,...,p_{k-1}` instead,
+one probability for each class in the order of `task.classes`, and there is no
+`y_pred` column (see "Three or more classes").
 
 The headline is computed only on holdout rows, which no fitted step has seen.
 That holds for the rows themselves, but a holdout row can have an exact copy
@@ -616,6 +624,189 @@ and each has its own warning.
   resamples. `headline.skill` is a number, `skill_low` and `skill_high` are
   `null`, and the interval on the score stands. The warning `no_skill_interval`
   says so.
+
+## Three or more classes
+
+A classification target can have any number of classes. With two, everything
+in this README holds as written: a run of two classes, like a regression, gives
+the same output as before three or more classes were supported, apart from one new
+key, `headline.class_scores`, which is `null`, and the end of one warning's message
+(below). With three or more, the points below differ.
+
+**Which targets are classes.** Under `task="auto"`:
+
+- two distinct values are a classification, whatever their type;
+- a target that is not numeric (text, for example) with three or more distinct
+  values is a classification, decided by the rule: text can only be classes;
+- a numeric target with more than 20 distinct values is a regression;
+- a numeric target with 3 to 20 distinct values stops the run with
+  `task_ambiguous`. It could be classes (a region code) or a quantity (a rating
+  from 1 to 7), and the rule does not guess. The message gives the number of
+  values and says to declare `task='classification'` if the values are classes
+  or `task='regression'` if they are a quantity (`--task classification` or
+  `--task regression`).
+
+`task="classification"` is accepted for any number of classes, and there is no
+upper limit on it: the floor of 10 rows of each class bounds it. When the rule
+chooses regression for a target of whole numbers, the warning
+`whole_number_regression_target` says to declare `task='classification'` if its
+values are classes.
+
+The classes are put in sorted order (by value, or by their text when the values
+cannot be compared), and `task.classes` lists them in that order. `task.type` is
+`classification` for any number of classes, `task.n_distinct` is the number of
+classes, and `task.positive_class` is `null`: no class is the positive one.
+
+**The headline.** With three or more classes the metric is `roc_auc_ovr`. Each
+class is scored against the rest: the ROC AUC of that class's probability on the
+holdout, with the rows of that class as the positives and every other row as the
+negatives. The headline score is the mean of those class scores, each class
+counting equally, however many rows it has. So a rare class counts as much as a
+common one, and the common classes cannot decide the headline alone. The baseline
+is chance, 0.5, and skill is `2 × score − 1`, on the same scale as for two
+classes. The folds choose the configuration with the same metric.
+
+The average can be high when one class is easy to pick out and the others cannot
+be told apart, so each class's own score is reported beside it (it helps, but see
+"Limits": a class score is that class against all the rest), in
+`headline.class_scores`: one record for each class, in the order of
+`task.classes`, with `class`, `n_holdout` (its holdout rows), `score` (its ROC AUC
+against the rest) and `skill` (`2 × score − 1`). The class scores have no interval
+and no p-value. The console summary prints, directly after the `headline:` line,
+the lowest and the highest of them. In the worked example below:
+
+```
+per class: lowest 'north' 0.819733, highest 'west' 0.934133
+```
+
+For two classes and for regression, `headline.class_scores` is `null` and the
+summary has no such line.
+
+**`predictions.csv`.** The header is `row,y_true,p_0,p_1,...,p_{k-1}` for `k`
+classes. `p_i` is the predicted probability of `task.classes[i]`, so `p_0` is the
+first class in sorted order. There is no `y_pred` column. Every class score, and
+so the headline, can be recomputed from these columns and `y_true`. To get the
+most probable class of each holdout row, take the largest `p_i`:
+
+```python
+from mlprofessor import profile
+
+result = profile("examples/regions.csv", "region", time_col=False, group_col=False,
+                 profile="fast", n_jobs=1)
+classes = result.to_dict()["task"]["classes"]
+probabilities = result.predictions[[f"p_{i}" for i in range(len(classes))]]
+most_probable = [classes[i] for i in probabilities.to_numpy().argmax(axis=1)]
+```
+
+`argmax` gives the first class in sorted order among equal probabilities.
+
+**What stops a run.** Nothing is dropped or merged on the caller's behalf:
+
+- **a class with fewer than 10 rows** stops the run with `too_few_rows` (under
+  the fast profile's cap, `fast_profile_too_few_rows` where the full profile would
+  run). The message says how many classes are under the floor, names the smallest
+  with its row count, and says what would run: the table without the rows of
+  those classes, or with them merged into another class. For example:
+  `1 of the 3 classes has fewer than 10 rows (the smallest, 'west', has 6); at
+  least 10 of each class are needed.` The fast profile's cap is a random sample of
+  2,000 rows, not stratified, so a rare class can fall under the floor there and
+  not in the full profile.
+- **a class with no row in the holdout or in the training rows** stops the run
+  with the error `class_missing` (exit code `3`). This happens mostly under time
+  order, when a class occurs only early or only late in the table. The message
+  names the side and the class, for example: `The holdout holds no row of the
+  class 'west' (1 of the 3 classes is missing there); every class must be on both
+  sides of the split.` In Python the error is
+  `mlprofessor.errors.ClassMissingError`.
+- **a fold whose training or validation rows lack a class** is not scored, with
+  one `fold_not_scored` warning for that fold. When no fold holds every class, the
+  run stops with `class_missing`.
+
+In a bootstrap resample of the holdout that lacks a class the score cannot be
+computed, so that resample is left out of the interval, as a resample that holds
+one class is with two classes. `small_holdout` is raised when the rarest class has fewer than
+50 holdout rows, and its message names that class.
+
+**The split.** The random holdout and the folds are stratified on every class.
+Under the grouped scheme (an entity column, or `duplicates="group"`) an entity
+counts with the class that most of its rows hold; among classes with equally many
+of its rows, the last in sorted order. The holdout is then drawn once for each
+class, from the entities of that class.
+
+**The leak screen.** Each reading gives every row a probability for each class and
+is scored by the same `roc_auc_ovr` skill, against the same lines: 0.98 to exclude a
+column, 0.90 to warn about it. A column missing for more than 95% of the training
+rows of one class and for less than 5% of another is excluded (`missing_by_class`).
+One reading is new: a column that is neither excluded nor warned about on the mean
+over the classes, but tells one class from the rest with a skill of 0.98 or more,
+is kept as a feature with a `strong_single_column` warning that names the class.
+For example, a column `west_flag` added to the table of the worked example below,
+1 for the rows of `west` and 0 otherwise, under the fast profile:
+
+```
+strong_single_column: 'west_flag' on its own tells class 'west' from the rest with skill 1.000 on the training rows (0.542 over all classes). It is kept as a feature; check that it is known before the outcome.
+```
+
+It excludes nothing, because a column that separates one class cleanly is often
+honest (a species told apart by one measurement). Check that it is known before
+the outcome.
+
+**A model supplied through `mlprofessor.extensions`** is given the classes as
+codes 0 to `k − 1` in the order of `task.classes`, and its `predict_proba` must
+return one column for each class, in that order: an array of shape `(rows, k)`.
+Any other shape, or a value that is not finite, fails that configuration, as an
+error does. The step functions `mlprofessor.stages.class_roc_auc` (the class
+scores) and `mlprofessor.stages.roc_auc_ovr` (their mean) compute the metric.
+
+**Run time.** Linear models and single trees take about the same time at any
+number of classes. Gradient boosting fits one tree per class in each iteration, so
+the full profile's time grows with the number of classes: on 5,000 rows by 20
+columns one fit of its default configuration took 0.2 seconds with 2 classes, 1.1
+with 5, 5.0 with 20 and 13.2 with 50 (`docs/measurements/CP11`). The fast profile
+has no boosting.
+
+### A worked example
+
+`examples/regions.csv` is a small synthetic table of 600 sites, made by
+`examples/make_regions.py` from the seed 11 with Python's own `random` module, so
+the same file comes out on any machine. Its target `region` has three classes:
+`north` (300 rows), `east` (189) and `west` (111). `temperature` and `rainfall`
+are drawn from a normal distribution whose mean depends on the region (`west` is
+the wettest), `channel` is noise, and `site_id` is an identifier, which the run
+excludes. The target is text, so the rule makes it a classification.
+
+```
+E:\CODE\ml-professor\mlprof_env\Scripts\python.exe -m mlprofessor profile --data examples/regions.csv --target region --no-time-order --no-entities --profile fast --out runs/regions
+```
+
+The summary:
+
+```
+task: classification (rule), scheme: random
+rows: 600 loaded, 450 training, 150 holdout
+headline: roc_auc_ovr 0.88098 with linear-0; baseline chance 0.5; skill 0.76196
+per class: lowest 'north' 0.819733, highest 'west' 0.934133
+interval (95%, bootstrap_rows): score 0.839535 to 0.91868
+interval on skill: 0.67907 to 0.83736
+p-value: 0.00497512 (200 shuffles)
+rests on (columns whose skill falls by at least 0.0791449 shuffled): 'rainfall' 0.474661, 'temperature' 0.262708
+warnings: 1
+  small_holdout: Small holdout: the rarest class ('west') has 28 holdout rows (fewer than 50); the score is uncertain.
+wrote profile.json and predictions.csv to runs/regions
+```
+
+`headline.class_scores` holds `east` 0.889 (47 holdout rows), `north` 0.820 (75)
+and `west` 0.934 (28); their mean is the headline, 0.881. `north` is the
+hardest class to tell from the rest, and `west`, the wettest, the easiest. The first lines of `predictions.csv`:
+
+```
+row,y_true,p_0,p_1,p_2
+0,east,0.2763623166988956,0.7195084374838475,0.004129245817256933
+7,east,0.7910554824712647,0.20363297782863035,0.005311539700105059
+```
+
+`p_0`, `p_1` and `p_2` are the probabilities of `east`, `north` and `west`. Row 0 is
+an `east` row that the model takes for `north`.
 
 ## Validation schemes
 
@@ -766,7 +957,9 @@ before the outcome. A column gets it in either of two ways:
   moves the other way, and the target does not follow its own previous value as
   closely. A steadily rising target, or a running total, does not raise it this way.
 
-The warning excludes nothing. It asks the caller to read that column first.
+The warning excludes nothing. It asks the caller to read that column first. With
+three or more classes it has a third form, for a column that tells one class from
+the rest (see "Three or more classes").
 
 ### Dates written as whole numbers
 
@@ -823,7 +1016,8 @@ Entities join the holdout while it stays under a quarter of the rows. The smalle
 entity that would complete the quarter is taken as well, and every entity the
 holdout can spare goes back to training. So the holdout holds at least a quarter,
 and less than a quarter plus one entity. For classification this is done for the
-entities of each class.
+entities of each class, an entity counting with the class most of its rows hold
+(see "Three or more classes" for a tie).
 
 **Large entities.** An entity that holds a quarter or more of the rows it is drawn
 among is named by a warning:
@@ -934,8 +1128,9 @@ When you know which rows belong together, name their column with `group_col`
 It measures how well these model families did on this table, under this
 validation scheme, on rows they had not seen. It reports that against a baseline:
 for classification, chance (AUC 0.5); for regression, the training mean, or the
-previous value under time order. Skill is `2 × AUC − 1` for classification and
-`1 − MSE ÷ baseline MSE` for regression; for regression it has no value when the
+previous value under time order. Skill is `2 × AUC − 1` for classification (with
+three or more classes the AUC is the mean of each class's AUC against the rest)
+and `1 − MSE ÷ baseline MSE` for regression; for regression it has no value when the
 baseline's error is zero (see above).
 
 It does not:
@@ -1042,6 +1237,27 @@ These limits are stated plainly. Each one is something the tool does not check.
   added column, a batch number or a value changed by any amount are treated as
   different rows, and no copies warning is raised for them. Name the column that
   groups rows that belong together with `group_col`.
+- **With three or more classes the headline is an average, and can hide classes
+  that cannot be told apart.** One easy class can lift the mean while the others
+  cannot be told from one another, and no warning is raised for it.
+  `headline.class_scores` and the summary's `per class:` line show it only in
+  part. Each class is scored against all the rest, so when the easy class is the
+  commonest, two classes that cannot be told from one another still score well:
+  each is easy to tell from the rest. Measured on tables with an easy class of 60%
+  of the rows and two classes drawn alike: class skills of 0.39 to 0.89 for the
+  two, and about nothing when they are scored against one another, which the tool
+  does not report. When the easy class is rare the class scores do show it. If two
+  of your classes matter against each other, profile the rows of those two alone.
+- **A rare class counts as much as a common one.** Its noise shows in the
+  headline's interval.
+- **Class scores carry no interval.**
+- **There is no upper limit on the number of classes.** Boosting fits one tree per
+  class in each iteration, so the full profile's time grows with the number of
+  classes.
+- **A column that separates one class cleanly is warned about, not excluded,**
+  whether it is honest or a leak.
+- **A numeric target of 3 to 20 values needs the caller's declaration.** Under
+  `task="auto"` it stops with `task_ambiguous`.
 
 ## Rows and columns
 
@@ -1086,10 +1302,10 @@ A text target is read without the white space round its values, so `yes ` and
 without it. A target cell that holds only white space is a missing target: its
 row is dropped and counted in `dropped_missing_target`.
 
-Three or more classes are not supported. Under `task="auto"` a target that is not
-numeric with three or more distinct values stops with `task_ambiguous`, and the
-message says that three or more classes are not supported. Phase 1 covers binary
-classification and regression only.
+A target that is not numeric with three or more distinct values is a
+classification of that many classes under `task="auto"`; a numeric target of 3
+to 20 distinct values stops with `task_ambiguous` until the caller declares the
+task. See "Three or more classes".
 
 An object column (one whose cells are Python objects, such as `Decimal` values) is
 read once, over every loaded row. So an odd cell in a row that is later dropped

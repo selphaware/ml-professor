@@ -12,7 +12,9 @@ what the headline rests on, the warning on a near-perfect headline, the
 screen's reading by levels, the two repairs, and a battery with repeated
 values, codes and columns that leak together. Then a review. Then the
 broader repeat screen under D60, or the ruling that replaces it, and every
-remaining weakness here.
+remaining weakness here. Pass 10 (CP11, 2026-12-12): multiclass
+classification under D85 and D88, built before the neural network family
+(D75) and the override of column roles (D76), which stay on the roadmap.
 
 ## After pass 8: the broader repeat screen (D60)
 
@@ -33,10 +35,11 @@ remaining weakness here.
   no count can tell copies from look-alikes; and whether the made-up tables
   in the gate can reproduce the dependence between real columns.
 
-## Roadmap (D67, D68, D75, D76)
+## Roadmap (D67, D68, D75, D76, D85, D88)
 
 1. Library core: closing. Then, as phase 1's last changes, the
-   pip-installable package (D68), a small scikit-learn neural network
+   pip-installable package (D68), multiclass classification (D85; built as
+   the tenth pass, CP11, under D88), a small scikit-learn neural network
    family together with the caller's `max_iter` (D75), and a caller's
    override of column roles (D76).
 2. Feature engineering on one table.
@@ -71,6 +74,22 @@ remaining weakness here.
   excluded as free text or id-like, not by their own reason (D33).
 - **The p-value's tie in regression** has no pinned tolerance, so its guard
   covers classification only (D43).
+- **Three or more classes (D85, D88; spec 11).** The headline is the mean of
+  the classes' scores against the rest, so it can be high when one class is
+  easy to pick out and the others cannot be told apart, and no warning names
+  it. The class scores and the summary's `per class:` line show it only where
+  the easy class is small: scored against all the rest, two classes drawn
+  alike beside an easy class of 60% of the rows had class skills of 0.39 to
+  0.89, and about nothing against one another (`docs/measurements/CP11`,
+  part E). The reading of each pair of classes in turn, which D85 rejected,
+  would show it: a candidate for a decision. A rare
+  class counts as much as a common one, and its noise shows in the interval.
+  Class scores carry no interval. There is no upper limit on the number of
+  classes: boosting fits one tree per class in each iteration, so the full
+  profile's time grows with it (`docs/measurements/CP11`). A column that
+  separates one class cleanly is warned about, not excluded, whether it is
+  honest or a leak. A numeric target of 3 to 20 values still needs the
+  caller's declaration.
 
 ## Found in the CP4 session (second review round)
 
@@ -127,7 +146,12 @@ remaining weakness here.
   gate seed, so the real distance is on record.
 - **A three-class target** stops as ambiguous, with a message that suggests
   declaring the task, which would not help. The message should say that
-  three or more classes are not supported.
+  three or more classes are not supported. Resolved by D85 and D88 (the
+  tenth pass, CP11, 2026-12-12): three or more classes are supported. A
+  target that is not numeric with three or more values is a classification
+  under `task="auto"`; a numeric target of 3 to 20 values still stops with
+  `task_ambiguous`, and its message now says to declare
+  `task='classification'` or `task='regression'`, either of which runs.
 - **Not checked on real data:** the owner's own tables, Python 3.12 on
   Windows, and the full profile at scale.
 

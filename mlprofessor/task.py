@@ -81,6 +81,43 @@ def class_value(value):
     return str(value)
 
 
+def class_codes(values, classes):
+    """Codes 0..k-1 of `values`, each the position of its value in `classes` (sorted).
+
+    Distinct values are found as step 4 finds them, then each is looked up among
+    the classes by value, or by equality where its form differs (a numpy date
+    beside a pandas one).
+    """
+    series = values if isinstance(values, pd.Series) else pd.Series(values)
+    codes, uniques = pd.factorize(series, use_na_sentinel=False)
+    position = {}
+    for index, value in enumerate(classes):
+        try:
+            position.setdefault(value, index)
+        except TypeError:
+            pass
+    code_of_unique = np.empty(len(uniques), dtype=np.int64)
+    for u, value in enumerate(uniques):
+        value = _native(value)
+        try:
+            found = position.get(value)
+        except TypeError:
+            found = None
+        if found is None:
+            found = next((i for i, c in enumerate(classes) if _equal(c, value)), None)
+        if found is None:
+            raise RuntimeError(f"the target value {value!r} is not among the classes")
+        code_of_unique[u] = found
+    return code_of_unique[np.asarray(codes, dtype=np.int64)]
+
+
+def _equal(a, b):
+    try:
+        return bool(a == b)
+    except (TypeError, ValueError):
+        return False
+
+
 def _all_whole_numbers(present_values):
     numbers = np.asarray(present_values, dtype=float)
     return bool(np.all(np.isfinite(numbers)) and np.all(numbers == np.floor(numbers)))
@@ -90,9 +127,10 @@ def decide_task(values, task="auto", rows=None):
     """Decide classification or regression for the target values given.
 
     Text is read without the white space round it, and missing values are
-    ignored, text of only white space among them. Returns the type, how it was decided, the
-    number of distinct values, the classes in sorted order with the second as
-    the positive class, and a list of warning codes. With `rows`, the column
+    ignored, text of only white space among them. Returns the type, how it was decided,
+    the number of distinct values, the classes in sorted order (with two, the second is
+    the positive class; with more, there is none), and a list of warning codes. With
+    `rows`, the column
     is read (step 1a) over all its values and the task decided on those rows.
     """
     if task not in TASKS:
@@ -127,10 +165,6 @@ def decide_task(values, task="auto", rows=None):
             "at least two are needed.")
 
     if task == "classification":
-        if n_distinct != 2:
-            raise errors.TaskUnsupportedError(
-                f"Classification needs exactly two distinct target values; "
-                f"the target has {n_distinct}.")
         task_type, decided_by = "classification", "declared"
     elif task == "regression":
         if not numeric:
@@ -142,23 +176,21 @@ def decide_task(values, task="auto", rows=None):
         task_type, decided_by = "classification", "rule"
     elif numeric and n_distinct >= MIN_DISTINCT_REGRESSION:
         task_type, decided_by = "regression", "rule"
+    elif not numeric:
+        # Values that are not numbers can only be classes.
+        task_type, decided_by = "classification", "rule"
     else:
-        kind = "numeric" if numeric else "not numeric"
-        message = (
-            f"The target is {kind} with {n_distinct} distinct values. Three or more "
-            "classes are not supported in this version. What would run: the rows of "
-            "two of the classes only, or the classes merged into two.")
-        if numeric:
-            message += (
-                " A target which is a quantity, not a set of classes, can be run with "
-                "task='regression'.")
-        raise errors.TaskAmbiguousError(message)
+        raise errors.TaskAmbiguousError(
+            f"The target is numeric with {n_distinct} distinct values: they could be "
+            f"{n_distinct} classes or a quantity, and the rule does not guess. Declare "
+            "task='classification' if the values are classes, or task='regression' if "
+            "they are a quantity.")
 
     warnings = []
     classes = positive_class = None
     if task_type == "classification":
         classes = _sorted_classes(distinct_values)
-        positive_class = classes[1]
+        positive_class = classes[1] if n_distinct == 2 else None
     elif decided_by == "rule" and _all_whole_numbers(present_values):
         warnings.append(WHOLE_NUMBER_WARNING)
 

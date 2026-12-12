@@ -39,18 +39,21 @@ LEVEL_SCORED = 20
 LEVEL_SCORED_CLASS = 10
 
 
-def missing_by_class(missing, y, training_rows):
-    """Rule 1: missing for more than 95% of one class and less than 5% of the other."""
+def missing_by_class(missing, y, training_rows, n_classes):
+    """Rule 1: missing for more than 95% of one class and less than 5% of another.
+
+    `y` holds class codes 0..n_classes-1. With two classes a class with no training
+    row leaves the rule silent; with more the run has stopped before (class_missing).
+    """
     missing_train = np.asarray(missing, dtype=bool)[training_rows]
     y_train = np.asarray(y)[training_rows]
     shares = []
-    for label in (0, 1):
+    for label in range(n_classes):
         in_class = y_train == label
         if not in_class.any():
             return False
         shares.append(float(missing_train[in_class].mean()))
-    low, high = sorted(shares)
-    return high > MISSING_MOST and low < MISSING_FEW
+    return max(shares) > MISSING_MOST and min(shares) < MISSING_FEW
 
 
 def _levels(values):
@@ -204,19 +207,26 @@ def _without_rows(fold_rows, rows):
 
 # ------------------------------------------------------------ the readers
 
-def _tree_reader(values, kind, y, fold_rows, task_type, seed):
+def _tree_reader(values, kind, y, fold_rows, task_type, seed, n_classes):
     predicted = []
     for train_rows, validation_rows in fold_rows:
         train_x, predict_x = _column_matrix(values, kind, train_rows, validation_rows)
         tree = _make_tree(task_type, seed)
         tree.fit(train_x, y[train_rows])
-        predicted.append(_tree_predictions(tree, predict_x, task_type))
+        predicted.append(_tree_predictions(tree, predict_x, task_type, n_classes))
     return np.concatenate(predicted)
 
 
-def _tree_predictions(tree, predict_x, task_type):
+def _tree_predictions(tree, predict_x, task_type, n_classes):
+    """A tree's reading: the prediction (regression), the probability of class 1 (two
+    classes), or one column per class code, 0 for a class the fit did not hold."""
     if task_type != "classification":
         return np.asarray(tree.predict(predict_x), dtype=float)
+    if n_classes > 2:
+        proba = np.asarray(tree.predict_proba(predict_x), dtype=float)
+        every = np.zeros((len(predict_x), n_classes), dtype=float)
+        every[:, np.asarray(tree.classes_, dtype=np.int64)] = proba
+        return every
     proba = tree.predict_proba(predict_x)
     classes = list(tree.classes_)
     if 1 not in classes:
@@ -274,15 +284,18 @@ def _line_reader(values, y, fold_rows):
     return predicted
 
 
-def _direct_reader(values, y, fold_rows, seed):
-    """A numeric column of a classification read directly, with no minimum leaf."""
+def _direct_reader(values, y, fold_rows, seed, n_classes):
+    """A numeric column of a classification read directly, with no minimum leaf: one split
+    with two classes, at most as many leaves as classes with more."""
+    params = (DIRECT_TREE_PARAMS if n_classes == 2
+              else {"max_leaf_nodes": n_classes, "min_samples_leaf": 1})
     predicted = []
     column = feature_numbers(values)
     for train_rows, validation_rows in fold_rows:
-        tree = _make_tree("classification", seed, DIRECT_TREE_PARAMS)
+        tree = _make_tree("classification", seed, params)
         tree.fit(column[train_rows].reshape(-1, 1), y[train_rows])
         predicted.append(_tree_predictions(
-            tree, column[validation_rows].reshape(-1, 1), "classification"))
+            tree, column[validation_rows].reshape(-1, 1), "classification", n_classes))
     return np.concatenate(predicted)
 
 
@@ -313,28 +326,38 @@ def _level_codes(values, kind):
     return codes
 
 
-def _level_reader(values, kind, y, fold_rows, task_type):
-    """(pooled predictions, scored): each validation row is given the mean target of its
-    fold's training rows of its level; a row whose level they do not hold is not scored."""
-    codes = _level_codes(values, kind)
+def _level_folds(codes, fold_rows):
+    """For each fold, the parts both readings by levels share: the training rows that
+    have a level and their levels, the training rows of each level, and which
+    validation rows are scored (their level is held) with those rows' levels."""
     n_levels = int(codes.max()) + 1 if len(codes) else 0
+    for train_rows, validation_rows in fold_rows:
+        train_codes = codes[train_rows]
+        held = train_codes >= 0
+        counts = np.bincount(train_codes[held], minlength=n_levels)
+        valid_codes = codes[validation_rows]
+        is_scored = valid_codes >= 0
+        is_scored[is_scored] = counts[valid_codes[is_scored]] > 0
+        yield (np.asarray(train_rows)[held], train_codes[held], counts, is_scored,
+               valid_codes[is_scored])
+
+
+def _level_reader(values, kind, y, fold_rows, task_type, n_classes):
+    """(pooled predictions, scored): each validation row is given the mean target of its
+    fold's training rows of its level (with three or more classes, the share of each
+    class among them); a row whose level they do not hold is not scored."""
+    if task_type == "classification" and n_classes > 2:
+        return _class_level_reader(values, kind, y, fold_rows, n_classes)
+    codes = _level_codes(values, kind)
     if task_type == "classification":
         target = (np.asarray(y) == 1).astype(float)
     else:
         target = np.asarray(y, dtype=float)
     predicted, scored = [], []
     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
-        for train_rows, validation_rows in fold_rows:
-            train_codes = codes[train_rows]
-            held = train_codes >= 0
-            counts = np.bincount(train_codes[held], minlength=n_levels)
-            sums = np.bincount(train_codes[held], weights=target[train_rows][held],
-                               minlength=n_levels)
-            valid_codes = codes[validation_rows]
-            is_scored = valid_codes >= 0
-            is_scored[is_scored] = counts[valid_codes[is_scored]] > 0
-            fold_pred = np.zeros(len(validation_rows), dtype=float)
-            at = valid_codes[is_scored]
+        for held_rows, held_codes, counts, is_scored, at in _level_folds(codes, fold_rows):
+            sums = np.bincount(held_codes, weights=target[held_rows], minlength=len(counts))
+            fold_pred = np.zeros(len(is_scored), dtype=float)
             fold_pred[is_scored] = sums[at] / counts[at]
             predicted.append(fold_pred)
             scored.append(is_scored)
@@ -343,14 +366,32 @@ def _level_reader(values, kind, y, fold_rows, task_type):
     return np.concatenate(predicted), np.concatenate(scored)
 
 
-def _level_floor(truth, scored, task_type):
+def _class_level_reader(values, kind, y, fold_rows, n_classes):
+    """The reading by levels with three or more classes: (pooled shares, one column per
+    class, and the rows scored)."""
+    codes = _level_codes(values, kind)
+    y = np.asarray(y, dtype=np.int64)
+    predicted, scored = [], []
+    for held_rows, held_codes, counts, is_scored, at in _level_folds(codes, fold_rows):
+        rows_of = np.zeros((len(counts), n_classes), dtype=float)
+        np.add.at(rows_of, (held_codes, y[held_rows]), 1.0)
+        fold_pred = np.zeros((len(is_scored), n_classes), dtype=float)
+        fold_pred[is_scored] = rows_of[at] / counts[at][:, None]
+        predicted.append(fold_pred)
+        scored.append(is_scored)
+    if not predicted:
+        return np.zeros((0, n_classes)), np.zeros(0, dtype=bool)
+    return np.concatenate(predicted), np.concatenate(scored)
+
+
+def _level_floor(truth, scored, task_type, n_classes):
     """The floor of the reading by levels: 20 pooled rows scored and, in a classification,
     10 of each class scored or every pooled row of that class."""
     if int(scored.sum()) < LEVEL_SCORED:
         return False
     if task_type != "classification":
         return True
-    for label in (0, 1):
+    for label in range(n_classes):
         in_class = truth == label
         n_scored = int((in_class & scored).sum())
         if n_scored < LEVEL_SCORED_CLASS and n_scored != int(in_class.sum()):
@@ -421,8 +462,39 @@ def _auc_skill(truth, predicted):
     return metrics.skill("roc_auc", metrics.roc_auc(truth, predicted), 0.5)
 
 
-def column_readings(values, kind, y, fold_rows, task_type, seed, truth, baselines=None,
-                    name=None, rule2_baselines=None, by_levels=False):
+def class_readings(values, kind, y, fold_rows, seed, truth, n_classes, by_levels=False):
+    """Three or more classes: `(skill, class skills)` of one column over `fold_rows`.
+
+    Each reader (the tree, the direct reading of a numeric column, the reading by
+    levels) gives every pooled validation row a probability for each class and is
+    scored by 2 x its mean ROC AUC over the classes, each against the rest, - 1. The
+    skill is the better reader's; the class skills (2 x each class's ROC AUC - 1)
+    are that reader's, the first of equals in that order.
+    """
+    y = np.asarray(y)
+    truth = np.asarray(truth)
+    readings = [(truth, _tree_reader(values, kind, y, fold_rows, "classification", seed,
+                                     n_classes))]
+    if kind == "numeric":
+        readings.append((truth, _direct_reader(values, y, fold_rows, seed, n_classes)))
+    if by_levels:
+        level_pred, scored = _level_reader(values, kind, y, fold_rows, "classification",
+                                           n_classes)
+        if (_level_floor(truth, scored, "classification", n_classes)
+                and len(np.unique(truth[scored])) == n_classes):
+            readings.append((truth[scored], level_pred[scored]))
+    best = best_classes = None
+    for reader_truth, proba in readings:
+        values_by_class = metrics.class_roc_auc(reader_truth, proba)
+        skill = metrics.skill("roc_auc_ovr", float(np.mean(values_by_class)), 0.5)
+        if best is None or skill > best:
+            best = skill
+            best_classes = [metrics.skill("roc_auc_ovr", v, 0.5) for v in values_by_class]
+    return best, best_classes
+
+
+def column_readings(values, kind, y, fold_rows, task_type, seed, truth, n_classes,
+                    baselines=None, name=None, rule2_baselines=None, by_levels=False):
     """(rule 3's skill, rule 2's skill) of one column over `fold_rows`.
 
     Each is that of the better reader; None when it has no value. In a
@@ -430,19 +502,22 @@ def column_readings(values, kind, y, fold_rows, task_type, seed, truth, baseline
     predictions in the order of `truth`). With `by_levels` the column is also
     read by its levels, over the rows that reading scores.
     """
+    if task_type == "classification" and n_classes != 2:
+        raise ValueError("column_readings reads two classes; use class_readings for more")
     y = np.asarray(y)
     truth = np.asarray(truth)
     column = "a column" if name is None else f"column {name!r}"
-    tree_pred = _tree_reader(values, kind, y, fold_rows, task_type, seed)
+    tree_pred = _tree_reader(values, kind, y, fold_rows, task_type, seed, n_classes)
     level_pred = scored = None
     if by_levels:
-        level_pred, scored = _level_reader(values, kind, y, fold_rows, task_type)
-        if not _level_floor(truth, scored, task_type):
+        level_pred, scored = _level_reader(values, kind, y, fold_rows, task_type, n_classes)
+        if not _level_floor(truth, scored, task_type, n_classes):
             level_pred = None
     if task_type == "classification":
         skills = [_auc_skill(truth, tree_pred)]
         if kind == "numeric":
-            skills.append(_auc_skill(truth, _direct_reader(values, y, fold_rows, seed)))
+            skills.append(_auc_skill(truth, _direct_reader(values, y, fold_rows, seed,
+                                                           n_classes)))
         if level_pred is not None and len(np.unique(truth[scored])) == 2:
             skills.append(_auc_skill(truth[scored], level_pred[scored]))
         skill = _better(skills)
@@ -523,15 +598,18 @@ def _order_share(values, y, training_rows, previous_share):
 
 
 def screen(features, kinds, missing, y, training_rows, folds, scored, task_type, seed,
-           previous=None, previous_by_entity=False):
+           n_classes, previous=None, previous_by_entity=False):
     """Step 8 for every feature, in file order.
 
     Returns one record per feature: `{"name", "leak_rule", "skill", "warn",
     "order_share"}`, `leak_rule` being `missing_by_class`, `predicts_target`
     or None; `warn` is True for a column the rule-3 reading names, and
     `order_share` is the share against the order for one the order reading
-    names (else None). `previous_by_entity` says `previous` is each entity's
-    own, NaN where an entity has none.
+    names (else None). `n_classes` is the task's number of classes (2 in a
+    regression, where it is not read). `previous_by_entity` says `previous` is
+    each entity's own, NaN where an entity has none. With three or more classes a record also
+    holds `class_code` and `class_skill`: the class a column kept with no rule-3
+    warning tells from the rest with skill 0.98 or more (else None).
     """
     records = []
     training_rows = np.asarray(training_rows)
@@ -558,15 +636,20 @@ def screen(features, kinds, missing, y, training_rows, folds, scored, task_type,
     for name in features.columns:
         kind = kinds[name]
         record = {"name": name, "leak_rule": None, "skill": None, "warn": False,
-                  "order_share": None, "by_levels": False}
+                  "order_share": None, "by_levels": False, "class_code": None,
+                  "class_skill": None}
         records.append(record)
-        if task_type == "classification" and missing_by_class(missing[name], y, training_rows):
+        if (task_type == "classification"
+                and missing_by_class(missing[name], y, training_rows, n_classes)):
             record["leak_rule"] = "missing_by_class"
             continue
         values = features[name].to_numpy()
         record["by_levels"] = reads_by_levels(values, kind, training_rows)
+        if n_classes > 2:
+            _read_classes(record, values, kind, y, fold_rows, seed, truth, n_classes)
+            continue
         every, trimmed = column_readings(values, kind, y, fold_rows, task_type, seed, truth,
-                                         baselines, name=name,
+                                         n_classes, baselines, name=name,
                                          rule2_baselines=rule2_baselines,
                                          by_levels=record["by_levels"])
         if every is None:
@@ -584,5 +667,24 @@ def screen(features, kinds, missing, y, training_rows, folds, scored, task_type,
     return records
 
 
-__all__ = ["screen", "column_readings", "baseline_errors", "rows_set_aside", "robust_line",
+def _read_classes(record, values, kind, y, fold_rows, seed, truth, n_classes):
+    """Rules 2 and 3 on the macro skill, then the class reading (three or more classes)."""
+    skill, skills_by_class = class_readings(values, kind, y, fold_rows, seed, truth,
+                                            n_classes, by_levels=record["by_levels"])
+    record["skill"] = float(skill)
+    if skill >= LEAK_SKILL:
+        record["leak_rule"] = "predicts_target"
+        return
+    if skill >= WARN_SKILL:
+        record["warn"] = True
+        return
+    # The highest class skill, the first in class order among equals.
+    code = int(np.argmax(skills_by_class))
+    if skills_by_class[code] >= LEAK_SKILL:
+        record["class_code"] = code
+        record["class_skill"] = float(skills_by_class[code])
+
+
+__all__ = ["screen", "class_readings", "column_readings", "baseline_errors", "rows_set_aside",
+           "robust_line",
            "share_against_order", "missing_by_class", "LEAK_SKILL", "WARN_SKILL"]

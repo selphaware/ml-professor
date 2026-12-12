@@ -1,5 +1,12 @@
 # mlprofessor
 
+[![PyPI version](https://img.shields.io/pypi/v/mlprofessor?label=PyPI)](https://pypi.org/project/mlprofessor/)
+
+**On PyPI:** [`mlprofessor`](https://pypi.org/project/mlprofessor/), an early
+(alpha) release for Python 3.12. The PyPI page has the short guide to
+installing and using it. This README is the full reference, and its commands
+are run from a clone of this repo, where the package is never installed.
+
 `mlprofessor` measures how predictable one target column of one table is. You
 give it a table and name a target column. It holds out a quarter of the rows,
 fits a few standard model families on the rest, scores the chosen one on the

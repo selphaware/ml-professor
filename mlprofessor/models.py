@@ -119,18 +119,22 @@ def configurations(families):
     return configs
 
 
-def predict_values(estimator, matrix, task):
-    """Classification: probability of the positive class. Regression: the prediction.
+def predict_values(estimator, matrix, task, n_classes=2):
+    """Classification: with two classes the probability of the positive class, with
+    `n_classes` of three or more the (rows, n_classes) probabilities, column i of
+    class code i. Regression: the prediction.
 
     Raises `ValueError` when the estimator returns a wrong shape or a value
     that is not finite, so the configuration is recorded as failed.
     """
     if task == CLASSIFICATION:
+        n_classes = int(n_classes)
         proba = np.asarray(estimator.predict_proba(matrix), dtype=float)
-        if proba.ndim != 2 or proba.shape != (len(matrix), 2):
+        if proba.ndim != 2 or proba.shape != (len(matrix), n_classes):
             raise ValueError(
-                f"predict_proba returned shape {proba.shape}; expected ({len(matrix)}, 2)")
-        values = proba[:, 1].copy()
+                f"predict_proba returned shape {proba.shape}; expected "
+                f"({len(matrix)}, {n_classes})")
+        values = proba[:, 1].copy() if n_classes == 2 else proba.copy()
     else:
         values = np.asarray(estimator.predict(matrix), dtype=float).reshape(-1)
         if values.shape != (len(matrix),):

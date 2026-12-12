@@ -54,7 +54,16 @@ class _HoldoutScorer:
     def __init__(self, metric, y, pred, baseline_pred):
         self.metric = metric
         self.pred = np.asarray(pred, dtype=float)
-        if metric == "roc_auc":
+        if metric == "roc_auc_ovr":
+            # For each class, the groups of tied probabilities of that class.
+            self.n_classes = self.pred.shape[1]
+            self.class_group, self.class_n_groups = [], []
+            for code in range(self.n_classes):
+                _, group = np.unique(self.pred[:, code], return_inverse=True)
+                group = group.reshape(-1)
+                self.class_group.append(group)
+                self.class_n_groups.append(int(group.max()) + 1 if len(group) else 0)
+        elif metric == "roc_auc":
             # Groups of tied predictions, numbered in increasing order of value.
             _, self.group = np.unique(self.pred, return_inverse=True)
             self.n_groups = int(self.group.max()) + 1 if len(self.pred) else 0
@@ -65,7 +74,9 @@ class _HoldoutScorer:
     def set_targets(self, y):
         """Score these holdout targets against the fixed predictions."""
         y = np.asarray(y)
-        if self.metric == "roc_auc":
+        if self.metric == "roc_auc_ovr":
+            self.class_positive = [(y == code).astype(float) for code in range(self.n_classes)]
+        elif self.metric == "roc_auc":
             self.positive = (y == 1).astype(float)
             self.negative = 1.0 - self.positive
         else:
@@ -80,6 +91,17 @@ class _HoldoutScorer:
         Skill is None when only it cannot be computed: the baseline is exact on
         the rows drawn.
         """
+        if self.metric == "roc_auc_ovr":
+            # None when some class has no row drawn (or every row drawn is of one class).
+            values = []
+            for code in range(self.n_classes):
+                value = _weighted_auc(self.class_group[code], self.class_n_groups[code],
+                                      weights, self.class_positive[code])
+                if value is None:
+                    return None
+                values.append(value)
+            score = float(np.mean(values))
+            return score, metrics.skill("roc_auc_ovr", score, 0.5)
         if self.metric == "roc_auc":
             pos = np.bincount(self.group, weights=weights * self.positive,
                               minlength=self.n_groups)
@@ -110,6 +132,17 @@ class _HoldoutScorer:
                 f"a resample or a shuffle of the holdout is not finite ({skill!r}): the "
                 "baseline's error on the rows drawn is too small beside the model's.")
         return score, skill
+
+
+def _weighted_auc(group, n_groups, weights, positive):
+    """ROC AUC of one class against the rest under row weights; None without both."""
+    pos = np.bincount(group, weights=weights * positive, minlength=n_groups)
+    neg = np.bincount(group, weights=weights * (1.0 - positive), minlength=n_groups)
+    n_pos, n_neg = pos.sum(), neg.sum()
+    if n_pos == 0 or n_neg == 0:
+        return None
+    below = np.cumsum(neg) - neg
+    return float((pos * (below + 0.5 * neg)).sum() / (n_pos * n_neg))
 
 
 def _percentiles(values):
@@ -218,10 +251,11 @@ def headline_uncertainty(metric, y, pred, baseline_pred, skill, profile, seed,
         fields["n_resamples_used"] = len(scores)
         fields["n_resamples_skill_used"] = len(skills)
         if 2 * len(scores) < n_resamples:
+            lacked = "lacked a class" if metric == "roc_auc_ovr" else "held one class"
             fields["block_length"] = None
             fields["interval_reason"] = (
                 f"The score could be computed in {len(scores)} of {n_resamples} resamples "
-                "(the others held one class); at least half are needed.")
+                f"(the others {lacked}); at least half are needed.")
         else:
             fields["interval_method"] = method
             fields["interval_low"], fields["interval_high"] = _percentiles(scores)

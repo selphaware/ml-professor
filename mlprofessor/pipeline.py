@@ -25,7 +25,7 @@ from mlprofessor.result import (GROUPED_CAVEAT, LIMITATIONS, RANDOM_CAVEAT, ROWS
                                 ProfileResult)
 from mlprofessor.split import (MAX_SEED, N_FOLDS, far_above_quarter, large_units, read_time,
                                split_random, split_time, units_of)
-from mlprofessor.task import TASKS, class_value, decide_task, read_target_values
+from mlprofessor.task import TASKS, class_codes, class_value, decide_task, read_target_values
 
 PROFILES = ("full", "fast")
 DUPLICATES = ("error", "keep", "group")
@@ -400,9 +400,65 @@ def build_features(frame, roles):
     return features, kinds, missing
 
 
+def _class_text(value):
+    """A class as a message names it: its value as `task.classes` writes it, quoted."""
+    return repr(class_value(value))
+
+
+def class_floor_message(y_codes, task_info):
+    """Step 6's class floor on the encoded target of the rows kept: the message of
+    `too_few_rows` when a class has fewer than 10 rows, else None."""
+    y_codes = np.asarray(y_codes, dtype=np.int64)
+    n_classes = int(task_info["n_distinct"])
+    if n_classes == 2:
+        n_positive = int(y_codes.sum())
+        rarer = min(n_positive, len(y_codes) - n_positive)
+        if rarer < MIN_CLASS_ROWS:
+            return (f"The rarer class has {rarer} rows; at least {MIN_CLASS_ROWS} of each "
+                    "class are needed.")
+        return None
+    counts = np.bincount(y_codes, minlength=n_classes)
+    under = np.flatnonzero(counts < MIN_CLASS_ROWS)
+    if not len(under):
+        return None
+    # The first in class order among the smallest.
+    smallest = int(under[np.argmin(counts[under])])
+    name = _class_text(task_info["classes"][smallest])
+    if len(under) == 1:
+        head = f"1 of the {n_classes} classes has"
+        those = "that class"
+    else:
+        head = f"{len(under)} of the {n_classes} classes have"
+        those = "those classes"
+    return (f"{head} fewer than {MIN_CLASS_ROWS} rows (the smallest, {name}, has "
+            f"{int(counts[smallest])}); at least {MIN_CLASS_ROWS} of each class are needed. "
+            f"What would run: the table without the rows of {those}, or with them merged "
+            "into another class.")
+
+
+def class_missing_message(y_codes, task_info, side):
+    """With three or more classes: the message of `class_missing` when `side` (the
+    holdout or the training rows, as `y_codes`) lacks a class, else None."""
+    n_classes = int(task_info["n_distinct"])
+    counts = np.bincount(np.asarray(y_codes, dtype=np.int64), minlength=n_classes)
+    absent = np.flatnonzero(counts == 0)
+    if not len(absent):
+        return None
+    name = _class_text(task_info["classes"][int(absent[0])])
+    many = ("1 of the {k} classes is missing there" if len(absent) == 1
+            else "{n} of the {k} classes are missing there").format(n=len(absent), k=n_classes)
+    holds = "The holdout holds" if side == "holdout" else f"The {side} hold"
+    return (f"{holds} no row of the class {name} ({many}); every class must be "
+            "on both sides of the split. What would run: the table without the rows of "
+            "that class, or with them merged into another class.")
+
+
 def encode_target(values, task_info):
-    """0/1 with 1 the positive class (classification), or floats (regression)."""
+    """Classification: 0/1 with 1 the positive class (two classes), or codes 0..k-1 in
+    the order of the sorted classes (three or more). Regression: floats."""
     if task_info["type"] == "classification":
+        if task_info["n_distinct"] > 2:
+            return class_codes(values, task_info["classes"])
         positive = task_info["positive_class"]
         return np.array([value == positive for value in values], dtype=np.int64)
     # Step 4 has made sure the target is of integer or float type: nothing to coerce.
@@ -611,10 +667,33 @@ def fit_estimator(config, task, data, seed, n_jobs):
     return estimator
 
 
-def fit_and_predict(config, task, data, seed, n_jobs):
+def fit_and_predict(config, task, data, seed, n_jobs, n_classes=2):
     """A fresh estimator of `config`, fitted on the fit's training rows; its predictions."""
     estimator = fit_estimator(config, task, data, seed, n_jobs)
-    return models.predict_values(estimator, data.predict_x, task)
+    return models.predict_values(estimator, data.predict_x, task, n_classes)
+
+
+def class_scores(task_info, y_holdout, values):
+    """`headline.class_scores` (three or more classes): each class's holdout rows and its
+    ROC AUC against the rest (`values`, in class order), with its skill."""
+    counts = np.bincount(np.asarray(y_holdout, dtype=np.int64), minlength=len(values))
+    return [{"class": class_value(value), "n_holdout": int(counts[code]),
+             "score": float(values[code]),
+             "skill": metrics.skill("roc_auc_ovr", values[code], 0.5)}
+            for code, value in enumerate(task_info["classes"])]
+
+
+def prediction_frame(holdout_rows, y_true, holdout_pred, multiclass):
+    """The holdout predictions: `row, y_true, y_pred`; with three or more classes
+    `row, y_true, p_0, ..., p_{k-1}`, `p_i` the probability of class i."""
+    frame = {"row": np.asarray(holdout_rows).astype(np.int64), "y_true": y_true}
+    if multiclass:
+        proba = np.asarray(holdout_pred, dtype=float)
+        for code in range(proba.shape[1]):
+            frame[f"p_{code}"] = proba[:, code]
+    else:
+        frame["y_pred"] = np.asarray(holdout_pred, dtype=float)
+    return pd.DataFrame(frame)
 
 
 def _error_text(exc):
@@ -622,7 +701,19 @@ def _error_text(exc):
 
 
 def _score(metric, y, values):
-    return metrics.roc_auc(y, values) if metric == "roc_auc" else metrics.mse(y, values)
+    if metric == "roc_auc":
+        return metrics.roc_auc(y, values)
+    if metric == "roc_auc_ovr":
+        return metrics.roc_auc_ovr(y, values)
+    return metrics.mse(y, values)
+
+
+def metric_of(task_type, n_classes):
+    """The headline metric: ROC AUC with two classes, its mean over the classes each
+    against the rest with three or more, squared error in a regression."""
+    if task_type != "classification":
+        return "mse"
+    return "roc_auc" if n_classes == 2 else "roc_auc_ovr"
 
 
 def _mean_and_std(scores):
@@ -649,11 +740,12 @@ def _fail(record, error):
     record["fold_scores"] = [None] * N_FOLDS
 
 
-def _fold_is_scored(task_type, y, fold):
+def _fold_is_scored(task_type, y, fold, n_classes=2):
+    """A fold is scored when its training and its validation rows hold every class."""
     if task_type != "classification":
         return True
-    return (len(np.unique(y[fold["training"]])) == 2
-            and len(np.unique(y[fold["validation"]])) == 2)
+    return (len(np.unique(y[fold["training"]])) == n_classes
+            and len(np.unique(y[fold["validation"]])) == n_classes)
 
 
 def fit_order(rows, fit_rank=None):
@@ -675,10 +767,11 @@ def largest_row(errors, rows):
 
 
 def select(configs, features, kinds, y, folds, scored, task_type, metric, seed, n_jobs,
-           fit_rank=None):
+           n_classes, fit_rank=None):
     """Step 9: every configuration on every scored fold. Returns the models records.
 
-    In a regression each record that stays fitted also holds the share of its
+    `n_classes` is the task's number of classes (2 in a regression, where it is not
+    read). In a regression each record that stays fitted also holds the share of its
     squared error over the pooled validation rows that its largest row carries.
     """
     records = [{
@@ -703,7 +796,7 @@ def select(configs, features, kinds, y, folds, scored, task_type, metric, seed, 
             # prediction and the reading of what it handed back (step 9). The
             # scoring below is the tool's own; if it raises, the run ends.
             try:
-                values = fit_and_predict(config, task_type, data, seed, n_jobs)
+                values = fit_and_predict(config, task_type, data, seed, n_jobs, n_classes)
             except errors.ProfileError:
                 raise
             except Exception as exc:  # a configuration that raises is recorded, never dropped
@@ -897,7 +990,7 @@ def _shuffled_matrix(matrix, columns, permutation):
 
 
 def shuffled_scores(estimator, config, task_type, metric, matrix, y_holdout, sets,
-                    preprocessor, positions, seed, n_jobs):
+                    preprocessor, positions, seed, n_jobs, n_classes=2):
     """Step 12a: for each set of copies, the chosen configuration's score with the set's
     part of the holdout matrix shuffled among the holdout rows, the mean of five
     shuffles; None for a set on which it raised, or predicted or scored a value that is
@@ -915,7 +1008,8 @@ def shuffled_scores(estimator, config, task_type, metric, matrix, y_holdout, set
         _, columns, permutation = shuffle
         try:
             values = models.predict_values(
-                estimator, _shuffled_matrix(matrix, columns, permutation), task_type)
+                estimator, _shuffled_matrix(matrix, columns, permutation), task_type,
+                n_classes)
         except errors.ProfileError:
             raise
         except Exception:  # that set's statement cannot be made; the run goes on
@@ -1000,13 +1094,15 @@ def near_perfect_warning(headline, statements):
 
 
 def state_what_the_headline_rests_on(estimator, config, task_type, metric, final,
-                                     y_holdout, headline, positions, seed, n_jobs):
+                                     y_holdout, headline, positions, seed, n_jobs,
+                                     n_classes=2):
     """Step 12a: `(statements by feature, features not computed)`. Nothing is refitted
     and no other number changes."""
     names = sorted(final.preprocessor.kinds, key=lambda name: positions[name])
     sets = copy_sets(names, final.preprocessor, final.train_x, final.predict_x)
     means = shuffled_scores(estimator, config, task_type, metric, final.predict_x,
-                            y_holdout, sets, final.preprocessor, positions, seed, n_jobs)
+                            y_holdout, sets, final.preprocessor, positions, seed, n_jobs,
+                            n_classes)
     statements, not_computed = {}, []
     for members, mean in zip(sets, means):
         shuffled_skill = fall = None
@@ -1110,7 +1206,7 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
         warnings.append(_warning(
             code, target,
             f"Every value of {target!r} is a whole number and the rule chose regression; "
-            "declare task='classification' only if it has two values."))
+            "declare task='classification' if its values are classes."))
 
     # Step 5: column roles. Then both statements are asked for, whatever the table
     # holds, before the name collisions, the cap, the split and any fit (D63).
@@ -1133,6 +1229,9 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
         for name, kind in kinds.items() if kind == "categorical"})
 
     task_type = task_info["type"]
+    # The classes are coded 0..k-1; two classes keep the binary rules throughout.
+    n_classes = int(task_info["n_distinct"]) if task_type == "classification" else 2
+    multiclass = task_type == "classification" and n_classes > 2
 
     def _units_among(rows):
         """Step 7's units among `rows` (or None: split one by one), and with
@@ -1153,11 +1252,9 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
         `too_few_groups`)."""
         if task_type == "classification":
             y_usable = encode_target(target_read.iloc[usable].to_numpy(), task_info)
-            n_pos = int(y_usable.sum())
-            if min(n_pos, len(usable) - n_pos) < MIN_CLASS_ROWS:
-                raise errors.TooFewRowsError(
-                    f"The rarer class has {min(n_pos, len(usable) - n_pos)} rows; "
-                    f"at least {MIN_CLASS_ROWS} of each class are needed.")
+            message = class_floor_message(y_usable, task_info)
+            if message is not None:
+                raise errors.TooFewRowsError(message)
         if time_ordered:
             split_time(usable_keys, gap=gap)
         usable_units, _ = _units_among(usable)
@@ -1198,10 +1295,8 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
             raise _fast_rows_error(message)
         raise errors.TooFewRowsError(message)
     if task_type == "classification":
-        n_positive = int(y_all[kept].sum())
-        if min(n_positive, len(kept) - n_positive) < MIN_CLASS_ROWS:
-            message = (f"The rarer class has {min(n_positive, len(kept) - n_positive)} rows; "
-                       f"at least {MIN_CLASS_ROWS} of each class are needed.")
+        message = class_floor_message(y_all[kept], task_info)
+        if message is not None:
             if dropped_row_cap:
                 raise _fast_rows_error(message)
             raise errors.TooFewRowsError(message)
@@ -1254,18 +1349,29 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
     gap_rows = kept[split["gap"]]
     folds = [{"training": kept[f["training"]], "validation": kept[f["validation"]],
               "gap": kept[f["gap"]]} for f in split["folds"]]
-    if task_type == "classification":
+    if multiclass:
+        for name, rows in (("holdout", holdout_rows), ("training rows", training_rows)):
+            message = class_missing_message(y_all[rows], task_info, name)
+            if message is not None:
+                raise errors.ClassMissingError(message)
+    elif task_type == "classification":
         for name, rows in (("holdout", holdout_rows), ("training rows", training_rows)):
             if len(np.unique(y_all[rows])) < 2:
                 raise errors.OneClassError(f"The {name} hold one class only.")
-    scored = [_fold_is_scored(task_type, y_all, fold) for fold in folds]
+    scored = [_fold_is_scored(task_type, y_all, fold, n_classes) for fold in folds]
+    lacking = "lack a class" if multiclass else "hold one class"
     for k, is_scored in enumerate(scored):
         if not is_scored:
             warnings.append(_warning(
                 "fold_not_scored", None,
-                f"Fold {k + 1}: its training or validation rows hold one class; it is "
+                f"Fold {k + 1}: its training or validation rows {lacking}; it is "
                 "not scored."))
     if not any(scored):
+        if multiclass:
+            raise errors.ClassMissingError(
+                "No fold holds every class in its training and its validation rows, so "
+                "no configuration can be chosen. What would run: the table without the "
+                "rows of the rarest classes, or with them merged into another class.")
         raise errors.OneClassError("No fold holds both classes in training and validation.")
     # Step 9 under the grouped scheme: where a fold trains on fewer than 50 rows and on
     # fewer rows than it validates on, the folds cannot choose (D74 point 6).
@@ -1338,8 +1444,8 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
     # Step 8: the leak screen, on training rows only, over the selection folds.
     roles = roles.copy()
     for record in leakage.screen(features, kinds, feature_missing, y_all, training_rows,
-                                 folds, scored, task_type, seed, previous=previous,
-                                 previous_by_entity=by_entity):
+                                 folds, scored, task_type, seed, n_classes,
+                                 previous=previous, previous_by_entity=by_entity):
         name = record["name"]
         if record["leak_rule"] is not None:
             at = roles.index[roles["name"] == name]
@@ -1347,7 +1453,9 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
             roles.loc[at, "reason"] = "suspected_leak"
             roles.loc[at, "leak_rule"] = record["leak_rule"]
             del kinds[name]
-            why = ("it is filled in for one class and empty for the other"
+            filled = ("it is filled in for one class and empty for another" if multiclass
+                      else "it is filled in for one class and empty for the other")
+            why = (filled
                    if record["leak_rule"] == "missing_by_class"
                    else f"on its own it predicts the target with skill {record['skill']:.3f}")
             entity_advice = (LEVELS_ENTITY_SENTENCE + " "
@@ -1371,6 +1479,14 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
                 f"{100.0 * record['order_share']:.2f}% of neighbouring rows, and does not "
                 "follow its own previous value as closely. It is kept as a feature; check "
                 "that it is known before the outcome."))
+        elif record.get("class_code") is not None:
+            told = _class_text(task_info["classes"][record["class_code"]])
+            warnings.append(_warning(
+                "strong_single_column", name,
+                f"{name!r} on its own tells class {told} from the rest with skill "
+                f"{record['class_skill']:.3f} on the training rows ({record['skill']:.3f} over "
+                "all classes). It is kept as a feature; check that it is known before the "
+                "outcome."))
     if not kinds:
         raise errors.NoFeaturesError(
             "No feature is left after the leak screen. Excluded: "
@@ -1402,8 +1518,8 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
                 "a model can recall."))
 
     # Step 9: select by five folds inside the training rows.
-    metric = "roc_auc" if task_type == "classification" else "mse"
-    greater_is_better = metric == "roc_auc"
+    metric = metric_of(task_type, n_classes)
+    greater_is_better = metric != "mse"
     configs = models.configurations(models.active_families(task_type, profile))
     fit_rank = None
     if time_ordered:
@@ -1411,7 +1527,7 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
         fit_rank = np.zeros(n_loaded, dtype=np.int64)
         fit_rank[kept] = np.unique(kept_keys, return_inverse=True)[1].reshape(-1)
     model_records = select(configs, features, kinds, y_all, folds, scored, task_type,
-                           metric, seed, n_jobs, fit_rank=fit_rank)
+                           metric, seed, n_jobs, n_classes, fit_rank=fit_rank)
 
     # Steps 10 and 11: refit the chosen one on all training rows; score the holdout once.
     final = FitData(features, kinds, y_all, training_rows, holdout_rows, fit_rank)
@@ -1424,7 +1540,8 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
     for index in ranking:
         try:
             estimator = fit_estimator(configs[index], task_type, final, seed, n_jobs)
-            holdout_pred = models.predict_values(estimator, final.predict_x, task_type)
+            holdout_pred = models.predict_values(estimator, final.predict_x, task_type,
+                                                 n_classes)
         except errors.ProfileError:
             raise
         except Exception as exc:
@@ -1446,7 +1563,13 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
     chosen["chosen"] = True
 
     y_holdout = y_all[holdout_rows]
-    score = _score(metric, y_holdout, holdout_pred)
+    holdout_class_values = None
+    if multiclass:
+        # The headline is the mean of these: computed once, reported beside it.
+        holdout_class_values = metrics.class_roc_auc(y_holdout, holdout_pred)
+        score = float(np.mean(holdout_class_values))
+    else:
+        score = _score(metric, y_holdout, holdout_pred)
     if not np.isfinite(score):
         # A score, not a failure: the next configuration is not tried (D38, D44).
         raise errors.NonFiniteScoreError(
@@ -1513,7 +1636,13 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
          cv_largest["baseline_largest_row"]) = largest_row(fold_errors, fold_rows)
     headline.update(largest)
     warnings.extend(_largest_row_warnings(headline, cv_largest, model_records))
-    if task_type == "classification":
+    if multiclass:
+        per_class = np.bincount(y_holdout, minlength=n_classes)
+        rarest = int(np.argmin(per_class))
+        small = int(per_class[rarest]) < SMALL_HOLDOUT
+        detail = (f"the rarest class ({_class_text(task_info['classes'][rarest])}) has "
+                  f"{int(per_class[rarest])} holdout rows")
+    elif task_type == "classification":
         rarer = int(min(y_holdout.sum(), len(y_holdout) - y_holdout.sum()))
         small = rarer < SMALL_HOLDOUT
         detail = f"the rarer class has {rarer} holdout rows"
@@ -1530,11 +1659,13 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
     positions = dict(zip(roles["name"], (int(p) for p in roles["position"])))
     statements, not_computed = state_what_the_headline_rests_on(
         chosen_estimator, configs[chosen_index], task_type, metric, final, y_holdout,
-        headline, positions, seed, n_jobs)
+        headline, positions, seed, n_jobs, n_classes)
     floor = rests_on_floor(headline, lambda: uncertainty.standin_half_width(
         metric, y_holdout, holdout_pred, baseline_preds[baseline["name"]], profile, seed))
     headline["rests_on"] = rests_on_list(statements, positions, floor)
     headline["rests_on_floor"] = floor
+    headline["class_scores"] = (class_scores(task_info, y_holdout, holdout_class_values)
+                                if multiclass else None)
     for name in not_computed:
         warnings.append(_warning(
             "shuffled_score_not_computed", name,
@@ -1566,11 +1697,8 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
     if [r["item"] for r in rows] != ROWS_ITEMS or sum(r["count"] for r in rows[1:]) != n_loaded:
         raise RuntimeError(f"row accounting does not add up: {rows}")
 
-    predictions = pd.DataFrame({
-        "row": holdout_rows.astype(np.int64),
-        "y_true": target_read.iloc[holdout_rows].to_numpy(),
-        "y_pred": np.asarray(holdout_pred, dtype=float),
-    })
+    predictions = prediction_frame(holdout_rows, target_read.iloc[holdout_rows].to_numpy(),
+                                   holdout_pred, multiclass)
 
     n_scored = int(sum(scored))
     validation = {

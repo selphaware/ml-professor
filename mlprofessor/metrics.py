@@ -4,9 +4,9 @@ import math
 import numpy as np
 import pandas as pd
 
-from mlprofessor.errors import OneClassError
+from mlprofessor.errors import ClassMissingError, OneClassError
 
-METRICS = ("roc_auc", "mse")
+METRICS = ("roc_auc", "roc_auc_ovr", "mse")
 
 
 def average_ranks(values):
@@ -42,6 +42,34 @@ def roc_auc(y, score):
     ranks = average_ranks(score)
     u_stat = ranks[positive].sum() - n_pos * (n_pos + 1) / 2.0
     return float(u_stat / (n_pos * n_neg))
+
+
+def class_roc_auc(y, proba):
+    """Each class's ROC AUC against the rest, in class order.
+
+    `y` holds class codes 0..k-1 and `proba` has shape (n, k), column c the
+    probability of class c. Raises `ClassMissingError` when a class has no row.
+    """
+    y = np.asarray(y)
+    proba = np.asarray(proba, dtype=float)
+    if proba.ndim != 2 or proba.shape[0] != len(y) or y.ndim != 1 or proba.shape[1] < 2:
+        raise ValueError("proba must have shape (len(y), k) with k >= 2")
+    n_classes = proba.shape[1]
+    if len(y) and not np.isin(y, np.arange(n_classes)).all():
+        raise ValueError(f"y must hold class codes 0..{n_classes - 1}")
+    counts = np.bincount(np.asarray(y, dtype=np.int64), minlength=n_classes)
+    absent = np.flatnonzero(counts == 0)
+    if len(absent):
+        raise ClassMissingError(
+            f"ROC AUC of each class against the rest needs rows of every class; "
+            f"{len(absent)} of the {n_classes} classes have none (the first is class "
+            f"code {int(absent[0])}).")
+    return [roc_auc((y == c).astype(np.int64), proba[:, c]) for c in range(n_classes)]
+
+
+def roc_auc_ovr(y, proba):
+    """The mean of the classes' ROC AUC against the rest, each class counting equally."""
+    return float(np.mean(class_roc_auc(y, proba)))
 
 
 def mse(y, pred):
@@ -86,7 +114,7 @@ def skill(metric, score, baseline_score):
 
     For `mse`, None when the baseline's error is exactly zero: skill has no value.
     """
-    if metric == "roc_auc":
+    if metric in ("roc_auc", "roc_auc_ovr"):
         return float((score - baseline_score) / (1.0 - baseline_score))
     if metric == "mse":
         if baseline_score == 0:

@@ -6,7 +6,8 @@ import pandas as pd
 
 from mlprofessor import columns as _columns
 from mlprofessor.load import load_table, usable_rows
-from mlprofessor.metrics import mse, previous_value, roc_auc, skill
+from mlprofessor.metrics import (class_roc_auc, mse, previous_value, roc_auc, roc_auc_ovr,
+                                 skill)
 from mlprofessor.preprocess import Preprocessor
 from mlprofessor.split import read_time, split_random, split_time
 from mlprofessor.task import decide_task
@@ -25,5 +26,5 @@ def column_roles(frame, target, time_col=None, group_col=None):
 
 
 __all__ = ["load_table", "usable_rows", "column_roles", "decide_task", "read_time",
-           "split_random", "split_time", "roc_auc", "mse", "skill", "previous_value",
-           "Preprocessor"]
+           "split_random", "split_time", "roc_auc", "class_roc_auc", "roc_auc_ovr", "mse",
+           "skill", "previous_value", "Preprocessor"]

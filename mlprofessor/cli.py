@@ -105,6 +105,16 @@ def _rests_on_line(headline):
         f"{entry['column']!r} {_number(entry['skill_fall'])}" for entry in listed)
 
 
+def _per_class_line(class_scores):
+    """Three or more classes: the lowest and the highest class's ROC AUC against the
+    rest, the first in class order among equals."""
+    scores = [record["score"] for record in class_scores]
+    lowest = class_scores[scores.index(min(scores))]
+    highest = class_scores[scores.index(max(scores))]
+    return (f"per class: lowest {lowest['class']!r} {_number(lowest['score'])}, "
+            f"highest {highest['class']!r} {_number(highest['score'])}")
+
+
 def _summary(document, out_dir):
     """Plain lines: the task, the rows, the headline, its spread, each warning, the files."""
     headline = document["headline"]
@@ -122,6 +132,8 @@ def _summary(document, out_dir):
         f"{headline['model']}; baseline {headline['baseline']} "
         f"{_number(headline['baseline_score'])}; skill {skill_text}",
     ]
+    if headline.get("class_scores"):
+        lines.append(_per_class_line(headline["class_scores"]))
     if headline["interval_method"] is None:
         lines.append(f"interval: none: {headline['interval_reason']}")
     else:

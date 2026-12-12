@@ -108,3 +108,9 @@ class FastProfileGroupError(ProfileError):
     quarter or more of the rows that do not fit under it together (step 6; D70, D72)."""
 
     code = "fast_profile_group_too_large"
+
+
+class ClassMissingError(ProfileError):
+    """With three or more classes, a side of the split, or every fold, lacks a class."""
+
+    code = "class_missing"

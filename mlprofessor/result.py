@@ -158,9 +158,17 @@ class ProfileResult:
         with open(path, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text + "\n")
 
+    def prediction_keys(self):
+        """The columns of `predictions.csv`: `row,y_true,y_pred`, or with three or more
+        classes `row,y_true,p_0,...,p_{k-1}`."""
+        if "y_pred" in self._predictions.columns:
+            return list(PREDICTION_KEYS)
+        n_classes = sum(1 for c in self._predictions.columns if str(c).startswith("p_"))
+        return ["row", "y_true"] + [f"p_{code}" for code in range(n_classes)]
+
     def write_predictions(self, path):
-        """Write `predictions.csv` to `path`: `row,y_true,y_pred`, in increasing `row`."""
-        holdout_predictions = self._predictions[PREDICTION_KEYS].sort_values(
+        """Write `predictions.csv` to `path`, one line per holdout row in increasing `row`."""
+        holdout_predictions = self._predictions[self.prediction_keys()].sort_values(
             "row", kind="stable")
         holdout_predictions.to_csv(path, index=False, encoding="utf-8", lineterminator="\n")
 

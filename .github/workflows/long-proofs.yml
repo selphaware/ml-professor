@@ -1,0 +1,254 @@
+# The long proofs of a pass, on GitHub's free runners for public repositories.
+#
+# What the per-edit gate leaves out and a two-core session cannot run: the full
+# gate with its slow checks, the gate's self-test, the mutation check over every
+# variant of the reference, the whole perturbation battery and the whole
+# generated-table test, beside the test suite. Nothing here publishes anything.
+#
+# Run it by hand: Actions > Long proofs > Run workflow (all of them, or one).
+# It also runs on a pull request that changes this file, so a change to the
+# workflow is seen to work before it is merged.
+#
+# The runners are Linux with 4 cores; the project's own timings are those of the
+# owner's Windows machine (CLAUDE.md, Environment). Two consequences:
+#   - one README test asks for the owner's interpreter at E:\CODE\... and is left
+#     out here; it is the only test left out besides the four files that run the
+#     judge's two other tools through pytest, which the `battery` and
+#     `generated-tables` jobs run directly, once instead of four times;
+#   - the gate allows a full-profile run 180 seconds. If the slow checks time
+#     out on these runners, that is the runner, not the package: read the
+#     message before the verdict.
+name: Long proofs
+
+on:
+  workflow_dispatch:
+    inputs:
+      proofs:
+        description: Which proofs to run
+        type: choice
+        default: all
+        options: [all, suite, gate, selftest, mutation, battery, tables]
+  pull_request:
+    paths:
+      - .github/workflows/long-proofs.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: long-proofs-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  suite:
+    name: Test suite
+    if: github.event_name != 'workflow_dispatch' || inputs.proofs == 'all' || inputs.proofs == 'suite'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: The pinned libraries
+        run: python -m pip install -r requirements.txt pytest==9.2.0
+      - name: The suite
+        run: |
+          set -o pipefail
+          python -m pytest -c tests/pytest.ini --rootdir . --confcutdir tests -p no:cacheprovider tests -q \
+            --deselect tests/test_judge_tools.py \
+            --deselect tests/test_judge_tools_pass8.py \
+            --deselect tests/test_judge_tools_pass9.py \
+            --deselect tests/test_judge_tools_pass10.py \
+            --deselect "tests/test_readme.py::test_every_command_names_things_that_exist" \
+            2>&1 | tee suite.txt
+      - name: Summary
+        if: always()
+        run: |
+          { echo "### Test suite"; echo '```'; tail -n 15 suite.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: suite
+          path: suite.txt
+
+  gate:
+    name: Full gate
+    if: github.event_name != 'workflow_dispatch' || inputs.proofs == 'all' || inputs.proofs == 'gate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: The pinned libraries
+        run: python -m pip install -r requirements.txt
+      - name: The gate, slow checks included
+        run: |
+          set -o pipefail
+          python verify/smoke_test.py mlprofessor 2>&1 | tee gate.txt
+      - name: Summary
+        if: always()
+        run: |
+          { echo "### Full gate"; echo '```'; grep -E "^(FAIL|SKIP|GATE)" gate.txt | cut -c1-400 || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gate
+          path: |
+            gate.txt
+            verify/artifacts/runs/*/profile.json
+
+  selftest:
+    name: Gate self-test
+    if: github.event_name != 'workflow_dispatch' || inputs.proofs == 'all' || inputs.proofs == 'selftest'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: The pinned libraries
+        run: python -m pip install -r requirements.txt
+      - name: Every check is seen to fail on the broken copy of the mode it names
+        run: |
+          set -o pipefail
+          python -u verify/smoke_test.py --selftest 2>&1 | tee selftest.txt
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Gate self-test"
+            echo "$(grep -c '^ok ' selftest.txt || true) lines of 'ok' (a mode caught, in the temp dir or the project dir)"
+            echo '```'
+            grep -E "^(SELFTEST|TIMING)" selftest.txt | cut -c1-600 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: selftest
+          path: selftest.txt
+
+  mutation-plan:
+    name: Mutation check (plan)
+    if: github.event_name != 'workflow_dispatch' || inputs.proofs == 'all' || inputs.proofs == 'mutation'
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Split the variants into shards
+        id: plan
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, sys
+          sys.path.insert(0, "verify")
+          import mutation_check
+          variants = [case for case in mutation_check.CASES if case != "good"]
+          size = 12
+          shards = [{"name": f"{chunk[0]} to {chunk[-1]}", "only": ",".join(chunk)}
+                    for chunk in (variants[i:i + size] for i in range(0, len(variants), size))]
+          print("shards=" + json.dumps(shards))
+          PY
+
+  mutation:
+    name: Mutation check (${{ matrix.shard.name }})
+    needs: mutation-plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.mutation-plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: The pinned libraries
+        run: python -m pip install -r requirements.txt pytest==9.2.0
+      - name: The good reference fails nothing; each variant fails a test
+        run: |
+          set -o pipefail
+          python -u verify/mutation_check.py --jobs 4 --only "good,${{ matrix.shard.only }}" 2>&1 \
+            | grep -v "^  note:" | tee mutation.txt
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Mutation check: ${{ matrix.shard.name }}"
+            echo '```'
+            grep -E "^(good|[FM][0-9]+[a-z]?) +fails|^MUTATION CHECK|^README tests" mutation.txt | cut -c1-200 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-${{ strategy.job-index }}
+          path: mutation.txt
+
+  battery:
+    name: Perturbation battery
+    if: github.event_name != 'workflow_dispatch' || inputs.proofs == 'all' || inputs.proofs == 'battery'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: The pinned libraries
+        run: python -m pip install -r requirements.txt
+      - name: Every pair holds, or is a stated limit
+        run: |
+          set -o pipefail
+          python -u verify/battery.py mlprofessor --jobs 4 --json battery.json 2>&1 | tee battery.txt
+      - name: Summary
+        if: always()
+        run: |
+          { echo "### Perturbation battery"; echo '```'; tail -n 25 battery.txt | cut -c1-400; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: battery
+          path: |
+            battery.txt
+            battery.json
+
+  generated-tables:
+    name: Generated tables
+    if: github.event_name != 'workflow_dispatch' || inputs.proofs == 'all' || inputs.proofs == 'tables'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: The pinned libraries
+        run: python -m pip install -r requirements.txt
+      - name: The package and the reference agree on every table
+        run: |
+          set -o pipefail
+          python -u verify/generated_tables.py mlprofessor --jobs 4 --json tables.json 2>&1 | tee tables.txt
+      - name: Summary
+        if: always()
+        run: |
+          { echo "### Generated tables"; echo '```'; tail -n 25 tables.txt | cut -c1-400; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: generated-tables
+          path: |
+            tables.txt
+            tables.json

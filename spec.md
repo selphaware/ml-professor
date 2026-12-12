@@ -2,7 +2,7 @@
 
 This file is what the application is built from and what the tests are written
 against. It restates the owner's decisions (`docs/DECISIONS.md`, cited as D1 to
-D88) without changing them, pins every value they leave to this stage, and
+D89) without changing them, pins every value they leave to this stage, and
 defines the interface precisely enough to test without seeing the code.
 
 Words used throughout: **pinned** means part of the contract; **open** means
@@ -50,8 +50,11 @@ third-party imports. No network access at run time. Until D85 multiclass
 classification was in that list; it is built with the tenth pass (CP11; D85,
 D88).
 
-The package lives at `E:\CODE\ml-professor\mlprofessor` and is run from the
-repo root. It is never installed into the interpreter.
+The package is the folder `mlprofessor` at the root of the repository and is
+run from the repo root. It is never installed into the interpreter. No
+command, test or check depends on the folder the repository is in or on one
+machine's interpreter (D89): each is run with the interpreter of an
+environment that holds the pinned libraries, wherever that is.
 
 The repo also carries one small synthetic table, `examples/customers.csv`, for
 the commands the README shows (D41). The README names no file under
@@ -4421,7 +4424,9 @@ something as open (D73).** Since the eighth pass neither does.
 Measured on this machine on 2026-11-15. A claim here came from a command, not
 from what is usually true.
 
-**Stack.** Python 3.12.13 at `E:\CODE\ml-professor\mlprof_env\Scripts\python.exe`.
+**Stack**, of the owner's machine, where every number of this section was
+measured unless it says otherwise. Python 3.12.13 at
+`E:\CODE\ml-professor\mlprof_env\Scripts\python.exe`.
 pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, scipy 1.18.1, joblib 1.6.0,
 threadpoolctl 3.8.0, pytest 9.2.0. Threadripper PRO 5975WX, 32 cores, 64
 threads, 192 GB. Default pools: OpenMP 64 threads, OpenBLAS 24.
@@ -6704,3 +6709,4 @@ figure on real data is believable.
 | D86 real-data experiments live in `experiments\`, outside the package | not in this spec: the experiments are not part of the package |
 | D87 the Dow Jones dashboard is committed with its data inside it | not in this spec: a report file of an experiment |
 | D88 multiclass classification as built: the rulings D85 point 4 asked for (amends D4, D6, D11, D14, D23, D57, D66; completes D85) | (1) the task rule: `task="auto"` makes text of three or more values a classification and still stops a numeric target of 3 to 20 values, with a new message; `task="classification"` for any number of classes; `task.type` unchanged, `positive_class` null: 2.4 (`task_ambiguous`, `task_unsupported`), 2.5 (`whole_number_regression_target`), 2.7 (`decide_task`), 3 (steps 1a, 4), 5.2 (`task`), 5.4, 7, 9, 10.12 (A), 11. (2) the metric and what is written: `roc_auc_ovr`, `headline.class_scores`, `predictions.csv` with `p_0` onwards, the summary's line, the class codes, the seam's (rows, k): 2.2, 2.3, 2.6, 2.7, 3 (steps 4, 9, 11, 12, 12a), 4.2, 5.1, 5.2, 5.3 (rules 3, 4, 17, 22, 23), 5.4, 7, 8 (F36, F37, F42), 8.1 (M77, M78, M79, M81), 10.1, 10.12 (B), 11. (3) a class below the floor stops the run, `class_missing`, folds and resamples that lack a class not scored, the cap a simple sample: 2.4 (`too_few_rows`, `class_missing`), 2.5 (`fold_not_scored`, `small_holdout`), 3 (steps 6, 7, 12), 4.2, 7, 8 (F38, F41), 8.1 (M74, M75, M76), 10.12 (C), 11. (4) the leak screen: rule 1, each reader with a probability per class and the macro skill, the direct reader of as many leaves as classes, the floor of the reading by levels for each class, the class reading: 2.5 (`strong_single_column`), 3 (step 8), 4.2, 4.3, 7, 8 (F39, F40), 8.1 (M72, M73, M80), 10.12 (D), 11. (5) the grouped scheme: the tie rule and the draw for each class: 3 (step 7), 7, 8.1 (M70, M71), 10.12 (E), 11. (6) run time, and no cap: 4.1, 9, 10.12 (F), 11. Consequence: the judge's two other tools, 8.2; the long proofs on the owner's machine, 10.12 |
+| D89 the project runs anywhere | (1), (2) the README's commands and their test: 1 (the package and where it is run from); `tests/test_readme.py`. (3) what `python` stands for: 1, 9 (the stack is the owner's machine's); `CLAUDE.md`. (4) the long proofs on GitHub's runners: not in this spec; `.github/workflows/long-proofs.yml` |

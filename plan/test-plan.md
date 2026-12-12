@@ -6596,3 +6596,30 @@ whole suite with them is run on the owner's machine before the pass is merged.
 - The run time with many classes (measured in spec 10.12, not asserted).
 - What the judge's two tools find on a variant of the reference: the lead
   runs them by hand.
+
+---
+
+# After the tenth pass: the project runs anywhere (D89)
+
+One file changes, `tests/test_readme.py` (task T17), under D59:
+
+- `test_readme_states_interpreter_and_that_the_package_is_not_installed`
+  asserted that the README holds the text
+  `E:\CODE\ml-professor\mlprof_env\Scripts\python.exe` and a sentence that the
+  package is not installed. It is replaced by
+  `test_readme_says_how_to_run_from_a_clone_and_that_the_package_is_not_installed`:
+  the README names `requirements.txt` and `-m venv`, and keeps that sentence.
+- `test_every_command_names_things_that_exist` asserted, for each command,
+  that every `X:\...exe` it names is a file. That assertion is taken out: no
+  command names one any more. The rest of the test is as it was (the options
+  exist, the `--data` files exist).
+- New: `test_no_command_names_a_folder_or_an_interpreter_of_one_machine`: no
+  line of a fenced block holds a drive letter with a backslash or an
+  absolute path of a machine, and every run of the tool starts
+  `python -m mlprofessor `.
+
+The 41 README tests pass on Linux and need no interpreter at a fixed path.
+The suite of `.github/workflows/long-proofs.yml` therefore leaves out only
+the four files that run the judge's two other tools, which that workflow
+runs directly.
+

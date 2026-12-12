@@ -1610,3 +1610,38 @@ several job counts) are run on the owner's machine before the change is
 merged: the session that wrote it had two cores, and ran the mutation check
 on the 19 new variants, the new runs of the battery and 270 generated
 tables.
+
+## D89 — 2026-12-12 — The project runs anywhere (amends D41, D68 and D88)
+Decision: Nothing the project ships or checks depends on the folder the
+repository is in or on the interpreter of one machine. Until now every
+command was written with the interpreter of the owner's machine,
+`E:\CODE\ml-professor\mlprof_env\Scripts\python.exe`, and one test of the
+README asked for that file to exist, so the suite could pass on that
+machine only. (1) The README writes each run of the tool as `python -m
+mlprofessor ...` and says how to make the environment anywhere: Python 3.12
+and `requirements.txt`. `python` stands for that environment's interpreter.
+(2) The README's test asks that no command names a folder or an interpreter
+of one machine, where it asked for one machine's interpreter to exist.
+(3) `CLAUDE.md`, the build skill and the spec write their commands the same
+way and say what `python` stands for; the path and the timings of the
+owner's machine stay, as facts of that machine. (4) The long proofs of a
+pass (the full gate, the gate's self-test, the mutation check, the battery,
+the generated tables, beside the suite) can be run on GitHub's runners, by
+the workflow `Long proofs` (`.github/workflows/long-proofs.yml`): by hand,
+or on a pull request that changes the workflow. D88 said they are run on the
+owner's machine; they are run there or on GitHub's runners.
+Alternatives considered: a bare `python` with nothing said (rejected: on the
+owner's machine a bare `python` is the Microsoft Store stub and does not
+run); an environment variable for the interpreter in every command
+(rejected: more to set up than it saves, and inside the tools and the loop
+`sys.executable` already carries it); rewriting the records of earlier
+passes (rejected: measurements, change prompts, the bootstrap document and
+the experiments' reports say what was run and where, and stay as written).
+Consequence: the whole suite passes on Linux, and the workflow leaves no
+README test out. Timings measured on GitHub's runners are not those of the
+owner's machine, which stays the reference for every timing in the spec.
+**Not changed, and the owner's to change:** `.claude/settings.json` runs the
+three hooks of the build loop with the interpreter of the owner's machine.
+That is a setting of his loop on that machine, the guard among them, and a
+bare `python` would break it there.
+

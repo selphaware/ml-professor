@@ -2,18 +2,26 @@
 
 A Python package, `mlprofessor`, that measures how predictable one target
 column of one table is. The contract is `spec.md`. The decisions behind it are
-`docs/DECISIONS.md` (D1 to D88). The build order is `plan/tasks.json`; what the
+`docs/DECISIONS.md` (D1 to D89). The build order is `plan/tasks.json`; what the
 tests prove is `plan/test-plan.md`. The method and the table of common failures
 are in the skill `mlprofessor-build`.
 
 ## Definition of done
 
-Both of these exit 0, run from `E:\CODE\ml-professor`:
+Both of these exit 0, run from the repo root:
 
 ```
-E:\CODE\ml-professor\mlprof_env\Scripts\python.exe verify/smoke_test.py mlprofessor
-E:\CODE\ml-professor\mlprof_env\Scripts\python.exe -m pytest -c tests/pytest.ini --rootdir . --confcutdir tests -p no:cacheprovider tests
+python verify/smoke_test.py mlprofessor
+python -m pytest -c tests/pytest.ini --rootdir . --confcutdir tests -p no:cacheprovider tests
 ```
+
+**`python` in every command of this file is the project's interpreter, not
+the bare command (D89):** the interpreter of an environment that holds the
+pinned libraries of `requirements.txt` and pytest 9.2.0. On the owner's
+machine that is `E:\CODE\ml-professor\mlprof_env\Scripts\python.exe`, and
+bare `python` there does not run (Environment, below). Anywhere else it is
+whatever environment was made for the project: nothing in the package, the
+tests, the judge or the loop names a folder or an interpreter of one machine.
 
 One gate check alone: add `--only <check id>`. The per-edit run adds `--fast`,
 which leaves out the two slow checks; they run when you finish. A gate failure
@@ -530,8 +538,8 @@ Neither is part of the gate, so neither runs on an edit. Each has its own
 command, the gate's exit codes, and writes under `verify/artifacts/` only.
 
 ```
-E:\CODE\ml-professor\mlprof_env\Scripts\python.exe verify/battery.py mlprofessor
-E:\CODE\ml-professor\mlprof_env\Scripts\python.exe verify/generated_tables.py mlprofessor
+python verify/battery.py mlprofessor
+python verify/generated_tables.py mlprofessor
 ```
 
 - **The perturbation battery** takes every fast run of the gate, whose right
@@ -755,7 +763,9 @@ beside them: those that pinned the stop at three classes or more,
 classification of more than two classes; and one helper (D65),
 `cp4_helpers.assert_raw_numbers`, which now reads the `p_i` columns of a run
 of three classes or more in the type matrix. The test plan gives each
-change exactly.
+change exactly. After that pass one more (D59, D89): `tests/test_readme.py`
+asked for the owner's interpreter to exist at its path; it now asks that no
+command of the README names a folder or an interpreter of one machine.
 
 **The type matrix (D52).** `tests/test_type_matrix.py` runs `profile()` on
 about 800 small tables: every kind of pandas column (each integer and float
@@ -776,9 +786,15 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
 
 ## Environment (measured 2026-11-15; interpreter base and process starts 2026-11-16)
 
-- Interpreter: `E:\CODE\ml-professor\mlprof_env\Scripts\python.exe`, Python
-  3.12.13. Use this path for everything. Bare `python` on this machine is the
-  Microsoft Store stub and does not run. Never create another environment.
+- This section describes the owner's machine, where the project's timings
+  were measured. The project runs anywhere (D89): on another machine, make
+  one environment with Python 3.12 and `requirements.txt` (and pytest 9.2.0
+  for the suite) and use its interpreter for everything.
+- Interpreter, on the owner's machine:
+  `E:\CODE\ml-professor\mlprof_env\Scripts\python.exe`, Python 3.12.13. Use
+  this path for everything there. Bare `python` on that machine is the
+  Microsoft Store stub and does not run. Never create another environment
+  on it.
 - Libraries, pinned in `requirements.txt`: pandas 3.1.1, numpy 2.5.4,
   scikit-learn 1.9.1, threadpoolctl 3.8.0 (with scipy 1.18.1, joblib 1.6.0;
   pytest 9.2.0 for the suite). No other modelling library. A score that moves

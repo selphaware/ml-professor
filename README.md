@@ -11,6 +11,54 @@ Phase 1 covers one table, supervised learning, binary classification and
 regression, and a random or time-ordered validation scheme. It is a measuring
 tool, not a model-building tool: it does not produce a model you should deploy.
 
+## Experiments
+
+Runs of the tool on real and synthetic tables are kept under `experiments/`,
+outside the package. Their results are provisional until phase 1 closes.
+
+### Dow Jones, one month ahead (2026-12-11)
+
+[![Dow Jones run: overview of the dashboard](experiments/dowjones/reports/img/overview.png)](experiments/dowjones/README.md)
+
+The monthly Dow Jones index, 1914 to 1968, with 185 features built from its
+own past. The question: how well can next month's price be predicted? The
+holdout is the last 99 months, October 1960 to December 1968.
+
+| On the 99 holdout months | Model (`linear-4`) | Previous month's price |
+|---|---|---|
+| MSE | 2,578.56 | 533.95 |
+| RMSE, index points | 50.78 | 23.11 |
+| R² | 0.797 | 0.958 |
+
+**Skill −3.83** (95% interval −7.08 to −1.65, approximate). An R² of 0.80
+looks like a fit. Against simply repeating last month's price it is 4.83
+times the squared error, and the model predicts too low in 80 of the 99
+months. The tool scores against that baseline, so the run reads as no
+evidence of predictability.
+
+[![Holdout price: actual, the model, and the previous value](experiments/dowjones/reports/img/forecast.png)](experiments/dowjones/README.md)
+
+This is one run, and a weak test of the question: the feature windows were
+sized for daily data and the target is the price level, which in the holdout
+rises above every training price. It shows the tool refusing a good-looking
+fit. It does not show that the index cannot be predicted.
+
+- **Interactive dashboard:**
+  [`dowjones_regression_dashboard.html`](experiments/dowjones/reports/dowjones_regression_dashboard.html)
+  (4.7 MB, self-contained). GitHub does not run it in the browser: download
+  it and open it locally.
+- **Method, caveats and what was checked:**
+  [`experiments/dowjones/README.md`](experiments/dowjones/README.md).
+
+### Earlier experiments
+
+- [Sine target](experiments/sine/README.md): a synthetic table with a known
+  answer. The tool found the planted signal on all five tables and came
+  within 0.010 to 0.022 of the best skill any model could get
+  ([results](experiments/sine/reports/results.md)).
+- [BTC daily](experiments/crypto/README.md): closed, exploratory
+  ([results](experiments/crypto/reports/results.md)).
+
 ## Setup and how to run it
 
 The package is not installed. It is never installed into the interpreter, and

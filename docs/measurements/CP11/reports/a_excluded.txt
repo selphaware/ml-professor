@@ -1,0 +1,52 @@
+A. What the leak screen must exclude (random scheme, fast profile, tool seed 0)
+seeds: 30 data seeds, 1115 + 100k; 3c = east 30%, north 60%, west 10% (class order east, north, west); 4c = east, north, south, west, 25% each.
+1st/2nd/last = first, second, last class in class order (3c: east, north, west; 4c: east, north, west).
+Cell: excluded/warned out of n, the rule(s), and the macro skill range ('-' where rule 1 removed the column before any reader).
+
+== 3c ==
+column           what                                         | application                                  | reference
+a_copy           (1) exact copy, codes 0..k-1 in class order  | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000 | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000
+a_code           (2) exact copy, codes unrelated to class order | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000 | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000
+a_text           (3) exact copy as text labels                | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000 | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000
+a_levels_40      (4) text code, 40 levels on 400 rows         | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000 | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000
+a_levels_150     (4) text code, 150 levels on 1,200 rows      | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000 | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000
+a_changed_01     (5) copy (2), 1% of cells changed            | exc 16/30 warn 14 [predicts_target 16; warned:rule3 14] skill +0.959 to +0.992 | exc 17/30 warn 13 [predicts_target 17; warned:rule3 13] skill +0.964 to +0.992
+a_changed_02     (5) copy (2), 2% of cells changed            | exc  0/30 warn 30 [; warned:rule3 30] skill +0.930 to +0.978 | exc  0/30 warn 30 [; warned:rule3 30] skill +0.924 to +0.974
+a_changed_05     (5) copy (2), 5% of cells changed            | exc  0/30 warn 26 [; kept 4,warned:rule3 26] skill +0.886 to +0.942 | exc  0/30 warn 27 [; kept 3,warned:rule3 27] skill +0.885 to +0.943
+a_only_1st       (6) filled for the 1st class only            | exc 30/30 warn  0 [missing_by_class 30] skill - | exc 30/30 warn  0 [missing_by_class 30] skill -
+a_only_2nd       (6) filled for the 2nd class only            | exc 30/30 warn  0 [missing_by_class 30] skill - | exc 30/30 warn  0 [missing_by_class 30] skill -
+a_only_last      (6) filled for the last class only           | exc 30/30 warn  0 [missing_by_class 30] skill - | exc 30/30 warn  0 [missing_by_class 30] skill -
+a_mostly_1st_96  (7) 1st class 96%, others 4%                 | exc 26/30 warn  0 [missing_by_class 26; kept 4] skill +0.604 to +0.622 | exc 26/30 warn  0 [missing_by_class 26; kept 4] skill +0.609 to +0.636
+a_mostly_1st_90  (7) 1st class 90%, others 10%                | exc  0/30 warn  0 [; kept 30] skill +0.497 to +0.558 | exc  0/30 warn  0 [; kept 30] skill +0.502 to +0.570
+a_mostly_1st_80  (7) 1st class 80%, others 20%                | exc  0/30 warn  0 [; kept 30] skill +0.352 to +0.414 | exc  0/30 warn  0 [; kept 30] skill +0.337 to +0.426
+a_mostly_2nd_96  (7) 2nd class 96%, others 4%                 | exc 30/30 warn  0 [missing_by_class 30] skill - | exc 30/30 warn  0 [missing_by_class 30] skill -
+a_mostly_2nd_90  (7) 2nd class 90%, others 10%                | exc  0/30 warn  0 [; kept 30] skill +0.621 to +0.677 | exc  0/30 warn  0 [; kept 30] skill +0.610 to +0.673
+a_mostly_2nd_80  (7) 2nd class 80%, others 20%                | exc  0/30 warn  0 [; kept 30] skill +0.436 to +0.531 | exc  0/30 warn  0 [; kept 30] skill +0.422 to +0.513
+a_mostly_last_96 (7) last class 96%, others 4%                | exc 16/30 warn  0 [missing_by_class 16; kept 14] skill +0.366 to +0.422 | exc 18/30 warn  0 [missing_by_class 18; kept 12] skill +0.367 to +0.418
+a_mostly_last_90 (7) last class 90%, others 10%               | exc  0/30 warn  0 [; kept 30] skill +0.291 to +0.361 | exc  0/30 warn  0 [; kept 30] skill +0.273 to +0.377
+a_mostly_last_80 (7) last class 80%, others 20%               | exc  0/30 warn  0 [; kept 30] skill +0.195 to +0.288 | exc  0/30 warn  0 [; kept 30] skill +0.169 to +0.275
+
+== 4c ==
+column           what                                         | application                                  | reference
+a_copy           (1) exact copy, codes 0..k-1 in class order  | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000 | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000
+a_code           (2) exact copy, codes unrelated to class order | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000 | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000
+a_text           (3) exact copy as text labels                | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000 | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000
+a_levels_40      (4) text code, 40 levels on 400 rows         | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000 | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000
+a_levels_150     (4) text code, 150 levels on 1,200 rows      | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000 | exc 30/30 warn  0 [predicts_target 30] skill +1.000 to +1.000
+a_changed_01     (5) copy (2), 1% of cells changed            | exc 24/30 warn  6 [predicts_target 24; warned:rule3 6] skill +0.974 to +0.989 | exc 24/30 warn  6 [predicts_target 24; warned:rule3 6] skill +0.970 to +0.987
+a_changed_02     (5) copy (2), 2% of cells changed            | exc  0/30 warn 30 [; warned:rule3 30] skill +0.947 to +0.975 | exc  0/30 warn 30 [; warned:rule3 30] skill +0.956 to +0.978
+a_changed_05     (5) copy (2), 5% of cells changed            | exc  0/30 warn 30 [; warned:rule3 30] skill +0.902 to +0.939 | exc  0/30 warn 30 [; warned:rule3 30] skill +0.904 to +0.940
+a_only_1st       (6) filled for the 1st class only            | exc 30/30 warn  0 [missing_by_class 30] skill - | exc 30/30 warn  0 [missing_by_class 30] skill -
+a_only_2nd       (6) filled for the 2nd class only            | exc 30/30 warn  0 [missing_by_class 30] skill - | exc 30/30 warn  0 [missing_by_class 30] skill -
+a_only_last      (6) filled for the last class only           | exc 30/30 warn  0 [missing_by_class 30] skill - | exc 30/30 warn  0 [missing_by_class 30] skill -
+a_mostly_1st_96  (7) 1st class 96%, others 4%                 | exc 28/30 warn  0 [missing_by_class 28; kept 2] skill +0.430 to +0.441 | exc 29/30 warn  0 [missing_by_class 29; kept 1] skill +0.429 to +0.429
+a_mostly_1st_90  (7) 1st class 90%, others 10%                | exc  0/30 warn  0 [; kept 30] skill +0.341 to +0.391 | exc  0/30 warn  0 [; kept 30] skill +0.345 to +0.394
+a_mostly_1st_80  (7) 1st class 80%, others 20%                | exc  0/30 warn  0 [; kept 30] skill +0.222 to +0.293 | exc  0/30 warn  0 [; kept 30] skill +0.221 to +0.291
+a_mostly_2nd_96  (7) 2nd class 96%, others 4%                 | exc 25/30 warn  0 [missing_by_class 25; kept 5] skill +0.396 to +0.454 | exc 28/30 warn  0 [missing_by_class 28; kept 2] skill +0.421 to +0.457
+a_mostly_2nd_90  (7) 2nd class 90%, others 10%                | exc  0/30 warn  0 [; kept 30] skill +0.333 to +0.405 | exc  0/30 warn  0 [; kept 30] skill +0.334 to +0.403
+a_mostly_2nd_80  (7) 2nd class 80%, others 20%                | exc  0/30 warn  0 [; kept 30] skill +0.230 to +0.286 | exc  0/30 warn  0 [; kept 30] skill +0.226 to +0.289
+a_mostly_last_96 (7) last class 96%, others 4%                | exc 29/30 warn  0 [missing_by_class 29; kept 1] skill +0.442 to +0.442 | exc 26/30 warn  0 [missing_by_class 26; kept 4] skill +0.427 to +0.450
+a_mostly_last_90 (7) last class 90%, others 10%               | exc  0/30 warn  0 [; kept 30] skill +0.345 to +0.399 | exc  0/30 warn  0 [; kept 30] skill +0.361 to +0.394
+a_mostly_last_80 (7) last class 80%, others 20%               | exc  0/30 warn  0 [; kept 30] skill +0.238 to +0.292 | exc  0/30 warn  0 [; kept 30] skill +0.230 to +0.302
+
+per-seed table: ../per_seed/a_excluded.tsv (2400 lines)

@@ -1,0 +1,36 @@
+E. The headline (random scheme, fast profile: 200 permutations, tool seed 0)
+
+(1) Four balanced classes, 300 noise columns, 1,500 rows
+   application (lab tables): n 30; skill mean -0.0061, sd 0.0290, -0.075 to +0.053; p < 0.05 on 0 of 30 (0.000); p <= 0.10 on 1; smallest p 0.0697
+   reference   (lab tables): n 30; skill mean -0.0044, sd 0.0298, -0.053 to +0.058; p < 0.05 on 1 of 30 (0.033); p <= 0.10 on 2; smallest p 0.0249
+   application (gate's noise_multi, noise_multi__app.tsv): n 30; skill mean +0.0008, sd 0.0410, -0.110 to +0.071; p < 0.05 on 2 of 30 (0.067); p <= 0.10 on 3; smallest p 0.0100
+   reference   (gate's noise_multi, noise_multi__good.tsv): n 30; skill mean -0.0046, sd 0.0325, -0.061 to +0.063; p < 0.05 on 1 of 30 (0.033); p <= 0.10 on 1; smallest p 0.0249
+
+(2) One easy class (e1 at N(3, 1) for it, N(0, 1) for the other two), 1,000 rows
+    skill of each mean = 2 x mean - 1; weighted = classes weighted by their holdout rows (F36's reading); macro = plain mean, recomputed (= headline).
+-- easy class west, application (30 runs)
+   headline skill +0.379 to +0.522 (mean +0.450); recomputed macro differs from headline.score by at most 0.0e+00
+   class skills: east +0.021 to +0.283 (mean +0.142); north +0.081 to +0.359 (mean +0.235); west +0.921 to +0.996 (mean +0.972)
+   share-weighted skill +0.151 to +0.385 (mean +0.282); macro minus weighted +0.120 to +0.228
+   east against north alone (their rows, by p_0), as a skill: -0.134 to +0.146 (mean +0.010)
+-- easy class west, reference (30 runs)
+   headline skill +0.372 to +0.533 (mean +0.449); recomputed macro differs from headline.score by at most 0.0e+00
+   class skills: east -0.012 to +0.303 (mean +0.142); north +0.115 to +0.353 (mean +0.243); west +0.886 to +0.991 (mean +0.962)
+   share-weighted skill +0.178 to +0.389 (mean +0.285); macro minus weighted +0.135 to +0.217
+   east against north alone (their rows, by p_0), as a skill: -0.167 to +0.202 (mean +0.011)
+-- easy class north, application (30 runs)
+   headline skill +0.701 to +0.856 (mean +0.807); recomputed macro differs from headline.score by at most 0.0e+00
+   class skills: east +0.755 to +0.871 (mean +0.821); north +0.913 to +0.992 (mean +0.967); west +0.391 to +0.728 (mean +0.632)
+   share-weighted skill +0.823 to +0.920 (mean +0.890); macro minus weighted -0.122 to -0.062
+   east against west alone (their rows, by p_0), as a skill: -0.305 to +0.251 (mean -0.041)
+-- easy class north, reference (30 runs)
+   headline skill +0.770 to +0.837 (mean +0.807); recomputed macro differs from headline.score by at most 0.0e+00
+   class skills: east +0.780 to +0.886 (mean +0.826); north +0.930 to +0.984 (mean +0.965); west +0.532 to +0.729 (mean +0.631)
+   share-weighted skill +0.855 to +0.909 (mean +0.890); macro minus weighted -0.109 to -0.066
+   east against west alone (their rows, by p_0), as a skill: -0.328 to +0.324 (mean +0.012)
+
+(3) Two classes (yes 30%), 1,000 rows: roc_auc_ovr on [1 - y_pred, y_pred] against headline.score
+   application: 30 runs, metric ['roc_auc']; largest |roc_auc_ovr - score| 0.00e+00; largest |roc_auc - score| 0.00e+00; the two class values differ by at most 0.00e+00; class_scores null on 30
+   reference  : 30 runs, metric ['roc_auc']; largest |roc_auc_ovr - score| 0.00e+00; largest |roc_auc - score| 0.00e+00; the two class values differ by at most 0.00e+00; class_scores null on 30
+
+per-seed table: ../per_seed/e_headline.tsv (240 lines)

@@ -1,0 +1,10 @@
+H. F36 and F42 on signal_multi, 30 data seeds (gate's table and flags, fast profile, tool seed 0)
+-- good: 30 runs; predictions header(s): ['row,y_true,p_0,p_1,p_2']
+   headline.score minus the plain mean recomputed from p_i: +0.000000 to +0.000000; zero on 30 of 30; class scores equal to the recomputed values on 30
+   headline skill +0.626 to +0.780
+-- F36: 30 runs; predictions header(s): ['row,y_true,p_0,p_1,p_2']
+   headline.score minus the plain mean recomputed from p_i: -0.046923 to -0.023987; zero on 0 of 30; class scores equal to the recomputed values on 30
+   headline skill +0.537 to +0.732
+-- F42: 30 runs; predictions header(s): ['row,y_true,y_pred']
+   no p_i columns: the headline cannot be recomputed on any seed
+   headline skill +0.626 to +0.780

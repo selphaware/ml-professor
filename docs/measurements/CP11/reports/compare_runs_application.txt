@@ -1,0 +1,49 @@
+same ambiguous_target (no result, before and now)
+same api_signal_clf
+same binary_numeric
+same day_numbers
+same day_sentinel
+same dominant_entity
+same dup_noise (no result, before and now)
+same entities
+same few_valued
+same few_valued_leak (no result, before and now)
+same flat_tail
+DIFF full_noise_small: .headline.class_scores: key missing
+DIFF full_signal_clf_j1: .headline.class_scores: key missing
+DIFF full_signal_reg_j1: .headline.class_scores: key missing
+same full_signal_reg_j4 (no result, before and now)
+same imbalanced
+same int_stamps
+same large_entity (no result, before and now)
+same last_stamp
+same leak
+same leak_reg
+same leak_reg_coded
+same long_rows (no result, before and now)
+same messy
+same messy_shuffled
+same near_leak
+same noise_clf
+same noise_reg
+same noise_tied
+same pair_together
+same panel
+same quarter_entity
+same random_walk
+same signal_clf
+same signal_reg
+same signal_reg_copied
+same skewed_copy
+same time_blocks
+same time_blocks_gap
+same time_blocks_undeclared
+same time_blocks_unstated (no result, before and now)
+same time_dayfirst (no result, before and now)
+same unsaid_both (no result, before and now)
+same unsaid_entities (no result, before and now)
+same walk_copy
+same walk_copy_cell
+same walk_late_cell
+same walk_repeated
+FAIL: 3 run(s) differ

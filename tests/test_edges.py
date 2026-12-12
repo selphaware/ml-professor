@@ -78,7 +78,13 @@ ERROR_CASES = {
     "target_absent": (lambda: (h.clf_frame(150), {"target": "nope"}), "ColumnNotFoundError"),
     "time_col_absent": (lambda: (h.clf_frame(150), {"time_col": "nope"}), "ColumnNotFoundError"),
     "target_constant": (_constant, "TargetConstantError"),
-    "task_unsupported": (lambda: (h.reg_frame(150), {"task": "classification"}), "TaskUnsupportedError"),
+    # D59, D88 (1): classification is honoured for any number of classes, so 150 distinct
+    # floats declared classes are 150 classes of one row each and stop at the class floor
+    # (`many_classes_declared`). `task_unsupported` stays for regression on a text target.
+    "task_unsupported": (lambda: (h.clf_frame(150, labels=("no", "yes")), {"task": "regression"}),
+                         "TaskUnsupportedError"),
+    "many_classes_declared": (lambda: (h.reg_frame(150), {"task": "classification"}),
+                              "TooFewRowsError"),
     "task_ambiguous": (_ambiguous, "TaskAmbiguousError"),
     "no_features": (_no_features, "NoFeaturesError"),
     "too_few_rows": (lambda: (h.clf_frame(60), {}), "TooFewRowsError"),

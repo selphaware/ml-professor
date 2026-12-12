@@ -45,7 +45,11 @@ def test_a_text_cell_of_an_object_target_in_a_row_with_no_time_value():
     dropped.loc[ODD_ROW, "t"] = np.nan
     err = g.raised(dropped, families=_rec(), time_col="t")
     assert err.code == usable_code, f"{type(err).__name__}: {err}"
-    assert err.code == "task_ambiguous", f"{type(err).__name__}: {err}"
+    # D59, D88 (1): with the text cell the target is not numeric, so its 60-odd values are
+    # classes by the rule (task_ambiguous until the tenth pass) and stop at the class floor.
+    # Read over the usable rows only (M14) the cell is gone and the target is 60 whole
+    # numbers, a regression by the rule: no class floor, so not this error.
+    assert err.code == "too_few_rows", f"{type(err).__name__}: {err}"
 
 
 def test_a_whole_number_beyond_64_bits_in_a_target_row_with_no_time_value():

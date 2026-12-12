@@ -1,6 +1,7 @@
 """T41: no part of the output holds a number that is not finite (spec 2.3;
 "Numbers that are not finite", rule 6; the fourth review, finding 4), and the
-three-class message (step 4; D57).
+three-class message (step 4; D57), which since the tenth pass is a classification by
+the rule for a text target and names both declarations for a numeric one (D59, D88).
 
 Finding 5 (step 9, "What can fail a configuration, and what cannot") has no
 test: no input reaches the tool's own scoring with predictions that are not
@@ -80,16 +81,17 @@ def test_no_part_of_the_output_can_hold_a_number_that_is_not_finite(part, finish
     assert caught.value.code == "non_finite_score"
 
 
-def test_the_three_class_message_does_not_suggest_declaring_the_task():
+def test_a_three_class_text_target_is_a_classification_by_the_rule():
+    """D59, D88 (1): until the tenth pass this table stopped with `task_ambiguous`, three or
+    more classes not being supported; text can only be classes, so it now finishes."""
     frame = h.clf_frame(240, seed=602)
     frame["y"] = pd.Series([["red", "green", "blue"][k % 3] for k in range(240)], dtype=object)
-    err = g.raised(frame, families=[h.family("rec", h.Log())])
-    assert err.code == "task_ambiguous", f"{type(err).__name__}: {err}"
-    text = str(err)
-    assert "hree or more classes are not supported" in text, text
-    assert "3" in text, text
-    assert "task=" not in text, text
-    assert "eclare" not in text, text
+    result = g.run(frame, families=[h.family("rec", h.Log())])
+    task = result.to_dict()["task"]
+    assert task["type"] == "classification" and task["decided_by"] == "rule", task
+    assert task["n_distinct"] == 3 and task["classes"] == ["blue", "green", "red"], task
+    assert task["positive_class"] is None, task
+    assert result.headline["metric"] == "roc_auc_ovr"
 
 
 def test_a_numeric_target_of_few_values_still_names_regression():
@@ -99,4 +101,8 @@ def test_a_numeric_target_of_few_values_still_names_regression():
     assert err.code == "task_ambiguous", f"{type(err).__name__}: {err}"
     text = str(err)
     assert "task='regression'" in text, text
-    assert "hree or more classes are not supported" in text, text
+    # D59, D88 (1): the message names both declarations and no longer says that three or
+    # more classes are not supported.
+    assert "task='classification'" in text, text
+    assert "5" in text, text
+    assert "not supported" not in text, text

@@ -1505,3 +1505,24 @@ rebuild it).
 Consequence: the packaging change must exclude `experiments\` and prove the
 built wheel and sdist hold nothing from it. Results from experiments are
 provisional until phase 1 closes.
+
+## D87 — 2026-12-12 — The Dow Jones dashboard is committed with its data inside it
+Decision: `experiments\dowjones\reports\dowjones_regression_dashboard.html`
+is committed unchanged. It embeds the 649 monthly prices of its source
+(`https://www.timestored.com/data/sample/dowjones.csv`), the 99 holdout
+predictions and the run's `profile.json`. This is an exception to D86's rule
+that downloaded data is not committed. The experiment's README names the
+source and says the series is not covered by the repo's MIT licence. The
+front page (`README.md`) gains an Experiments section that shows the run as
+two screenshots, a table and a link to the file; the dashboard is not hosted
+anywhere, at the owner's choice.
+Alternatives considered: strip the 1914 to 1960 history from the file
+(rejected: the owner wanted the file as it is; the history chart would go);
+keep the file out of the repo and host it elsewhere (rejected: the owner
+wants only the README updated); serve it from GitHub Pages (not chosen).
+Consequence: the repo holds one third-party series, inside one report file.
+The exception covers this file only: D86 still holds for every data folder.
+`experiments\` stays out of the wheel and the sdist (D68, D86), so nothing of
+this is shipped. The feature script, the profiled table and the run's two
+files are not in the repo, so the run cannot be rebuilt from it; the
+experiment's README says so.

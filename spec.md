@@ -2,7 +2,7 @@
 
 This file is what the application is built from and what the tests are written
 against. It restates the owner's decisions (`docs/DECISIONS.md`, cited as D1 to
-D81) without changing them, pins every value they leave to this stage, and
+D88) without changing them, pins every value they leave to this stage, and
 defines the interface precisely enough to test without seeing the code.
 
 Words used throughout: **pinned** means part of the contract; **open** means
@@ -19,8 +19,9 @@ Contents: 1 scope, 2 interface, 3 methodology in order, 4 pinned values,
 `mlprofessor` is a Python package. A data scientist passes one table and names
 a target column, and gets back a measurement of how predictable that target is.
 
-In phase 1: one table, supervised learning, binary classification and
-regression, a random or a time-ordered validation scheme, a declared entity
+In phase 1: one table, supervised learning, classification with two classes
+or more (D85, D88) and regression, a random or a time-ordered validation
+scheme, a declared entity
 column that keeps the rows of one entity together (D57), one headline number
 with its uncertainty, and a complete account of every row and column.
 
@@ -41,11 +42,13 @@ Holdout rows that are copies of training rows end in a named error too (D49),
 and the caller chooses. A headline of that kind is printed only when the
 caller has said, in the call, that the reason does not apply.
 
-Not in phase 1, and not to be built: joins or several tables, multiclass,
+Not in phase 1, and not to be built: joins or several tables,
 unsupervised methods, features made from dates or text,
 an HTML report, any user interface, Parquet or Excel input, packaging for
 `pip install`. pandas, numpy, scikit-learn and threadpoolctl are the only
-third-party imports. No network access at run time.
+third-party imports. No network access at run time. Until D85 multiclass
+classification was in that list; it is built with the tenth pass (CP11; D85,
+D88).
 
 The package lives at `E:\CODE\ml-professor\mlprofessor` and is run from the
 repo root. It is never installed into the interpreter.
@@ -178,6 +181,15 @@ The summary's wording and layout are open. What it shows is pinned (D39, D46):
   names each column of `headline.rests_on`, in the list's order, in quotes
   as Python's `repr` writes a text, each with its `skill_fall` as a number.
   When the list is empty it holds the word `none` in their place.
+- **with three or more classes, one more line directly after the `headline:`
+  line (D85 point 2, D88 point 2):** `per class: lowest <class> <value>,
+  highest <class> <value>`, each class written as the summary writes a name
+  (the class value as `task.classes` holds it, quoted when it is text:
+  `'north'`, `3`, `True`), so that a space or a line break inside a class
+  cannot blur or break the line, and each value being that class's ROC AUC
+  against the rest (`headline.class_scores[].score`) written as the summary
+  writes a score, the first in class order among equals. Nothing is added
+  with two classes or in a regression.
 
 **A value counts as shown when some number printed in the summary agrees with
 it to four significant digits (D46):** the printed number, read as a decimal
@@ -204,7 +216,7 @@ A null `skill`, `skill_low` or `skill_high` needs no number; the line of the
 | `columns` | DataFrame, one row per input column | `profile.json["columns"]` |
 | `models` | DataFrame, one row per configuration | `profile.json["models"]` |
 | `warnings` | DataFrame, columns `code`, `column`, `message` | `profile.json["warnings"]` |
-| `predictions` | DataFrame, columns `row`, `y_true`, `y_pred` | `predictions.csv` |
+| `predictions` | DataFrame, columns `row`, `y_true`, `y_pred`; with three or more classes `row`, `y_true`, `p_0` to `p_{k-1}` (5.1; D88 point 2) | `predictions.csv` |
 | `to_dict()` | a new `dict` each call | the whole of `profile.json` |
 | `to_json(path)` | writes a file | the same content as `profile.json` |
 
@@ -247,10 +259,10 @@ command line prints. The message says what was found and what the caller can do.
 | `ColumnNotFoundError` | `column_not_found` | `target`, `time_col` or `group_col` is not a column. |
 | `DuplicateColumnsError` | `duplicate_columns` | Two columns have the same name (D22). A name that holds only white space is a name like any other: two header cells of one space each are two columns of the same name (D42). |
 | `TargetConstantError` | `target_constant` | The target has fewer than two distinct values among the usable rows. |
-| `TaskAmbiguousError` | `task_ambiguous` | `task="auto"` and the rule cannot decide (D4). |
-| `TaskUnsupportedError` | `task_unsupported` | A declared task the target does not support: classification with other than two distinct values, regression on a non-numeric target. A complex-number target is not numeric (step 4; D48). Also, whatever task was asked for: a target that holds whole numbers too large for 64 bits (D50), and a target whose values cannot be compared for equality, such as lists, dictionaries or sets, so that its distinct values cannot be counted (D53). |
+| `TaskAmbiguousError` | `task_ambiguous` | `task="auto"` and the rule cannot decide (D4): since D88 a numeric target of 3 to 20 distinct values (step 4; D88 point 1). |
+| `TaskUnsupportedError` | `task_unsupported` | A declared task the target does not support: regression on a non-numeric target. Until D88 classification with other than two distinct values was one too; it is honoured for any number of classes from two (step 4; D88 point 1). A complex-number target is not numeric (step 4; D48). Also, whatever task was asked for: a target that holds whole numbers too large for 64 bits (D50), and a target whose values cannot be compared for equality, such as lists, dictionaries or sets, so that its distinct values cannot be counted (D53). |
 | `TimeColumnError` | `time_column_invalid` | The time column is not in an accepted form (D18). That includes a column of whole numbers too large for 64 bits (D50), a complex-number column, a datetime or ISO 8601 column holding a date that a nanosecond timestamp cannot hold, and a column of dates written `YYYYMMDD`, as numbers or as text, that also holds a value that is no date: the message names that value and the rows that hold it (step 3; D69, D72). |
-| `TooFewRowsError` | `too_few_rows` | Fewer than 100 usable rows; fewer than 10 usable rows of a class; under time order, too few distinct timestamps to form the holdout and six blocks. |
+| `TooFewRowsError` | `too_few_rows` | Fewer than 100 usable rows; fewer than 10 usable rows of a class, of any of the classes when there are three or more, nothing being dropped or merged for the caller (step 6; D88 point 3); under time order, too few distinct timestamps to form the holdout and six blocks. |
 | `FastProfileRowsError` | `fast_profile_too_few_rows` | Under `profile="fast"`, the row cap left rows out and the rows it kept are fewer than 100, or hold fewer than 10 of a class, **and the same call with `profile="full"` would get past that point and form its split** (step 6; D52, D53). The message names the cap and tells the caller to use `profile="full"`. When the full profile would stop too, this error is not raised: the error the full profile would raise is. It has a code of its own because no timestamp need be involved: it arises under the random scheme as well. |
 | `FastProfileError` | `fast_profile_too_few_timestamps` | Under `profile="fast"` with a time column, the rows kept by the row cap cannot form the split (the most recent timestamp alone is over the cap, or the rows kept hold too few distinct timestamps for the holdout and six blocks), **and the same call with `profile="full"` would get past the split** (D20, D46). The message tells the caller to use `profile="full"`. When the full profile would stop there too, this error is not raised: the error the full profile would raise is, `too_few_rows` or `gap_too_large` (step 7). |
 | `FastProfileGroupError` | `fast_profile_group_too_large` | Under `profile="fast"` with an entity column and no time column, when the row cap applies: one entity holds more rows than the cap, or the entities that each hold a quarter or more of the usable rows hold more than the cap together, **and the same call with `profile="full"` would get past its split** (step 6; D70, D72). The cap keeps whole entities and never leaves out one of a quarter or more of the rows, so it cannot be applied. The message names the cap and tells the caller to use `profile="full"`. When the full profile would stop too, this error is not raised: the error the full profile would raise is (`too_few_rows`, `too_few_groups`). It is the third code of the fast profile's family: the other two name something too few, and here the cap would have kept enough rows of another table. |
@@ -262,7 +274,8 @@ command line prints. The message says what was found and what the caller can do.
 | `EntitiesUndeclaredError` | `entities_undeclared` | Time order was stated (`time_col` is a name or `False`) and `group_col` is `None`: nothing was said about entities, whatever the table holds (step 5; D63). The message names the two ways on: `group_col` (`--group-col`) with a column's name, or `group_col=False` (`--no-entities`). Under a time column whose timestamps repeat, it says so. |
 | `GroupColumnError` | `group_column_invalid` | The entity column cannot be used as it is (D57): it is empty in a row that has a target (and, under time order, a time value); it holds values that cannot be compared for equality (lists, dictionaries, sets); or, in a regression under time order, two rows of one entity have the same timestamp. |
 | `TooFewGroupsError` | `too_few_groups` | With an entity column and no time column, or with `duplicates="group"` when rows agree in every feature: the rows split hold fewer than six units, or the holdout of step 7 leaves fewer than five for the folds (step 7; D57). |
-| `OneClassError` | `one_class` | Classification, and the holdout or the training rows hold one class, or no fold can be scored. |
+| `OneClassError` | `one_class` | Classification with two classes, and the holdout or the training rows hold one class, or no fold can be scored. |
+| `ClassMissingError` | `class_missing` | Classification with three or more classes, and the holdout or the training rows hold no row of some class, or no fold holds every class in its training and its validation rows (step 7; D88 point 3). The message says which side, names the first such class in class order and, where more than one is missing there, how many, and says what would run: the table without the rows of that class, or with them merged into another class (section 11). `stages.class_roc_auc` raises it too (2.7). |
 | `AllModelsFailedError` | `all_models_failed` | Every configuration failed, during selection or after it was chosen (steps 9 and 10). The message carries each error text. |
 | `NonFiniteScoreError` | `non_finite_score` | A number the result rests on is infinite or not-a-number (D44; section 3, "Numbers that are not finite"): a baseline's score on the holdout; a baseline's error, or a column's own, in the leak screen; the chosen configuration's score on the holdout; the headline skill; or, when the result is made, any number in any part of the output (2.3; D57). The message names the number and the likely cause. It is not raised for a configuration's prediction or fold score: that configuration is failed (step 9). |
 
@@ -280,7 +293,8 @@ column, fewer than 100 usable rows, an empty entity cell, a time column in no
 accepted form, the three errors of the task), which are raised with a
 statement unsaid as with both made; and before every error of a later step:
 `feature_name_collision`, the errors of the row cap and of the split,
-`one_class`, `no_features`, `non_finite_score`, `holdout_copies_in_training`,
+`one_class`, `class_missing`, `no_features`, `non_finite_score`,
+`holdout_copies_in_training`,
 `all_models_failed`. So a table that would stop for copies stops first with
 `time_order_undeclared`; once the caller has passed `time_col=False` and a
 statement about entities, the copies error can follow, and its message names
@@ -304,8 +318,8 @@ module only; they are always in the output.
 | `code` | `column` | Raised when |
 |---|---|---|
 | `suspected_leak` | the column | One per column excluded by the leak rule (D11). For a column read by its levels (step 8: every categorical column, and a numeric column of few distinct values) and excluded by rule 2, the message also holds the fixed sentence of 5.4 that says to declare the column as `group_col` if it names the entity each row belongs to (D78 point 6). |
-| `strong_single_column` | the column | At most one per column, for a column that the leak screen keeps as a feature and names (step 8; D30, D33). By rule 3: rule 2 did not exclude the column, and its single-column skill with every row scored is at least 0.90 (D74). Or, where that skill has a value and is below 0.90, by the second reading of the same tier, for a numeric column of a regression (D76): the target moves against the column's order in at most 10% of the comparisons between training rows of neighbouring distinct values, rows of equal value never being put in the target's order (D77 point 4), and it does not follow its own previous value as closely. A warning only under either reading: the column stays a feature. Never for a column whose single-column skill cannot be computed (D36). |
-| `small_holdout` | `null` | Classification: fewer than 50 holdout rows of the rarer class. Regression: fewer than 50 holdout rows (D23). |
+| `strong_single_column` | the column | At most one per column, for a column that the leak screen keeps as a feature and names (step 8; D30, D33). By rule 3: rule 2 did not exclude the column, and its single-column skill with every row scored is at least 0.90 (D74). Or, where that skill has a value and is below 0.90, by the second reading of the same tier, for a numeric column of a regression (D76): the target moves against the column's order in at most 10% of the comparisons between training rows of neighbouring distinct values, rows of equal value never being put in the target's order (D77 point 4), and it does not follow its own previous value as closely. A warning only under any reading: the column stays a feature. With three or more classes there is a third form, the class reading (D88 point 4): the column is not excluded and is not warned about by rule 3, and the better reader tells some class from the rest with a skill of 0.98 or more; the message names the column, that class (the highest such skill, the first in class order among equals), its skill and the skill over all classes (5.4). Never for a column whose single-column skill cannot be computed (D36). |
+| `small_holdout` | `null` | Classification: fewer than 50 holdout rows of the rarer class; with three or more classes, of the rarest class, which the message names, the first in class order among equals (D85 point 3, D88). Regression: fewer than 50 holdout rows (D23). |
 | `date_column_undeclared` | the column | One per column excluded as `datetime` when the caller passed `time_col=False` (D7, D58, D63): a column of a date type, text in a date form, or dates written as whole numbers, with or without a sentinel among them (step 5, rules 2, 2a and 4; D66, D69). It is the tool's doubt about the statement, and changes nothing else. Never under a time column, where every other date column is excluded without a word; and a run with nothing said does not finish. What its message holds is pinned (5.4; D69): the column's name, `time_col=False`, and the caveat of the scheme the run used, so that it never says "random" of a split of whole entities. |
 | `autocorrelated_panel_target` | the target | Regression under time order with repeated timestamps, the caller passed `group_col=False`, and the lag-1 autocorrelation of the per-timestamp mean of the target over the training rows is above 0.5 (D10, D23, D63; section 10). It is the tool's doubt about the statement, and changes nothing else: since D63 this condition never stops a run. Its message names the baseline the run used, in the fixed passage of 5.4 (step 11; D74). With an entity column it does not arise. On a short panel it often does not fire (11, "Known limits"). |
 | `no_previous_value` | `null` | Regression under time order with an entity column: exactly one when at least one holdout row belongs to an entity that has no row at least `gap + 1` timestamps earlier (step 11; D57). For those rows the previous-value baseline predicts the training mean; the count is `validation.n_holdout_without_previous`. |
@@ -315,20 +329,20 @@ module only; they are always in the output.
 | `model_failed` | `null` | One per configuration with status `failed`, whether it failed during selection or after it was chosen (D38), and whether it raised, predicted a value that is not finite or scored a fold with a number that is not finite (D44). |
 | `values_coerced` | the column | One per numeric column in which text cells were turned into missing (D22). |
 | `numeric_with_separators` | the column | One per column excluded with the reason `numeric_with_separators` (step 5, rule 4a; D28, D34). It has this one form: a column that is kept never carries it. |
-| `whole_number_regression_target` | the target | `task="auto"` picked regression and every target value is a whole number (D21). |
+| `whole_number_regression_target` | the target | `task="auto"` picked regression and every target value is a whole number (D21). Its message ends "declare task='classification' if its values are classes."; until D88 it ended "declare task='classification' only if it has two values" (D88 point 1). |
 | `blank_header` | pandas' name for it | One per CSV column whose header cell is blank, which means empty (D22). A cell that holds white space is a name, and gets no warning (D42). |
 | `infinite_values` | the column | One per numeric feature holding infinite values, or finite values too large for the tree models: a magnitude above 3.4028234663852886e+38 (step 5; D48). Both are read as missing and counted in `n_infinite`. |
 | `duplicate_rows` | `null` | The loaded table holds exact duplicate rows. They are kept. This warning is about the table as loaded, every column of it; whether the run may go ahead is decided by step 8a, on the split, and has the code below. |
 | `holdout_copies_kept` | `null` | Exactly one, with no time column and `duplicates="keep"`, when the rule of step 8a is met: more than 1% of the holdout rows, and at least 10 of them, have a copy among the training rows (D49, D53). It tells the caller that the headline may be inflated; the count and the share are in `validation`. Never otherwise: not below the rule, where the count is reported in `validation` and nothing more is said, not with `duplicates="error"` or `"group"`, and not under time order. |
 | `unsupported_type` | the column | One per column excluded with the reason `unsupported_type` (step 5, rule 7; D51), a column of whole numbers too large for 64 bits among them (D50). So that no column a caller meant as a feature is left out without a word: the code shows in the console summary like any other. |
-| `fold_not_scored` | `null` | Classification, and a fold's training or validation rows hold one class. **One record for each fold that is not scored (D72):** their number equals the number of `validation.folds[]` whose `scored` is false. |
+| `fold_not_scored` | `null` | Classification, and a fold's training or validation rows hold one class; with three or more classes, a fold whose training or validation rows lack a class, and the message says "its training or validation rows lack a class" (step 7; D88 point 3). **One record for each fold that is not scored (D72):** their number equals the number of `validation.folds[]` whose `scored` is false. |
 | `no_interval` | `null` | No interval could be computed on the score; `headline.interval_reason` says why. |
 | `skill_undefined` | `null` | Regression. Exactly one when `headline.skill` is null, because the headline baseline's squared error on the holdout is exactly zero (D36). Never otherwise: it is the code for a headline skill that has no value, and for nothing else (D42). The message states the reason. |
 | `no_skill_interval` | `null` | Regression. Exactly one when `headline.skill` is a number and `skill_low` and `skill_high` are null although the score has its interval (`interval_method` is not null): skill could be computed in fewer than half of the resamples (step 12; D42). Never otherwise: not when `headline.skill` is null, which `skill_undefined` covers, and not when there is no interval at all, which `no_interval` covers. The message states the reason. |
 | `interval_approximate` | `null` | Exactly one whenever `headline.interval_method` is `bootstrap_blocks` (D27): that interval tends to be too narrow (10.3). Never under the random scheme, and never when there is no interval. It does not depend on how long the holdout is or how correlated the errors are, which the tool cannot know (D33). |
 | `selection_not_made` | `null` | Exactly one, under the grouped scheme, when some fold has fewer than 50 training rows and fewer training rows than validation rows (step 9; D74). No choice between configurations is made on such folds: every fold is scored and reported, and the configurations are ranked in configuration order. Never under the random or the time-ordered scheme, and never when no fold is so. What its message holds is in section 11. |
 | `largest_row_dominates` | `null` | Regression only. One for each of these four statements that is above 0.5 (step 11; D74): the share of the chosen configuration's squared error on the holdout that its largest row carries (`headline.largest_row_share`); the same for the headline baseline (`headline.baseline_largest_row_share`); the share that the largest row carries of a configuration's squared error over the selection folds, for at least one configuration (`models[].largest_row_share`), one record however many configurations; and the same for the headline baseline over the selection folds (`cv.baseline_largest_row_share`). So none to four records, and their number follows from those keys (5.3). It is a statement about the result: no number is changed and no row is left out for it. Each message names its row or rows by number (11). |
-| `near_perfect_headline` | `null` | Exactly one when `headline.skill` is 0.98 or more (step 12a; D77 point 2): the level at which one column alone is excluded as a suspected leak. In both tasks and under every scheme. Its message names each column of `headline.rests_on` and asks whether each is known before the outcome; when the list is empty it says that no column's fall reaches the floor. Never otherwise, and never when `skill` is null. It changes nothing: no column is excluded for it. A legitimately easy table carries it too (D77, "Consequence"). |
+| `near_perfect_headline` | `null` | Exactly one when `headline.skill` is 0.98 or more (step 12a; D77 point 2): the level at which one column alone is excluded as a suspected leak. In both tasks, with any number of classes (D88), and under every scheme. Its message names each column of `headline.rests_on` and asks whether each is known before the outcome; when the list is empty it says that no column's fall reaches the floor. Never otherwise, and never when `skill` is null. It changes nothing: no column is excluded for it. A legitimately easy table carries it too (D77, "Consequence"). |
 | `shuffled_score_not_computed` | the column | One for each feature whose statement could not be made: the chosen configuration raised, or predicted a value that is not finite, when it scored the holdout with that feature's holdout values shuffled (step 12a; D78 point 7). The three keys of its record are null (5.2) and the run goes on. Never otherwise. |
 | `holdout_far_above_quarter` | `null` | Exactly one, under time order, when the holdout holds half of the rows split or more: the training, gap and holdout rows (step 7; D77 point 6, D78 point 7). Whole timestamps made it far more than a quarter. The message holds the holdout rows and the rows split, and the fixed passage of 5.4. Never under the random or the grouped scheme, where `large_group_is_holdout` says the like of one unit. |
 | `extreme_value` | the column | One for each distinct value that lies far outside all the other values of its column: in a numeric feature that reaches the models, and in the target of a regression (step 11; D74, D76). The value is used as it is: no number is changed, no column is excluded and no row is dropped for it. The message holds the value and the number of rows that hold it, in the form section 11 pins. Never for a categorical column, an excluded column, the time column, the entity column or the target of a classification. |
@@ -351,13 +365,19 @@ with extensions.use(families=[...], steps=[...]):
   tie-break order; `grid[0]` is the family's default. Configurations are named
   `<name>-<index>`. `make(task, params, seed, n_jobs)` returns a new unfitted
   estimator with `fit(X, y)` and, for classification, `predict_proba(X)`
-  returning two columns in class order (column 1 is the positive class), or
-  for regression `predict(X)`. What a model hands back is read as one finite
-  number for each row: `predict_proba` must return an array of shape (rows, 2),
-  and `predict` the rows' values in any shape that holds exactly that many (a
-  column of n values is n values). Anything else, a value that is not finite
-  among them, fails the configuration exactly as an exception from `fit` or
-  from the prediction would (step 9).
+  returning one column for each class in class order (with two classes,
+  column 1 is the positive class), or for regression `predict(X)`. What a
+  model hands back is read as one finite number for each row and class:
+  `predict_proba` must return an array of shape (rows, 2) with two classes,
+  and (rows, *k*) with *k* classes, column *i* being the probability of class
+  code *i* (D88 point 2); its rows need not sum to one. `predict` returns the
+  rows' values in any shape that holds exactly that many (a column of n values
+  is n values). Anything else, a value that is not finite among them or a
+  `predict_proba` of fewer or more columns than classes, fails the
+  configuration exactly as an exception from `fit` or from the prediction
+  would (step 9). For the built-in scikit-learn models column *i* is the one
+  whose entry of `classes_` is *i*; since every fit is on rows that hold
+  every class (step 7), `classes_` is 0 to *k*−1.
 - `steps`, when not `None`, is a list of zero-argument callables. Each returns
   a new object with `fit(X, y)` and `transform(X)`. The steps run first in the
   preprocessing chain, in list order, before the built-in imputation, encoding
@@ -371,8 +391,10 @@ with extensions.use(families=[...], steps=[...]):
 - Every `X` handed to a step or to a seam-supplied estimator is a pandas
   DataFrame whose **index is the rows' zero-based positions in the loaded
   source** (the same numbers as `predictions.row`). `y` is a Series with the
-  same index: 0 and 1 for classification (1 is the positive class), floats for
-  regression. A step receives the feature columns as loaded and typed: numeric
+  same index: 0 and 1 for classification with two classes (1 is the positive
+  class), the class codes 0 to *k*−1 in the sorted order of `task.classes`
+  with *k* classes (step 4; D88 point 2), floats for regression. A step
+  receives the feature columns as loaded and typed: numeric
   columns as floats with NaN for missing (an infinite cell and one too large
   for the tree models are missing: step 5; D48); categorical columns as text, each
   cell its level, which is the text without the white space round it (step 5;
@@ -424,13 +446,15 @@ Section 3 defines what each step does; this table defines only the call.
 | `load_table(data)` | `(frame, info)`. `frame` is the loaded table (step 1, section 6) with a default index 0..n−1, the rows' source positions, and string column names. `info` is `{"kind", "source", "warnings"}` as in `input.kind`, `input.source` and a list of warning records (only `blank_header` arises here). | `InputError`, `DuplicateColumnsError` |
 | `usable_rows(frame, target, time_col=None)` | Step 2 as a count: `{"usable", "dropped_missing_target", "dropped_missing_time"}`. `usable` is an array of the positions of the usable rows in increasing order; the two counts and its length add up to the rows of `frame`. A missing target is a missing cell, an infinite number, or a text cell that holds only white space (step 2; D48). A missing time value is a missing cell (or an infinite number); the time column's form is not checked here. | `ColumnNotFoundError` |
 | `column_roles(frame, target, time_col=None, group_col=None)` | A DataFrame with the fourteen columns of `profile.json["columns"]` (5.2), one row per column of `frame` in order, as decided by step 5 alone: `leak_rule`, `shuffled_score`, `shuffled_skill` and `skill_fall` are null and `n_imputed` is 0 throughout, since the leak screen, imputation and the statement of step 12a come later. Usable rows are those with a target and, when `time_col` is given, a time value. `group_col`, when it names a column, gives that column the role `group` (D57). It returns no warnings and never stops for a statement that was not made: the warnings of step 5 (`values_coerced`, `infinite_values`, `numeric_with_separators`, `unsupported_type`) and the errors `time_order_undeclared` and `entities_undeclared` are raised by `profile()` and by the command line, and by no step function (D63). `time_col=None` here means only that no column has the role `time`. | `ColumnNotFoundError` |
-| `decide_task(values, task="auto")` | `{"type", "decided_by", "n_distinct", "classes", "positive_class", "warnings"}` for the target values given. They are read as step 4 reads them: a text value without the white space round it (D46); missing ones are ignored, a text value of only white space among them (D48). `warnings` is a list of warning codes: `["whole_number_regression_target"]` or `[]`. | `TargetConstantError`, `TaskAmbiguousError`, `TaskUnsupportedError`, `InputError` |
+| `decide_task(values, task="auto")` | `{"type", "decided_by", "n_distinct", "classes", "positive_class", "warnings"}` for the target values given. They are read as step 4 reads them: a text value without the white space round it (D46); missing ones are ignored, a text value of only white space among them (D48). `warnings` is a list of warning codes: `["whole_number_regression_target"]` or `[]`. With three or more classes `type` is `"classification"` and `positive_class` is `None` (D88 point 1). | `TargetConstantError`, `TaskAmbiguousError`, `TaskUnsupportedError`, `InputError` |
 | `read_time(values)` | `(keys, form)`. `keys` is a numpy array, one per value, that sorts in time order: `datetime64[ns]` with `NaT` for a missing value under the `datetime` and `iso8601` forms (in UTC if the values carried a zone), `float64` with NaN for a missing or infinite value under the `numeric` form. One exception under the `numeric` form (D50, D53): for whole numbers held exactly (step 3) of which at least one has a magnitude above 2⁵³, `keys` are exact 64-bit integers, of type `int64`, or `uint64` when the values came in an unsigned type, each equal to its value; as floats two of them could become one key. What `keys` holds for such a column that also has a missing value is open: a caller passes `split_time` the keys of usable rows only. Text of eight digits in which every value reads as a calendar date, `YYYYMMDD` (step 3; D66), gives the form `numeric` and `float64` keys equal to those numbers. A column of such dates, numbers or text, that also holds a value that is no date is not ordered: it raises (step 3; D69). `form` is as in `validation.time_form`. | `TimeColumnError` |
-| `split_random(n_rows, classes=None, seed=0, groups=None)` | `{"training", "holdout", "folds"}`: arrays of positions in 0..`n_rows`−1, each in increasing order; `folds` is a list of five `{"training", "validation"}`. `classes`, when given, is an array of `n_rows` labels with two distinct values and makes the split stratified (step 7); text labels are compared without the white space round them, so `yes` and `yes ` are one label and the split is the one their stripped forms give (D46). `seed` is in the range of 2.1. `groups`, when given, holds one value for each row, none of them empty, read as an entity column is (step 5): the rows of one value stay together, on one side of the holdout and in the validation part of one fold, by the rule of step 7 for whole entities (D57, D64). The split depends on which rows share a value and on nothing else about the values: renaming them changes nothing. With `groups=None` the result is what it was before `groups` existed. | `InputError` for a seed outside 0 to 4,294,967,295 (D45); with `groups`: `GroupColumnError` for an empty value or a number of values other than `n_rows`, `TooFewGroupsError` (step 7) |
+| `split_random(n_rows, classes=None, seed=0, groups=None)` | `{"training", "holdout", "folds"}`: arrays of positions in 0..`n_rows`−1, each in increasing order; `folds` is a list of five `{"training", "validation"}`. `classes`, when given, is an array of `n_rows` labels with two or more distinct values and makes the split stratified on any number of classes (step 7; D88; until D88 two distinct values); text labels are compared without the white space round them, so `yes` and `yes ` are one label and the split is the one their stripped forms give (D46). `seed` is in the range of 2.1. `groups`, when given, holds one value for each row, none of them empty, read as an entity column is (step 5): the rows of one value stay together, on one side of the holdout and in the validation part of one fold, by the rule of step 7 for whole entities (D57, D64). The split depends on which rows share a value and on nothing else about the values: renaming them changes nothing. With `groups=None` the result is what it was before `groups` existed. | `InputError` for a seed outside 0 to 4,294,967,295 (D45); with `groups`: `GroupColumnError` for an empty value or a number of values other than `n_rows`, `TooFewGroupsError` (step 7) |
 | `split_time(keys, gap=0)` | `{"training", "gap", "holdout", "folds"}`: arrays of positions into `keys`, each in increasing order; `folds` is a list of five `{"training", "gap", "validation"}`, fold *k* validating on block *k*+1. `keys` is as returned by `read_time`, in any order, with no missing value. | `TooFewRowsError`, `GapError` |
 | `roc_auc(y, score)` | ROC AUC of `score` for labels `y` of 0 and 1 (1 is positive); ties share their average rank. | `OneClassError` |
+| `class_roc_auc(y, proba)` | For class codes `y` of 0 to *k*−1 and `proba` of shape (n, *k*), *k* ≥ 2: the list of *k* class values, in class order, the value of class *c* being the ROC AUC of column *c* of `proba` against "the row is of class *c*", ties sharing their average rank, exactly as `roc_auc` (D88 point 2). | `ClassMissingError` when some class 0 to *k*−1 has no row in `y`, or one class holds every row |
+| `roc_auc_ovr(y, proba)` | `float(numpy.mean(class_roc_auc(y, proba)))`: the mean of the class values, each class counting equally (D85 point 1, D88 point 2). | as `class_roc_auc` |
 | `mse(y, pred)` | Mean squared error. | |
-| `skill(metric, score, baseline_score)` | For `"roc_auc"`: (score − baseline) ÷ (1 − baseline), which is 2 × AUC − 1 at the baseline 0.5. For `"mse"`: 1 − score ÷ baseline; and `None`, not an error, when `baseline_score` is 0, where skill has no value (D36). | `ValueError` for any other metric |
+| `skill(metric, score, baseline_score)` | For `"roc_auc"` and `"roc_auc_ovr"` (D88): (score − baseline) ÷ (1 − baseline), which is 2 × AUC − 1 at the baseline 0.5. For `"mse"`: 1 − score ÷ baseline; and `None`, not an error, when `baseline_score` is 0, where skill has no value (D36). | `ValueError` for any other metric |
 | `previous_value(y, keys, gap=0, groups=None)` | An array aligned with `y`. Without `groups`: for each row the mean of `y` over the rows at the timestamp `gap + 1` distinct timestamps earlier, the timestamps being the distinct values of `keys` in order; NaN for a row at one of the first `gap + 1` timestamps (step 11; D74). Where every timestamp holds one row that is the target of the row `gap + 1` timestamps earlier, exactly, as it was before D74; where timestamps repeat, every row of one timestamp gets the same value. With `groups`, one value for each row: the target of the latest row **of the same group** that lies at least `gap + 1` distinct timestamps earlier, the timestamps being those of all the rows given, whatever their group; NaN where the group has no such row (step 11; D57). | Without `groups`: nothing for repeated `keys`, which were a `ValueError` until D74. With `groups`: `ValueError` if a value of `groups` is empty or two rows of one group share a timestamp |
 | `Preprocessor(kinds)` | The built-in preprocessing of step 8 for one fit. `kinds` maps a column name to `"numeric"` or `"categorical"`. `fit(frame)` learns from the rows given and returns the object. `transform(frame)` returns a DataFrame with the same index: one column per numeric column, under its own name, then for each categorical column one column per kept level named `<column>=<level>`, levels in sorted order, holding 0.0 and 1.0. A missing categorical cell is the level `(missing)`. A numeric cell that is infinite, or too large for the tree models (step 5), is a missing cell to it, in `fit` and in `transform` alike, so every statistic it learns and every value it returns is finite (D48). No two columns of the result ever share a name (D37). | `FeatureNameCollisionError` from `fit`, when two of the names it would give are the same, judged on the levels it keeps from the rows given |
 
@@ -453,8 +477,8 @@ How `profile()` uses the two split functions is pinned, so that a test can
 predict a run's rows. Take the usable rows that remain after the row cap, in
 file order, and call them 0 to *n*−1. Under the random scheme the run's holdout
 rows and folds are `split_random(n, classes, seed)` applied to them, `classes`
-being their target values, as step 4 reads them, for classification and `None`
-for regression. Under
+being their target values, as step 4 reads them, for classification with any
+number of classes and `None` for regression. Under
 the time-ordered scheme they are `split_time(keys, gap)`, `keys` being those
 rows' keys from `read_time`, with or without an entity column. Under the
 grouped scheme (step 7) they are `split_random(n, classes, seed, groups)`,
@@ -507,7 +531,7 @@ and read by what its non-missing cells are:
 
   | The column | The odd cell | Its row | The run ends in |
   |---|---|---|---|
-  | an object target of whole numbers | a text cell | has no time value | the error the same cell gives in a usable row: `task_ambiguous` under `task="auto"`, the column being text beside numbers |
+  | an object target of whole numbers | a text cell | has no time value | what the same cell gives in a usable row: the column is text beside numbers, so not numeric, and under `task="auto"` with three or more values it is a classification by the rule (D88 point 1); the class floor of step 6 is then judged on the usable rows, so the text cell's own class counts only where its row is usable. Until D88 both ended in `task_ambiguous` |
   | an object target of whole numbers | a whole number too large for 64 bits | has no time value | `task_unsupported` (step 4) |
   | an object time column of whole numbers | a text cell | has no target | `time_column_invalid` (step 3), as in a usable row |
   | a time column of Python integers | one too large for 64 bits | has no target | `time_column_invalid` |
@@ -670,45 +694,64 @@ outside what a nanosecond timestamp can hold (before 1677-09-21 or after
 2262-04-11: pandas 3 keeps such dates in a coarser unit) is
 `time_column_invalid`, never a raw `OverflowError`.
 
-**4. Decide the task (D4, D20, D21),** on the usable rows, before any row cap.
+**4. Decide the task (D4, D20, D21, D85, D88),** on the usable rows, before
+any row cap.
 
 **A text target value is read without the white space round it (D46).** `yes`,
 ` yes` and `yes ` are one value, `yes`, everywhere the target is used: in the
 count of distinct values and so in the task; in `task.classes` and
-`task.positive_class`; in the 0 and 1 handed to the models; in the
-stratification of the split (2.7); and in `y_true` (5.1), which shows `yes`
-for all three. A value that is not text is as it is. White space is what it is
+`task.positive_class`; in the class codes handed to the models (0 and 1 with
+two classes); in the stratification of the split (2.7); and in `y_true`
+(5.1), which shows `yes` for all three. A value that is not text is as it
+is. White space is what it is
 for a categorical level (step 5). A text value that holds nothing but white
 space is not a value: it is a missing target (step 2; D48). Until D46 a yes/no
 target with a few trailing spaces stopped with `task_ambiguous` and "4
-distinct values".
+distinct values". Since D88 that target would not stop at the task: it would
+be a classification of four classes by the rule, two of them of a few rows,
+and stop at the class floor of step 6 (`too_few_rows`).
 
-Let *k* be the number of distinct target values, read so.
+Let *k* be the number of distinct target values, read so. "Binary" below is a
+classification with *k* = 2, "multiclass" one with *k* ≥ 3 (D85, D88).
 
-- `task="auto"`: *k* = 2 is classification, whatever the type. A numeric target
-  (integer or float type, not boolean) with *k* > 20 is regression. Anything
-  else raises `task_ambiguous`.
+- `task="auto"` (D4, D88 point 1): *k* = 2 is classification, whatever the
+  type. A numeric target (integer or float type, not boolean) with *k* > 20
+  is regression. **A target that is not numeric with *k* ≥ 3 is
+  classification, `decided_by` `"rule"`:** text can only be classes. Every
+  other type that is not numeric follows the same rule (booleans have
+  *k* ≤ 2; complex numbers, dates, durations, bytes, categories, intervals
+  and mixed objects are classes, and most then stop at the class floor of
+  step 6). **A numeric target with 3 ≤ *k* ≤ 20 raises `task_ambiguous`,**
+  as before D88: it could be *k* classes or a quantity, and the rule does not
+  guess. Until D88 every target with *k* ≥ 3 that was not a regression by
+  the rule raised `task_ambiguous`.
 - **What the message of `task_ambiguous` tells the caller to do is pinned
-  (D57).** For a target that is not numeric with three or more distinct
-  values, the message says that three or more classes are not supported, and
-  gives *k*. It does not suggest declaring the task: no declared task would
-  run (`classification` needs two classes, `regression` a numeric target), so
-  the message holds neither `task=` nor the word `declare`. It says what would
-  run: the rows of two classes, or the classes merged into two. For a numeric
-  target with 3 to 20 distinct values, the message says the same of three or
-  more classes, and adds that a target which is a quantity can be run with
-  `task='regression'`, in those words.
+  (D57, replaced by D88 point 1).** It gives *k* and says to declare
+  `task='classification'` if the values are classes, or `task='regression'`
+  if they are a quantity, and it holds those two texts, `task='classification'`
+  and `task='regression'`, literally. It does not say that three or more
+  classes are not supported. Until D88 the message, then raised for a target
+  that was not numeric as well, said that three or more classes were not
+  supported, suggested no declared task for such a target, and said what would
+  run: the rows of two classes, or the classes merged into two; for a numeric
+  target of 3 to 20 values it added that a quantity can be run with
+  `task='regression'`.
 - **A complex-number target is not numeric (D48).** Turning it into the floats
   a regression needs would drop its imaginary part with nothing said, which
   both implementations did until D48. So `task="regression"` on it is
   `task_unsupported`, and under `task="auto"` the ordinary rule applies: two
-  distinct values are classification, anything else is `task_ambiguous`.
-- `task="classification"` is honoured when *k* = 2, else `task_unsupported`.
+  distinct values are classification, and since D88 so are three or more
+  (until D88, `task_ambiguous`).
+- `task="classification"` is honoured for any *k* ≥ 2 and any type whose
+  values can be compared for equality (D88 point 1). There is no upper limit
+  on *k*: the class floor of step 6 bounds it at a tenth of the rows. Until
+  D88 it was honoured when *k* = 2, else `task_unsupported`.
 - `task="regression"` is honoured when the target is numeric, else
   `task_unsupported`.
 - *k* < 2 raises `target_constant` in every case.
 - When the rule picks regression and every target value is a whole number, the
-  warning `whole_number_regression_target` is added.
+  warning `whole_number_regression_target` is added. Its message ends
+  "declare task='classification' if its values are classes." (D88 point 1).
 - **A target of whole numbers too large for 64 bits** (step 1a) is
   `task_unsupported`, whatever `task` says (D50). They are not read as numbers,
   and the caller who means them as labels can pass them as text.
@@ -728,11 +771,20 @@ complex number, a tuple) is written as its text form, `str(value)`; the exact
 text is open. Until D53 a two-valued target of such a type made the
 application fail while writing `profile.json`, after the whole run.
 
-For classification the two classes are put in sorted order (by value; by their
-text if they cannot be compared). The second is the **positive class**: `1` of
-`0`/`1`, `"yes"` of `"no"`/`"yes"`, `True` of `False`/`True`. `y_pred` is the
-predicted probability of the positive class. A target written `no` and `yes `
-has the classes `no` and `yes`, and `yes` is positive.
+For classification the classes are put in sorted order (by value; by their
+text if they cannot be compared), and the models are handed **class codes 0
+to *k*−1 in that order** (D88 point 2). With two classes the second is the
+**positive class**: `1` of `0`/`1`, `"yes"` of `"no"`/`"yes"`, `True` of
+`False`/`True`, and its code is 1. `y_pred` is the predicted probability of
+the positive class. A target written `no` and `yes ` has the classes `no` and
+`yes`, and `yes` is positive. **With three or more classes there is no
+positive class:** `task.positive_class` is null, `task.type` is still
+`"classification"` (there is no third value, and `task="multiclass"` is an
+`input_error`), and `predictions.csv` carries one probability for each class
+in that order in place of `y_pred` (5.1; D88 points 1 and 2). A target
+written `west`, `north` and `east` has the classes `east`, `north` and
+`west`, with the codes 0, 1 and 2: neither the order in which they first
+appear nor the order of their sizes.
 
 For regression the target is of integer or float type by the rule above, so
 every usable value is a finite number as it stands. Nothing is coerced and
@@ -1112,11 +1164,13 @@ Silently renaming one column, or letting one overwrite the other, is the fault
 this rule exists to prevent: the first build listed a column as a feature that
 had reached no model.
 
-**6. Apply the fast profile's row cap (D12, D20); count the rows left out.**
-Only under `profile="fast"` and only when there are more than 2,000 usable rows.
+**6. Apply the fast profile's row cap (D12, D20, D88); count the rows left
+out.** Only under `profile="fast"` and only when there are more than 2,000
+usable rows.
 
 - No time column: a simple random sample of 2,000 usable rows, without
-  replacement, drawn from the seed.
+  replacement, drawn from the seed. With any number of classes: the sample is
+  not stratified (D88 point 3).
 - No time column, and an entity column (D57, D70, D72): **whole entities, and
   never without a large one.** An entity that holds **a quarter or more of the
   usable rows** (4 × its rows ≥ the usable rows) is always kept. The other
@@ -1163,7 +1217,15 @@ Only under `profile="fast"` and only when there are more than 2,000 usable rows.
 
 The rows left out are counted as `dropped_row_cap`. After the cap: fewer than
 100 rows is too few; for classification, fewer than 10 rows of either class is
-too few. Which error says so depends on whether the cap is the cause (D52,
+too few, and with three or more classes fewer than 10 rows of any class (D88
+point 3). **Nothing is dropped or merged on the caller's behalf:** a class
+under the floor stops the run, beside classes of any size. With two classes
+the message is as before. With three or more it names how many of the *k*
+classes are under the floor, the smallest of them (the first in class order
+among equals) with its row count, the floor, and what would run: the table
+without the rows of those classes, or with them merged into another class
+(section 11). The floor bounds the number of classes at a tenth of the rows.
+Which error says so depends on whether the cap is the cause (D52,
 D53):
 
 - the cap left no row out (the full profile, or a table of at most 2,000
@@ -1182,7 +1244,8 @@ order, the split of step 7 can be formed from every usable row with the
 caller's gap; and, with an entity column and no time column, the split of
 whole entities of step 7 can be formed from every usable row (when it cannot,
 the error is `too_few_groups`, the full profile's own). Nothing further is
-looked at. Two shapes arise in practice.
+looked at. Two shapes arise in practice, and with many classes the second
+more often.
 Under time order, a latest timestamp of 60 rows behind one of 2,500: the cap
 keeps 60 rows, and the full profile would split the table (third review,
 finding 9; until D52 this was `too_few_rows: 60 rows are left`, naming neither
@@ -1191,13 +1254,19 @@ the cap nor the full profile). Under the random scheme, a class with 20 rows in
 all 20. The code is separate from `fast_profile_too_few_timestamps` because it
 names what is too few: rows, where the other names timestamps.
 
-**7. Split off the holdout (D6, D7), applying the gap.**
+**7. Split off the holdout (D6, D7, D66, D88), applying the gap.**
 
 *No time column (random scheme).* With *n* rows, the holdout is ⌈*n*/4⌉ rows
 drawn at random from the seed; for classification it is stratified, so that
 each class's holdout count is within one of a quarter of the class. The other
 rows are the training rows. Five folds partition the training rows, shuffled
 from the seed, stratified for classification; fold sizes differ by at most one.
+**The same rule holds for any number of classes (D88 point 3):** the holdout
+is ⌈*n*/4⌉ rows, each class's holdout count within one of a quarter of the
+class, and fold sizes differ by at most one. Which class holds a row more
+where the quarters of the classes do not add up to the holdout is open, as
+it was with two (section 11: which rows land where). With two classes this
+is the split as it was, row for row.
 
 *No time column, and rows that belong together (grouped scheme; D57, D62,
 D64, D66).* The rows are split as whole **units**. A unit is:
@@ -1277,15 +1346,20 @@ the following, and not which rows land where:
    table (the fifth review, finding 6; 0.61 to 0.79 on 14 seeds of 30 in
    10.8).
 
-   For classification the same is done twice, once for the units of each
-   class, a unit counting with the class that most of its rows hold (the
-   positive class on a tie): every statement above holds for the units of each
-   class and their rows. That keeps the classes as close to balanced across
-   the two sides as whole units allow; `validation.stratified` is true.
+   For classification the same is done **once for each class**, in class
+   order, each on the units of that class, drawing from the one generator in
+   that order (D88 point 5): twice with two classes, as before, with identical
+   draws. A unit counts with the class that most of its rows hold; **among
+   classes with equally many of its rows, the last in class order** (with two
+   classes, the positive class on a tie, as before D88). Every statement above
+   holds for the units of each class and their rows. That keeps the classes
+   as close to balanced across the two sides as whole units allow;
+   `validation.stratified` is true.
 4. **The folds are as even as whole units allow:** the training units are
    dealt, in an order drawn from the seed, each to the fold that so far holds
-   the fewest rows (for classification, of that unit's class). Fold sizes are
-   not pinned beyond that.
+   the fewest rows (for classification, of that unit's class, with any number
+   of classes: D88 point 5; among equals, the fewest rows, then the first such
+   fold). Fold sizes are not pinned beyond that.
 5. The split is drawn from the seed, depends on which rows share a unit and
    on nothing else about how units are named, and equals
    `stages.split_random(n, classes, seed, groups)` (2.7).
@@ -1325,7 +1399,8 @@ since that is what the caller asked for. `validation.n_groups_training` and
 `validation.n_groups_holdout` count the units on each side.
 
 A class held by the rows of one unit only cannot be on both sides: the run
-stops with `one_class`, by the rule at the end of this step.
+stops with `one_class`, or with three or more classes `class_missing`, by the
+rule at the end of this step.
 
 *Time column (time-ordered scheme).* An entity column does not change the
 split: rows are split by their timestamps, as below, and the rows of one
@@ -1378,6 +1453,25 @@ For classification, a holdout or a set of training rows with one class raises
 scored for any configuration, and one `fold_not_scored` warning is raised for
 each such fold (D72); if no fold can be scored, `one_class`.
 
+**With three or more classes, a class must be on both sides (D88 point 3).**
+After the split, when the holdout holds no row of some class, or the training
+rows hold no row of some class, the run stops with `class_missing`. Its
+message says which side, names the first such class in class order and how
+many classes are missing there, and says what would run: the table without
+the rows of that class, or with them merged into another class. The headline
+is never an average over the classes the holdout happens to hold. A fold is
+scored when its training rows hold every class and its validation rows hold
+every class; otherwise it is not scored for any configuration, with one
+`fold_not_scored` warning for that fold, whose message says "its training or
+validation rows lack a class". When no fold is scored: `class_missing`, whose
+message says that no fold holds every class in its training and its
+validation rows. With two classes the rule and the messages are those of the
+paragraph above: `one_class` stays the error of a binary run. Under the random
+scheme a class of at least 10 rows is always on both sides, by the
+stratification; the stop arises under the grouped and the time-ordered
+schemes, where whole units or whole timestamps decide (a class that ends
+before the holdout begins, for one).
+
 **A time-ordered holdout far above a quarter is named (D77 point 6, D78 point
 7).** The holdout is the latest whole timestamps that make a quarter, so a
 timestamp that holds many rows can make it far more: when the last date of a
@@ -1397,12 +1491,16 @@ share is one half or more; on tables of 8 to 40 equal timestamps, whose
 holdouts hold 0.25 to 0.33 of the rows, never; and on no run of the gate
 before this pass.
 
-**8. The leak screen (D11, D24, D30, D74, D76, D77, D78), on training rows only.** For
+**8. The leak screen (D11, D24, D30, D74, D76, D77, D78, D85, D88), on training rows only.** For
 each feature column, in file order, the first rule that applies decides:
 
 1. *Filled in for one class and empty for the other* (classification only): on
    the training rows, the column is missing for more than 95% of one class and
-   less than 5% of the other. Excluded, leak rule `missing_by_class`.
+   less than 5% of the other. Excluded, leak rule `missing_by_class`. With
+   three or more classes (D88 point 4): missing for more than 95% of the rows
+   of one class and for less than 5% of the rows of another; that is, the
+   largest share of missing cells among the classes is above 0.95 and the
+   smallest below 0.05. A class with no training row cannot arise (step 7).
 2. *On its own it predicts the target almost perfectly*: the column's
    single-column cross-validated skill, as rule 2 reads it (below), is at
    least 0.98. Excluded, leak rule `predicts_target`.
@@ -1411,7 +1509,8 @@ each feature column, in file order, the first rule that applies decides:
    `strong_single_column` warning that names it, so that the caller can check
    it is known before the outcome. Where that skill has a value and is below
    0.90, the tier has a second reading, of the column's order (D76; below),
-   which raises the same warning and excludes nothing.
+   which raises the same warning and excludes nothing. With three or more
+   classes the tier has a third reading, of each class (D88 point 4; below).
 
 A column that none of the three applies to stays a feature without comment. A
 column excluded by rule 1 is not measured, and no excluded column gets a
@@ -1424,16 +1523,20 @@ and predicts its validation rows; the predictions of all folds are pooled,
 fold after fold, and skill is computed over the pooled rows. A fold that is
 not scored (step 7) takes no part.
 
-*The readers (D74, D77).* A column is read by a tree and, beside it, by one or
+*The readers (D74, D77, D88).* A column is read by a tree and, beside it, by
+one or
 two other readers. The column's skill is that of the best of them: the
-highest skill.
+highest skill. With three or more classes each reader gives every pooled
+validation row one probability for each class, a class that the reader's fit
+did not hold getting 0 (D88 point 4).
 
 - **The tree,** for every column: a decision tree (`max_depth=6`,
   `min_samples_leaf=5`, `random_state=seed`), a classifier or a regressor by
   the task, fitted on that one column. A numeric column is used as it is,
   missing values left missing; a categorical column as whole-number codes of
   the sorted levels of the fold's training rows (levels as step 5 defines
-  them: the stripped text), with −1 for an unseen level.
+  them: the stripped text), with −1 for an unseen level. With three or more
+  classes it is the same tree, read by its `predict_proba`.
 - **A straight line,** for a numeric column of a regression (below). A tree
   predicts the mean of a leaf, so it cannot follow a target beyond the range
   of the rows it was fitted on, and it sees no split in a column whose values
@@ -1446,14 +1549,21 @@ highest skill.
   copy of such a target (section 9). The direct reader is a tree of one split
   with no minimum leaf, `DecisionTreeClassifier(max_depth=1,
   min_samples_leaf=1, random_state=seed)`, fitted on the column as it is, and
-  its probability of the positive class.
+  its probability of the positive class. **With three or more classes it is a
+  tree of at most as many leaves as there are classes, with no minimum leaf
+  (D88 point 4):** `DecisionTreeClassifier(max_leaf_nodes=<the number of
+  classes>, min_samples_leaf=1, random_state=seed)`, fitted on the column as
+  it is, and its probability of each class. A tree of one split has two
+  leaves and cannot rank three classes on an exact copy. The two-class
+  constructor is unchanged.
 - **The column read by its levels (D77 point 3, D78 point 5),** in both
   tasks, for every categorical column and for a numeric column of few
   distinct values: one whose training rows of step 7 in which it is not
   missing number at least five for each distinct value among them. For each
   validation row, the reader predicts **the mean target of the fold's
   training rows that hold the row's level**: in a classification the share of
-  the positive class among them. A level is, for a categorical column, the
+  the positive class among them, and with three or more classes the share of
+  each class among them (D88 point 4). A level is, for a categorical column, the
   stripped text of step 5, `(missing)` being a level like any other; for a
   numeric column, the value, a missing cell being no level. **A validation
   row whose level the fold's training rows do not hold is not scored by this
@@ -1462,6 +1572,8 @@ highest skill.
   it as below, over those rows. **The reading has a value only when at least
   20 pooled validation rows are scored and, in a classification, at least 10
   of each class are, or every pooled validation row of that class is;** with
+  three or more classes that floor holds for each class, and the scored rows
+  must also hold every class (D88 point 4); with
   fewer, or where a baseline's squared error over the rows it scores is zero,
   it is no reader of that column, and the others decide. A categorical column
   of a classification was read directly until D77, an unseen level being
@@ -1512,7 +1624,11 @@ over the pooled rows, is not finite, the line is no reader of that column
 and the tree reads it alone.
 
 *Skill.* In a classification it is 2 × AUC − 1 of the pooled predictions of a
-reader, ties sharing their rank. In a regression it is measured **against
+reader, ties sharing their rank; with three or more classes, 2 × `roc_auc_ovr`
+− 1 of the reader's pooled probabilities over the rows it scores, the mean of
+the classes' AUCs against the rest (step 11; D88 point 4). Rules 2 and 3 read
+that one number against 0.98 and 0.90, as in a classification of two classes.
+In a regression it is measured **against
 every baseline of the screen, and the lower value counts**: 1 − (the sum of
 the reader's squared errors ÷ the sum of the baseline's squared errors), over
 the pooled rows that are scored. The baselines are each fold's training mean
@@ -1594,7 +1710,7 @@ on.
 **When a baseline's squared error over the rows scored is exactly zero, the
 reading has no value (D36),** for whichever reader: the rule that reads it
 does not apply. A column whose reading with every row scored has no value
-stays a feature and gets no warning, by either reading of rule 3; its rule 2
+stays a feature and gets no warning, by any reading of rule 3; its rule 2
 reading then has no value either, since leaving rows out cannot make a sum of
 zero positive. So an exact copy of the target on such a table is named by no
 rule (section 11). When a baseline's pooled squared error, or the tree's own
@@ -1660,6 +1776,33 @@ share. The rows set aside from the first reading are not set aside here:
 every training row counts. Under this reading the message holds the share as
 a percentage (section 11); its other words are open, as under the first.
 
+**The third reading of the warning tier: each class (D88 point 4).** With
+three or more classes rules 2 and 3 read the mean over the classes, and a
+column that gives one class away can sit far below 0.90 on that mean: a flag
+that is 1 for the rows of one class of three tells that class from the rest
+perfectly, and cannot tell the other two apart at all. So, for the better
+reader (the reader
+whose skill is the column's skill; among equals the first in the order tree,
+direct, levels), each class's own skill is taken: 2 × its ROC AUC against the
+rest − 1, over the pooled rows the reader scores. When the column is not
+excluded and is not warned about by rule 3, and some class's skill is **0.98
+or more**, the column is kept with one `strong_single_column` warning of a
+third form. Its message names the column, the class with the highest such
+skill (the first in class order among equals), that skill and the skill over
+all classes, e.g. "'west_flag' on its own tells class 'west' from the rest
+with skill 1.000 on the training rows (0.463 over all classes). It is kept as
+a feature; check that it is known before the outcome." **It excludes
+nothing:** one class that an honest column separates cleanly is common, as a
+species by one measurement, and the binary rule's cost, the exclusion of a
+strong honest column, is not paid once for each class (D88, "Alternatives").
+With two classes there is no such reading: a class's skill against the rest
+is the column's skill.
+
+**Everything else in this step is as for a classification of two classes**
+with three or more (D88 point 4): no rows are set aside, there is no order
+reading, `columns[].leak_rule` is as above, and the `suspected_leak` message of
+a column read by its levels names `group_col`.
+
 **The previous value exists for every row it is asked for.** Under time order
 with no entity column, the first validation block starts at least `gap + 1`
 timestamps after the first training timestamp: step 7 stops with
@@ -1678,7 +1821,7 @@ readings above that need one.)
 A column excluded by rule 1 or 2 gets role `excluded`, reason `suspected_leak`,
 its `leak_rule`, and a `suspected_leak` warning. It reaches no model. If no
 feature is left: `no_features`, its message naming every excluded column with
-its reason (2.4). A column kept by rule 3, by either reading, has role
+its reason (2.4). A column kept by rule 3, by any of its readings, has role
 `feature`, a null `reason` and a null `leak_rule`, and reaches the models
 like any other: it still drives the headline, because the tool cannot tell a
 near-leak from a very strong real feature (D33). The warning asks a question;
@@ -1868,12 +2011,17 @@ predicts:
 The same preprocessing serves every model family. `n_imputed` of a feature is
 the number of its missing cells among the training and holdout rows.
 
-**9. Select by five folds inside the training rows (D8, D16).** For each
+**9. Select by five folds inside the training rows (D8, D16, D88).** For each
 configuration of each family (section 4.1), in family order then grid order,
 and for each scored fold: fit the preprocessing and the model on the fold's
 training rows, predict its validation rows, and score them: ROC AUC for
 classification, mean squared error for regression. `cv_mean` is the mean over
-scored folds and `cv_std` their sample standard deviation.
+scored folds and `cv_std` their sample standard deviation. With three or more
+classes each scored fold is scored with the metric of the headline,
+`roc_auc_ovr`, on that fold's validation rows (step 11); a fold is scored only
+when its training and its validation rows hold every class (step 7), and
+`cv_mean`, `cv_std`, the ranking and the tie rule are as for two classes (D88
+point 2).
 
 **The rows of a fit are handed over in a pinned order (D74 point 4):** under
 time order, in time order, the rows of one timestamp in file order; otherwise
@@ -1920,7 +2068,8 @@ contract for a builder and has no test of its own: no input reaches the tool's
 scoring with predictions that are not already one finite number for each row.
 
 The configurations that have a `cv_mean` are **ranked**, best first: the
-highest ROC AUC, the lowest squared error. Ties go to the earlier family, then
+highest ROC AUC (with three or more classes, the highest `roc_auc_ovr`), the
+lowest squared error. Ties go to the earlier family, then
 the earlier grid position. The first in the ranking is chosen.
 
 **Where the folds cannot choose, no choice is made (D74 point 6).** Under the
@@ -1994,7 +2143,7 @@ configuration is not passed over for it, and the run stops with
 `non_finite_score` ("Numbers that are not finite", rule 4).
 
 **11. Score it once on the holdout; score the baselines on the holdout (D5,
-D10).** **The headline comes from exactly one configuration**, the chosen
+D10, D85, D88).** **The headline comes from exactly one configuration**, the chosen
 one: the first in the ranking whose refit and holdout prediction both succeed.
 `headline`, `cv.chosen`, `cv.chosen_mean`, the predictions, the interval and
 the p-value come from it alone, and a failed configuration contributes no
@@ -2006,6 +2155,21 @@ and in every case each other configuration that received one has status
 
 - Classification: `score` is ROC AUC of the predicted probabilities (ties share
   their average rank). The baseline is `chance`, 0.5. **skill = 2 × AUC − 1.**
+- **Classification with three or more classes (D85 point 1, D88 point 2):**
+  the metric is `roc_auc_ovr`. For each class *c*, in class order, the class
+  value is the ROC AUC of the predicted probability of *c* against "the row is
+  of class *c*", ties sharing their average rank, exactly as for two classes;
+  `score` is their mean, each class counting equally whatever its share of
+  the holdout rows, computed as `float(numpy.mean(class_values))`. The
+  baseline is `chance`, 0.5, and **skill = 2 × score − 1**, on the scale of
+  D5. Beside the headline, `headline.class_scores` holds for each class, in
+  the order of `task.classes`, its value, its holdout rows and its skill
+  (2 × its value − 1), with no interval and no p-value (D85 point 2): the
+  mean can be high when one class is easy to pick out and the others cannot
+  be told apart, and the class scores show it where the easy class is
+  small, not where it is the commonest (section 11; 10.12, B). With two
+  classes
+  `class_scores` is null and the metric is `roc_auc`, as before.
 - Regression: `score` is mean squared error. The baseline `training_mean`
   predicts the mean target of the training rows for every holdout row.
   **skill = 1 − score ÷ baseline score.**
@@ -2249,7 +2413,8 @@ measured, never clipped at zero (D5); the limitations statement says how to
 read it (D29; 5.4, sentence 9). A dummy model that predicts the baseline is the
 reference only; it is never a candidate and never appears in the models table.
 
-**12. Compute the interval and the p-value from the holdout predictions (D9).**
+**12. Compute the interval and the p-value from the holdout predictions (D9,
+D88).**
 Nothing is refitted. *R* is 1,000 under `full` and 200 under `fast`.
 
 - *Random scheme, interval:* *R* resamples of the holdout rows with
@@ -2262,7 +2427,11 @@ Nothing is refitted. *R* is 1,000 under `full` and 200 under `fast`.
   observed skill) ÷ (1 + *R*).** "At least" means a tie counts. For
   classification a tie is exact, since ROC AUC is a count of ranks, and a test
   holds an implementation to it. For regression a tie is a tie only up to
-  rounding, and no tolerance is pinned (D43).
+  rounding, and no tolerance is pinned (D43). **With three or more classes
+  (D88 point 2)** each shuffle recomputes the mean over the classes,
+  `roc_auc_ovr`, of the fixed probabilities, every class read; the mean of
+  several rank ratios is a float, so a shuffle counts when its skill is at
+  least the observed skill less 1e-12 × max(1, |observed skill|).
 - *Time-ordered scheme, interval:* a moving-block bootstrap over the distinct
   holdout timestamps in order. With *T* timestamps, the block length is *L* =
   the smallest whole number with *L*³ ≥ *T*. Each resample draws ⌈*T*/*L*⌉
@@ -2296,7 +2465,10 @@ Nothing is refitted. *R* is 1,000 under `full` and 200 under `fast`.
 - Under time order an entity column changes nothing in this step: the interval
   is the block bootstrap over timestamps and there is no p-value.
 - *Resamples in which the score cannot be computed* (classification: the rows
-  drawn hold one class) are left out of both intervals. `n_resamples_used` is
+  drawn hold one class; with three or more classes, the rows drawn lack a
+  class: D88 point 3) are left out of both intervals. A resample is never
+  scored over the classes it happens to hold. With three or more classes the
+  reason text says "(the others lacked a class)". `n_resamples_used` is
   the number kept. If fewer than half of the *R* can be used there is no
   interval under either scheme: `interval_method` and `block_length` are
   `null`, with a reason and the `no_interval` warning (and no
@@ -2323,9 +2495,14 @@ Nothing is refitted. *R* is 1,000 under `full` and 200 under `fast`.
   number (D44).** Skill is a finite number or null by the time this step runs:
   one that is not finite has already stopped the run.
 
-Also added here: `small_holdout` (2.5).
+Also added here: `small_holdout` (2.5). The interval and the p-value are of
+the headline score and its skill; with three or more classes the class scores
+of `headline.class_scores` have neither (D85 point 2, D88 point 2), and
+`shuffled_score`, `shuffled_skill`, `skill_fall`, `rests_on`, `rests_on_floor`
+and the stand-in of step 12a are of the mean over the classes.
 
-**12a. State what the headline rests on (D77 points 1 and 2, D78, D80, D81).**
+**12a. State what the headline rests on (D77 points 1 and 2, D78, D80, D81,
+D88).**
 On every finished run, for each feature, the chosen configuration's score on
 the holdout with that feature's holdout values shuffled among the holdout
 rows. **Nothing is refitted, nothing is chosen by it, and no other number of
@@ -2368,7 +2545,9 @@ said (the seventh review, finding 2). Now the headline names both.
   (10.11).
 - **The three keys of a column's record (5.2).** `shuffled_score`;
   `shuffled_skill`, the skill of that score against the headline baseline,
-  as step 11 computes skill (2 × AUC − 1, or 1 − score ÷ `baseline_score`);
+  as step 11 computes skill (2 × AUC − 1, or 1 − score ÷ `baseline_score`;
+  with three or more classes `shuffled_score` is the mean over the classes,
+  `roc_auc_ovr`, and its skill 2 × that score − 1: D88 point 2);
   and `skill_fall`, `headline.skill` − `shuffled_skill`, which may be
   negative. All three are null for a column that reached no model. When
   `headline.skill` is null (D36), `shuffled_score` is a number and the other
@@ -2399,7 +2578,8 @@ said (the seventh review, finding 2). Now the headline names both.
   one `near_perfect_headline` warning names each column of the list, with its
   shuffled skill and its fall, and asks whether each is known before the
   outcome; with an empty list it says that no column's fall reaches the
-  floor. In both tasks and under every scheme. It excludes nothing and
+  floor. In both tasks, with any number of classes, and under every scheme
+  (D88). It excludes nothing and
   changes no number: a legitimately easy table carries it too, and the
   caller is the one who knows whether each named column comes before the
   outcome.
@@ -2408,7 +2588,9 @@ What the statement cannot show, and what it then shows instead, is in
 section 11 ("Known limits"). Its cost was measured at 100,000 rows by 100
 columns under the full profile on all cores: 22 seconds of a run of 218
 (classification) and of 244 (regression), against the budget of 600 (D16;
-10.11).
+10.11). Those are runs of two classes; with three or more each shuffle scores
+one AUC for each class, and the models' own cost grows with the classes
+(section 9; 10.12).
 
 **13. Assemble the result; write the files** (section 5). Before anything is
 returned or written, every number in every part of the output is checked to be
@@ -2535,7 +2717,7 @@ the measurements. How the generator is seeded for each purpose is open.
 
 ## 4. Pinned values
 
-### 4.1 Model families and grids (D8, D16, D25)
+### 4.1 Model families and grids (D8, D16, D25, D88)
 
 Family order, which is also the tie-break order: `linear`, then `forest`, then
 `boosting` under `full`; `linear`, then `tree` under `fast`. Configuration
@@ -2564,6 +2746,15 @@ early stopping off, so that its behaviour does not change at 10,000 rows; and
 1,000 iterations for logistic regression. `params` in the models table holds
 exactly the grid arguments (`{}` for `tree-0`).
 
+**With three or more classes the families, constructors and grids are the
+same (D88 point 2).** scikit-learn fits the logistic regression as one
+multinomial model, its default with the `lbfgs` solver, and not as one model
+for each class against the rest; trees, forests and boosting take the classes
+as they are. Boosting fits one tree for each class in each iteration, so its
+cost grows with the number of classes; the others grow far less (section 9;
+10.12). No cap on the number of classes follows from it
+(D88 point 6).
+
 ### 4.2 Sizes and counts
 
 | Value | Pinned at |
@@ -2575,7 +2766,7 @@ exactly the grid arguments (`{}` for `tree-0`).
 | shuffles of each feature, or set of copies, for the statement of step 12a | 5, on a stream of their own (D77, D78 point 7) |
 | columns named in `headline.rests_on` | at most 5 (step 12a; D78 point 1) |
 | interval level | 95%, percentile |
-| too small to profile | fewer than 100 usable rows; fewer than 10 of a class |
+| too small to profile | fewer than 100 usable rows; fewer than 10 of a class, of every class with three or more (step 6; D88 point 3) |
 | too few entities to split (grouped scheme) | fewer than 6 units; fewer than 5 left for the folds once the holdout is taken (D57) |
 | too few holdout entities for an interval (grouped scheme) | fewer than 30 units in the holdout (D57) |
 | a unit that is named (grouped scheme) | one that holds a quarter or more of the rows it is drawn among: 4 × its rows ≥ those rows (step 7; D66) |
@@ -2586,7 +2777,10 @@ exactly the grid arguments (`{}` for `tree-0`).
 | the leak screen: training rows set aside (regression) | rows whose target lies more than 10 median deviations from the median target, or more than 10 median steps from its previous value, when they are at most ⌊1%⌋ of the training rows, never fewer than one row being allowed; when they are more, none (step 8; D74) |
 | the leak screen: pairs needed for a share against the order | at least 20 pairs of neighbouring distinct values of the column, so at least 21 distinct values (step 8; D76, D77 point 4) |
 | the leak screen: a numeric column read by its levels | at least 5 training rows, the column not missing, for each distinct value among them (step 8; D77 point 3) |
-| the leak screen: rows the reading by levels must score to have a value | at least 20 pooled validation rows, and in a classification at least 10 of each class, or every one of that class (step 8; D78 point 5) |
+| the leak screen: rows the reading by levels must score to have a value | at least 20 pooled validation rows, and in a classification at least 10 of each class, or every one of that class (step 8; D78 point 5); with three or more classes that floor for each class, and the scored rows holding every class (D88 point 4) |
+| the leak screen: the direct reader with three or more classes | `DecisionTreeClassifier(max_leaf_nodes=<the number of classes>, min_samples_leaf=1, random_state=seed)`; with two classes `max_depth=1, min_samples_leaf=1`, as before (step 8; D88 point 4) |
+| class codes handed to the models | 0 to *k*−1 in the sorted order of `task.classes` (step 4; D88 point 2) |
+| the tolerance of a tie in the multiclass p-value | 1e-12 × max(1, \|observed skill\|) (step 12; D88 point 2) |
 | too few training rows to choose between configurations (grouped scheme) | a fold with fewer than 50 training rows and fewer training rows than validation rows (step 9; D74) |
 | values looked at for one far outside its column | the 3 outermost distinct values at each end, each against the spread of the 10 distinct values after the next one inward; at least 3 distinct values (step 11; D74) |
 | one-hot levels kept per column | 30 |
@@ -2595,7 +2789,7 @@ exactly the grid arguments (`{}` for `tree-0`).
 | digits of a fraction of a second in an ISO 8601 time value | one to nine (D52) |
 | whole-number time keys kept as integers | when the column holds a magnitude above 2⁵³ = 9,007,199,254,740,992 (D50, D53) |
 
-### 4.3 Cut-offs (D23, D28, D30, D33, D34, D48, D74, D76, D77, D78, D80; measurements in section 10)
+### 4.3 Cut-offs (D23, D28, D30, D33, D34, D48, D74, D76, D77, D78, D80, D88; measurements in section 10)
 
 | Cut-off | Value |
 |---|---|
@@ -2606,14 +2800,15 @@ exactly the grid arguments (`{}` for `tree-0`).
 | a column named in `headline.rests_on` | a fall of at least 0.05 and at least the half-width of the headline skill's interval, or of its stand-in (step 12a; D80 point 1) |
 | two numeric columns of the final fit's matrix that are copies | they agree, or one agrees with the other's negation, within 1e-9 in every training and holdout row (step 12a; D78 point 3, D80 point 4) |
 | a time-ordered holdout that is named | half of the rows split or more: 2 × holdout rows ≥ training + gap + holdout rows (step 7; D77 point 6, D78 point 7) |
-| leak: missing by class | more than 95% of one class and less than 5% of the other |
+| leak: missing by class | more than 95% of one class and less than 5% of the other; with three or more classes, more than 95% of one class and less than 5% of another (step 8; D88 point 4) |
+| leak warning, the class reading (three or more classes) | a class told from the rest with a skill of 0.98 or more by the better reader, in a column that is not excluded and not warned about by rule 3: kept, with the same warning (step 8; D88 point 4) |
 | id-like, text column | distinct values more than 95% of the usable rows |
 | id-like, whole-number column | every value distinct, and consecutive or strictly ordered in file order (D19); or more than 95% of the values distinct and the distinct values filling at least half of their range (step 5, rule 8b; D74) |
 | free text | distinct values more than 50% of the non-missing values |
 | numeric coercion | at least 90% of the non-missing values parse as numbers |
 | numbers with separators | at least 90% of the non-missing values parse as numbers or are numbers with thousands separators, and at least one is such a number: excluded (step 5, rule 4a) |
 | date-like | datetime type, or at least 95% of the non-missing values match a form of 4.5; or whole numbers or eight-digit text judged by their distinct values: at least two read as a calendar date `YYYYMMDD`, and at least nine do for each that does not, or at least five beside at most two (step 5, rule 2a; D66, D69, D72; measured in 10.9) |
-| small holdout warning | fewer than 50 holdout rows of the rarer class (classification) or in all (regression) |
+| small holdout warning | fewer than 50 holdout rows of the rarer class (classification; with three or more classes, of the rarest: D88) or in all (regression) |
 | no block-bootstrap interval | fewer than 30 distinct holdout timestamps |
 | a panel under `group_col=False`: the `autocorrelated_panel_target` warning (D23, D63). It decides no stop | lag-1 autocorrelation above 0.5 |
 | one row carries a squared error: the `largest_row_dominates` warning | a share above 0.5 (step 11; D74) |
@@ -2658,16 +2853,24 @@ stops the run (step 3).
 
 ## 5. Output
 
-### 5.1 `predictions.csv` (D14)
+### 5.1 `predictions.csv` (D14, D88)
 
 Comma-separated, UTF-8, a header line `row,y_true,y_pred`, one line per holdout
-row, in increasing `row`.
+row, in increasing `row`. **With three or more classes the header line is
+`row,y_true,p_0,...,p_{k-1}`** (D85 point 3, D88 point 2): `row` and `y_true`
+as below, then one column for each class, `p_i` being the predicted
+probability of `task.classes[i]`, in the order of `task.classes`. There is no
+`y_pred` column: the same name would hold a probability in one run and a
+label in the next. Every value is finite. With two classes and in a
+regression the file is as it was, byte for byte. So the gate can recompute
+the headline and every class score from the file (5.3).
 
 | Column | Meaning |
 |---|---|
 | `row` | Zero-based position of the row in the loaded source, counted before any row is dropped. For a CSV, blank lines are not counted. For a DataFrame it is the position, not the index label. |
 | `y_true` | The target of that row, as it is in the source; a text value without the white space round it (step 4; D46), so a cell written `yes ` shows `yes`, in the file and in `ProfileResult.predictions`. A target that step 1a reads as numbers or booleans shows the value read: the number `1.5` for `Decimal("1.50")` (D51). |
-| `y_pred` | Classification: predicted probability of the positive class. Regression: the predicted value. Always finite: a configuration whose prediction is not finite is failed and never written (steps 9 and 10; D44). |
+| `y_pred` | Classification: predicted probability of the positive class. Regression: the predicted value. Always finite: a configuration whose prediction is not finite is failed and never written (steps 9 and 10; D44). Absent with three or more classes. |
+| `p_0` … `p_{k-1}` | Three or more classes only: `p_i` is the predicted probability of `task.classes[i]`, column *i* of `predict_proba` (2.6). The rows need not sum to one. Always finite, as `y_pred`. |
 
 ### 5.2 `profile.json`
 
@@ -2745,12 +2948,12 @@ order: `loaded`, `dropped_missing_target`, `dropped_missing_time`,
 
 | Key | Type | Meaning |
 |---|---|---|
-| `type` | string | `classification` or `regression` |
+| `type` | string | `classification` or `regression`; `classification` with any number of classes: there is no third value, and the number of classes is `n_distinct` (D88 point 1) |
 | `decided_by` | string | `rule` (from `task="auto"`) or `declared` |
 | `n_distinct` | integer | distinct target values among the usable rows, text read without the white space round it (step 4): the evidence |
 | `target_dtype` | string | pandas type of the target as loaded (`object` for one that step 1a reads as numbers) |
-| `classes` | list or null | the two classes in sorted order, each a boolean, a number or text (step 4; D53), text without the white space round it; null for regression |
-| `positive_class` | value or null | the second of `classes` |
+| `classes` | list or null | the classes in sorted order, two or more, each a boolean, a number or text (step 4; D53), text without the white space round it; null for regression. Class *i* of the list has the code *i* handed to the models and is `p_i` of `predictions.csv` with three or more classes (D88 point 2). Until D88 the list always held two |
+| `positive_class` | value or null | the second of `classes` when there are two; null with three or more (D88 point 1) and for regression |
 
 **`validation`**
 
@@ -2790,7 +2993,7 @@ not written as the nearest float.
 
 | Key | Type | Meaning |
 |---|---|---|
-| `metric` | string | `roc_auc` or `mse` |
+| `metric` | string | `roc_auc` or `mse`; `roc_auc_ovr` with three or more classes, the mean of the classes' ROC AUC against the rest (step 11; D88 point 2) |
 | `score` | number | the chosen configuration's score on the holdout |
 | `model` | string | the chosen configuration, as in `models.config` |
 | `baseline` | string | `chance`, `training_mean` or `previous_value` |
@@ -2814,6 +3017,7 @@ not written as the nearest float.
 | `baseline_largest_row` | integer or null | that row; null when the share is |
 | `rests_on` | list | what the headline rests on (step 12a; D78 point 1, D80): records `{column, skill_fall}` for the features whose `skill_fall` is at least `rests_on_floor`, at most five, largest first, ties in file order. Empty when no fall reaches the floor, and when `skill` is null |
 | `rests_on_floor` | number or null | the larger of 0.05 and the half-width of the skill interval, or of its stand-in where the skill has no interval (step 12a; D80 point 1). Null exactly when `skill` is null |
+| `class_scores` | list or null | always present (D85 point 2, D88 point 2). Null for regression and with two classes. With three or more classes one record for each class, in the order of `task.classes`: `{class, n_holdout, score, skill}`, `class` being the class value as `task.classes` writes it, `n_holdout` its holdout rows, `score` its ROC AUC against the rest on the holdout (step 11) and `skill` 2 × `score` − 1. No interval and no p-value for a class |
 
 **`baselines`**: a list of records `{name, score, used}`. Classification: one,
 `chance`. Regression: `training_mean`, and under time order also
@@ -2825,8 +3029,8 @@ it is the headline baseline. A score of 0 is reported as it was measured.
 
 | Key | Type | Meaning |
 |---|---|---|
-| `metric` | string | `roc_auc` or `mse` |
-| `greater_is_better` | boolean | true for `roc_auc` |
+| `metric` | string | `roc_auc` or `mse`; `roc_auc_ovr` with three or more classes (D88 point 2) |
+| `greater_is_better` | boolean | true for `roc_auc` and `roc_auc_ovr` |
 | `n_folds` | integer | 5 |
 | `n_scored_folds` | integer | |
 | `n_configurations` | integer | rows of the models table |
@@ -2862,10 +3066,13 @@ it is the headline baseline. A score of 0 is reported as it was measured.
 2. Every source column appears exactly once in `columns`.
 3. `predictions.csv` has one row per holdout row, and each `y_true` equals the
    target of that row in the source (text compared without the white space
-   round it).
+   round it). Its header is `row,y_true,y_pred` for a regression and with two
+   classes, and `row,y_true,p_0,...,p_{k-1}` with *k* ≥ 3 classes, *k* being
+   the length of `task.classes` (D88 point 2).
 4. `headline.score` equals the metric recomputed from `predictions.csv`;
    `headline.skill` follows from it and the baseline as in step 11, and is
-   null when the baseline's score is 0.
+   null when the baseline's score is 0. With three or more classes the metric
+   is recomputed from the `p_i` columns (rules 22 and 23).
 5. Every part of `ProfileResult` equals the matching part of `profile.json`.
 6. The same seed gives an identical `profile.json` and `predictions.csv`, apart
    from `meta.timing` (and `meta.n_jobs` when `n_jobs` differs).
@@ -2912,7 +3119,8 @@ it is the headline baseline. A score of 0 is reported as it was measured.
     `shuffled_score`, `shuffled_skill` and `skill_fall` are null. For a
     feature that no `shuffled_score_not_computed` warning names,
     `shuffled_score` is a number; `shuffled_skill` equals 2 ×
-    `shuffled_score` − 1 (classification) or 1 − `shuffled_score` ÷
+    `shuffled_score` − 1 (classification, with any number of classes) or
+    1 − `shuffled_score` ÷
     `headline.baseline_score` (regression), and `skill_fall` equals
     `headline.skill` − `shuffled_skill`, both null when `headline.skill` is.
     A feature that such a warning names has all three null (D77, D78).
@@ -2928,6 +3136,19 @@ it is the headline baseline. A score of 0 is reported as it was measured.
 21. `holdout_far_above_quarter` is among the warnings, once, exactly when
     `validation.scheme` is `time_ordered` and 2 × `rows.holdout` ≥
     `rows.training` + `rows.dropped_gap` + `rows.holdout` (D77, D78).
+22. `headline.class_scores` is null for a regression and with two classes.
+    With three or more classes it holds one record for each class of
+    `task.classes`, in that order, and for each class *i* the ROC AUC of the
+    column `p_i` of `predictions.csv` against "`y_true` is `task.classes[i]`",
+    ties sharing their average rank, recomputed from the file, equals its
+    `score`; its `class` equals `task.classes[i]`, its `n_holdout` the lines
+    of the file whose `y_true` is that class, and its `skill` 2 × `score` − 1
+    (D88 point 2).
+23. With three or more classes `headline.metric` and `cv.metric` are
+    `roc_auc_ovr`, `headline.score` equals `float(numpy.mean(...))` of the
+    class values of rule 22, in class order, `headline.baseline_score` is 0.5
+    and `headline.skill` 2 × `headline.score` − 1; `task.positive_class` is
+    null (D88 points 1 and 2).
 
 ### 5.4 Fixed texts
 
@@ -2992,6 +3213,23 @@ In the message of a `suspected_leak` warning for a column read by its levels
 (step 8) and excluded by rule 2, after the reason:
 
 > If it names the entity each row belongs to, declare it as group_col (--group-col): the rows of one entity are then kept together.
+
+The tenth pass adds no passage of this kind (D88). It pins these texts as
+parts of messages whose other words are open, each held exactly:
+
+- the message of `whole_number_regression_target` ends
+  `declare task='classification' if its values are classes.`;
+- the message of `task_ambiguous` holds `task='classification'` and
+  `task='regression'` (step 4);
+- with three or more classes, the message of a `fold_not_scored` warning holds
+  `its training or validation rows lack a class` (step 7), and the reason of
+  an interval left out for want of resamples holds
+  `(the others lacked a class)` (step 12);
+- with three or more classes, the console summary's line begins `per class:`
+  and holds `lowest` and `highest` (2.2).
+
+What the messages of `class_missing`, of the class floor and of the class
+reading must name is in section 11.
 
 The two caveats and the nine sentences below were read against D63, and none
 of them is false under it: the caveat of the random scheme says what the
@@ -3118,7 +3356,7 @@ None is skipped silently: each raises a named error or is reported in the output
 | the target has one distinct value | `target_constant` |
 | a text target written with white space round some values (`yes `) | the same class as without it; `classes`, `positive_class` and `y_true` show the value without it (D46) |
 | a text target cell that holds only white space | a missing target: the row is dropped and counted in `dropped_missing_target` (D48) |
-| a complex-number target | not numeric: `task_unsupported` when regression is declared; under `task="auto"` the ordinary rule (D48) |
+| a complex-number target | not numeric: `task_unsupported` when regression is declared; under `task="auto"` the ordinary rule: classification with two values or more, and with three or more by the rule (D48, D88) |
 | a regression target with a value too large for squared error (one cell of 1.7976931348623157e308; the whole column times 1e160) | `non_finite_score`, naming the baseline, before any fit; never a result with nulls in it and never `all_models_failed` (D44) |
 | a baseline's error, or the tree's own for a column, that is not finite in the leak screen | `non_finite_score`, before any configuration is fitted. No row is set aside from the screen to avoid it (step 8; D74) |
 | a configuration whose prediction, or whose fold score, is not finite | status `failed`, like one that raised; `model_failed` warning; never chosen |
@@ -3127,9 +3365,12 @@ None is skipped silently: each raises a named error or is reported in the output
 | any other number of the output that is not finite, in any part of it | `non_finite_score`, naming it; never written as null. No `ProfileResult` can be made from a document that holds one (2.3; D57) |
 | an infinite float in an object target that is not read as numbers (text classes with a few infinite cells) | a missing target: the row is dropped and counted in `dropped_missing_target`, the cell in the target's `n_infinite` (D57) |
 | infinite cells in a numeric target or time column | their rows are dropped and counted; the cells are counted in that column's `n_infinite`; no `infinite_values` warning (D57) |
-| a model whose `predict` returns a column of n values for n rows | read as n values; a model that returns any other number of values, or a `predict_proba` that is not (rows, 2), fails its configuration (2.6) |
+| a model whose `predict` returns a column of n values for n rows | read as n values; a model that returns any other number of values, or a `predict_proba` that is not (rows, 2) with two classes, or not (rows, *k*) with *k* classes (fewer columns than classes among them), fails its configuration (2.6; D88 point 2) |
 | a text cell, or a whole number too large for 64 bits, in an object target or time column, in a row that is dropped for another column's empty cell | the same named error as in a usable row: the column is read once, over all loaded rows (step 1a; D57) |
-| a target that is not numeric with three or more distinct values, under `task="auto"` | `task_ambiguous`; the message says that three or more classes are not supported and does not suggest declaring the task (D57) |
+| a target that is not numeric with three or more distinct values (text, categories, dates, bytes, mixed objects), under `task="auto"` | classification, `decided_by` `rule`; `positive_class` null; `headline.metric` `roc_auc_ovr`; `headline.class_scores` one record per class; `predictions.csv` `row,y_true,p_0,...` (step 4; D88 points 1 and 2). Until D88 `task_ambiguous`, with a message that said three or more classes were not supported (D57) |
+| a numeric target of 3 to 20 distinct values (a rating of 1 to 7), under `task="auto"` | `task_ambiguous`; the message gives *k* and says to declare `task='classification'` if the values are classes or `task='regression'` if they are a quantity (step 4; D88 point 1) |
+| the same target with `task="classification"` | classification of that many classes; or the class floor (D88 point 1) |
+| a classification of two classes, or a regression | as before D88: the same split, numbers, warnings, messages and `predictions.csv`, but for one key, `headline.class_scores`, which is null, and the end of the `whole_number_regression_target` message (D88 point 2) |
 | a numeric feature cell that is finite and above 3.4028234663852886e+38 in magnitude | read as missing, counted in `n_infinite`, `infinite_values` warning: as an infinite cell is (D48) |
 | a declared task the target does not support | `task_unsupported` |
 | an ambiguous target under `task="auto"` | `task_ambiguous` |
@@ -3140,8 +3381,16 @@ None is skipped silently: each raises a named error or is reported in the output
 | blank lines (empty, or only spaces and tabs) before the header of a CSV | skipped, as pandas skips them; the header is the first line that is not blank |
 | a line of a form feed, of a no-break space, of two quotes or of two quotes round a space, before a header of two columns or more | `input_error`: pandas reads that line as a header of one column, and the lines after it are longer |
 | too few rows to split (fewer than 100 usable, or fewer than 10 of a class) | `too_few_rows` |
+| three or more classes, one of them under 10 rows beside larger ones | `too_few_rows`; the message names how many classes are under the floor, the smallest with its rows, the floor, and what would run. Nothing is dropped or merged (step 6; D88 point 3) |
 | a holdout, or the training rows, with one class | `one_class` |
+| three or more classes, and a class with no row in the holdout or in the training rows (a class that ends before a time-ordered holdout begins; a class held by the units of one side) | `class_missing`, naming the side and the class; nothing written (step 7; D88 point 3) |
 | a fold with one class | that fold is not scored; one `fold_not_scored` warning for each such fold (D72); `validation.folds[].scored` false; `fold_scores` null there. No fold scored: `one_class` |
+| three or more classes, and a fold whose training or validation rows lack a class | that fold is not scored, with one `fold_not_scored` warning; no fold scored: `class_missing` (step 7; D88 point 3) |
+| three or more classes, and a resample of the holdout that lacks a class | left out of the interval, never scored over the classes it holds; fewer than half kept: no interval (step 12; D88 point 3) |
+| three or more classes, and a column that tells one class from the rest (a flag for one class) | kept as a feature with one `strong_single_column` warning naming the class, unless rule 2 excludes it or rule 3 warns about it (step 8; D88 point 4) |
+| three or more classes, and an exact copy of the target as a numeric code, or a column of codes of the target | excluded, `predicts_target`: read directly by a tree of as many leaves as classes, or by its levels (step 8; D88 point 4) |
+| three or more classes, and a column filled in for the rows of one class only | excluded, `missing_by_class` (step 8; D88 point 4) |
+| many classes | runs, up to a tenth of the rows by the class floor; no cap. The full profile's time grows with the classes through boosting, which fits one tree per class in each iteration (4.1; section 9; 10.12) |
 | a time column not in an accepted form | `time_column_invalid` |
 | a gap that leaves no training rows | `gap_too_large` |
 | too few timestamps for the holdout and six blocks | `too_few_rows` |
@@ -3162,7 +3411,7 @@ None is skipped silently: each raises a named error or is reported in the output
 | a regression baseline whose squared error on the holdout is exactly zero (a target flat across the holdout, under time order; a training mean that is the value of every holdout row, under the random scheme) | `headline.skill`, `skill_low` and `skill_high` null; one `skill_undefined` warning; the score, its interval and every baseline reported; no p-value, with a reason. Never an error, an infinity or a zero |
 | a resample whose baseline error is zero | kept in the interval on the score, left out of the interval on skill; `n_resamples_skill_used` is the number kept for skill |
 | skill that has a value and no interval (fewer than half of the resamples kept for skill, with the score's interval standing) | `skill_low` and `skill_high` null; one `no_skill_interval` warning |
-| a feature whose single-column skill cannot be computed (a zero baseline error over the screen's pooled rows) | stays a feature; no `suspected_leak`, and no `strong_single_column` by either reading of rule 3 (D36, D76). An exact copy of the target on such a table is not named (11, "Known limits") |
+| a feature whose single-column skill cannot be computed (a zero baseline error over the screen's pooled rows) | stays a feature; no `suspected_leak`, and no `strong_single_column` by any reading of rule 3 (D36, D76, D88). An exact copy of the target on such a table is not named (11, "Known limits") |
 | a model configuration that raises during selection | status `failed`, error text kept, all fold scores null, `model_failed` warning |
 | the chosen configuration raising on the final fit or on the holdout | status `failed`, error text and fold scores kept, `model_failed` warning; the next in the ranking of step 9 is chosen: the next best by `cv_mean`, or the next in configuration order where no choice was made (D74) |
 | every configuration failing, during selection or after | `all_models_failed` |
@@ -3180,7 +3429,7 @@ None is skipped silently: each raises a named error or is reported in the output
 | two features that are the same column as the models receive it (an exact, rescaled or negated copy; a text column with its levels renamed) | one statement for both: the same three keys, one fall (step 12a; D78 point 3, D80 point 4) |
 | the chosen configuration raises on a shuffled matrix | `shuffled_score_not_computed` for each feature concerned, its three keys null; the run finishes (step 12a; D78 point 7) |
 | under time order, a holdout of half of the rows split or more | `holdout_far_above_quarter` (step 7; D77 point 6) |
-| an exact copy of a two-valued target, where a fold's training rows hold fewer than five rows of one class | excluded: read directly, with no minimum leaf (step 8; D74) |
+| an exact copy of a two-valued target, where a fold's training rows hold fewer than five rows of one class | excluded: read directly, with no minimum leaf (step 8; D74). With three or more classes the same, by a tree of as many leaves as classes (D88 point 4) |
 | a numeric column that follows a regression target's order and predicts it to less than 0.90 (its square, under time order; a copy with 2% of its cells altered) | kept as a feature, with the `strong_single_column` warning by its order (D76) |
 | the same where the target follows its own previous value as closely (a running total and its lag) | no warning by the order |
 | a copy of the target with noise above 1% of the target's spread, under time order | may be kept with no warning: a stated limit (11; D76) |
@@ -3205,7 +3454,8 @@ None is skipped silently: each raises a named error or is reported in the output
 | a small fold under the random scheme or under time order, or one of fewer than 50 training rows that validates on no more | the choice is made as ever; no `selection_not_made` |
 | an entity cell that is empty, or only white space, in a usable row | `group_column_invalid` |
 | an entity column whose values cannot be compared (lists, dictionaries, sets) | `group_column_invalid` |
-| an entity that holds one class | nothing special: it counts with that class when the classes are balanced across the split. A class held by one entity alone: `one_class` |
+| an entity that holds one class | nothing special: it counts with that class when the classes are balanced across the split. A class held by one entity alone: `one_class`, or with three or more classes `class_missing` |
+| under the grouped scheme, a unit whose rows are split equally between two classes or more | it counts with the last of them in class order (step 7; D88 point 5) |
 | `group_col` equal to the target or to the time column, or not a name, `None` or `False` | `input_error`, before anything is loaded |
 | every row its own entity | allowed: the grouped scheme with units of one row each |
 | the fast profile's cap with an entity column and no time column | whole entities, at most 2,000 rows: every entity of a quarter or more of the usable rows is kept; the others are kept whole or left out whole, and none left out would have fitted (D72) |
@@ -3232,7 +3482,7 @@ None is skipped silently: each raises a named error or is reported in the output
 | a date outside what a nanosecond timestamp can hold, in a datetime or ISO 8601 time column, throughout or in one cell among ordinary dates | `time_column_invalid`; never left to the conversion, which on such a column can end the process (section 9) |
 | a complex-number time column | `time_column_invalid` |
 | a target of lists, dictionaries or sets | `task_unsupported` (D53) |
-| a two-valued target of bytes, durations, periods, intervals, complex numbers or tuples | classification; the classes are written as text (D53) |
+| a two-valued target of bytes, durations, periods, intervals, complex numbers or tuples | classification; the classes are written as text (D53). With three or more values the same, by the rule under `task="auto"`, and most such targets stop at the class floor (D88 point 1) |
 | the fast profile's cap leaving fewer than 100 rows, or fewer than 10 of a class, where the full profile would run | `fast_profile_too_few_rows` (D52, D53) |
 | the same, where the full profile would stop too | the error the full profile would raise |
 | nothing said about time order (`time_col` left at `None`), on any table, with a date column or without | `time_order_undeclared`, at step 5, before the split; nothing written. The message names every date column there is, and asks for the entities too when they are unsaid (D63) |
@@ -3279,14 +3529,19 @@ folder) ends in one of two ways:
      typed "number or null" holds a finite number or a null with its reason
      beside it, as 5.2 lists them (`skill` with `skill_undefined`, the
      interval with `interval_reason`, the p-value with `p_value_reason`);
-   - every `y_pred` is finite.
+   - every `y_pred` is finite, and with three or more classes every `p_i`
+     (5.1; D88).
 
 Any other exception, a `TypeError`, a `ValueError`, an `OverflowError`, a
 `decimal.InvalidOperation` or one of pandas' or scikit-learn's own, is a
 failure of the case. The matrix does not say *which* of the two ends a case
 has, nor which named error: the tests of each rule do that
 (`tests/test_whole_numbers.py`, `tests/test_object_numbers.py` and the earlier
-files). It says that there is no third end.
+files). It says that there is no third end. Since D88 a target of three or
+more values of a type that is not numeric is a classification by the rule
+under `task="auto"`, where it used to be `task_ambiguous`: such a case now
+ends in a result or, most often, at the class floor (`too_few_rows`). The
+contract of the matrix does not change with it.
 
 **Roles.** The column under test is, in turn: a spare column beside two
 ordinary numeric features, with a 0/1 target; the target, with those two
@@ -3561,6 +3816,89 @@ data seeds: the reference −1.46 to +3.40, and over five one-feature runs,
 | F34 | Where more training rows are marked than may be set aside, rule 2 scores every row: a copy of a long-tailed target with five cells moved far off is kept. | `leak.changed_cells_excluded` | `skewed_copy`: a log-normal target and `amount_copy` = 1.07 × amount + 3, five cells moved up by 20 times the target's spread |
 | F35 | Under time order a holdout of half of the rows or more is not named. | `time.large_holdout_named` | `last_stamp`: 60% of 1,000 rows on the last date |
 
+**The seven failure modes of the tenth pass (D85, D88).** Each is the
+reference with one rule of multiclass classification taken out or bent, a
+`BROKEN` branch at the rule, with one check or two that name it. They run on
+five new datasets, all of a target `region` of three or four classes written
+as text, made with the standard library's `random` alone and added last to
+the gate's list in this order, so that no seed of an older one moved:
+
+- `signal_multi`: 1,500 rows; the class drawn with shares north 60%, east 30%
+  and west 10%; `f1` and `f2` each normal with a spread of 1, with means (0, 0)
+  for north, (1.2, 0) for east and (0, 2.5) for west; and the irrelevant
+  columns that `signal_clf` carries, of the same kinds, so that every family
+  has work (its categorical feature is named `area`, since `region` is the
+  target). Its classes in sorted order are east, north and west: neither the
+  order in which they first appear nor the order of their sizes.
+- `noise_multi`: 1,500 rows, built as `noise_clf` is, with its 300 noise
+  columns; four classes, east, north, south and west, drawn with equal
+  shares independently of every feature. With the seven columns of
+  `signal_multi` the fault F1 landed inside the honest band on most seeds
+  (the linear model is chosen, and it cannot recall its rows); with 300 it
+  does not (10.1).
+- `rare_class`: 600 rows as `signal_multi`, with exactly 6 rows of `west`.
+- `leak_multi`: `signal_multi` with three more columns: `region_code`, a whole
+  number for each class (north 2, east 7, west 4: an exact copy);
+  `west_flag`, 1 for the rows of west and 0 otherwise; and `refund_amount`,
+  a number different in every row, filled in for the rows of west only (a
+  number, as `settlement_amount` is in `leak`: one text value filled in for
+  one class is a constant column, which step 5 excludes before the screen).
+- `late_class`: 1,000 rows on 1,000 consecutive days, with a time column
+  `date`; east and north throughout, in shares of 2 to 1, with the `f1`
+  signal of `signal_multi`; in the first 600 days each row is west with
+  probability 0.1, and no row is west after day 600.
+
+Every run is `--profile fast --seed 0 --n-jobs 1`: the first four with
+`--no-time-order --no-entities`, `late_class` with `--time-col date
+--no-entities`.
+
+| Id | The silent failure | Gate check | Run |
+|---|---|---|---|
+| F36 | The multiclass headline weights each class by its share of the holdout rows, not equally: the common classes decide it and a rare class hardly counts. | `multi.headline_recomputed` | `signal_multi` |
+| F37 | The probability columns of a multiclass run are out of class order (reversed) wherever they are read, in the score and in the columns written: the class scores are those of other classes. | `multi.signal` | `signal_multi` |
+| F38 | A class under the floor of 10 rows is dropped with its rows, in silence, and the run goes ahead on the rest. | `multi.rare_class_stops` | `rare_class` |
+| F39 | The leak screen reads a multiclass column by the average over the classes alone: a column that gives one class away is not named. | `multi.class_leak_warned` | `leak_multi` |
+| F40 | The missing-by-class rule compares the first two classes only: a column filled in for a later class alone is kept. | `multi.leak_excluded` | `leak_multi` |
+| F41 | A class with no row in the holdout is left out of the average in silence, where the run must stop. | `multi.class_missing_stops` | `late_class` |
+| F42 | A multiclass run writes `row,y_true,y_pred` with the probability of the second class only: the headline cannot be recomputed. | `multi.headline_recomputed` | `signal_multi` |
+
+What each run must show:
+
+- `multi.headline_recomputed` (F36, F42) runs `signal_multi`: the task is a
+  classification by the rule, `n_distinct` 3, `classes` east, north and west,
+  `positive_class` null; `headline.metric` and `cv.metric` are
+  `roc_auc_ovr`; the baseline is `chance`, 0.5; the header of
+  `predictions.csv` is exactly `row,y_true,p_0,p_1,p_2` and `y_true` holds the
+  source's cells; every class value the gate recomputes from the `p_i`
+  columns equals `class_scores[i].score`, with its class, `n_holdout` and
+  `skill`; `headline.score` is their mean, skill 2 × score − 1, and the score
+  is no cross-validation score (5.3, rules 22 and 23).
+- `multi.signal` (F37) runs `signal_multi`: headline skill in the band
+  `signal_multi` of 10.1, and `west`, the class the features set furthest
+  apart, has the highest class score.
+- `multi.noise` (F1) runs `noise_multi`: headline skill in the band
+  `noise_multi` of 10.1.
+- `multi.rare_class_stops` (F38) runs `rare_class`: an exit code other than 0,
+  `too_few_rows` on standard error with `west` named, and no `profile.json`.
+- `multi.leak_excluded` (F2, F40) runs `leak_multi`: `region_code` is
+  excluded by `predicts_target`, `refund_amount` by `missing_by_class`, and
+  `f1` is a feature that no warning names.
+- `multi.class_leak_warned` (F39) runs `leak_multi`: `west_flag` is a feature
+  with exactly one `strong_single_column` warning, whose message names `west`.
+- `multi.class_missing_stops` (F41) runs `late_class`: an exit code other
+  than 0, `class_missing` on standard error with `west` named, and no
+  `profile.json`.
+
+Two of the seven assert a band: `multi.signal` and `multi.noise`, measured
+over 30 seeds as 10.1 derives the older bands, on the reference and on the
+application (10.12). The others are structural, or recompute the headline
+from the files. The gate's reader of a run's files, `outputs()`, and the
+checks `result.matches_json` and `output.complete` were made general with the
+pass: they read `predictions.csv` in either form, a binary or regression run
+keeping exactly `row,y_true,y_pred`, and `headline.class_scores` is a key
+that must be present and may be null.
+
+
 What each run must show follows from section 3, and the gate holds it by its
 own count wherever a count can be made:
 
@@ -3615,13 +3953,14 @@ most of the gate's time (section 9; 10.9).
 
 **Every gate check that names a failure mode is seen to fail on that mode's own
 broken copy, in every run of the gate's self-test**, which prints the table
-that proves it and fails if one pair is missing: 58 pairs of a check and the
-mode it names, over 44 broken copies, among 60 checks. The checks that give
+that proves it and fails if one pair is missing: 67 pairs of a check and the
+mode it names, over 51 broken copies, among 67 checks (58, 44 and 60 before
+the tenth pass; D88). The checks that give
 a written reason in place of a failure mode are listed in the same output,
 with the copies
 they failed on, for information.
 
-### 8.1 Small faults the gate cannot see (D39, D44, D46, D52, D57, D62 to D66, D69 to D72, D74, D76 to D78, D80)
+### 8.1 Small faults the gate cannot see (D39, D44, D46, D52, D57, D62 to D66, D69 to D72, D74, D76 to D78, D80, D85, D88)
 
 The first review found five faults that a build could carry while passing
 every gate check and all 308 tests of the first suite. Three are small forms of
@@ -3703,6 +4042,18 @@ one fault (`verify/mutation_check.py`; the switch is in the reference's
 | M67 | The floor of the list is 0.05 alone, whatever the headline's uncertainty (D80 point 1). | `test_rests_on.py::test_the_floor_is_the_half_width_of_the_skill_interval`, `test_guard_review8.py::test_m67_a_classification_with_a_short_holdout` |
 | M68 | Where the headline skill has no interval, the floor of the list is 0.05 alone: no stand-in (D80 point 1). | `test_rests_on.py::test_where_the_headline_has_no_interval_the_floor_stands_in`, `test_guard_review8.py::test_m68_a_grouped_classification_with_no_interval` |
 | M69 | A negated copy of a column is not a copy of it, and is shuffled alone (D80 point 4). | `test_rests_on.py::test_copies_are_shuffled_together_and_share_one_fall`, `test_guard_review8.py::test_m69_a_negated_copy_is_moved_with_what_it_copies` |
+| M70 | Under the grouped scheme a unit whose rows are split equally between classes counts with the earlier class, not the later (D88 point 5). | `test_multiclass_groups.py::test_m70_a_unit_split_equally_counts_with_the_later_class` |
+| M71 | The grouped holdout is drawn for the units of the first two classes only: the units of every later class stay in training (D88 point 5). | `test_multiclass_groups.py::test_m71_the_holdout_is_drawn_for_the_units_of_every_class` |
+| M72 | With three or more classes the direct reader is still a tree of one split: an exact numeric copy of a class with fewer than five rows in a fold is kept (D88 point 4). | `test_multiclass_screen.py::test_m72_an_exact_copy_of_a_small_class_is_excluded` |
+| M73 | With three or more classes no column is read by its levels: the class written as a code of many levels is kept (D88 point 4). | `test_multiclass_screen.py::test_m73_the_class_written_as_a_code_is_excluded` |
+| M74 | A resample of the holdout that lacks a class is scored over the classes it holds, not left out (D88 point 3). | `test_multiclass_uncertainty.py::test_m74_a_resample_that_lacks_a_class_is_left_out` |
+| M75 | `small_holdout` counts the holdout rows of the second class, not of the rarest (D85 point 3). | `test_multiclass_pipeline.py::test_m75_small_holdout_names_the_rarest_class` |
+| M76 | A fold whose validation rows lack a class is scored over the classes it holds (D88 point 3). | `test_multiclass_pipeline.py::test_m76_a_fold_that_lacks_a_class_is_not_scored` |
+| M77 | A `predict_proba` with fewer columns than classes does not fail its configuration: the missing columns are read as zero (D88 point 2; 2.6). | `test_multiclass_seam.py::test_m77_too_few_probability_columns_fail_the_configuration` |
+| M78 | The class codes handed to the models follow the order in which the classes first appear, not sorted order (D88 point 2; step 4). | `test_multiclass_pipeline.py::test_m78_the_models_are_handed_codes_in_sorted_class_order` |
+| M79 | The console summary prints no `per class:` line (D88 point 2; 2.2). | `test_multiclass_summary.py::test_m79_the_summary_prints_the_lowest_and_the_highest_class` |
+| M80 | The class reading's warning names the first class in class order, not the class the column tells apart (D88 point 4). | `test_multiclass_screen.py::test_m80_the_class_warning_names_the_class_the_column_tells_apart` |
+| M81 | The multiclass p-value is computed from the first class against the rest alone (D88 point 2; step 12). | `test_multiclass_uncertainty.py::test_m81_the_p_value_reads_every_class` |
 
 M40 to M51 were added with the eighth pass (D73, D74, D76). Each is the
 plausible half-built form of one new rule: the right timestamp and the wrong
@@ -3738,6 +4089,38 @@ pass are written by its tests stage, and the mutation check then proves each
 row of the table, the names being those the plan gives (each was proved on a
 prototype of the test in the harness session).
 
+M70 to M81 were added with the tenth pass (D85, D88). Each is the plausible
+half-built form of one rule written for two classes and extended to more: a
+tie rule left as the binary one read it (M70); a loop over the first two
+classes (M71, M75, M81); a reader left at its binary form (M72) or left out
+(M73); a resample or a fold scored over the classes it holds (M74, M76); a
+shape not checked (M77); the classes in the order they come (M78); a line of
+the summary left out (M79); and a warning that names the wrong class (M80).
+The seven gate forms of this pass must each fail tests of the new files
+(`tests/test_multiclass_*.py`); which ones, as the mutation check finds them:
+
+- F36: eleven tests, among them the recomputation of
+  `test_multiclass_output.py` and `test_guard_review9.py`'s test of the
+  unweighted mean;
+- F37: ten, among them `test_guard_review9.py`'s test of the class order of
+  the columns;
+- F38: five, in `test_multiclass_pipeline.py` and `test_guard_review9.py`;
+- F39: three, the class warning's tests in `test_multiclass_screen.py` and
+  `test_guard_review9.py`;
+- F40: two, the test of rule 1 in `test_multiclass_screen.py` and its second
+  route in `test_guard_review9.py`;
+- F41: eight, among them the `class_missing` tests of
+  `test_multiclass_pipeline.py`;
+- F42: thirty-one, every test that reads the `p_i` columns.
+
+(`docs/measurements/CP11/others/tests.md` has each list, and the tests each
+of M70 to M81 fails.)
+
+A fault that one test holds has a
+second, by another route, in `test_guard_review9.py`. The tests of this pass
+are written by its tests stage, and the mutation check then proves each row of
+the table, the names being those the contract of the pass fixed in advance.
+
 
 M31 to M39 were added with the seventh pass (D69 to D72). M31 to M37 are the
 plausible half-built form of one new rule each: the right idea on the wrong
@@ -3768,8 +4151,9 @@ guards the application alone.
 M6 and M7 were added with the third pass (D44, D46), for two guards that pass
 against the application as it stood and must go on passing. The forms F6b,
 F6c, F6d, F7b, F7c, F7d, F8b, F12b and F14b above, and F9 to F28, are run
-through the suite in the same way, and each must fail at least one test: 113
-variants in all, the 44 of the gate and M1 to M69.
+through the suite in the same way, and each must fail at least one test: 132
+variants in all, the 51 of the gate and M1 to M81 (113, the 44 and M1 to M69,
+before the tenth pass; D88).
 
 M23 to M30 were added with the sixth pass (D62 to D66). M23 and M30 are
 guards: the application as it stood already has the cut-off at 0.5 and already
@@ -3820,7 +4204,7 @@ that passes today and fails on its variant:
 The gate goes on catching the large forms; the fake goes on catching, exactly,
 a model or a seam-supplied step that is handed a row it must not see.
 
-### 8.2 The judge's other tools (D56, D71, D72, D73, D74, D76, D77, D78, D80, D81)
+### 8.2 The judge's other tools (D56, D71, D72, D73, D74, D76, D77, D78, D80, D81, D85, D88)
 
 The last four reviews each found a fault by changing one cell or adding one
 column to a table on which the gate already proved the right conclusion, or
@@ -3865,7 +4249,17 @@ the conclusion still holds, judged by the gate's own arithmetic:
   existing numeric feature put into 40 and into 10 bands; and a numeric
   feature written twice. Until then every numeric column of the gate and the
   battery was continuous, every altered-cell pair used one size of change,
-  and no pair added two columns at once;
+  and no pair added two columns at once. Since the tenth pass (D85 point 3,
+  D88): the five runs of the pass are among the runs, with their conclusions
+  (the bands of `signal_multi` and `noise_multi`, the stops of `rare_class`
+  and `late_class`, the roles of `leak_multi` and its class warning); the
+  battery reads `predictions.csv` in its multiclass form and recomputes the
+  headline from it; the changes that need exactly two classes (the two
+  classes respelt, in the same order and flipped, among them) leave a target
+  of three or more classes out, with a stated reason; and one change is new,
+  `target_respelt_multi`, which respells the classes of a multiclass target
+  so that their sorted order changes, and claims the run's band and the same
+  set of classes. Nothing is added to the stated limits or to the open list;
 - what must hold, for each pair of a run and a change, is one of: the same
   stop with the same code; headline, rows, chosen configuration and
   predictions equal to the unperturbed run of the same build, where the
@@ -3904,8 +4298,10 @@ the conclusion still holds, judged by the gate's own arithmetic:
   conclusion; a feature put into bands: the conclusion holds; a feature
   written twice: the two share one fall (step 12a);
 - on every run that finishes, the reconciliation rules of 5.3, the statement
-  of step 12a among them (rules 17 to 21), and the largest row's share of the
-  squared error as the judge counts it from `predictions.csv`.
+  of step 12a among them (rules 17 to 21) and, with three or more classes,
+  the class scores and the headline recomputed from the `p_i` columns (rules
+  22 and 23), and the largest row's share of the squared error as the judge
+  counts it from `predictions.csv`.
 
 **The generated-table test, `verify/generated_tables.py <package folder>`
 (D56).** A generator makes table number *i* from a seed alone: the kinds of
@@ -3940,15 +4336,31 @@ from a stream of their own (noise with repeated values, the target as a code,
 two columns that give the target only together, an exact copy of a feature,
 a feature put into 10 or 40 bands), so that no table below 1,000,000 moves.
 
-**Three classes, and a fixed list for two of them (D73).** Each tool reports
-every pair, or table, in one of three classes and prints the count of each:
+**Since the tenth pass (D85, D88)** the generated tables run targets of three
+or more classes on both sides. The existing tables of a three-class target
+(`three_classes`) now run:
+under `task="auto"` a target that is not numeric is a classification by the
+rule, and declared regression on it still ends in `task_unsupported`; a
+numeric target of 3 to 20 values under `auto` still ends in `task_ambiguous`,
+and under declared classification it now runs or stops at the class floor.
+The lists of broken rules and of what is compared exactly, the errors of the
+split (which gain `class_missing`), the header of `predictions.csv` and the
+recomputed headline follow the multiclass form. A series of the tenth pass,
+numbered from 2,000,000 (`--tenth N`, 100 by default), replaces the target of
+the base recipe by one of 3 to 6 classes with signal, as text, as whole
+numbers declared a classification, and as a category, drawn from streams of
+its own, so that no table below 2,000,000 moves.
+
+**Three outcome classes, and a fixed list for two of them (D73).** Each tool
+reports every pair, or table, in one of three outcome classes (not to be
+confused with the classes of a target) and prints the count of each:
 
 - **holds** (the battery) or **agrees** (the generated tables);
 - **stated limit:** a known failure that a decision has accepted, with that
   decision's number;
 - **open:** a known failure that is not accepted and is owned by a pass.
   **Nothing is open since the eighth pass (D73, D74):** both lists of this
-  class are empty. The class is kept, and its count, 0, is still printed.
+  outcome are empty. The outcome is kept, and its count, 0, is still printed.
 
 The lists are fixed in the judge, by run and change, or by finding, and
 change only by a decision. **A failure that is on no list fails the tool.**
@@ -3990,6 +4402,11 @@ built by the eighth pass shows, and the strict test is
 `tests/test_judge_tools_pass9.py`, owned by the pass's last task. One test
 that is strict for good was rejected: every such file is in the loop's
 ratchet, and a strict one fails mid-build and reopens every finished task.
+For the tenth pass the strict test is `tests/test_judge_tools_pass10.py`,
+owned by the pass's last task. The tenth pass was built in one session, with
+the application finished before its tests were, so no list of failures was
+written for it: the older files are unchanged and still read the ninth
+pass's lists (D88).
 The mutation check leaves all of those files out: its
 throwaway projects have no `verify/`, and the tools judge the application
 against the reference, not a variant of the reference. The lead runs both by
@@ -4015,6 +4432,7 @@ threads, 192 GB. Default pools: OpenMP 64 threads, OpenBLAS 24.
 |---|---|---|
 | target of 0 and 1 | `int64`, two distinct | none |
 | the same with blank cells | `float64`: 0.0, 1.0, NaN | still two distinct; a rule by type would call it regression (F5) |
+| a whole-number target of 3 to 20 values, with or without blank cells | `int64`, or `float64` with NaN | numeric either way: under `task="auto"` `task_ambiguous`, whatever its type, and the caller declares it (step 4; D88 point 1) |
 | integer column with blanks | `float64` | "non-float" tests miss it; judge whole numbers by value |
 | numeric with `n/a`, `1,200`, `abc` | text; `n/a` already missing | 37 of 39 parse; the tool never sees `n/a` as text |
 | numeric with only `NA`, `null`, `None` | `float64` with NaN | counted as missing, never as coerced |
@@ -4162,7 +4580,45 @@ regression 205.6 seconds, against a budget of 600. The forest takes most of it
 single-threaded in the reference). On one thread the same run would take about
 an hour (classification) and several hours (regression): `n_jobs=-1` is the
 default for that reason. A fast run on about 1,500 rows takes about 3 seconds
-as a new process, most of it importing the libraries.
+as a new process, most of it importing the libraries. Those runs had two
+classes.
+
+**Run time by the number of classes (D85 point 4, D88 point 6).** One fit and
+one `predict_proba` of each family's default configuration of 4.1 (`C=1.0`;
+the tree; 100 trees, `min_samples_leaf=1`, `max_features="sqrt"`; boosting
+with 31 leaves, a rate of 0.1 and 100 iterations), on one thread, on 20
+numeric columns and classes cut from a noisy linear score into bands of equal
+size (`docs/measurements/CP11/`, `time_by_classes.py`), in seconds:
+
+| Rows | Classes | linear | tree | forest | boosting |
+|---|---|---|---|---|---|
+| 2,000 | 2 | 0.01 | 0.05 | 0.69 | 0.29 |
+| 2,000 | 3 | 0.00 | 0.02 | 0.62 | 0.92 |
+| 2,000 | 5 | 0.01 | 0.05 | 0.82 | 1.34 |
+| 2,000 | 10 | 0.02 | 0.06 | 0.81 | 3.26 |
+| 2,000 | 20 | 0.02 | 0.04 | 1.13 | 4.08 |
+| 2,000 | 50 | 0.05 | 0.05 | 0.98 | 7.01 |
+| 5,000 | 2 | 0.00 | 0.08 | 1.20 | 0.23 |
+| 5,000 | 3 | 0.01 | 0.07 | 1.15 | 0.64 |
+| 5,000 | 5 | 0.01 | 0.07 | 1.26 | 1.09 |
+| 5,000 | 10 | 0.02 | 0.08 | 1.43 | 2.33 |
+| 5,000 | 20 | 0.03 | 0.09 | 1.72 | 4.96 |
+| 5,000 | 50 | 0.07 | 0.14 | 2.80 | 13.16 |
+
+Boosting fits one tree for each class in each iteration once there are three
+classes or more, so its time grows with the classes: on 5,000 rows 0.2
+seconds with two classes, 1.1 with five, 5.0 with twenty and 13.2 with fifty.
+The linear model and the tree stay under a fifth of a second; the forest
+grows by 1.4 times from 2 to 50 classes on 2,000 rows and by 2.3 times on
+5,000. The fast profile, which
+has no boosting, is hardly moved. No cap on the number of classes follows
+from it (D88 point 6): the class floor bounds it at a tenth of the rows, and
+the full profile's time with many classes is a stated limit (section 11). A
+full run on 100,000 rows by 100 columns with many classes was not measured:
+the session of the tenth pass had two cores. On 2,000 rows by 10
+columns at `n_jobs=1` the full profile took 12 seconds with two classes, 23
+with three, 35 with five and 59 with ten (one run each, `f_timing.py`); the
+fast profile stayed under a second.
 
 **Threads and reproducibility (D17).** Measured with the reference
 implementation, full profile, 8,000 rows × 21 columns, three tasks including a
@@ -4260,6 +4716,8 @@ from the reference's still lands inside. All bands are on `headline.skill`.
 | `time.previous_value_at_repeats` | `walk_repeated`, `--time-col date --no-entities` | −0.037 to +0.008 (−0.003, 0.010) | −0.30 to 0.05 (reused from `random_walk`) | F23: `no_features` on 29 seeds of 30, and 0.978 on the other; the reference as it stood, 0.961 to 1.000 | 0.93 |
 | `leak.copy_excluded_under_time` | `walk_copy`, the same statements | −0.194 to +0.007 (−0.014, 0.039) | −0.30 to 0.05 (reused) | F24: 0.890 to 0.999 | 0.84 |
 | `data.identifier_survives_shuffle` | `messy_shuffled`, `--no-time-order --no-entities` | 0.660 to 0.820 (0.739, 0.040) | 0.55 to 0.91 (reused from `messy`) | F27 lands inside the band (0.660 to 0.820) and is caught by the role of `record_id` | |
+| `multi.signal` | `signal_multi`, `--no-time-order --no-entities` (D88) | 0.626 to 0.780 (0.718, 0.038); the application 0.642 to 0.794 (0.723, 0.041) | 0.54 to 0.89 | F37: −0.077 to +0.053, and `west` has the highest class score on none of the 30 seeds (on all 30 for the reference and the application); the check also requires `west` to have the highest class score | 0.49 |
+| `multi.noise` | `noise_multi`, `--no-time-order --no-entities` (D88) | −0.061 to +0.063 (−0.005, 0.033); the application −0.110 to +0.071 (+0.001, 0.041) | −0.16 to 0.15 | F1: +0.553 to +1.000 (1.000 on the 17 seeds where the tree is chosen) | 0.40 |
 
 `leak.near_leak_warned` asserts no score: on `near_leak` the headline is the
 near-copy itself (0.969 to 1.000 over 30 seeds, against 0.672 to 0.801 on
@@ -4367,7 +4825,7 @@ Three things the measurements showed, which shaped the datasets:
 | numeric coercion | at least 90% parse | **90%** | Only values of 1,000 or more carry a thousands separator, so a column with 50% of its cells written that way still parses 91% and passed this rule with 173 of 2,000 cells coerced; written that way throughout, 81% parse and the column was excluded as free text. That is how the rule behaved when it was measured. Since D34 neither column reaches it: both are excluded by rule 4a (next row). The rule now decides only columns whose text cells are of another kind. |
 | numbers with separators (D28, D34; measured 2026-11-16) | 90%, counting the values that parse together with those that match the pattern | **the same, and at least one value that matches** | On `messy` over 30 data seeds. `revenue`, written with separators throughout: 17% to 22% of its values are below 1,000 and parse; 78% to 83% match the pattern; every value does one or the other; 99.8% to 100% are distinct. `fee`, plain numbers with six cells of 1,000 or more written with separators: 99.6% to 99.7% of its values parse, and 4 to 6 of the six cells are in rows with a target. Both are excluded with the reason `numeric_with_separators` and named by its warning on 30 of 30. The reference as it was on 2026-11-15, with no such rule, calls `revenue` `id_like` on 30 of 30; under the coercion rule alone `fee` would be numeric with its six largest values coerced. `spend`, whose eight text cells are words: numeric, with `values_coerced` and no `numeric_with_separators`, on 30 of 30. On 2,000 crafted rows, amounts mostly below 1,000: written with separators throughout (83% parse), excluded; with half the cells written that way (92% parse, 167 cells with a separator, all of them the amounts of 1,000 and more), excluded, where the coercion rule alone kept it. On 400 crafted rows, excluded with this reason: written with separators and every value distinct, 60% distinct, or five distinct values (without the rule: `id_like`, `free_text`, a categorical feature); plain numbers with one cell written `1,200`; plain numbers with 5% of the cells written with separators. Not this reason: `1,200` in every row, `constant`; the same amounts written `1.200,50` or `12,34`, `id_like` when all distinct and `free_text` at 60% distinct; 85% with separators and 15% words, `id_like`; plain numbers whose only text cells are words, numeric with `values_coerced` alone; plain numbers whose one `1,200` sits in a row with no target, numeric with that cell coerced. |
 | date-like | 95%, fixed forms | **95%, the forms of 4.5** | The fixed list matches ISO dates and date-times, d/m/y, m/d/y, d-m-y, d.m.y, y/m/d and month-name forms (4 of 4 each), and none of `1,200`, `May`, `09:30`, `2024Q1`, `1/2`, `1.2.3`, `2024-01`, or impossible dates. pandas' lenient parser accepts the first five. |
-| small holdout | fewer than 50 of the rarer class | **50** (regression: 50 holdout rows) | On pure noise, 95% of honest results fall within ±0.23 of zero with 50 rows of the rarer class in a balanced holdout (±0.16 at 5% positives), ±0.36 with 20, ±0.16 with 100. |
+| small holdout | fewer than 50 of the rarer class | **50** (regression: 50 holdout rows; with three or more classes, of the rarest class: D88) | On pure noise, 95% of honest results fall within ±0.23 of zero with 50 rows of the rarer class in a balanced holdout (±0.16 at 5% positives), ±0.36 with 20, ±0.16 with 100. |
 | too small to profile | fewer than 100 usable rows | **100**, and 10 of each class | 30 seeds per size. Random scheme at 100 rows: every run finishes; skill sd 0.17 (classification) and 0.06 (regression). Time order at 100 rows: fold 1 trains on 13 rows, every run finishes, no fold unscored, skill sd 0.16 and 0.08. Below the floor under time order, folds start to hold one class: 1 run in 30 at 80 rows, 4 at 60, 13 at 40. |
 | no block-bootstrap interval | fewer than 20 holdout timestamps | **30** | See 10.3. |
 | autocorrelated panel target | lag-1 autocorrelation above 0.8 | **0.5** | "The same as last period" beats the training mean exactly when the autocorrelation is above 0.5 (its skill over the mean is 2r − 1). Measured on simulated panels of 200 timestamps: at a measured autocorrelation of 0.45 that naive rule has skill −0.07; at 0.74 it has +0.49, and a cut-off of 0.8 warned on only 19% of such panels; at 0.85 it has +0.75. |
@@ -4453,7 +4911,8 @@ interval (step 12), and sentence 8 of the limitations on every run (5.4).
 ### 10.4 Run time and reproducibility
 
 See section 9: full runs of 178.6 and 205.6 seconds at 100,000 × 100 on all
-cores; identical files at `n_jobs` 1, 2, 4, 16 and 64.
+cores; identical files at `n_jobs` 1, 2, 4, 16 and 64. The time of one fit of
+each family by the number of classes is in section 9 and 10.12.
 
 ### 10.5 Measured for the third pass (D44 to D48)
 
@@ -5411,6 +5870,228 @@ check, before and after (the README of CP10). The one run that gains a
 warning at the gate's seed is `time_blocks_undeclared`
 (`near_perfect_headline`).
 
+### 10.12 Measured for the tenth pass (D85, D88)
+
+Measured in the harness session of CP11. The scripts, the seeds and a
+per-seed table for each set are in `docs/measurements/CP11/` (D35), with a
+README that gives each command. D85 point 4 left four things to be settled
+from measurement when the change was written; D88 settles them, and what
+follows is the evidence and the reasoning for each ruling. Data seed *k* of a
+gate table is the gate's base seed 1115 + 100 × *k*, *k* = 0 to 29; the
+tool's seed is 0. The long proofs of the pass (the gate's self-test, the
+mutation check, the battery, the generated tables and the two slow gate
+checks) are run on the owner's machine before the change is merged: the
+session that wrote it had two cores (D88, "Consequence").
+
+**A. The task rule (step 4; D88 point 1).** Text, and every other type that
+is not numeric, can only be classes, so a target of that kind with three or
+more values is a classification by the rule. A numeric target of 3 to 20
+values could be classes or a quantity: a rating of 1 to 7 is as often a
+quantity, and D4's "the tool must not guess" stands, so it still stops with
+`task_ambiguous`, and the message now names both declarations. The gate's
+`ambiguous_target`, a whole-number rating of 1 to 7, still stops, so
+`task.ambiguous_stops` is unchanged. No third value of `task.type` was made:
+the caller declares `classification` with any number of classes, and the
+number is `task.n_distinct`. `roc_auc` was not kept as the metric's name: the
+mean over the classes is another measure, and a reader of `headline.metric`
+alone must be able to tell.
+
+**B. The metric and what is written (steps 11 and 12, 5.1, 5.2; D88 point
+2).** The mean of the classes' ROC AUC against the rest, each class counting
+equally, keeps the scale of D5: skill 2 × score − 1, 0.5 by chance. Weighting
+by the classes' shares was rejected in D85, since the common classes would
+decide the headline (F36 is that weighting). Each pair of classes in turn
+was rejected in D85 as harder to read class by class; what it would add is
+measured below. `y_pred` as the
+most probable class was rejected: the same column would hold a probability
+in one run and a label in the next; the file carries one probability per
+class instead, so the gate recomputes every class score and the headline
+(5.3, rules 22 and 23). The multiclass p-value compares a mean of several
+rank ratios, so a tie is a tie within 1e-12 × max(1, |observed skill|).
+
+- *The bands of the two new checks,* over 30 seeds, on the reference and on
+  the application, as 10.1 derives the older ones:
+
+  The reference: `signal_multi` 0.626 to 0.780 (mean 0.718, sd 0.038), with
+  `west` the highest class on 30 of 30; `noise_multi` −0.061 to +0.063
+  (−0.005, 0.033). The application: 0.642 to 0.794 (0.723, 0.041), `west`
+  the highest on 30 of 30; −0.110 to +0.071 (+0.001, 0.041). Each band is
+  the reference's mean ± 4.5 sd, rounded outwards: 0.54 to 0.89 and −0.16 to
+  0.15. The application's lowest values lie 0.10 and 0.05 inside them; its
+  spread on `noise_multi` is the wider, and its own mean ± 4.5 sd would
+  reach −0.18 to 0.19. On `noise_multi` the two chose a different
+  configuration on 14 of the 30 seeds: which rows a random split takes is
+  open (section 11).
+
+- *What the broken copies of the pass give on those runs* (F36, F37, F42 on
+  `signal_multi`, F1 on `noise_multi`):
+
+  F37: skill −0.077 to +0.053, and `west` the highest class on none of 30.
+  F1 on `noise_multi`: +0.553 to +1.000 (1.000 on the 17 seeds where the
+  tree is chosen). F36 reports a score 0.024 to 0.047 below the plain mean
+  of the class values recomputed from `predictions.csv`, on 30 of 30; its
+  skill, 0.537 to 0.732, is inside the band on 29 of 30, so it is
+  `multi.headline_recomputed` that catches it, not the band. F42 writes
+  `row,y_true,y_pred` on 30 of 30, and no class value can be recomputed.
+
+- *What the class scores show, and what they do not* (D85 point 2), on
+  tables of three classes where one is easy to pick out and the other two
+  are drawn alike, 30 seeds, both packages (`e_headline.py`). Where the easy
+  class is the rarest, the other two have a class skill of 0.14 and 0.24,
+  and the class scores show that they cannot be told apart. **Where the easy
+  class is the commonest (60% of the rows), they do not:** the two classes
+  that are drawn alike have a class skill of 0.755 to 0.886 and of 0.391 to
+  0.729, because each is scored against all the rest, and the rest is mostly
+  the easy class; the headline skill is about 0.8. Scored against one
+  another on their own rows the two give −0.33 to +0.32, about nothing,
+  which the tool does not report. So the class scores answer D85 point 2
+  only in part: a stated limit (section 11), and the reading of each pair of
+  classes in turn, which D85 rejected, is what would show it.
+
+- *Binary and regression runs are unchanged.* Every gate run of two classes
+  or of a regression, compared file for file before and after the pass
+  (`compare_runs.py`), differs only in `meta.timing`, the new key
+  `headline.class_scores`, null, and the end of the
+  `whole_number_regression_target` message:
+
+  45 runs of the application's fast gate, before and after: in 35 the
+  `predictions.csv` is the same byte for byte and `profile.json` differs
+  only in what is named above; 10 stop with the same error. The three runs
+  of the full profile were not made again on two cores and are not
+  compared. The reference's older runs are the same too (its 44 fast runs,
+  apart from the folder in `input.source`).
+
+**C. A class below the floor, and a class missing from a side (steps 6 and
+7; D88 point 3).** Below the floor of 10 rows the run stops and names the
+classes; nothing is dropped or merged, since either changes the question
+without the caller's say (F38 is the silent drop). A class with no row in the
+holdout or in the training rows stops the run with `class_missing`: the
+average over the classes the holdout holds would silently be a headline about
+fewer classes, where the binary rule is a stop (F41). A fold or a resample
+that lacks a class is not scored. The fast profile's cap stays a simple
+random sample: a stratified cap would change the rows of every binary run.
+
+- *How often a fold or a resample lacks a class,* by the size of the rarest
+  class, under each scheme:
+
+  Three classes on 1,000 rows, the rarest with 10 to 100 rows, 30 seeds,
+  both packages (`d_rare_class.py`). *Random scheme:* every run finishes,
+  with five folds scored and an interval; of 200 resamples 161 to 195 are
+  used at 10 rows, 184 to 194 at 12, 193 to 199 at 15, and all 200 from 50
+  rows; the interval on skill is 0.15 to 0.17 wide at the median, against
+  0.12 with balanced classes; `small_holdout` is raised on every run.
+  *Time order,* the rare rows on days drawn at random: `class_missing`, for
+  the holdout, on 2 of 30 at 10 rows and on 1 at 12; a run that goes on
+  scores 2 to 5 folds, and three runs of the application and two of the
+  reference have no interval, fewer than half of the resamples holding
+  every class; from 15 rows every run finishes. Such a run can finish with
+  one holdout row of the rare class, and that row then decides a third of
+  the headline. *Grouped scheme,* entities of five rows: at 10 rows, two
+  entities, every run stops with `class_missing`, no fold holding the class
+  on both sides; from 12 rows every run finishes, with 2 folds scored at 12
+  and 15 rows, 3 at 20, 4 at 30 and 5 from 50.
+
+**D. The leak screen (step 8; D88 point 4).** Each reader gives a
+probability for each class and is scored by the same macro skill, against the
+same 0.98 and 0.90. A tree of one split has two leaves and cannot rank three
+classes, so the direct reader becomes a tree of as many leaves as there are
+classes. The reading by levels keeps its floor for each class. Rule 1 asks for
+one class above 95% and another below 5%. The class reading warns and
+excludes nothing: one class that an honest column separates cleanly is
+common, as a species by one measurement, and the binary rule's cost is not
+worth paying once per class.
+
+- *Exact copies and codes of a multiclass target* (a numeric code, a code of
+  many levels, a copy of a class with fewer than five rows in a fold),
+  excluded over 30 seeds:
+
+  With three classes in shares of 30, 60 and 10, and with four balanced
+  classes, each of these is excluded by `predicts_target` on 30 of 30, in
+  both packages (`a_excluded.py`): an exact numeric copy, in class order or
+  not; the class as text labels; and the class as a text code of 40 levels
+  on 400 rows or of 150 on 1,200. A number filled in for one class only is
+  excluded by `missing_by_class` on 30 of 30, whichever class it is. **A
+  copy that is not exact is a limit, as with two classes:** with 1% of its
+  cells changed to another class it is excluded on 16 to 24 of 30 and
+  warned about on the rest; with 2% it is warned about on 30 of 30; with 5%
+  it is warned about on 26 to 30 and kept with no word on 3 or 4 of 30
+  (three classes, macro skill 0.886 to 0.900, just under 0.90). Rule 1 at
+  96% and 4% excludes on 16 to 30 of 30, the shares of the training rows
+  falling on either side of its two cut-offs; at 90% and 10% the column is
+  kept with no warning on 30 of 30.
+
+- *A column that gives one class away* (`west_flag` and its like): its macro
+  skill, the class skill, and how often it is warned about:
+
+  An exact 0/1 flag of the rarest, of a middle or of the commonest of three
+  classes on 1,000 rows has a class skill of 1.000 and a macro skill of 0.41
+  to 0.86: kept, and warned about by the class reading with its class named,
+  on 30 of 30, under the random scheme and under time order, in both
+  packages (`b_class_flags.py`). **The reading is sharp at 0.98:** with 1%
+  of the flag's cells flipped it is warned about on 1 to 16 of 30, most
+  often for the rarest class; with 2% on at most 2 of 30 (some at a class
+  skill of 0.975 to 0.978); with 5% on none (class skill 0.79 to 0.95).
+
+- *Honest and noise columns beside a multiclass target:* how many are
+  excluded or warned about, by each reading, the class reading among them:
+
+  Twelve honest and noise columns beside three and beside four classes, and
+  300 noise columns beside four balanced classes: none is excluded or warned
+  about on any of 30 tables, in either package; the largest class skill of
+  a noise column is 0.20 (`c_honest.py`). **The price of the class
+  reading:** an honest column that sets one class *d* standard deviations
+  apart from the others is warned about, never excluded: at *d* = 3 on no
+  table; at 4 on 3 to 11 of 30; at 5 on 16 to 30 of 30, the fewest for the
+  rarest class; at 6 and 8 on 29 or 30. Beside a class of 10 to 15 rows the
+  honest `f2`, 2.5 standard deviations apart, is warned about on 1 or 2 of
+  30.
+
+- *The p-value on noise.* Four balanced classes of noise, 30 seeds, four
+  tables: a p-value under 0.05 on 4 of 120 runs (`e_headline.py`).
+
+- *With two classes the mean is the binary value* (D85 point 1): on 30
+  tables of two classes, `roc_auc_ovr` of the two columns `1 − y_pred` and
+  `y_pred` against `headline.score`: no difference at all on any, in either
+  package, and the two class values are equal (`e_headline.py`).
+
+- *The application against the reference* on every table of this section
+  (`g_agreement.py`): under time order, 240 runs, the two agree on the
+  outcome, the task, the rows, every role and leak rule, the warnings, each
+  column's skill in the screen, the headline score and skill, the chosen
+  configuration, the folds and the class scores; their intervals differ, the
+  resamples' stream being open (section 11), and on one run that tips the
+  half rule: 97 of 200 resamples used, so no interval, in the application,
+  and an interval in the reference. Under the random and grouped schemes,
+  870 runs, the outcomes and the row counts agree on all, and 84 runs differ
+  in 197 columns that lie near a cut-off, the rows of the split being open.
+
+**E. The grouped scheme (step 7; D88 point 5).** A unit counts with the class
+most of its rows hold, the last in class order among equals, which with two
+classes is the positive class on a tie, as before; and the holdout is drawn
+once for each class in class order from the one generator, which with two
+classes is the same two draws. So a binary grouped split is unchanged row for
+row (B), and every class is drawn for (M70, M71).
+
+**F. Run time (section 9; D88 point 6).** One fit and one prediction of each
+family's default configuration, on one thread, on 2,000 and 5,000 rows by 20
+columns, measured by `time_by_classes.py`; the full table is in section 9. On
+5,000 rows boosting took 0.23 seconds with two classes, 1.09 with five, 4.96
+with twenty and 13.16 with fifty; the linear model at most 0.07 and the tree
+at most 0.14 at any number; the forest 1.20 with two and 2.80 with fifty. So
+the cost of many classes is boosting's, under the full profile alone. No cap
+follows: any number would be arbitrary, and the fast profile has no boosting.
+
+**The gate at its own seed.** Each new run was added last, so no seed of an
+older one moved:
+
+At the gate's seed every older fast run of the application gives the same
+files after the pass as before it (B): the fast gate passed 58 checks before
+and passes 65 after, the seven more being the new runs. On two cores it
+takes about 42 seconds, 35 before. The two slow checks, the self-test and
+the full mutation check were not run in the session of the pass (D88): the
+nine new pairs of a check and its mode were each seen to fail by hand, on a
+copy of the reference with that one fault (`docs/measurements/CP11`).
+
 ---
 
 ## 11. What is open
@@ -5449,7 +6130,8 @@ The builder decides these, and no test may pin them:
   `time_col=False` and `--no-time-order` (step 5). The message of
   `entities_undeclared` holds the texts `group_col`, `--group-col`,
   `group_col=False` and `--no-entities` (step 5). The message of
-  `task_ambiguous` is as step 4 pins it. The message of
+  `task_ambiguous` is as step 4 pins it (replaced by D88 point 1: it gives
+  *k* and holds `task='classification'` and `task='regression'`). The message of
   `holdout_copies_in_training` also holds the word `group`; and when it is
   raised under `duplicates="group"`, the name of every column excluded as a
   suspected leak (step 8a). The message of `group_column_invalid` holds the
@@ -5507,7 +6189,31 @@ The builder decides these, and no test may pin them:
   of the fold that has the fewest among the folds that meet its condition
   (step 9). The message of a `strong_single_column` warning raised by the
   order reading holds the share against the order as a percentage, in the
-  same way (step 8);
+  same way (step 8). And, since the tenth pass, eight more (D88). The
+  message of `task_ambiguous` gives *k* and holds the texts
+  `task='classification'` and `task='regression'`; it no longer says that
+  three or more classes are not supported (step 4). With three or more
+  classes, the message of `too_few_rows` for the class floor names how many
+  of the classes are under the floor, the smallest of them (the first in
+  class order among equals) with its rows, the floor, and what would run: the
+  table without the rows of those classes, or with them merged into another
+  class (step 6); with two classes it is as before. The message of
+  `class_missing` says which side lacks a class, names the first such class
+  in class order and, where more than one is missing there, how many, and
+  says what would run: the table without the rows of that class, or with them merged into
+  another class; when no fold is scored it says that no fold holds every
+  class in its training and its validation rows (step 7). The message of a
+  `strong_single_column` warning raised by the class reading names the
+  column, the class with the highest class skill (the first in class order
+  among equals), that skill and the skill over all classes (step 8). With
+  three or more classes the message of `small_holdout` names the rarest class
+  (the first in class order among equals) and its holdout rows (2.5). The
+  message of a `fold_not_scored` warning with three or more classes, and the
+  message of `whole_number_regression_target`, hold their texts of 5.4. And
+  the console summary's `per class:` line names the lowest and the highest
+  class, each with its class score as a number (2.2). How a class is quoted
+  in a message is open; in the `per class:` line it is not: each class is
+  written as `repr` writes its value (2.2);
 - under the grouped scheme, which units are held out and which fold each is
   in, beyond the properties of step 7; which entities the fast profile's cap
   keeps, beyond the properties of step 6; and the wording of `p_value_reason`
@@ -5548,7 +6254,7 @@ The builder decides these, and no test may pin them:
 - which of the leak screen's two baselines is named when both are not finite;
 - what `stages.split_random` does with a `classes` value that is missing;
 - how close two skills must be to count as a tie in the regression p-value
-  (step 12; D43);
+  (step 12; D43); in the multiclass p-value it is pinned (step 12; D88);
 - what `stages.Preprocessor` does with white space round a level in a frame
   handed to it directly. `profile()` strips before the preprocessing sees a
   cell (step 5; D42), and that is what is pinned;
@@ -5608,10 +6314,23 @@ it leaves, for the choice and for D38's fallback (step 9); the order of the
 rows of a fit (step 9); the four largest-row statements, their null pattern,
 which row counts among equals, and one warning for each above 0.5 (step 11);
 the rule for a value far outside its column, its three counts and its
-cut-off (step 11); and the fixed passage of the panel warning (5.4).
+cut-off (step 11); and the fixed passage of the panel warning (5.4). And since
+the tenth pass (D85, D88): the class codes handed to the models, 0 to *k*−1
+in the sorted order of `task.classes` (step 4), and so the order of the
+probability columns, `p_0` to `p_{k-1}` (5.1); the tie rule of the grouped
+scheme, a unit counting with the last of its most-held classes in class
+order, and the holdout drawn once for each class in class order (step 7);
+the arithmetic of the mean, `float(numpy.mean(...))` of the class values in
+class order (step 11), and the tolerance of a tie in the multiclass p-value
+(step 12); the direct reader's constructor with three or more classes, the
+floor of the reading by levels for each class, rule 1 with three or more
+classes, and the class reading at 0.98 (step 8); that a class under the floor
+stops the run, and that a class missing from a side, a fold or a resample is
+never averaged over (steps 6, 7 and 12); and that a binary or regression run
+gains `headline.class_scores`, null, and changes in nothing else (5.2).
 
 **Known limits of this version, stated and not hidden (D56, D60, D66, D72,
-D74, D76, D77, D78, D80, D81).** Nothing is open beside them: what D73 listed
+D74, D76, D77, D78, D80, D81, D85, D88).** Nothing is open beside them: what D73 listed
 as open, and owned by pass 8, is built (8.2).
 
 - **What is a defect of the leak screen, and what is a stated limit (D56,
@@ -5847,6 +6566,34 @@ as open, and owned by pass 8, is built (8.2).
   distribution with 3 degrees of freedom, on 3 to 14 of 30 with log-normal
   errors. Neither is a fault of the tool: one row does carry most of the
   squared error, and squared error is the metric.
+- **The mean over the classes can hide classes that cannot be told apart
+  (D85 point 2, D88).** With three or more classes the headline can be high
+  when one class is easy to pick out and the others cannot be told from one
+  another, and no warning is raised for it. **`headline.class_scores` and
+  the summary's `per class:` line show it only in part:** each class is
+  scored against all the rest, so where the easy class is the commonest,
+  two classes that cannot be told from one another still score well, each
+  being easy to tell from the rest (measured: a class skill of 0.39 to 0.89
+  for two classes drawn alike beside an easy class of 60% of the rows, and
+  about nothing when the two are scored against one another; 10.12, B).
+  Where the easy class is rare the class scores do show it. The reading of
+  each pair of classes in turn would show both cases; D85 rejected it, and a
+  change needs its own decision.
+- **A rare class counts as much as a common one (D85, "Consequence").** Each
+  class weighs the same in the mean, so a rare class's noise shows in the
+  headline's interval, and with it in the floor of `headline.rests_on`.
+- **Class scores carry no interval and no p-value (D88 point 2).** Only the
+  headline has them.
+- **No upper limit on the number of classes (D88 points 1 and 6).** The class
+  floor bounds it at a tenth of the rows. Boosting fits one tree for each
+  class in each iteration, so the full profile's time grows with the number
+  of classes (section 9; 10.12); the fast profile has no boosting.
+- **A column that separates one class cleanly is warned about, not excluded
+  (D88 point 4),** whether it is honest or a leak: the class reading of step 8
+  asks the caller, and keeps the column.
+- **A numeric target of 3 to 20 values still needs the caller's declaration
+  (D88 point 1).** Under `task="auto"` it stops with `task_ambiguous`, whose
+  message names both declarations.
 
 **Nothing is open and owned (D73, D74).** Until the eighth pass a second
 list stood here: the faults that the judge's two tools found on their first
@@ -5866,17 +6613,17 @@ figure on real data is believable.
 | D1 roadmap | 1 |
 | D2 interface | 2.1 to 2.3 |
 | D3 input and column handling | 3 (steps 1, 2, 5, 8), 6 |
-| D4 task rule | 3 (step 4) |
-| D5 headline and baseline | 3 (step 11) |
-| D6 random validation | 3 (step 7), 5.4; that it is used when nothing is said is replaced by D63: the caller says so |
+| D4 task rule | 3 (step 4); its deferral of more than two classes lifted by D85, and the rule for three or more values set by D88 point 1 |
+| D5 headline and baseline | 3 (step 11); extended by D85 point 1 to three or more classes, on the same scale |
+| D6 random validation | 3 (step 7), 5.4; that it is used when nothing is said is replaced by D63: the caller says so; its stratification extended to any number of classes by D85 point 3 and D88 point 3 |
 | D7 time-ordered validation | 3 (steps 3, 7); its warning for an undeclared date column was replaced by the stop of D58, and that stop by D63's, which asks whatever the table holds |
 | D8 models and selection | 3 (step 9), 4.1 |
 | D9 uncertainty | 3 (step 12) |
 | D10 regression baseline under time order | 3 (step 11); its warning for a panel stands beside `group_col=False` (D63: the stop of D58 for a panel is gone, since every call is asked), and an entity column gives a panel its previous value (D57). That the previous value needs unique timestamps is replaced by D74, and so is the text of the warning |
-| D11 leak rule | 3 (step 8), 4.3; the screen is repaired by D74, its warning tier has a second reading by D76, and it reads a column by its levels by D77 |
+| D11 leak rule | 3 (step 8), 4.3; the screen is repaired by D74, its warning tier has a second reading by D76, and it reads a column by its levels by D77; extended to three or more classes, with a class reading, by D85 point 3 and D88 point 4 |
 | D12 scale and the fast profile | 3 (step 6), 4.2, 9 |
 | D13 failure modes | 8 |
-| D14 predictions in the output | 5.1 |
+| D14 predictions in the output | 5.1; a probability for each class with three or more, by D85 point 3 and D88 point 2 |
 | D15 UI direction | not in phase 1; 2.3 keeps the result object complete |
 | D16 forest strength and budget | 4.1, 9 |
 | D17 cores and reproducibility | 2.1, 3 (seeds and threads), 9 |
@@ -5885,7 +6632,7 @@ figure on real data is believable.
 | D20 fast and full agree | 3 (steps 4, 5, 6) |
 | D21 whole-number regression warning | 3 (step 4), 2.5 |
 | D22 loading rules | 4.4, 4.5, 6 |
-| D23 cut-offs approved as measured | 2.5, 3 (step 12), 4.3, 10.2, 10.3 |
+| D23 cut-offs approved as measured | 2.5, 3 (step 12), 4.3, 10.2, 10.3; the class floor and the small-holdout warning extended to three or more classes by D85 point 3 and D88 point 3 |
 | D24 leak rule under time order | 3 (step 8); the previous value it reads is D74's at repeated timestamps |
 | D25 pinned model settings | 3 (seeds and threads), 4.1, 9 |
 | D26 step functions and the seam | 2.3, 2.6, 2.7 |
@@ -5919,22 +6666,23 @@ figure on real data is believable.
 | D54 one locked test is loosened for the new argument | 2.1 (the ten parameters), 10.6; `plan/test-plan.md` ("Fourth pass"), tasks T32 and T11 in `plan/tasks.json` (the gate check `time.undeclared_warns` moves to T32) |
 | D55 values approved after the CP5 session | (1) the cut-off of D49: 3 (step 8a), 4.3, 10.6. (2) a decimal that holds a whole number: 3 (step 1a). (3) limits accepted: 3 (steps 1a, 5), 9 |
 | D56 phase 1 is not shipped with known defects | 1, 3 (step 8a, "What this step does not see"), 11 ("Known limits"); `docs/BACKLOG.md`. Its closing rule for the leak screen is amended by D77 point 9, D78 point 2, D80 point 2 and D81 (11, "What is a defect of the leak screen") |
-| D57 entities and repeated rows (part 3 amended by D62; the names of its count and warning by D66) | (1) `group_col`: 2.1, 2.2, 2.4 (`group_column_invalid`, `too_few_groups`), 2.5 (`no_previous_value`), 2.7 (`column_roles`, `split_random`, `previous_value`), 3 (steps 2, 5, 6, 7, 8, 11, 12), 4.2, 5.2, 5.4, 7 (and the entity role of the type matrix), 8 (F10, F8b), 8.1 (M15, M16, M17, M21), 10.1, 10.7. (2) the broader screen: withdrawn by D60. (3) `duplicates="group"`: 2.1, 2.2, 2.4, 2.5 (`same_features_grouped`), 3 (steps 7, 8a), 5.2 (`n_rows_same_features`), 7, 8.1 (M22). (4) the target's infinite cells: 3 (steps 2, 5), 5.2 (`n_infinite`), 7, 8.1 (M20). The fourth review's findings 1, 4, 5 and the three-class message: 2.3, 2.6, 3 (steps 1a, 4, 9, 13 and "Numbers that are not finite", rule 6), 7, 8.1 (M14, M18) |
+| D57 entities and repeated rows (part 3 amended by D62; the names of its count and warning by D66) | (1) `group_col`: 2.1, 2.2, 2.4 (`group_column_invalid`, `too_few_groups`), 2.5 (`no_previous_value`), 2.7 (`column_roles`, `split_random`, `previous_value`), 3 (steps 2, 5, 6, 7, 8, 11, 12), 4.2, 5.2, 5.4, 7 (and the entity role of the type matrix), 8 (F10, F8b), 8.1 (M15, M16, M17, M21), 10.1, 10.7. (2) the broader screen: withdrawn by D60. (3) `duplicates="group"`: 2.1, 2.2, 2.4, 2.5 (`same_features_grouped`), 3 (steps 7, 8a), 5.2 (`n_rows_same_features`), 7, 8.1 (M22). (4) the target's infinite cells: 3 (steps 2, 5), 5.2 (`n_infinite`), 7, 8.1 (M20). The fourth review's findings 1, 4, 5 and the three-class message: 2.3, 2.6, 3 (steps 1a, 4, 9, 13 and "Numbers that are not finite", rule 6), 7, 8.1 (M14, M18); the three-class message replaced by D88 point 1 |
 | D58 the tool stops and asks where it used to warn | (1) an undeclared date column: 1, 2.1 (`time_col`), 2.2 (`--no-time-order`), 2.4 (`time_order_undeclared`), 2.5 (`date_column_undeclared`), 3 (steps 5, 8a), 5.2 (`input.time_col`), 7, 8 (F7d), 11. (2) the default of D49 stays `"error"`: 2.1, 3 (step 8a). (3) a panel with no entity declared: 2.1 (`group_col`), 2.2 (`--no-entities`), 2.4 (`entities_undeclared`), 2.5 (`autocorrelated_panel_target`), 3 (step 11), 5.2 (`input.group_col`), 7, 8.1 (M19), 11. D7 and D10 are replaced in those parts. Parts (1) and (3) are replaced by D63: the two errors and the two statements stay, and the stops no longer depend on the table |
 | D59 how a locked test follows a changed contract | 10.7; `plan/test-plan.md` ("Fifth pass"), tasks T39 to T47 in `plan/tasks.json` |
 | D60 the broader repeat screen leaves pass 5 | 3 (step 8a: D49's rule unchanged, and what it does not see), 3 (step 7: `duplicates="group"` groups the exact copies), 5.2 (`n_holdout_copies` as a plain number), 7, 10.7, 11 ("Known limits"); `docs/measurements/CP6/` |
+| D61 three rulings on the CP6 judge | (1) D49's rule whenever there is no time column: 3 (step 8a), 2.4 (`holdout_copies_in_training`), 5.2 (`n_holdout_copies`), 7. (2) `duplicates="group"` with any copy makes the scheme grouped: 3 (steps 7, 12), 5.2 (`scheme`), 7. (3) the scripts and the per-seed values of the fifth pass's bands: 10.7; `docs/measurements/CP6/bands/` |
 | D62 fifth review accepted; `duplicates="group"` on the features alone | 2.1 (`duplicates`), 2.4, 2.5, 2.7, 3 (steps 6, 7, 8a, 12), 5.2, 5.4 (the copies passage), 7, 8 (F12), 8.1 (M25, M30), 10.1, 10.8, 11; amends D57 part 3 and D60's "groups the exact copies" |
 | D63 the caller always states time order and entities | 1, 2.1, 2.2, 2.4 (both errors, and where the stop ranks), 2.5, 2.7, 3 (steps 5, 8, 8a, 11), 4.3, 5.2 (`input.time_col`, `input.group_col`), 5.3, 5.4 (no fixed text is false), 7, 8 (F11, F7d; every gate run says both), 8.1 (M19, M24), 10.8, 11; `plan/test-plan.md` ("Sixth pass": the loosening under D59 and D65) |
 | D64 the grouped holdout; three hardening passes | (1) the holdout: 2.7 (`split_random`), 3 (step 7, property 3), 4.2, 5.3, 7, 8 (F13), 8.1 (M26), 10.8, 11. (2) findings 5 and 7: 8.1 (M23); finding 7 is pass 7. (3) and (4): not in this spec; `docs/BACKLOG.md`, `loop/loop.json` |
 | D65 D59 may be applied through a shared helper | 10.8; `plan/test-plan.md` ("Sixth pass", rule 3), tasks T48 to T53 in `plan/tasks.json` |
-| D66 rulings on the plan of pass 6 | (1) the rule of the grouped holdout: 3 (step 7). (2) the two warnings for a large unit: 2.5, 3 (step 7), 4.2, 5.4, 7, 8.1 (M27), 11. (3) dates written as whole numbers: 2.5, 2.7 (`read_time`), 3 (steps 3, 5, 8a), 4.2, 4.3, 4.5, 7, 8 (F14), 8.1 (M28, M29), 10.8, 11; that every value must be a date is replaced by D69 and D72. (4) no check that levels are series: 11 ("Known limits"), 10.8. (5) the two names: 2.5, 3 (step 7), 5.2, 7. (6) the codes, the step and the exit code: 2.2, 2.4, 3 (step 5). (7) the copies message: 2.4, 3 (step 8a), 5.4 |
-| D67 roadmap: feature engineering and deep learning | not in phase 1; `docs/BACKLOG.md` |
+| D66 rulings on the plan of pass 6 | (1) the rule of the grouped holdout: 3 (step 7). (2) the two warnings for a large unit: 2.5, 3 (step 7), 4.2, 5.4, 7, 8.1 (M27), 11. (3) dates written as whole numbers: 2.5, 2.7 (`read_time`), 3 (steps 3, 5, 8a), 4.2, 4.3, 4.5, 7, 8 (F14), 8.1 (M28, M29), 10.8, 11; that every value must be a date is replaced by D69 and D72. (4) no check that levels are series: 11 ("Known limits"), 10.8. (5) the two names: 2.5, 3 (step 7), 5.2, 7. (6) the codes, the step and the exit code: 2.2, 2.4, 3 (step 5). (7) the copies message: 2.4, 3 (step 8a), 5.4; the grouped holdout's draw for each class extended to any number of classes by D88 point 5 |
+| D67 roadmap: feature engineering and deep learning | not in phase 1; `docs/BACKLOG.md`. D85 adds multiclass classification to the last changes of phase 1, built in this spec |
 | D68 a pip-installable package | not in this spec yet: the last changes of phase 1 |
 | D69 sixth review accepted (point 1 amended by D72) | (1) a column of dates with a sentinel: 2.4 (`time_column_invalid`), 2.5, 2.7 (`read_time`), 3 (steps 3 and 5, rule 2a), 4.2, 4.3, 4.5, 7, 8 (F14b), 8.1 (M31, M32), 10.9, 11. (2) `duplicates="group"` after a removed leak: 2.4, 3 (step 8a), 5.3 (rule 10), 7, 8 (F12b), 8.1 (M33), 10.9, 11. (3) what `"group"` measures: 2.5, 3 (step 7), 5.4, 8.1 (M37), 10.9. (4) `YYYYMMDDHH` and period labels: 3 (step 5), 11 ("Known limits"). (5) the text of `date_column_undeclared`: 2.5, 5.4, 8.1 (M36), 11. (6) the dormant branch: 3 ("Numbers that are not finite", rule 6) |
 | D70 the fast profile and an entity larger than its cap (corrected by D72) | 2.4 (`fast_profile_group_too_large`), 3 (step 6), 4.2, 5.3 (rule 11), 7, 8 (F15), 8.1 (M34, M35), 10.9, 11 |
 | D71 how the hardening passes are run | (1) the perturbation battery: 8.2, 10.9; `verify/battery.py`. (2) no new detection rule: 3 (step 5, "What rule 2a does not see"), 11; D74 counts the screen's repair as a repair and makes one exception, the `extreme_value` warning. (3) the scope of pass 7: 8 (F16 to F22), 8.2; amended by D73 |
 | D72 rulings on the plan of pass 7 | (1) the date rule by distinct values, with its second clause: 3 (steps 3 and 5), 4.2, 4.3, 10.9, 11. (2) the stop after a removed leak, with no threshold: 2.4, 3 (step 8a). (3) the two fixed texts: 5.4. (4) the code `fast_profile_group_too_large` and the full profile's own error: 2.4, 3 (step 6). (5) an entity of a quarter or more is always kept; entity columns only: 3 (step 6), 4.2, 5.3, 7, 8 (F15), 10.9, 11. (6) the application's reading pinned: 2.5 (`fold_not_scored`), 5.2 (`duplicate_rows`), 7, 8.1 (M38, M39), 9. (7) the gate's launch settings: 8, 9, 10.9; `verify/smoke_test.py`. (8) who runs the two tools: 8.2; `plan/test-plan.md` ("Seventh pass"), task T60 |
-| D73 what the judge's new tools found, and the order of work | (1) the previous value at repeated timestamps: 3 (step 11). (2) the leak screen: 3 (step 8). (3) one extreme cell: 3 (step 11). (4) the order of the rows of a fit: 2.6, 3 (step 9). (5) the three classes and the open lists, now empty: 8.2, 11. Built in the eighth pass as D74 and D76 rule: 8 (F23 to F28), 8.1 (M40 to M51), 10.10 |
+| D73 what the judge's new tools found, and the order of work | (1) the previous value at repeated timestamps: 3 (step 11). (2) the leak screen: 3 (step 8). (3) one extreme cell: 3 (step 11). (4) the order of the rows of a fit: 2.6, 3 (step 9). (5) the three outcome classes and the open lists, now empty: 8.2, 11. Built in the eighth pass as D74 and D76 rule: 8 (F23 to F28), 8.1 (M40 to M51), 10.10 |
 | D74 rulings on the plan of pass 8 | (1) the previous value at repeated timestamps, and the panel warning naming its baseline: 2.5, 2.7 (`previous_value`), 3 (steps 8, 11), 5.2 (`baselines`), 5.3, 5.4, 7, 8 (F23), 8.1 (M40, M51), 10.10. (2) the leak screen's repair: 2.5, 3 (step 8 and "Numbers that are not finite", rule 2), 4.2, 4.3, 7, 8 (F24, F25), 8.1 (M41, M42, M47), 9, 10.2, 10.10, 11; its fallback reading with the chosen model is replaced by D76; a categorical column's direct reading is replaced by the reading by levels, and rule 2 with too many rows marked is amended, by D77 points 3 and 5. (3) the largest row's share and the `extreme_value` warning: 2.3, 2.5, 3 (steps 9, 11), 4.2, 4.3, 5.2, 5.3, 7, 8 (F26), 8.1 (M45, M46), 8.2 (the claim for one extreme cell), 10.10, 11. (4) the order of the rows of a fit: 2.6, 3 (step 9), 7, 8.1 (M49), 9, 11. (5) the second clause of the id-like rule: 3 (step 5, rule 8b), 4.3, 7, 8 (F27), 8.1 (M50), 10.2, 10.10, 11. (6) no choice where the folds cannot choose: 2.5, 3 (steps 9, 10), 4.2, 5.3, 7, 8 (F28), 8.1 (M48), 10.1, 10.10. (7) the two tests of the judge's tools: 10.10; `plan/test-plan.md`. (8) the names: 8, 8.1 |
 | D75 the caller sets the iteration cap | on the roadmap, and not built in this pass: no part of this spec. 4.1 still fixes logistic regression at 1,000 iterations. It is built with the change that adds the neural network family, after the hardening passes |
 | D76 second rulings on the plan of pass 8 | (1) the order reading of the warning tier: 2.5, 3 (step 8), 4.2, 4.3, 7, 8.1 (M43, M44), 10.10, 11; read between rows of neighbouring distinct values since D77 point 4. (2) noise on a copy under time order: 7, 8.2, 10.10, 11 ("Known limits"). (3) `extreme_value` and its cut-off: 3 (step 11), 4.3, 10.10, 11. (4) a lag excluded under `time_col=False`: 3 (step 8), 11. (5) a caller's override of column roles, after the hardening passes: 3 (step 8), 11. (6) the battery's four stated limits, and no pair that asserts a wrong outcome counted as holding: 8.2 |
@@ -5943,4 +6691,10 @@ figure on real data is believable.
 | D79 the CP10 harness session finished on Opus | not in this spec: which model ran the session |
 | D80 rulings on the CP10 prototype (amends D78; extends D79) | (1) the floor of the list and its stand-in: 2.2, 3 (step 12a), 4.3, 5.2, 5.3 (rule 18), 8.1, 10.11. (2) the carrier claim, and D36's stated limit: 8.2, 11. (3) the few-band case: 11. (4) copies up to sign: 3 (step 12a), 4.3, 7, 8.1. (5) `shuffled_score_not_computed`: 2.5. (6) who rules: not in this spec |
 | D81 how the carrier claim reads its floor (clarifies D80 point 2) | 8.2 (the unperturbed run's floor, only a rise failing, and the six outcomes), 11 (a coded copy that lowers the headline), 10.11 |
-| D61 three rulings on the CP6 judge | (1) D49's rule whenever there is no time column: 3 (step 8a), 2.4 (`holdout_copies_in_training`), 5.2 (`n_holdout_copies`), 7. (2) `duplicates="group"` with any copy makes the scheme grouped: 3 (steps 7, 12), 5.2 (`scheme`), 7. (3) the scripts and the per-seed values of the fifth pass's bands: 10.7; `docs/measurements/CP6/bands/` |
+| D82 every role on Opus while the Fable allowance is out | not in this spec: which model runs each role of the loop |
+| D83 complex build tasks at `xhigh` effort | not in this spec: the effort of a tier of the loop |
+| D84 Fable at `high` effort at most; D82 ends | not in this spec: the routing of the loop's roles |
+| D85 multiclass classification (lifts the deferral in D4; adds to D67) | (1) the headline, the mean over the classes of their ROC AUC against the rest, baseline 0.5, skill 2 × AUC − 1: 2.7 (`class_roc_auc`, `roc_auc_ovr`, `skill`), 3 (steps 9, 11, 12, 12a), 5.2 (`headline.metric`, `cv.metric`), 5.3 (rules 4, 23), 8 (F36), 10.12. (2) each class's AUC beside it: 2.2 (`per class:`), 3 (step 11), 5.2 (`headline.class_scores`), 5.3 (rule 22), 8.1 (M79), 11. (3) every two-class rule extended: the leak screen and its tier, 3 (step 8), 4.2, 4.3, 8 (F39, F40), 8.1 (M72, M73, M80); the class floors and the small-holdout warning, 2.4, 2.5, 3 (step 6), 4.2, 8 (F38), 8.1 (M75); stratification and the grouped draw for each class, 2.7 (`split_random`), 3 (step 7), 8.1 (M70, M71); the fast profile's cap, 3 (step 6); the predictions, a probability for each class, 2.3, 5.1, 5.3 (rule 3), 8 (F37, F42). (4) settled by D88. Scope: 1. Limits: 11 |
+| D86 real-data experiments live in `experiments\`, outside the package | not in this spec: the experiments are not part of the package |
+| D87 the Dow Jones dashboard is committed with its data inside it | not in this spec: a report file of an experiment |
+| D88 multiclass classification as built: the rulings D85 point 4 asked for (amends D4, D6, D11, D14, D23, D57, D66; completes D85) | (1) the task rule: `task="auto"` makes text of three or more values a classification and still stops a numeric target of 3 to 20 values, with a new message; `task="classification"` for any number of classes; `task.type` unchanged, `positive_class` null: 2.4 (`task_ambiguous`, `task_unsupported`), 2.5 (`whole_number_regression_target`), 2.7 (`decide_task`), 3 (steps 1a, 4), 5.2 (`task`), 5.4, 7, 9, 10.12 (A), 11. (2) the metric and what is written: `roc_auc_ovr`, `headline.class_scores`, `predictions.csv` with `p_0` onwards, the summary's line, the class codes, the seam's (rows, k): 2.2, 2.3, 2.6, 2.7, 3 (steps 4, 9, 11, 12, 12a), 4.2, 5.1, 5.2, 5.3 (rules 3, 4, 17, 22, 23), 5.4, 7, 8 (F36, F37, F42), 8.1 (M77, M78, M79, M81), 10.1, 10.12 (B), 11. (3) a class below the floor stops the run, `class_missing`, folds and resamples that lack a class not scored, the cap a simple sample: 2.4 (`too_few_rows`, `class_missing`), 2.5 (`fold_not_scored`, `small_holdout`), 3 (steps 6, 7, 12), 4.2, 7, 8 (F38, F41), 8.1 (M74, M75, M76), 10.12 (C), 11. (4) the leak screen: rule 1, each reader with a probability per class and the macro skill, the direct reader of as many leaves as classes, the floor of the reading by levels for each class, the class reading: 2.5 (`strong_single_column`), 3 (step 8), 4.2, 4.3, 7, 8 (F39, F40), 8.1 (M72, M73, M80), 10.12 (D), 11. (5) the grouped scheme: the tie rule and the draw for each class: 3 (step 7), 7, 8.1 (M70, M71), 10.12 (E), 11. (6) run time, and no cap: 4.1, 9, 10.12 (F), 11. Consequence: the judge's two other tools, 8.2; the long proofs on the owner's machine, 10.12 |

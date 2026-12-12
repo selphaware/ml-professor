@@ -29,14 +29,16 @@ are judged by that step's own test file, before anything runs end to end.
 3. **Column roles that need no target.** Decide them on the usable rows, before
    the fast profile's row cap. Keep the counts (missing, coerced, infinite) on
    every loaded row. Every source column gets exactly one record.
-4. **Task.** Two distinct values is classification whatever the type. Decide it
+4. **Task.** Two distinct values is classification whatever the type; three
+   or more values that are not numbers are classes too (D88). Decide it
    before the row cap. Never guess: raise the named error.
 5. **Split.** Random: 25% holdout first, then five folds inside the rest. Time
    order: sort by the time column, cut at a whole timestamp, six blocks, gap
    before the holdout and before every validation block. Write the split as a
    pure function from keys to row positions and test it on tiny tables.
-6. **Metrics and baselines.** ROC AUC by ranks with ties averaged; squared
-   error; skill; the previous-value baseline. Test against values worked out by
+6. **Metrics and baselines.** ROC AUC by ranks with ties averaged, and with
+   three classes or more its plain mean over the classes, each against the
+   rest; squared error; skill; the previous-value baseline. Test against values worked out by
    hand.
 7. **Preprocessing as an object with `fit` and `transform`.** It is created
    fresh for every fit and only ever sees that fit's training rows.
@@ -270,6 +272,34 @@ rules, in the order of the tasks:
 58. **The README, then the judge's two other tools.** A carrier of the target
     holds in the battery when something names it, or when the headline does
     not rise with it by more than the unperturbed run's floor (D81).
+
+### Tenth pass, three classes or more (tasks T77 to T84)
+
+D85 lifts the two-class limit and D88 settles how. **Every binary and
+regression run must stay what it was**, number for number and byte for byte
+in `predictions.csv`: where a k-class formula gives the same floats at k = 2
+only in theory, keep the two-class code and branch. Seven earlier tests that
+pinned the stop at three classes were loosened (D59, D88). The rules, in the
+order of the tasks:
+
+59. **The task and the codes.** Under `auto`, a target that is not numeric
+    with three or more values is classes; a number of 3 to 20 values still
+    stops. Classes sorted as before; the models get codes 0 to *k*−1 in that
+    order; no positive class.
+60. **Floors and the split.** 10 rows of every class or `too_few_rows`; a
+    class missing from the holdout or the training rows is `class_missing`;
+    a fold missing a class is not scored. Grouped: a unit's class is its
+    majority, the last in class order on a tie; the holdout drawn per class.
+61. **The metric and the output.** `roc_auc_ovr`, `headline.class_scores`,
+    `predict_proba` of shape (rows, *k*), `predictions.csv` as
+    `row,y_true,p_0,...`.
+62. **The leak screen.** Every reader gives *k* probabilities and is scored
+    by the macro skill; the direct reader is a tree of at most *k* leaves;
+    one class told apart at 0.98 is warned about, never excluded.
+63. **The interval and the p-value.** A resample that lacks a class is left
+    out; the p-value shuffles against the mean over every class.
+64. **The summary's `per class:` line, the README, then the judge's two other
+    tools.**
 
 ## Rules that keep the number honest
 
@@ -516,7 +546,7 @@ rules, in the order of the tasks:
 | `all_models_failed` on a table with one huge target value | Every configuration's squared error overflowed, one after another, and nobody said the target was the cause. | Score the baselines on the holdout before the leak screen and the models; stop there with `non_finite_score`. |
 | A raw `ValueError: Input X contains infinity or a value too large for dtype('float32')` | A finite feature value above 3.4028234663852886e+38 reached a tree: scikit-learn's trees and forests read 32-bit floats. The leak screen's tree reads the column as it is. | Read such a cell as an infinite one is, where features are typed: missing, counted in `n_infinite`, warned (D48). |
 | A raw `InvalidParameterError` about `random_state`, or a traceback from the command line for a large `--seed` | The seed was checked for "at least 0" only. scikit-learn takes 0 to 4,294,967,295 (D45). | The argument checks, before anything is loaded; `stages.split_random` too. |
-| `task_ambiguous` with "4 distinct values" on a yes/no target; or a positive class reported as `yes ` | Target text was taken as written. White space round a target value is not part of it, and a cell of only white space is a missing target (D46, D48). | Strip once, where the target is first read, so the task, the classes, the split and `y_true` all see one value. |
+| Four classes on a yes/no target (`task_ambiguous` with "4 distinct values" before the tenth pass); or a positive class reported as `yes ` | Target text was taken as written. White space round a target value is not part of it, and a cell of only white space is a missing target (D46, D48). | Strip once, where the target is first read, so the task, the classes, the split and `y_true` all see one value. |
 | The fast profile says "use profile='full'" and the full profile then stops too | The fast error was raised whenever the cap had dropped a row. It is raised only when the split of every usable row can be formed (D46). | Try the split on all usable rows with the caller's gap; raise what it raises, or the fast error if it succeeds. |
 | The summary shows `mse 0.0000` or a p-value of `0.0050` | Fixed decimals. A number in the summary agrees with `profile.json` to four significant digits at any scale (D46). | The number format of the summary: significant digits, not decimals. |
 | Extra lines on standard error before `error: non_finite_score: ...` | numpy printed its overflow warnings. Exit 3 carries exactly one line. | `numpy.errstate(over="ignore", invalid="ignore")` round the arithmetic that can overflow. |
@@ -578,6 +608,10 @@ rules, in the order of the tasks:
 | `data.identifier_survives_shuffle` fails: `record_id` is a `feature` | D19's clause alone was applied: shuffled, the values are neither consecutive nor ordered (F27). | Rule 8b's second clause. |
 | `groups.choice_not_made` fails: no `selection_not_made` warning, or `tree-0` chosen | The choice was made on folds that validate on a few rows (F28). | Step 9: count each fold's training and validation rows; rank in configuration order. |
 | A forest's fold scores differ from the reference's under time order while the linear model's agree | The rows of a fit were handed over in file order (M49). | Step 9: time order, the rows of one timestamp in file order. |
+| `multi.signal` fails with skill near 0 and the wrong class highest; or a test sees the models handed codes in the order the classes appear | The probability columns, or the codes, are not in the sorted order of `task.classes` (F37, M78). | Step 4: codes 0 to *k*−1 in sorted order, once; column *i* of `predict_proba` is code *i* everywhere it is read and written. |
+| A run with three or more classes finishes although the holdout or the training rows hold no row of a class; or a fold or a resample lacking a class is scored | The score was taken over the classes present (F41, M74, M76). | Step 7: `class_missing` after the split; a fold or a resample that lacks a class is not scored. |
+| `multi.headline_recomputed` fails on the score | The mean over the classes was weighted by their holdout rows (F36). | Step 11: the plain mean of the class values, each class counting equally. |
+| A binary or regression output changed in the tenth pass | A k-class formula replaced the two-class code. | Keep the two-class path and branch for *k* ≥ 3: the only differences allowed are `headline.class_scores`, null, and the whole-number warning's ending. |
 | `verify/battery.py` fails a pair of the kind `band-or-named` | One extreme cell moved skill out of its band, and the result names neither the row nor the value; or it is still out of band without the named rows. | The two statements of step 11: the largest row's share, and `extreme_value`. |
 
 ## How to debug a gate failure
@@ -605,7 +639,8 @@ E:\CODE\ml-professor\mlprof_env\Scripts\python.exe verify/generated_tables.py ml
   asks whether the conclusion still holds. `--list` prints every pair of a run
   and a change, and what must hold for it; `--only run:change` runs one again.
   Its tables and outputs are under `verify/artifacts/battery/`.
-- **The generated-table test** runs 1,000 generated tables through your build
+- **The generated-table test** runs 1,300 generated tables by default (1,000,
+  and the series of the ninth and tenth passes) through your build
   and through the reference and compares them. `--only i` runs table i again
   and `--describe` prints what it holds; its files are under
   `verify/artifacts/generated/`.
@@ -623,5 +658,6 @@ E:\CODE\ml-professor\mlprof_env\Scripts\python.exe verify/generated_tables.py ml
   the eighth pass). For the ninth pass that file and
   `tests/test_judge_tools_pass8.py` accept exactly the failures the plan
   lists, and the strict test of both tools, `tests/test_judge_tools_pass9.py`,
-  belongs to the pass's last task (D78 point 8).
+  belongs to the pass's last task (D78 point 8). The tenth pass's strict
+  test is `tests/test_judge_tools_pass10.py`, owned by T84.
   While working on one task, run that task's own test files.

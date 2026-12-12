@@ -3,9 +3,9 @@
 A fixture builder overwrites this file in its own copy with one value; every
 other line of the package stays the same.
 
-One hundred and thirteen faults in all: forty-four the gate's self-test proves a
-check catches (F1 to F35, with the forms F6b, F6c, F6d, F7b, F7c, F7d, F8b, F12b and
-F14b), and sixty-nine that only the test suite is relied on for (M1 to M69).
+One hundred and thirty-two faults in all: fifty-one the gate's self-test proves a
+check catches (F1 to F42, with the forms F6b, F6c, F6d, F7b, F7c, F7d, F8b, F12b and
+F14b), and eighty-one that only the test suite is relied on for (M1 to M81).
 
 "F1" .. "F10" the gate's failure modes (spec.md section 8). The gate's
               self-test proves a check catches each.
@@ -115,6 +115,25 @@ F14b), and sixty-nine that only the test suite is relied on for (M1 to M69).
          scores every row, as D74 had it: a copy of the target with five cells
          changed by a large amount is kept
     F35  under time order a holdout of half of the rows or more is not named
+"F36" .. "F42" the failure modes of the tenth pass (D85, D88): multiclass
+              classification, each with a gate run and a check that names it.
+    F36  the multiclass headline weights each class by its share of the holdout
+         rows, not equally, and is still called `roc_auc_ovr`; fold scores and
+         resamples are weighted the same way
+    F37  the probability columns of a multiclass run are reversed along the
+         class axis as soon as a model hands them back, so they are out of
+         class order wherever they are read: the score and the written columns
+    F38  a class under the floor of 10 rows is dropped with its rows, in
+         silence (they are counted as rows with no target), and the run goes
+         ahead on the other classes
+    F39  the leak screen reads a multiclass column by the average over the
+         classes alone: a column that gives one class away is not named
+    F40  the missing-by-class rule compares the first two classes only: a
+         column filled in only for the third class is kept
+    F41  a class with no row in the holdout does not stop the run: it is left
+         out of the average, and of `class_scores`, in silence
+    F42  a multiclass run writes `row,y_true,y_pred` with the probability of
+         the second class only, so the headline cannot be recomputed
 "M1" .. "M51" small faults that no gate check is relied on to catch (D39, D46,
               D52, D57, D62 to D66, D69 to D76). They exist for the test
               suite: verify/mutation_check.py proves a test fails on each.
@@ -262,5 +281,30 @@ F14b), and sixty-nine that only the test suite is relied on for (M1 to M69).
         0.05 alone: no stand-in (D80 point 1)
     M69 a negated copy of a column is not a copy of it, and is shuffled alone
         (D80 point 4)
+"M70" .. "M81" small faults of the tenth pass (D85, D88): multiclass.
+    M70 under the grouped scheme a unit whose rows are split equally between
+        classes counts with the earlier class, not the later
+    M71 the grouped holdout is drawn for the units of the first two classes
+        only; the units of every later class stay in training
+    M72 with three or more classes the direct reader is still a tree of one
+        split: an exact numeric copy of a class with fewer than five rows in a
+        fold, which the reading by levels cannot read, is kept
+    M73 with three or more classes no column is read by its levels: the class
+        written as a code of many levels is kept
+    M74 a resample of the holdout that lacks a class is scored over the
+        classes it holds, not left out
+    M75 `small_holdout` counts the holdout rows of the second class, not of the
+        rarest
+    M76 a fold whose validation rows lack a class is scored over the classes
+        it holds
+    M77 a `predict_proba` with fewer columns than classes does not fail its
+        configuration: the missing columns are read as zero
+    M78 the class codes handed to the models follow the order in which the
+        classes first appear, not sorted order
+    M79 the console summary prints no `per class:` line
+    M80 the class reading's warning names the first class in class order, not
+        the class the column tells apart
+    M81 the multiclass p-value is computed from the first class against the
+        rest alone
 """
 BROKEN = None

@@ -1,5 +1,5 @@
 """Generated tables: the application against the reference implementation (D56, D71,
-D73, D74).
+D73, D74, D85, D88).
 
 The gate judges the tool on a few tables whose right conclusion is known, and the
 suite on tables made for one rule each. Neither looks at a table nobody thought
@@ -10,14 +10,18 @@ agree. Agreement proves neither side right. A disagreement is a finding: one
 side departs from the spec, or the spec does not say.
 
     python verify/generated_tables.py <package folder> [--reference FOLDER] [--tables N]
-           [--ninth N] [--seed S] [--only i,j] [--jobs N] [--json FILE] [--keep]
+           [--ninth N] [--tenth N] [--seed S] [--only i,j] [--jobs N] [--json FILE] [--keep]
            [--describe]
 
 `<package folder>` is the folder `mlprofessor` to judge. The reference defaults to
 verify/reference/mlprofessor. Without options: tables 0 to 999 of seed 20261122,
-and the first 200 of the ninth pass's series, tables 1,000,000 to 1,000,199: about
-110 seconds at 24 workers on this machine (2026-11-26, idle). Before a review the
-lead runs more, by hand: `--tables 10000 --ninth 2000`, or other seeds.
+the first 200 of the ninth pass's series, tables 1,000,000 to 1,000,199, and the
+first 100 of the tenth pass's series, tables 2,000,000 to 2,000,099: 1,300 tables.
+The first 1,200 took about 110 seconds at 24 workers on this machine (2026-11-26,
+idle); the tenth pass's series adds 100 tables (`--tenth N` adds N), and how long
+the whole default run takes is to be measured on the owner's machine. Before a
+review the lead runs more, by hand: `--tables 10000 --ninth 2000 --tenth 2000`, or
+other seeds.
 
 `--json FILE` writes the counts, the class of every table by its number
 (`classes`) and, for every table that has a finding, the table and its findings
@@ -51,6 +55,26 @@ table below 1,000,000 moves: noise with repeated values (rounded to one decimal 
 or a whole number from 1 to 40), the target as a code (text or numbers, labels in
 random order), two columns that give the target only together, an exact copy of a
 feature, and a feature put into 10 or 40 bands.
+
+The tenth pass's series (D85, D88; CP11 contract 8.7), numbered from 2,000,000 up, is
+the same recipe with its target replaced by one of 3 to 6 classes with signal, drawn
+from streams of its own (`generated-tables:tenth:...` and a generator seeded with 1010),
+so that no table below 2,000,000 moves. The ninth pass's columns are not added to it,
+and the base recipe's copies of the replaced target (`y_copy`, `y_near`, `after`,
+`level_prev`) are taken out. The classes: equal shares, unequal shares, or one class of
+5 to 20 rows, near the floor of 10, on some tables only early or only late in time; the
+order of the signal is not the order of the classes. Written as text (some cells with
+white space after them), as text that sorts differently from its order of appearance
+(`item 10` before `item 9`), as whole numbers (declared a classification, or `auto`,
+which must stop with `task_ambiguous`), or as a pandas category (sorted, shuffled or
+ordered categories; text in a CSV file). Text is run under `auto`, declared a
+classification, or declared a regression (`task_unsupported`). About a third carry
+the multiclass leak columns of the contract's step 8: `y_copy`, the class as a whole
+number (an exact copy, so the property of D73 point 2 holds it); `y_code`, a text code
+of 20, 40 or 60 levels each of which holds one class; `class_flag`, 1 for one class;
+`after`, a number filled in for one class only. Their roles are compared between the
+sides under time order, as every column's is; elsewhere which rows the screen's folds
+held is open, and a difference is listed, not compared.
 
 What the headline rests on is a property of each side alone (5.2, step 12; D77,
 D78, D80): every column record holds `shuffled_score`, `shuffled_skill` and
@@ -100,14 +124,28 @@ What is compared, and how (spec 2.4, 3, 5.2, 5.3, 11)
             baselines recomputed from the source, the previous value being the
             mean target of the timestamp `gap + 1` distinct timestamps before;
             and the generator's identifier of whole numbers id-like by rule 8b
-            of step 5 or by the clause D74 adds, and by nothing else.
+            of step 5 or by the clause D74 adds, and by nothing else. Since the
+            tenth pass (D85, D88), with three or more classes: `predictions.csv`
+            is `row,y_true,p_0..p_{k-1}`; `task.positive_class` is null and
+            `headline.metric` and `cv.metric` are `roc_auc_ovr` against chance,
+            0.5; each class's ROC AUC against the rest is recomputed here from
+            its `p_i` column by average ranks and equals its record of
+            `headline.class_scores` (class, holdout rows, score, skill 2 x score
+            - 1); the headline is their mean; every class has holdout rows, and,
+            where every usable row is split, training rows and at least 10 usable
+            rows; under the grouped scheme property 3 holds once for each class,
+            a unit counting with the class most of its rows hold, the last in
+            class order among equals. A binary or regression run is checked as
+            before, and its `headline.class_scores` is null. Under time order the
+            class scores and every `p_i` are compared between the sides as well.
 
 Not compared, and printed by kind and count, no part of the verdict
   - which of two named errors is raised when a table earns both in steps 1 to 4
     (spec 2.4: open);
   - what depends on which rows a random or a grouped split took, or which the
     fast cap kept (spec 11: open): a leak decision at the margin, a fold with
-    one class, a copies stop near the rule, an interval at 29 against 30 units;
+    one class, a copies stop near the rule, an interval at 29 against 30 units,
+    a class missing from one side of the split (`class_missing`, D88);
   - how many records a warning has where spec 2.5 gives no count;
   - never: `meta.timing`, the wording of a message, `columns[].dtype`, the kind
     of a column that is no feature, the ends of an interval, a p-value.
@@ -169,6 +207,17 @@ DEFAULT_TABLES, DEFAULT_SEED = 1000, 20261122
 # The ninth pass's series (D77, D78): tables numbered from here on carry columns of
 # its kinds. Every table below is as it was.
 NINTH_FROM, DEFAULT_NINTH = 1_000_000, 200
+# The tenth pass's series (D85, D88): tables numbered from here on have a target of 3 to
+# 6 classes in place of the base recipe's. Every table below is as it was; the ninth
+# pass's columns are not added to them (they would copy the replaced target).
+TENTH_FROM, DEFAULT_TENTH = 2_000_000, 100
+# The class floor (step 6; D88 point 3): at least this many usable rows of every class.
+CLASS_FLOOR = 10
+# The words a text target of the tenth series is written in.
+CLASS_WORDS = [["north", "east", "west", "south", "centre", "island"],
+               ["red", "green", "blue", "amber", "violet", "grey"],
+               ["Retail", "corporate", "SME", "public", "charity", "Private"],
+               ["low", "medium", "high", "very high", "extreme", "minimal"]]
 REST_KEYS = ("shuffled_score", "shuffled_skill", "skill_fall")
 REST_FALL, REST_MOST, NEAR_PERFECT, FAR_ABOVE = 0.05, 5, 0.98, 0.5
 CHUNK = 6                       # tables handed to one worker process
@@ -567,7 +616,7 @@ def make_table(seed, number):
     if "seg" in cols and maybe(0.03):
         cols["seg=A"] = pd.Series(np.round(g.normal(size=n), 4))
         notes.append("a numeric column named seg=A beside seg")
-    if number >= NINTH_FROM:
+    if NINTH_FROM <= number < TENTH_FROM:
         # the ninth pass's kinds, from streams of their own
         r9 = random.Random(f"generated-tables:ninth:{seed}:{number}")
         g9 = np.random.default_rng([int(seed), int(number), 919])
@@ -613,6 +662,10 @@ def make_table(seed, number):
                                                                               / width)) + 0.5)
                                             * width, 6))
             notes.append(f"f1 put into {q} bands of equal width")
+    tenth = None
+    if number >= TENTH_FROM:
+        target, tenth, task_kind = _tenth_target(seed, number, n, f1, f2, effect, t, cols, few_valued,
+                                                 kind, y_missing, text_series, notes)
 
     # ---- the time column and the entity column, as the table holds them
     oracle = {"time_form": None, "time_sentinel": False}
@@ -726,6 +779,11 @@ def make_table(seed, number):
     args["task"] = "auto" if declared < 0.7 else (
         natural if declared < 0.97 else ("regression" if natural == "classification"
                                          else "classification"))
+    if tenth is not None:
+        # the tenth pass's target: the task drawn from its own stream, and text that is
+        # to sort differently from its order of appearance made to (D85, D88)
+        natural, args["task"] = "classification", tenth["task"]
+        _tenth_appearance(frame, names.index(target_name), tenth, notes)
     args["gap"] = _pick(r, [(0, 70), (1, 12), (2, 8), (5, 6), (40, 4)]) if declares_time else (
         2 if r.random() < 0.01 else 0)
     args["profile"] = "full" if len(frame) <= 180 and frame.shape[1] <= 8 and r.random() < 0.3 \
@@ -741,8 +799,163 @@ def make_table(seed, number):
     oracle.update(n=len(frame), y_missing=y_missing, t_missing=t_missing, who_empty=who_empty,
                   t=t, who=who, task_kind=task_kind, declares_time=declares_time,
                   declares_entity=declares_entity, natural=natural)
+    if tenth is not None:
+        oracle["tenth"] = tenth
     return {"number": number, "kind": kind, "frame": frame, "args": args, "oracle": oracle,
             "notes": notes, "blank_lines": blank_lines}
+
+
+def _tenth_target(seed, number, n, f1, f2, effect, t, cols, few_valued, kind, y_missing,
+                  text_series, notes):
+    """The tenth pass's target (D85, D88): k from 3 to 6 classes with signal, in place of
+    the base recipe's target, drawn from streams of its own. The columns of the base
+    recipe that copy the replaced target go; the multiclass leak columns of the
+    contract's step 8 may come. Returns the target, what the judge knows of it, and
+    the target's kind."""
+    import numpy as np
+    import pandas as pd
+
+    r10 = random.Random(f"generated-tables:tenth:{seed}:{number}")
+    g10 = np.random.default_rng([int(seed), int(number), 1010])
+    for name in ("y_copy", "y_near", "after", "level_prev"):
+        cols.pop(name, None)            # copies of the target that is replaced
+    k = r10.choice([3, 3, 4, 4, 5, 6])
+    # ---- the signal: the base recipe's measures, or the levels of the few-valued columns
+    if few_valued:
+        score = np.zeros(n)
+        for name in [c for c in cols if c[:1] == "c" and c[1:].isdigit()]:
+            levels = sorted(set(cols[name]))
+            push = dict(zip(levels, g10.normal(0, 1.5, size=len(levels))))
+            score += np.array([push[v] for v in cols[name]])
+    else:
+        score = 1.6 * f1 - 1.2 * f2 + effect
+    strength = r10.choice([0.5, 1.0, 2.0])
+    noisy = score + strength * g10.logistic(size=n)
+    # ---- the shares: equal, unequal, or one class near the floor of 10 rows
+    shape = _pick(r10, [("equal", 40), ("unequal", 35), ("rare", 25)])
+    bins = np.zeros(n, dtype="int64")
+    order = np.argsort(noisy, kind="stable")
+    rest = np.ones(n, dtype=bool)
+    first = 0
+    if shape == "rare":
+        m = r10.choice([5, 8, 9, 10, 11, 12, 14, 20])
+        pool = np.arange(n)
+        when = None
+        if t is not None and r10.random() < 0.5:
+            # only early or only late in time: a class on one side of a time split
+            when = r10.choice(["early", "late"])
+            cut = np.quantile(t, 0.6 if when == "early" else 0.8)
+            pool = np.flatnonzero(t <= cut) if when == "early" else np.flatnonzero(t >= cut)
+        # the rows of the pool that the signal places highest
+        top = pool[np.argsort(noisy[pool], kind="stable")[::-1][:m]]
+        bins[top] = k - 1
+        rest[top] = False
+        notes.append(f"tenth: one class of {len(top)} rows (before repeats and missing targets)"
+                     + (f", only {when} in time" if when else ""))
+        first = 1
+    if shape == "equal":
+        shares = np.full(k - first, 1.0 / (k - first))
+    else:
+        w = g10.dirichlet(np.full(k - first, 2.0))
+        shares = 0.5 * w + 0.5 / (k - first)
+    ranked = [int(j) for j in order if rest[j]]
+    edges = np.round(np.cumsum(shares) * len(ranked)).astype(int)
+    for place, j in enumerate(ranked):
+        bins[j] = int(np.searchsorted(edges, place, side="right"))
+    bins = np.minimum(bins, k - 1)
+    code = g10.permutation(k)[bins]      # the signal's order is not the classes' order
+    # ---- how the classes are written
+    form = _pick(r10, [("text", 35), ("text_order", 15), ("int", 30), ("category", 20)])
+    if form == "int":
+        if r10.random() < 0.5:
+            values = sorted(r10.sample(range(-5, 60), k))
+        else:
+            start = r10.choice([0, 1])
+            values = list(range(start, start + k))
+        task = "classification" if r10.random() < 0.7 else "auto"
+        if y_missing.any():
+            target = pd.Series(np.where(y_missing, np.nan, np.array(values, dtype=float)[code]))
+        else:
+            target = pd.Series(np.array(values, dtype="int64")[code])
+        labels = values
+    else:
+        if form == "text_order":
+            # sorted as text, not as the numbers in it
+            nums = sorted(r10.sample([1, 2, 3, 9, 10, 12, 20, 100, 250], k))
+            labels = [f"item {v}" for v in nums]
+        else:
+            labels = r10.choice(CLASS_WORDS)[:k]
+        task = _pick(r10, [("auto", 65), ("classification", 30), ("regression", 5)])
+        cells = [labels[c] for c in code]
+        if form != "category" and r10.random() < 0.2:
+            cells = [c + " " if g10.random() < 0.05 else c for c in cells]
+            notes.append("tenth: white space after some target values")
+        cells = [None if gone else c for c, gone in zip(cells, y_missing)]
+        if form == "category":
+            cats = list(labels)
+            arrange = r10.choice(["sorted", "shuffled", "ordered"])
+            if arrange != "sorted":
+                cats = [cats[j] for j in g10.permutation(k)]
+            else:
+                cats = sorted(cats)
+            target = pd.Series(pd.Categorical(cells, categories=cats, ordered=arrange == "ordered"))
+            form = f"category ({arrange} categories" + (", written to CSV as text)"
+                                                        if kind == "csv" else ")")
+        else:
+            target = text_series(cells)
+    notes.append(f"tenth: the target replaced by {k} classes {labels}, {shape} shares, "
+                 f"signal strength {strength}, written as {form}; task {task!r}")
+    # ---- the multiclass leak columns of step 8 (contract 5), from the same streams
+    if r10.random() < 0.35:
+        planted = []
+        while not planted:
+            if r10.random() < 0.5:
+                numbers = r10.sample(range(1, 90), k)
+                cols["y_copy"] = pd.Series(np.array(numbers, dtype="int64")[code])
+                planted.append("y_copy (the class as a whole number: an exact copy)")
+            if r10.random() < 0.4:
+                q = r10.choice([20, 40, 60])
+                level_class = g10.permutation(q) % k          # each level holds one class
+                pick = [g10.choice(np.flatnonzero(level_class == c)) for c in code]
+                cols["y_code"] = text_series([f"code_{int(v):03d}" for v in pick])
+                planted.append(f"y_code (a text code of {q} levels, one class each)")
+            if r10.random() < 0.4:
+                one = r10.randrange(k)
+                cols["class_flag"] = pd.Series((code == one).astype("int64"))
+                planted.append(f"class_flag (1 for class {labels[one]!r})")
+            if r10.random() < 0.4:
+                one = r10.randrange(k)
+                cols["after"] = pd.Series(np.where(code == one,
+                                                   np.round(g10.uniform(100, 900, size=n), 3),
+                                                   np.nan))
+                planted.append(f"after (a number filled in for class {labels[one]!r} only)")
+        notes.append("tenth: leak columns " + "; ".join(planted))
+    tenth = {"form": form.split(" ")[0], "k": k, "labels": labels, "shape": shape,
+             "task": task}
+    return target, tenth, f"multi_{tenth['form']}"
+
+
+def _tenth_appearance(frame, position, tenth, notes):
+    """Text of the form `text_order` sorts differently from its order of appearance:
+    where the rows came out in sorted order, the names of the first two classes to
+    appear are swapped (the classes, their shares and the signal stay)."""
+    import pandas as pd
+    if tenth["form"] != "text_order":
+        return
+    seen = []
+    for v in frame.iloc[:, position]:
+        if isinstance(v, str) and v.strip() not in seen:
+            seen.append(v.strip())
+    if len(seen) < 2 or seen != sorted(seen):
+        return
+    a, b = seen[0], seen[1]
+    swap = {a: b, b: a}
+    column = frame.iloc[:, position]
+    frame.isetitem(position, pd.Series(
+        [v if not isinstance(v, str) else v.replace(v.strip(), swap.get(v.strip(), v.strip()))
+         for v in column], dtype=column.dtype))
+    notes.append(f"tenth: the classes {a!r} and {b!r} renamed so that the text does not sort in "
+                 "its order of appearance")
 
 
 def write_csv(case, path):
@@ -778,15 +991,19 @@ def broken_rules(case):
     if o["declares_time"] and (o["time_form"] == "dayfirst" or o["time_sentinel"]):
         earned.add("time_column_invalid")
     kind, asked = o["task_kind"], args["task"]
+    # Since the tenth pass (D85, D88; step 4): a target that is not numeric with three
+    # or more values is a classification by the rule, and declared regression on it is
+    # refused; a numeric target of 3 to 20 values stops under `auto` and runs under
+    # either declaration. A class under the floor of 10 rows is an error of step 6, not
+    # of steps 1 to 4: it comes after every error here, so it is not listed.
     if kind == "constant":
         earned.add("target_constant")
-    elif kind == "three_classes":
-        earned.add("task_ambiguous" if asked == "auto" else "task_unsupported")
-    elif kind == "ambiguous_int":
+    elif kind in ("three_classes", "multi_text", "multi_text_order", "multi_category"):
+        if asked == "regression":
+            earned.add("task_unsupported")
+    elif kind in ("ambiguous_int", "multi_int"):
         if asked == "auto":
             earned.add("task_ambiguous")
-        elif asked == "classification":
-            earned.add("task_unsupported")
     elif kind in ("clf_text", "clf_bool") and asked == "regression":
         earned.add("task_unsupported")
     elif kind in ("reg", "reg_whole") and asked == "classification":
@@ -913,6 +1130,104 @@ def auc(labels, scores):
     if not n_pos or not n_neg:
         return None
     return (sum(rk for rk, y in zip(ranks, labels) if y) - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg)
+
+
+def class_values(codes, probs, k):
+    """The judge's own one-vs-rest arithmetic (contract 4.1, 4.2): for each class c in
+    class order, the ROC AUC of column c of `probs` against "the row is of class c",
+    ties sharing their average rank (`auc` above). None for a class that holds no row
+    or every row."""
+    return [auc([1 if code == c else 0 for code in codes], [row[c] for row in probs])
+            for c in range(k)]
+
+
+def is_multiclass(doc):
+    """A classification of three or more classes, by the side's own task record."""
+    k = at(doc, "task.n_distinct")
+    return at(doc, "task.type") == "classification" and isinstance(k, int) \
+        and not isinstance(k, bool) and k >= 3
+
+
+def class_of(cell, classes):
+    """The place in `classes` of the class a source cell holds, or None when it matches
+    none or more than one."""
+    hits = [i for i, c in enumerate(classes) if same_cell(cell, c)]
+    return hits[0] if len(hits) == 1 else None
+
+
+def _multiclass_side(doc, case, preds, probs, held, cells, usable, rows, bad):
+    """What contract sections 1 to 7 pin about one side's multiclass result on its own:
+    the task record, the metric, every class score recomputed from the `p_i` columns, the
+    headline their mean, every class on both sides of the split and at the floor. Returns
+    the headline recomputed, or None where it cannot be."""
+    import numpy as np
+    k = at(doc, "task.n_distinct")
+    classes = at(doc, "task.classes")
+    if not isinstance(classes, list) or len(classes) != k:
+        bad("task.classes lists the k classes (5.2; contract 1.3)", f"{classes!r}; k = {k}")
+        return None
+    if at(doc, "task.positive_class") is not None:
+        bad("task.positive_class is null with three or more classes (contract 1.3)",
+            repr(at(doc, "task.positive_class")))
+    for path in ("headline.metric", "cv.metric"):
+        if at(doc, path) != "roc_auc_ovr":
+            bad(f"{path} is roc_auc_ovr with three or more classes (contract 4.1)",
+                repr(at(doc, path)))
+    if (at(doc, "headline.baseline"), at(doc, "headline.baseline_score")) != ("chance", 0.5):
+        bad("the baseline is chance, 0.5, with three or more classes (contract 4.1)",
+            f"{at(doc, 'headline.baseline')!r}, {at(doc, 'headline.baseline_score')!r}")
+    codes = [class_of(row[1], classes) for row in preds]
+    if any(c is None for c in codes):
+        first = next(row for row, c in zip(preds, codes) if c is None)
+        bad("every y_true is one of task.classes (5.3 rule 3; contract 7.1)",
+            f"{sum(c is None for c in codes)} rows are not; the first, row {first[0]}, holds "
+            f"{first[1]!r}; classes {classes!r}")
+        return None
+    # every class among the usable rows, at the floor, and on both sides of the split
+    # (step 6, contract 2.1 and 2.5); counted where every usable row is split
+    if not rows["dropped_row_cap"] and not rows["dropped_gap"]:
+        in_holdout = set(held)
+        count, trained = [0] * k, [0] * k
+        for i in np.flatnonzero(usable):
+            c = class_of(cells[int(i)], classes)
+            if c is None:
+                continue
+            count[c] += 1
+            trained[c] += int(i) not in in_holdout
+        under = [(classes[c], count[c]) for c in range(k) if count[c] < CLASS_FLOOR]
+        if under:
+            bad("every class has at least 10 usable rows, else the run stops with "
+                "too_few_rows (step 6; contract 2.1)", f"it finished; {under}")
+        lacking = [classes[c] for c in range(k) if not trained[c]]
+        if lacking:
+            bad("every class has training rows, else the run stops with class_missing "
+                "(step 7; contract 2.5)", f"it finished; no training row of {lacking}")
+    values = class_values(codes, probs, k)
+    lacking = [classes[c] for c in range(k) if values[c] is None]
+    if lacking:
+        bad("every class has holdout rows, else the run stops with class_missing (step 7; "
+            "contract 2.5)", f"it finished; the holdout lacks {lacking}")
+        return None
+    scores = at(doc, "headline.class_scores")
+    if not isinstance(scores, list) or len(scores) != k:
+        bad("headline.class_scores holds one record for each class (5.2; contract 4.3)",
+            repr(scores)[:300])
+    else:
+        for c, (rec, value) in enumerate(zip(scores, values)):
+            n_c = sum(1 for code in codes if code == c)
+            sound = isinstance(rec, dict) and set(rec) == {"class", "n_holdout", "score",
+                                                           "skill"} \
+                and not first_difference(rec.get("class"), classes[c]) \
+                and rec.get("n_holdout") == n_c and is_number(rec.get("score")) \
+                and close(rec["score"], value, 1e-7) and is_number(rec.get("skill")) \
+                and close(rec["skill"], 2 * rec["score"] - 1, 1e-9)
+            if not sound:
+                bad("each record of headline.class_scores holds its class, its holdout rows, "
+                    "its ROC AUC against the rest recomputed from p_i, and 2 x that - 1, in "
+                    "the order of task.classes (5.3; contract 4.1 to 4.3)",
+                    f"record {c}: {rec!r}; the judge makes class {classes[c]!r}, "
+                    f"n_holdout {n_c}, score {value!r}")
+    return math.fsum(values) / k
 
 
 def at(doc, path):
@@ -1319,14 +1634,33 @@ def check_side(case, out, data_dir):
     except (KeyError, TypeError):
         bad("rows has its seven items (5.2)", str(rows))
         return wrong
-    # predictions: one row per holdout row, y_true from the source
+    # predictions: one row per holdout row, y_true from the source. With three or more
+    # classes `row,y_true,p_0,...,p_{k-1}`, one probability for each class in the order of
+    # `task.classes` (contract 7.1; D88 point 2); otherwise `row,y_true,y_pred` as ever.
+    multi = is_multiclass(doc)
+    k_multi = at(doc, "task.n_distinct") if multi else None
     try:
         held = [int(row[0]) for row in preds]
-        guesses = [float(row[2]) for row in preds]
+        if multi:
+            if any(len(row) != 2 + k_multi for row in preds):
+                raise ValueError("a row of another length")
+            probs = [[float(x) for x in row[2:]] for row in preds]
+            guesses = [v for row in probs for v in row]
+        else:
+            guesses = [float(row[2]) for row in preds]
     except (ValueError, IndexError):
-        bad("predictions.csv holds (row, y_true, y_pred) (5.1)", "a row does not parse")
+        if multi:
+            bad("predictions.csv holds (row, y_true, p_0 .. p_{k-1}) with k the number of "
+                "classes (5.1; contract 7.1)", "a row does not parse")
+        else:
+            bad("predictions.csv holds (row, y_true, y_pred) (5.1)", "a row does not parse")
         return wrong
-    if out.get("predictions_header") != ["row", "y_true", "y_pred"]:
+    if multi:
+        want_header = ["row", "y_true"] + [f"p_{i}" for i in range(k_multi)]
+        if out.get("predictions_header") != want_header:
+            bad("with three or more classes predictions.csv has the header row,y_true,p_0,...,"
+                "p_{k-1} (5.1; contract 7.1)", f"{out.get('predictions_header')}; k = {k_multi}")
+    elif out.get("predictions_header") != ["row", "y_true", "y_pred"]:
         bad("predictions.csv has the header row,y_true,y_pred (5.1)", str(out.get("predictions_header")))
     if held != sorted(set(held)) or len(held) != rows["holdout"]:
         bad("predictions.csv has one line per holdout row, in increasing row (5.1)",
@@ -1336,7 +1670,8 @@ def check_side(case, out, data_dir):
             f"{sum(1 for p in held if not 0 <= p < n or not usable[p])} rows are not")
         return wrong
     if not all(math.isfinite(v) for v in guesses):
-        bad("y_pred is always finite (5.1)", "a prediction is not")
+        bad("y_pred is always finite (5.1)" if not multi
+            else "every p_i is finite (5.1; contract 7.1)", "a prediction is not")
     cells = source_cells(case, data_dir, args["target"])
     off = [p for p, row in zip(held, preds) if not same_cell(row[1], cells[p])]
     if off:
@@ -1347,20 +1682,26 @@ def check_side(case, out, data_dir):
     base, skill = at(doc, "headline.baseline_score"), at(doc, "headline.skill")
     mine = None
     positive = at(doc, "task.positive_class")
-    labels = [1 if same_cell(row[1], positive) else 0 for row in preds]
-    if metric == "roc_auc":
-        mine = auc(labels, guesses)
-    elif metric == "mse":
-        try:
-            truth = [float(row[1]) for row in preds]
-            mine = math.fsum((a - b) ** 2 for a, b in zip(truth, guesses)) / len(truth)
-        except (ValueError, ZeroDivisionError, OverflowError):
-            mine = None
+    if multi:
+        mine = _multiclass_side(doc, case, preds, probs, held, cells, usable, rows, bad)
+    else:
+        if at(doc, "headline.class_scores") is not None:
+            bad("headline.class_scores is null for a regression and for two classes (5.2; "
+                "contract 4.3)", repr(at(doc, "headline.class_scores"))[:200])
+        labels = [1 if same_cell(row[1], positive) else 0 for row in preds]
+        if metric == "roc_auc":
+            mine = auc(labels, guesses)
+        elif metric == "mse":
+            try:
+                truth = [float(row[1]) for row in preds]
+                mine = math.fsum((a - b) ** 2 for a, b in zip(truth, guesses)) / len(truth)
+            except (ValueError, ZeroDivisionError, OverflowError):
+                mine = None
     if mine is not None and (not is_number(score) or not close(score, mine, 1e-7)):
         bad("headline.score equals the metric recomputed from predictions.csv (5.3 rule 4)",
             f"{score!r}; recomputed {mine!r}")
     if is_number(score) and is_number(base):
-        if metric == "roc_auc":
+        if metric in ("roc_auc", "roc_auc_ovr"):
             follows = 2 * score - 1
         else:
             follows = None if base == 0 else 1 - score / base
@@ -1377,7 +1718,7 @@ def check_side(case, out, data_dir):
         bad("headline holds the largest row's share, for the model and for the baseline "
             "(5.2; D74 point 3)", f"absent: {absent}")
     else:
-        if metric == "roc_auc" and any(v is not None for v in got.values()):
+        if metric in ("roc_auc", "roc_auc_ovr") and any(v is not None for v in got.values()):
             bad("the largest row's share is null for a classification (5.2)", str(got))
         elif metric == "mse" and mine is not None:
             errors = [(x - y) ** 2 for x, y in zip(truth, guesses)]
@@ -1427,7 +1768,7 @@ def check_side(case, out, data_dir):
                       for m in records]
             in_holdout = set(held)
             for where, share, row in pairs:
-                if metric == "roc_auc":
+                if metric in ("roc_auc", "roc_auc_ovr"):
                     sound = share is None and row is None
                 else:
                     sound = (share is None and row is None) or (
@@ -1722,7 +2063,25 @@ def check_side(case, out, data_dir):
                     bad("the units counted on each side (5.2)",
                         f"{got_units}; the judge counts "
                         f"{(len(sizes) - len(held_units), len(held_units))}")
-                if at(doc, "task.type") == "classification":
+                if multi and isinstance(at(doc, "task.classes"), list):
+                    # Contract 2.4: a unit counts with the class most of its rows hold,
+                    # among equals the last in class order; property 3 once per class, on
+                    # the units of that class.
+                    classes = at(doc, "task.classes")
+                    held_by = {}
+                    for u, i in zip(unit, used):
+                        c = class_of(cells[int(i)], classes)
+                        if c is not None:
+                            held_by.setdefault(u, [0] * k_multi)[c] += 1
+                    unit_class = {u: max(range(k_multi), key=lambda c: (n_c[c], c))
+                                  for u, n_c in held_by.items()}
+                    for c in range(k_multi):
+                        part = {u: s for u, s in sizes.items() if unit_class.get(u) == c}
+                        if part:
+                            for text in property_three(part, {u for u in held_units if u in part}):
+                                bad("the grouped holdout, once for each class (step 7, property "
+                                    "3; contract 2.4)", f"units of class {classes[c]!r}: {text}")
+                elif at(doc, "task.type") == "classification":
                     cls = [same_cell(cells[i], positive) for i in used]
                     pos = {}
                     for u, c in zip(unit, cls):
@@ -1758,8 +2117,10 @@ EXACT = ["meta.tool", "meta.schema_version", "meta.profile", "meta.seed", "meta.
 TABLE_CODES = {"date_column_undeclared", "values_coerced", "numeric_with_separators",
                "whole_number_regression_target", "blank_header", "infinite_values",
                "duplicate_rows", "unsupported_type", "interval_approximate", "no_previous_value"}
+# `class_missing` (contract 2.5, 2.6; D88 point 3) is the multiclass `one_class`: whether
+# the holdout or the training rows lack a class depends on which rows the split took.
 SPLIT_ERRORS = {"holdout_copies_in_training", "one_class", "too_few_groups",
-                "fast_profile_too_few_rows"}
+                "fast_profile_too_few_rows", "class_missing"}
 # Spec 2.5 says when each of these is raised and not how many records it makes.
 # (`duplicate_rows` and `fold_not_scored` left this list with D72: both are pinned.)
 COUNT_NOT_PINNED = {"small_holdout", "no_interval"}
@@ -1959,6 +2320,21 @@ def compare(case, app, ref, data_dir):
     elif at(a, "cv.n_scored_folds") != at(b, "cv.n_scored_folds"):
         aside("rows", "cv.n_scored_folds", at(a, "cv.n_scored_folds"),
               at(b, "cv.n_scored_folds"))
+    # The class scores (contract 4.3): null or a list, and the classes in it, are the
+    # table's; each class's holdout rows are the split's, and its score the fit's.
+    cs_a, cs_b = at(a, "headline.class_scores"), at(b, "headline.class_scores")
+    if isinstance(cs_a, list) and isinstance(cs_b, list):
+        if first_difference([x.get("class") if isinstance(x, dict) else x for x in cs_a],
+                            [y.get("class") if isinstance(y, dict) else y for y in cs_b]):
+            add("exact", "headline.class_scores (classes)", cs_a, cs_b)
+        elif timed:
+            counts = [[x.get("n_holdout") for x in cs] for cs in (cs_a, cs_b)]
+            if counts[0] != counts[1]:
+                add("exact", "headline.class_scores (n_holdout)", counts[0], counts[1])
+            exact("headline.class_scores", "fit",
+                  "the same rows on both sides: only the fits can differ")
+    elif first_difference(cs_a, cs_b):
+        add("exact", "headline.class_scores (null or a list)", cs_a, cs_b)
     shape_a = [(m.get("config"), m.get("family"), json.dumps(m.get("params"), sort_keys=True))
                for m in ma]
     shape_b = [(m.get("config"), m.get("family"), json.dumps(m.get("params"), sort_keys=True))
@@ -2003,16 +2379,23 @@ def compare(case, app, ref, data_dir):
     # predictions
     if timed:
         pa, pb = app["predictions"], ref["predictions"]
-        if [row[0] for row in pa] != [row[0] for row in pb]:
+        if app.get("predictions_header") != ref.get("predictions_header"):
+            add("exact", "predictions.csv (header)", app.get("predictions_header"),
+                ref.get("predictions_header"))
+        elif [row[0] for row in pa] != [row[0] for row in pb]:
             add("exact", "predictions.csv (rows)", f"{len(pa)} rows", f"{len(pb)} rows")
         else:
             off = [row[0] for row, other in zip(pa, pb) if not same_cell(row[1], other[1])]
             if off:
                 add("exact", "predictions.csv (y_true)", f"{len(off)} rows differ", "", off[:5])
+            # every prediction: y_pred, or with three or more classes every p_i
             far = [row[0] for row, other in zip(pa, pb)
-                   if not close(float(row[2]), float(other[2]))]
+                   if len(row) != len(other)
+                   or not all(close(float(x), float(y)) for x, y in zip(row[2:], other[2:]))]
             if far:
-                add("fit", "predictions.csv (y_pred)", f"{len(far)} of {len(pa)} rows differ",
+                field = "predictions.csv (y_pred)" if len(pa[0]) == 3 \
+                    else "predictions.csv (p_0 .. p_{k-1})"
+                add("fit", field, f"{len(far)} of {len(pa)} rows differ",
                     "", "the same rows on both sides: only the fits can differ")
     return found
 
@@ -2047,7 +2430,7 @@ def _copy_roles(out):
     if out["kind"] != "result":
         return None
     return {c["name"]: [c["role"], c["reason"]] for c in out["doc"].get("columns", [])
-            if c.get("name") in ("y_copy", "y_near", "after")}
+            if c.get("name") in ("y_copy", "y_near", "after", "y_code", "class_flag")}
 
 
 def _load(out_root, side, number):
@@ -2096,6 +2479,9 @@ def main(argv=None):
                         help=f"tables 0 to N-1 (default {DEFAULT_TABLES})")
     parser.add_argument("--ninth", type=int, default=DEFAULT_NINTH,
                         help="tables of the ninth pass's series, from 1,000,000 (default 200)")
+    parser.add_argument("--tenth", type=int, default=DEFAULT_TENTH,
+                        help="tables of the tenth pass's series, from 2,000,000: a target of 3 to "
+                             f"6 classes (default {DEFAULT_TENTH})")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED,
                         help=f"the generator's seed (default {DEFAULT_SEED})")
     parser.add_argument("--only", default=None, help="table numbers, comma-separated")
@@ -2112,7 +2498,8 @@ def main(argv=None):
     try:
         args = parser.parse_args(argv)
         numbers = [int(x) for x in args.only.split(",") if x.strip()] if args.only \
-            else list(range(args.tables)) + [NINTH_FROM + i for i in range(args.ninth)]
+            else list(range(args.tables)) + [NINTH_FROM + i for i in range(args.ninth)] \
+            + [TENTH_FROM + i for i in range(args.tenth)]
     except SystemExit as exc:
         if exc.code in (0, None):
             return EXIT_OK
@@ -2162,8 +2549,11 @@ def main(argv=None):
     chunks = [numbers[i:i + CHUNK] for i in range(0, len(numbers), CHUNK)]
     jobs = [(package.parent, "application", c) for c in chunks] \
         + [(reference.parent, "reference", c) for c in chunks]
-    print(f"generated tables: {len(numbers)} table(s) from seed {args.seed}, {len(jobs)} worker "
-          f"run(s), {args.jobs} at a time, under {work}")
+    ninth = sum(1 for k in numbers if NINTH_FROM <= k < TENTH_FROM)
+    tenth = sum(1 for k in numbers if k >= TENTH_FROM)
+    print(f"generated tables: {len(numbers)} table(s) from seed {args.seed} ({ninth} of the "
+          f"ninth pass's series, {tenth} of the tenth's), {len(jobs)} worker run(s), "
+          f"{args.jobs} at a time, under {work}")
     print(f"  package:   {package}\n  reference: {reference}")
     problems = []
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:

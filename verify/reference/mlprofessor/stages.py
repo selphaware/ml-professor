@@ -64,8 +64,10 @@ def decide_task(values, task="auto"):
         numbers = series.to_numpy(dtype="float64", na_value=np.nan)
         if np.all(numbers == np.floor(numbers)):
             warnings.append("whole_number_regression_target")
+    # D88 (1): no positive class with three classes or more
     return {"type": kind, "decided_by": decided_by, "n_distinct": n_distinct, "classes": classes,
-            "positive_class": classes[1] if classes else None, "warnings": warnings}
+            "positive_class": classes[1] if classes and len(classes) == 2 else None,
+            "warnings": warnings}
 
 
 def _typed(values):
@@ -110,7 +112,11 @@ def split_random(n_rows, classes=None, seed=0, groups=None):
     y = None
     if classes is not None:
         labels = core._target_values(pd.Series(np.asarray(classes, dtype=object)))
-        y = (labels == core._classes(labels)[1]).to_numpy().astype("int64")
+        found = core._classes(labels)
+        if len(found) > 2:                  # D88: stratified on k classes, codes 0..k-1
+            y = core._class_codes(labels, found, np.ones(len(labels), dtype=bool))
+        else:
+            y = (labels == found[1]).to_numpy().astype("int64")
     if groups is not None:
         codes = core._group_codes(pd.Series(groups).reset_index(drop=True), "groups")
         if len(codes) != int(n_rows) or (codes < 0).any():
@@ -150,6 +156,26 @@ def roc_auc(y, score):
     return value
 
 
+def class_roc_auc(y, proba):
+    """Each class's ROC AUC against the rest, in class order (D88). `y` holds codes
+    0..k-1 and `proba` is (n, k), column i the probability of class code i."""
+    y = np.asarray(y).astype("int64")
+    proba = np.asarray(proba, dtype="float64")
+    if proba.ndim != 2 or proba.shape[1] < 2 or proba.shape[0] != len(y):
+        raise ValueError(f"proba must have shape (n, k) with k >= 2; got {proba.shape} for "
+                         f"{len(y)} labels")
+    values = core._class_aucs(y, proba)
+    if values is None:
+        raise E.ClassMissingError("ROC AUC of each class against the rest needs a row of every "
+                                  "class 0..k-1, and no class holding every row")
+    return values
+
+
+def roc_auc_ovr(y, proba):
+    """`roc_auc_ovr`: the mean of `class_roc_auc`, each class counting equally (D88)."""
+    return float(np.mean(class_roc_auc(y, proba)))
+
+
 def mse(y, pred):
     """Mean squared error."""
     return core._mse(np.asarray(y, dtype="float64"), np.asarray(pred, dtype="float64"))
@@ -160,11 +186,11 @@ def skill(metric, score, baseline_score):
 
     None for `"mse"` when the baseline's error is zero: skill has no value there (D36).
     """
-    if metric == "roc_auc":
+    if metric in ("roc_auc", "roc_auc_ovr"):
         return (score - baseline_score) / (1 - baseline_score)
     if metric == "mse":
         return None if baseline_score == 0 else 1 - score / baseline_score
-    raise ValueError(f"metric must be roc_auc or mse, not {metric!r}")
+    raise ValueError(f"metric must be roc_auc, roc_auc_ovr or mse, not {metric!r}")
 
 
 def previous_value(y, keys, gap=0, groups=None):

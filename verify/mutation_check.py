@@ -1,11 +1,12 @@
 """Does the test suite catch what it is there to catch? (D39)
 
 The gate's self-test proves the gate against the reference implementation
-broken in forty-four ways (F1 to F35, and the other forms F6b, F6c, F6d, F7b,
+broken in fifty-one ways (F1 to F42, and the other forms F6b, F6c, F6d, F7b,
 F7c, F7d, F8b, F12b and F14b: D46, D49, D50, D57, D58, D62 to D66, D69 to
-D81). This script proves the test suite the same way, against those forty-four
-and against sixty-nine smaller faults no gate check is relied on to catch (M1
-to M69; verify/reference/mlprofessor/_variant.py lists them all).
+D81, D85, D88). This script proves the test suite the same way, against those
+fifty-one and against eighty-one smaller faults no gate check is relied on to
+catch (M1 to M81; verify/reference/mlprofessor/_variant.py lists them all):
+one hundred and thirty-two variants, and the good reference.
 
 For the known-good reference and for each variant it builds a throwaway
 project outside the repo and runs the whole suite there:
@@ -47,8 +48,8 @@ Four things to know.
   verify/artifacts/data/ is written by the gate's own generator instead,
   because that folder exists only after the gate has run.
 - tests/test_judge_tools.py is not run here (D72), nor is each pass's own file
-  of the same kind (tests/test_judge_tools_pass8.py, tests/test_judge_tools_pass9.py:
-  D74, D78 point 8). Their tests run the judge's
+  of the same kind (tests/test_judge_tools_pass8.py, tests/test_judge_tools_pass9.py,
+  tests/test_judge_tools_pass10.py: D74, D78 point 8, D88). Their tests run the judge's
   two other tools, verify/battery.py and verify/generated_tables.py, on the
   package beside them: they need verify/, which a throwaway project does not
   have, and they judge the application against the reference, not a variant
@@ -80,13 +81,17 @@ GATE_DATA = "verify/artifacts/data/"
 CASES = (["good"] + [f"F{i}" for i in range(1, 10)] + ["F6b", "F6c", "F6d", "F7b", "F7c"]
          + ["F10", "F7d", "F8b"] + [f"F{i}" for i in range(11, 15)]
          + ["F12b", "F14b"] + [f"F{i}" for i in range(15, 36)]
-         + [f"M{i}" for i in range(1, 70)])
+         + [f"M{i}" for i in range(1, 70)]
+         # The tenth pass (D85, D88), appended so that the order above stays.
+         + [f"F{i}" for i in range(36, 43)] + [f"M{i}" for i in range(70, 82)])
 PROBE = "test_mutation_check_probe.py"
 # Run by the loop against the application, never against a variant (see the docstring).
 NOT_RUN_HERE = "tests/test_judge_tools.py"
 # Each pass's own form of the same (D74 point 7, D78 point 8): the eighth pass's, which
-# accepts exactly the failures the ninth pass owns, and the ninth pass's, which is strict.
-NOT_RUN_HERE_EITHER = ("tests/test_judge_tools_pass8.py", "tests/test_judge_tools_pass9.py")
+# accepts exactly the failures the ninth pass owns, the ninth pass's and the tenth
+# pass's (D88), each strict.
+NOT_RUN_HERE_EITHER = ("tests/test_judge_tools_pass8.py", "tests/test_judge_tools_pass9.py",
+                       "tests/test_judge_tools_pass10.py")
 README_TESTS = re.compile(r"^test_readme\w*\.py::")
 RUN_SECONDS = 1800
 EXIT_OK, EXIT_FAIL, EXIT_HARNESS = 0, 1, 3

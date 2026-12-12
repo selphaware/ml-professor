@@ -9,8 +9,12 @@ aside.
 
 It is a measuring tool, not a model-building tool: it does not produce a model
 you should deploy. This is an early (alpha) release. It covers one table,
-supervised learning, binary classification and regression, and random, grouped
-or time-ordered validation.
+supervised learning, classification (two classes or more) and regression, and
+random, grouped or time-ordered validation. A text target of three or more
+values is a classification; a numeric target of 3 to 20 values stops until you
+declare `task="classification"` or `task="regression"`. With three or more
+classes the headline is the mean of each class's ROC AUC against the rest
+(`roc_auc_ovr`), and each class's own score is reported beside it.
 
 ## Install
 

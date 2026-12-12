@@ -97,6 +97,15 @@ early or call a step function.
   `three_classes` tables, the 41 `ambiguous_int` tables and 100 of the
   tenth pass's series agree with the reference.
 
+**Run afterwards, on GitHub's runners (D89), 2026-12-12:** every item of the
+list below but the last passed, by the workflow `Long proofs`: the full gate
+(67 checks), the self-test (51 broken copies, 67 pairs), the mutation check
+(132 variants), the battery (1,718 hold, 7 stated limits, 0 open), the
+generated tables (1,300 agree) and the suite (2,368 passed; the four
+judge-tools files were not run through pytest, their two tools being run
+directly). `loop/run_loop.py doctor` was not run. The change had been merged
+before these ran; the list stands as it was written.
+
 **To be run on the owner's machine before the change is merged (D88):**
 
 - the gate's self-test (`verify/smoke_test.py --selftest`), with its two

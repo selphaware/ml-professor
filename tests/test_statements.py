@@ -217,10 +217,16 @@ def test_the_signature_keeps_its_eleven_parameters_and_their_defaults():
     import mlprofessor
 
     params = inspect.signature(mlprofessor.profile).parameters
-    assert list(params) == ["data", "target", "task", "time_col", "gap", "profile", "seed",
-                            "out_dir", "n_jobs", "duplicates", "group_col"]
+    # D59, D90: the eleventh pass adds `roles`, default None, as the twelfth.
+    assert list(params) in (
+        ["data", "target", "task", "time_col", "gap", "profile", "seed", "out_dir",
+         "n_jobs", "duplicates", "group_col"],
+        ["data", "target", "task", "time_col", "gap", "profile", "seed", "out_dir",
+         "n_jobs", "duplicates", "group_col", "roles"]), list(params)
     assert params["time_col"].default is None
     assert params["group_col"].default is None
+    if "roles" in params:
+        assert params["roles"].default is None
 
 
 def test_the_step_functions_take_what_they_are_given():

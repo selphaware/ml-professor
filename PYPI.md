@@ -46,6 +46,14 @@ Every call says two things, and the tool assumes neither: whether the rows are
 ordered in time (`time_col`) and whether rows belong together (`group_col`). A
 call that leaves either out stops with a named error.
 
+The tool decides each column's role from its values, and you can overrule it:
+`roles={"batch": "feature", "age": "excluded"}` (`--role COLUMN=ROLE` on the
+command line). A column you exclude reaches no model. A column you name as a
+feature is kept where the rule for dates written as whole numbers, the
+whole-number identifier rule, or the leak screen would exclude it, with a warning
+that says so; any other exclusion stops the run with `role_override_refused`.
+Such a column is still left out when copies of holdout rows are looked for.
+
 From the command line:
 
 ```

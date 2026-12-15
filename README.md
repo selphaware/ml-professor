@@ -498,6 +498,7 @@ Options (`python -m mlprofessor profile` takes these):
 | `--duplicates` | `error` stops the run when too many holdout rows have a copy among the training rows; `keep` goes ahead with a warning; `group` keeps together the rows that agree in every feature column (see "Copies of holdout rows") | `error` |
 | `--group-col` | the entity column: the rows of one entity stay together (see "Entities"); cannot be given with `--no-entities` | not said: the run stops |
 | `--no-entities` | states that no row belongs to one entity; cannot be given with `--group-col` | not said: the run stops |
+| `--role` | `COLUMN=ROLE`, with the role `feature` or `excluded`: overrules the role the tool gives that column; any number of times (see "Overriding a column's role") | none |
 
 The command prints a short plain-text summary to standard output, in this order:
 
@@ -557,6 +558,7 @@ result = profile(
     n_jobs=-1,
     group_col=False,      # required: an entity column's name, or False (no row belongs to one entity)
     duplicates="error",   # "error", "keep" or "group": see "Copies of holdout rows"
+    roles=None,           # optional: {"column": "feature" or "excluded"}: see "Overriding a column's role"
 )
 
 print(result.headline)     # dict: metric, score, baseline, skill, interval, p-value, ...
@@ -585,7 +587,7 @@ is raised.
 | Part | Holds |
 |---|---|
 | `meta` | tool, schema version, profile, seed, `n_jobs`, library versions, `timing` |
-| `input` | source, kind, target, the time column and the entity column as passed (a name or `false`), task requested, gap, row and column counts, duplicate rows, the `duplicates` argument |
+| `input` | source, kind, target, the time column and the entity column as passed (a name or `false`), task requested, gap, row and column counts, duplicate rows, the `duplicates` argument, the `roles` argument (an empty object when none was passed) |
 | `rows` | seven counts: loaded, four reasons for dropping a row, training, holdout |
 | `columns` | one record per input column: role, kind, reason, leak rule, counts, and for each feature `shuffled_score`, `shuffled_skill` and `skill_fall` (see "What the headline rests on") |
 | `task` | type, whether it was decided by rule or declared, distinct values, classes, positive class (null with three or more classes) |
@@ -818,6 +820,116 @@ row,y_true,p_0,p_1,p_2
 `p_0`, `p_1` and `p_2` are the probabilities of `east`, `north` and `west`. Row 0 is
 an `east` row that the model takes for `north`.
 
+## Overriding a column's role
+
+The tool decides each column's role from its values: a feature, or excluded with a
+reason. It can be wrong about your column. A column of codes can look like dates, a
+measure can look like an identifier, and a column you know to be recorded before the
+outcome can look like a leak. A column it keeps can also be one you do not want the
+models to use. `roles` lets you overrule it, in both directions. In Python it is a
+mapping from a column's name to `"feature"` or `"excluded"`, for example
+`roles={"batch": "feature", "age": "excluded"}`. On the command line it is
+`--role COLUMN=ROLE`, given any number of times. The value is cut at its last equals
+sign, so `--role a=b=feature` names the column `a=b`. A column whose name starts with
+a dash is written with an equals sign after the option, `--role=-x=excluded`:
+`--role -x=excluded` is read as two options and exits with code `2`.
+
+**`"excluded"`.** A column the tool would use as a feature is excluded with the reason
+`excluded_by_caller`. It reaches no model, the leak screen does not read it, and the
+search for copies of holdout rows does not compare it. Its record keeps its kind and
+its counts, and its warnings about the values it holds (`values_coerced`,
+`infinite_values`) are still raised. A column the tool excludes anyway keeps the tool's
+own reason and its warnings: a date column you also exclude is still `datetime`, and
+is still named by `date_column_undeclared`.
+
+**`"feature"`.** Three rules are not asked for that column: dates written as whole
+numbers (`YYYYMMDD`), a text column in which nearly every value is distinct, and the
+whole-number identifier. The other rules are asked as usual. When the date-number
+rule or the whole-number identifier rule would have excluded the column, it becomes a
+feature and one `role_overridden` warning names it, with the reason the rule would
+have given (`datetime` or `id_like`). When the column would have been a feature anyway, nothing changes and no
+warning is raised. Under `--no-time-order` (`time_col=False`) a column of dates
+written as whole numbers that you force in keeps its `date_column_undeclared`
+warning beside `role_overridden`: the tool still reads it as a date, and says so
+beside your statement about time order. Every other exclusion is refused: the run stops with
+`role_override_refused`, naming each such column with its reason as `columns[].reason`
+spells it: `all_missing`, `datetime` (a date type, or text in a date form),
+`numeric_with_separators`, `constant`, `free_text` or `unsupported_type`. So a text
+identifier cannot be forced in: with the identifier rule not asked, the free-text
+rule excludes it, and the run stops.
+
+A column forced in against the date-number or identifier rules changes what the
+models are handed, not what counts as a copy. When the tool looks for copies of
+holdout rows among the training rows, and when `duplicates="group"` forms its sets
+of rows that agree in every feature, it leaves such a column out: a row written
+twice with two identifiers is still one row written twice. So a table that stops
+with `holdout_copies_in_training` still stops with its identifier forced in, and
+`duplicates="keep"` is how to say that the repeated rows are separate observations.
+
+**A suspected leak forced in.** A column you name as a feature is read by the leak
+screen like every feature. Where the screen would exclude it, it stays a feature
+instead: `leak_rule` in its column record says which rule applied
+(`missing_by_class` or `predicts_target`), and one `leak_screen_overridden` warning
+names it. Every other column is screened as before. If the column is a leak, the
+headline is the leak's. `headline.rests_on` and, at a skill of 0.98 or more, the
+`near_perfect_headline` warning name it when the headline rests on it; with several
+kept copies sharing the signal, each column's fall can stay under the floor, and
+neither names it.
+
+**What is recorded.** `input.roles` holds the mapping as passed, its keys in the order
+of the table's columns; it is `{}` when nothing is passed.
+
+**Errors.** An invalid `roles` is an `input_error` before the table is loaded: one
+that is not a mapping, a role other than `feature` or `excluded` (the case counts),
+or a key that is the target, the time column or the entity column, whose roles are
+said by their own arguments. A key that is no column of the table is
+`column_not_found`.
+
+**Limits.**
+
+- No override declares a kind (numeric as categorical, or the reverse), and none
+  gives a column the role target, time or group.
+- A column of codes forced in is a number to the models, not a set of levels.
+- Of the rules that need no target, only the rule for dates written as whole numbers
+  and the whole-number identifier rule can be overruled. A text column that is nearly
+  all distinct values cannot: the free-text rule then refuses it. The leak screen's
+  exclusion can be overruled.
+
+**An example.** `age` is excluded by the caller:
+
+```
+python -m mlprofessor profile --data examples/customers.csv --target churned --no-time-order --no-entities --profile fast --role age=excluded --out runs/customers_roles
+```
+
+The summary:
+
+```
+task: classification (rule), scheme: random
+rows: 400 loaded, 297 training, 100 holdout
+headline: roc_auc 0.830729 with linear-0; baseline chance 0.5; skill 0.661458
+interval (95%, bootstrap_rows): score 0.753144 to 0.905577
+interval on skill: 0.506289 to 0.811155
+p-value: 0.00497512 (200 shuffles)
+rests on (columns whose skill falls by at least 0.152433 shuffled): 'support_calls' 0.292708, 'plan' 0.245139
+warnings: 2
+  date_column_undeclared [signup_date]: 'signup_date' looks like a date and is excluded (time_col=False). Pass it as time_col for a time-ordered split. Random split: this number is optimistic if the rows are ordered in time or one entity appears on many rows.
+  small_holdout: Small holdout: the rarer class has 36 holdout rows (fewer than 50); the score is uncertain.
+wrote profile.json and predictions.csv to runs/customers_roles
+```
+
+The record of `age` in `columns` then has the role `excluded`, the kind `numeric` and
+the reason `excluded_by_caller`, and `input.roles` is `{"age": "excluded"}`.
+
+A refusal: the same command with `--role signup_date=feature` in place of
+`--role age=excluded` writes nothing, exits with code `3`, and prints one line on
+standard error:
+
+```
+error: role_override_refused: roles names as a feature the column(s) 'signup_date' (datetime), which the tool excludes even with the rules for dates written as whole numbers and for identifiers left out. Such a column cannot be a feature; remove it from roles, or change it in the table and run again.
+```
+
+`signup_date` holds text in a date form, which no override turns into a feature.
+
 ## Validation schemes
 
 Say `--time-col` (or `time_col="COLUMN"`) whenever row order carries meaning: rows
@@ -971,6 +1083,10 @@ The warning excludes nothing. It asks the caller to read that column first. With
 three or more classes it has a third form, for a column that tells one class from
 the rest (see "Three or more classes").
 
+For a column you know is legitimate, such as one recorded before the outcome, name it
+as a feature with `roles` (see "Overriding a column's role"): it stays a feature, and
+a `leak_screen_overridden` warning records the screen's verdict.
+
 ### Dates written as whole numbers
 
 A column in which every value is a whole number that reads as a calendar date
@@ -984,6 +1100,9 @@ are empty cells, and text of eight digits.
 
 Dates written this way are read only in the `YYYYMMDD` form. A day count, a `YYYYMM`
 month, and a date with its hour written `YYYYMMDDHH` are not seen as dates; see Limits.
+A column of codes that is misread as dates (batch numbers that happen to read as
+`YYYYMMDD`) can be forced in as a numeric feature with `roles` (see "Overriding a
+column's role").
 
 **A value that is no date.** A date column often holds a value that is not a date,
 such as `99991231` for an open end or `0` for none. Such a value does not switch the
@@ -1225,9 +1344,9 @@ These limits are stated plainly. Each one is something the tool does not check.
   `strong_single_column` warning on such a column before trusting the score.
 - **A whole-number measure in a table sorted by it is taken for an identifier.** A
   column of distinct whole numbers in a table that is sorted by that column looks
-  like an identifier, so it is excluded as one. This version has no way to override a
-  column's role. Check the column's record in `columns`, and if it is a measure, do not
-  read the result as having used it.
+  like an identifier, so it is excluded as one. Check the column's record in `columns`,
+  and if it is a measure, name it as a feature with `roles` (see "Overriding a column's
+  role"); without that, do not read the result as having used it.
 - **A sentinel that is not far outside its column is not named.** `extreme_value`
   names a value only when it is far outside all the other values of its column. A
   sentinel such as `-999` in a column that runs from 1,000 to 100,000 is not far
@@ -1268,6 +1387,12 @@ These limits are stated plainly. Each one is something the tool does not check.
   whether it is honest or a leak.
 - **A numeric target of 3 to 20 values needs the caller's declaration.** Under
   `task="auto"` it stops with `task_ambiguous`.
+- **The override of a column's role has limits.** Of the rules that need no target,
+  `roles` can overrule only the rule for dates written as whole numbers and the
+  whole-number identifier rule (a nearly all-distinct text column is then refused as
+  free text), and it can overrule the leak screen. It declares no kind and gives no
+  column the role target, time or group. A column of codes forced in is a number to
+  the models.
 
 ## Rows and columns
 

@@ -10,6 +10,34 @@ import sys
 
 from mlprofessor import errors
 
+ROLES = ("feature", "excluded")
+
+
+def _role(value):
+    """One `--role COLUMN=ROLE`, cut at its last equals sign: `(column, role)`."""
+    column, equals, role = value.rpartition("=")
+    if not equals:
+        raise argparse.ArgumentTypeError(f"{value!r} has no '='; write COLUMN=ROLE")
+    if not column:
+        raise argparse.ArgumentTypeError(f"{value!r} names no column; write COLUMN=ROLE")
+    if role not in ROLES:
+        raise argparse.ArgumentTypeError(
+            f"{value!r}: the role must be 'feature' or 'excluded'; got {role!r}")
+    return column, role
+
+
+def _roles(pairs, parser):
+    """The `--role` options as a mapping, or None; a column given two roles is refused."""
+    if not pairs:
+        return None
+    roles = {}
+    for column, role in pairs:
+        if roles.get(column, role) != role:
+            parser.error(f"argument --role: {column!r} is given two roles, "
+                         f"{roles[column]!r} and {role!r}")
+        roles[column] = role
+    return roles
+
 
 def _build_parser():
     parser = argparse.ArgumentParser(
@@ -62,6 +90,10 @@ def _build_parser():
     entities.add_argument("--no-entities", action="store_true",
                           help="state that no rows belong to one entity. One of "
                                "--group-col and --no-entities is needed")
+    run.add_argument("--role", action="append", type=_role, default=[],
+                     metavar="COLUMN=ROLE",
+                     help="override a column's role: feature or excluded; any number of "
+                          "times. The value is cut at its last '='")
     return parser
 
 
@@ -69,7 +101,9 @@ def main(argv=None):
     """Run the command line and return its exit code."""
     from mlprofessor import profile
 
-    args = _build_parser().parse_args(argv)
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    roles = _roles(args.role, parser)
     time_col = False if args.no_time_order else args.time_col
     group_col = False if args.no_entities else args.group_col
     try:
@@ -77,7 +111,7 @@ def main(argv=None):
             args.data, args.target, task=args.task, time_col=time_col,
             gap=args.gap, profile=args.profile, seed=args.seed,
             out_dir=args.out, n_jobs=args.n_jobs, duplicates=args.duplicates,
-            group_col=group_col,
+            group_col=group_col, roles=roles,
         )
     except errors.ProfileError as exc:
         print(f"error: {exc.code}: {exc}", file=sys.stderr)

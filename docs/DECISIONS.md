@@ -1645,3 +1645,104 @@ three hooks of the build loop with the interpreter of the owner's machine.
 That is a setting of his loop on that machine, the guard among them, and a
 bare `python` would break it there.
 
+
+## D90 — 2026-12-15 — A caller's override of column roles (builds D76 point 5; amends D2, D19, D24, D66)
+Decision: `profile()` gains a twelfth argument, `roles`, and the command
+line `--role COLUMN=ROLE`, any number of times. The owner ruled on five
+points on 2026-12-15, and the pass (the eleventh, CP12) builds them.
+(1) **The form.** `roles` maps a column's name to `"feature"` or
+`"excluded"`. `None` and an empty mapping say nothing. Anything else is an
+`InputError` before the table is loaded, as is a key that names the target,
+the time column or the entity column: those roles have their own arguments.
+A key that is no column is `column_not_found`. (2) **What can be forced
+in.** A column the tool excludes as `id_like`, as `datetime` by the rule for
+dates written as whole numbers (rule 2a), or as `suspected_leak`. For a
+column named `"feature"`, rules 2a, 6a and 8b of step 5 are not asked and
+the other rules decide; when they still exclude it (all missing, a date
+type or text in a date form, numbers with separators, constant, free text,
+an unsupported type) the run stops with a new named error,
+`role_override_refused`, after the two statements are asked for. A column
+forced in against rule 2a, 6a or 8b gets one `role_overridden` warning that
+holds the reason the tool would have given. (3) **A suspected leak forced
+in.** The screen reads the column as it reads every feature. Where rule 1
+or 2 would exclude it, it stays a feature, `columns[].leak_rule` records
+the rule, and one `leak_screen_overridden` warning names it; it gets no
+`suspected_leak` and no `strong_single_column` warning. Every other column
+is screened as before. (4) **Forced out.** A column the rules make a
+feature gets the role `excluded` and the reason `excluded_by_caller`; it
+reaches no model, the screen, the copies of step 8a and the sets of
+`duplicates="group"`. (5) **The invariant.** With no `roles`, every output
+is what it was, but for one new key, `input.roles`, an empty object.
+Three things the owner's ruling did not name are settled here and reported
+with the change. (a) A column the rules exclude anyway keeps the tool's own
+reason and its warnings when the caller also names it `"excluded"`: a date
+column is still `datetime` and still named by `date_column_undeclared`, so
+an override never silences a warning about the caller's own statement.
+(b) A text identifier cannot be forced in: with rule 6a not asked, rule 6b
+reads it as free text and the run stops. Phase 1 has no text features.
+(c) The command line cuts `--role` at its last equals sign, so that a
+column's name may hold one.
+Alternatives considered: one argument for each direction (rejected: two
+names for one idea); an override that also declares a column's kind, a
+number as categories or the reverse (not asked for, and a different
+question: left for a later decision); letting any exclusion be overridden
+(rejected: a constant, an empty or an unparsed column has nothing a model
+can use, and a date needs the date parts of phase 2); silencing the leak
+screen for a column forced in (rejected: the caller overrules the verdict,
+and the output must still say what the verdict was); replacing the tool's
+reason with `excluded_by_caller` wherever the caller names a column
+(rejected: the record would lose what the tool saw).
+Consequence: six failure modes (F43 to F48), six gate checks on four new
+datasets added last, none asserting a band, and twelve small faults (M82 to
+M93). `input.roles` is a new key of every output. Stated limits, in spec
+11: a text identifier cannot be a feature; no override declares a kind or
+gives the role `target`, `time` or `group`; a suspected leak that is kept
+drives the headline, and only the warning and the near-perfect warning say
+so. The contract of the pass is `docs/change-prompts/CP12-role-override.md`.
+
+## D91 — 2026-12-15 — What the override may not switch off: the copies rule and the date warning (amends D90 points 2 and 4; adds to D49, D62, D66, D69)
+Decision: Reported to the owner for approval with the change, as D88 was:
+the independent review of the eleventh pass (verdict: fix first) found two
+consequences of D90 that the owner's ruling had not named, and the pass was
+not left with either. (1) **A column forced in against rule 2a, 6a or 8b is
+not compared when copies are looked for.** On 600 rows of noise each written
+twice, with a distinct whole-number identifier, the pass as first built
+stopped with `holdout_copies_in_training` without `roles` (230 of 300
+holdout rows) and, with the identifier named `"feature"`, finished with a
+skill of 0.637 (p = 0.001) and a count of 0; with dates written as whole
+numbers, 0.689; under `duplicates="group"` the sets held one row each. The
+identifier rules were what kept such a column out of the comparison, and the
+override undid exactly that, with nothing said. Now the copies of step 8a,
+the sets of `duplicates="group"` and the stop of D69 compare the features
+other than the columns a `role_overridden` warning names. The override
+changes what the models are handed, never what the copies rule compares;
+`duplicates="keep"` remains the caller's way to say that repeated rows are
+separate observations. (2) **A date column forced in is still named as a
+date.** On a random walk of 900 daily rows with the day as `YYYYMMDD`,
+`time_col=False` and the day named `"feature"` gave a skill of 0.986 with
+three warnings that each ask whether the column is known before the
+outcome, which a date is; `date_column_undeclared`, the one warning that
+names the cause, had been silenced by the override (D90 as built said the
+statements' messages follow the roles as overridden, against its own rule
+that an override never silences a warning about the caller's statement).
+Now the column keeps its `date_column_undeclared` warning beside
+`role_overridden`, and the message of `time_order_undeclared` still names
+it. (3) `input.roles` holds plain text whatever subclass of `str` was
+passed.
+Alternatives considered: for (1), saying so in the `role_overridden` message
+and a count in `validation`, with the bypass a stated limit (rejected by the
+lead as the default, and the owner's to choose instead: D56 leaves nothing
+known to be wrong, and where a headline may be inflated the tool stops and
+asks: D49, D63); comparing a kept leak column no differently (kept: a kept
+leak is compared like any feature, since a copy of a row has its target and
+so its leak); stopping whenever an identifier is forced in (rejected: on a
+table with no repeated rows the override is harmless). For (2), keeping the
+warning silent because the caller said the column is no date (rejected: the
+tool's doubt about a statement has never been switched off by another
+statement).
+Consequence: one more failure mode (F49), gate check
+(`roles.copies_still_stop`) and dataset; four more small faults (M94 to
+M97); the check `roles.codes_forced_in` now asks for the date warning on
+`batch`. Spec 5.3 rule 10 is restated on the compared columns. If the owner
+prefers the other reading of (1), the change is one rule and its judge, and
+the limit goes to spec 11.

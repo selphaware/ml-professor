@@ -30,6 +30,33 @@ predictions.csv is `row,y_true,p_0,...,p_{k-1}`: the judge recomputes each
 class's ROC AUC against the rest from its column, holds `headline.class_scores`
 to them and the headline to their plain mean (spec 5.3 rules 22 and 23).
 
+Since the eleventh pass (CP12, D90) a run may carry `--role COLUMN=ROLE`: every change
+carries it along, under the column's new name where a change renames the column (and a
+stop's message that names it as Python's repr writes it names the new name). Five runs
+of that pass join with their conclusions, structural, no band: `roles_excluded`,
+`roles_leak_kept`, `roles_codes_in`, and the stops of `roles_refused` and
+`roles_unknown`; `roles_dropped` is left out, with its reason. Two changes of the pass
+apply to every run and claim what `constant_added` claims of a column that reaches
+nothing, the same numbers as the unperturbed run, or the same stop:
+`noise_forced_out` adds a column of fresh noise and excludes it by `--role`
+(recorded `excluded_by_caller`), and `feature_named_feature` gives `--role c=feature`
+for the first column the unperturbed run has as a feature with a null leak_rule (chosen
+on the unperturbed run, which is then run first; on a run that stops, the table's own
+feature): the files are the unperturbed run's but for `input.roles` and `meta.timing`,
+predictions.csv byte for byte.
+
+The review of that pass (CP12 section 11, D91) added a sixth run, `roles_dup_forced`
+(noise with every row written twice and `row_id` forced in: the stop for copies), and a
+third change, `identifier_forced_in`: a column counting 1 to n in file order, forced in by
+`--role`. It reaches the models, so it claims what `noise_added` claims (the run's band or
+its structure, or the same stop), and also that the column is a numeric feature with one
+`role_overridden` holding id_like and that `validation`'s count of copies and of rows
+that agree in every feature are the unperturbed run's. Two rows are compared, by the
+judge as by the tool, in the features no `role_overridden` warning names (11.1). On
+`roles_dup_forced`, the changes that add a feature drawn afresh in every row are left
+out: the two writings of a row then differ in a compared column (D60, stated on
+`dup_noise:noise_added`).
+
     python verify/battery.py <package folder> [--only run[:change],...]
                              [--jobs N] [--list] [--json FILE] [--work FOLDER]
 
@@ -86,10 +113,11 @@ Exit codes
 
 Four things to know.
 
-- It is not part of the gate, and no gate check runs it: since the tenth pass
-  it starts 1,725 processes (42 gate runs as they are and 1,683 pairs; 1,845
-  pairs are left out, each with its reason), and, for the pairs whose skill is
-  outside the band, more of the judge's own. The ninth pass left it at 1,562
+- It is not part of the gate, and no gate check runs it: since the eleventh pass
+  and its review it starts 2,098 processes (48 gate runs as they are and 2,050
+  pairs; 2,126 pairs are left out, each with its reason), and, for the pairs whose
+  skill is outside the band, more of the judge's own. The tenth pass left it at
+  1,725 (42 runs and 1,683 pairs). The ninth pass left it at 1,562
   (37 runs and 1,525 pairs). When it was 1,229 the reference took, with
   nothing else on the machine, 274 to 296 seconds at 32 side by side, the
   default, and about 8,000 seconds of tool time (two runs on 2026-11-25; at 16
@@ -295,6 +323,29 @@ RUNSPEC = {
     "leak_multi": dict(claims=["leak_multi_roles", "task_multi:3"], num="f1", cat="area"),
     # Under time order the holdout, the latest quarter of the days, holds no row of west.
     "late_class": dict(stop="class_missing", mentions=["west"], num="f1", cat="area"),
+    # Added with the eleventh pass (CP12, D90): a caller's override of column roles,
+    # `--role COLUMN=ROLE`, which every change carries along (renamed with its column). No
+    # band is claimed: none is measured for these tables, as for the gate's own checks.
+    # `f1`, the signal, excluded by the caller: recorded `excluded_by_caller`, and the
+    # override as passed in `input.roles`. `f2` is the feature the changes touch.
+    "roles_excluded": dict(claims=["roles_excluded_roles"], num="f2"),
+    # `copy_a`, a copy of the target, kept by the caller: a feature with its leak_rule and
+    # one `leak_screen_overridden` warning; `copy_b`, the other copy, still excluded.
+    "roles_leak_kept": dict(claims=["roles_leak_kept_roles"], num="f1"),
+    # Dates written as whole numbers and a whole-number identifier forced in: numeric
+    # features, each with one `role_overridden` warning; `opened`, ISO dates in text,
+    # excluded as datetime and named by `date_column_undeclared`.
+    "roles_codes_in": dict(claims=["roles_codes_roles", "undeclared_date:opened"], num="f1",
+                           date="opened"),
+    # `opened` forced in: the stop names it, as Python's repr writes it, with its reason.
+    "roles_refused": dict(stop="role_override_refused", mentions=["'opened'", "datetime"],
+                          num="f1", date="opened"),
+    # A key of roles that is no column: the stop names it.
+    "roles_unknown": dict(stop="column_not_found", mentions=["f9"], num="f1", date="opened"),
+    # Added with the review of the eleventh pass (CP12 section 11, D91): noise with every
+    # row written twice and `row_id` forced in. The identifier is not compared when
+    # copies are looked for (11.1), so the run stops for copies as it does without it.
+    "roles_dup_forced": dict(stop="holdout_copies_in_training", num="n1"),
 }
 # Runs of the gate that are left out, and why.
 LEFT_OUT_RUNS = {
@@ -328,6 +379,11 @@ LEFT_OUT_RUNS = {
     "last_stamp": "its conclusion is the size of a holdout of whole timestamps, which no "
                   "change of the battery moves: a change that adds or alters a column leaves "
                   "the timestamps as they are",
+    # The eleventh pass (CP12, D90).
+    "roles_dropped": "`roles_signal` without `f1`, an ordinary regression: its conclusion is "
+                     "that it equals `roles_excluded`, a comparison of two runs that no change "
+                     "to one table bears on. `roles_excluded`, on the same rows, carries every "
+                     "change, and `signal_reg` the band of such a table",
 }
 
 
@@ -350,6 +406,16 @@ def parse_statements(extra):
     return time_col, group, gap, dup
 
 
+def parse_roles(extra):
+    """The `--role COLUMN=ROLE` of a gate run, as {column: role} in the order given (CP12)."""
+    roles, words = {}, iter(extra)
+    for word in words:
+        if word == "--role":
+            name, _, role = next(words).rpartition("=")
+            roles[name] = role
+    return roles
+
+
 class Case:
     """One table and one call: a gate run, as it is or with one change."""
 
@@ -368,6 +434,10 @@ class Case:
         self.blank_after = set(blank_after)
         self.target = g.DATASETS[dataset][1]
         self.time, self.group, self.gap, self.duplicates = parse_statements(extra)
+        # CP12: the caller's override, keyed by the column's name in the gate's table; a
+        # change that renames a column carries the override to the new name (`args`)
+        self.roles = parse_roles(extra)
+        self.role_from_base = None              # `feature_named_feature`: chosen on the base
         info = RUNSPEC[run]
         self.info = info
         self.stop = info.get("stop")            # the named error the run must end in
@@ -406,6 +476,9 @@ class Case:
         i = self.col(original)
         self.header[i] = new
         self.alias[original] = new
+        # a stop's message that names the column as Python's repr writes it names it anew
+        self.mentions = [repr(new) if text == repr(original) else text
+                         for text in self.mentions]
 
     def add_column(self, name, values):
         self.header.append(name)
@@ -434,6 +507,8 @@ class Case:
             words += ["--no-entities"]
         if self.duplicates:
             words += ["--duplicates", self.duplicates]
+        for name, role in self.roles.items():   # CP12: under the column's name here
+            words += ["--role", f"{self.name(name)}={role}"]
         return words
 
     # what the table holds, for the changes
@@ -590,6 +665,8 @@ def ch_second_date_added(case, rng):
 
 
 def ch_noise_added(case, rng):
+    if _told_apart(case):
+        return _told_apart(case)
     case.add_column("noise_added", [g._f(rng.gauss(0, 1)) for _ in case.rows])
     _added(case, "noise_added", "feature", None)
     _holds(case, "one more column of noise is a feature like any other and predicts nothing")
@@ -1572,6 +1649,20 @@ def _left_to_other_pairs(case):
     if case.run in ("dup_noise", "few_valued_leak"):
         return ("an added column that differs from row to row: on this run that is "
                 "`noise_added`, which is listed and has its own words")
+    if case.run == "roles_dup_forced":
+        return _told_apart(case)
+    return None
+
+
+def _told_apart(case):
+    """`roles_dup_forced` (CP12 11.1): a column drawn afresh in every row tells the two
+    writings of a row apart in a compared column, so they are no longer copies and the
+    run goes ahead: a copy that differs in one feature is not detected (D60). That limit
+    is stated on `dup_noise:noise_added`; it is not asserted again here."""
+    if case.run == "roles_dup_forced":
+        return ("an added feature drawn afresh in every row makes the two writings of a row "
+                "differ in a compared column, so they are no longer copies (D60): stated on "
+                "`dup_noise:noise_added`, and not asserted again on this run")
     return None
 
 
@@ -1836,6 +1927,81 @@ CHANGES.update({
 })
 
 
+# ---------------------------------------- the changes of the eleventh pass --
+# Added with CP12 and D90: a caller's override of column roles. Each changes the call as
+# well as, or in place of, the table, and claims exactly what `constant_added` claims of
+# a column that reaches nothing: the same numbers as the unperturbed run.
+
+def ch_noise_forced_out(case, rng):
+    case.add_column("noise_forced", [g._f(rng.gauss(0, 1)) for _ in case.rows])
+    case.roles["noise_forced"] = "excluded"
+    _added(case, "noise_forced", "excluded", "excluded_by_caller")
+    if not _stops(case):
+        case.extra.append(("roles_recorded",))
+    _same(case, "a column of fresh noise, which the rules make a feature, is excluded by the "
+                "caller (`--role noise_forced=excluded`): recorded `excluded_by_caller`, and "
+                "in every step an excluded column like any other, so it reaches nothing (CP12 "
+                "section 3)")
+
+
+def ch_feature_named_feature(case, rng):
+    if _stops(case):
+        # the run stops, so there is no record to choose from: the table's own feature
+        name = _feature(case)
+        if not name:
+            return "the run stops and the table names no feature column for the change"
+        case.roles[name] = "feature"
+        _same(case, f"`--role {name}=feature` names a column the rules make a feature: the "
+                    "override changes nothing at step 5 or at the screen (CP12 sections 3, 4)")
+        return None
+    case.role_from_base = True              # the column is chosen on the unperturbed run
+    case.extra += [("roles_recorded",), ("identical_but_roles",)]
+    _same(case, "`--role c=feature` for the first column in file order that the unperturbed "
+                "run has as a feature with a null leak_rule: the override changes nothing at "
+                "step 5 or at the screen (CP12 sections 3 and 4), so the files are those of "
+                "the unperturbed run but for `input.roles` and `meta.timing`, predictions.csv "
+                "byte for byte, and no `role_overridden` or `leak_screen_overridden` warning "
+                "names c")
+    return None
+
+
+def resolve_named_feature(case, base):
+    """`feature_named_feature` on a run that finishes: c is the first column in file order
+    that the unperturbed run has as a feature with a null leak_rule."""
+    found = None
+    if base is not None and base.get("finished"):
+        found = next((col["name"] for col in base["doc"]["columns"]
+                      if col["role"] == "feature" and col.get("leak_rule") is None), None)
+    if found is None:
+        found = _feature(case)              # the judge then says the base did not finish
+    if found is not None:
+        case.roles[found] = "feature"
+    case.role_from_base = found
+
+
+def ch_identifier_forced_in(case, rng):
+    """CP12 11.1 (D91): a column counting 1 to n in file order, which rule 8b makes an
+    identifier, brought in by `--role counter_forced=feature`. It reaches the models, so
+    the claim is `noise_added`'s for a harmless column that does (the run's band or its
+    structure), and the override must not change what the copies rule finds."""
+    case.add_column("counter_forced", [i + 1 for i in range(len(case.rows))])
+    case.roles["counter_forced"] = "feature"
+    _holds(case, "a column counting 1 to n in file order, forced in against rule 8b, is a "
+                 "numeric feature with one role_overridden warning holding id_like; it is "
+                 "not compared when copies are looked for (CP12 11.1), so the count of step "
+                 "8a, and a stop for copies, are those of the unperturbed run")
+    if not _stops(case) and not case.stop_ok:
+        case.extra += [("added", "counter_forced", "feature", None, None, None),
+                       ("forced_identifier", "counter_forced"), ("copies_as_base",)]
+
+
+CHANGES.update({
+    "noise_forced_out": ch_noise_forced_out,
+    "feature_named_feature": ch_feature_named_feature,
+    "identifier_forced_in": ch_identifier_forced_in,
+})
+
+
 def build_pairs(only=None):
     """Every pair in scope, and every pair left out with its reason."""
     wanted = [w.strip() for w in (only or "").split(",") if w.strip()]
@@ -2037,9 +2203,13 @@ class Judge:
         return [i for i in self.usable() if i not in held], sorted(held)
 
     def feature_columns(self, with_leaks=False):
+        """The columns two rows are compared in (steps 7 and 8a). Since CP12 11.1 (D91) an
+        overruled column, a feature a `role_overridden` warning names, is not one."""
         header = self.r["header"]
+        overruled = set(self.names_warned("role_overridden"))
         return [(header.index(c["name"]), c["kind"]) for c in self.at("columns")
-                if c["role"] == "feature" or (with_leaks and c["reason"] == "suspected_leak")]
+                if (c["role"] == "feature" or (with_leaks and c["reason"] == "suspected_leak"))
+                and c["name"] not in overruled]
 
     def combination(self, row, features):
         cells = self.r["source"][row]
@@ -2455,6 +2625,97 @@ class Judge:
         named = [w["code"] for w in self.at("warnings") if w.get("column") == f1
                  and w["code"] in ("strong_single_column", "suspected_leak")]
         self.require(not named, f"`{f1}` is named by {named}")
+
+    # ---- the eleventh pass (CP12, D90): a caller's override of column roles
+    def x_roles_recorded(self):
+        """`input.roles` is the override as passed, its keys in the order of the table's
+        columns (CP12 section 5)."""
+        given = {self.c.name(k): v for k, v in self.c.roles.items()}
+        want = {name: given[name] for name in self.r["header"] if name in given}
+        got = self.at("input.roles")
+        self.require(got == want and list(got) == list(want),
+                     f"input.roles is {got!r}; the call gave {want!r} (keys in file order)")
+
+    def c_roles_excluded_roles(self):
+        self.role_is("f1", "excluded", "excluded_by_caller")
+        self.x_roles_recorded()
+
+    def c_roles_leak_kept_roles(self):
+        self.role_is("copy_a", "feature", None, "predicts_target")
+        name = self.c.name("copy_a")
+        told = self.names_warned("leak_screen_overridden")
+        self.require(told == [name], f"the `leak_screen_overridden` warnings name {told}; "
+                                     f"exactly one names `{name}` (CP12 section 4)")
+        for code in ("suspected_leak", "strong_single_column"):
+            self.require(name not in self.names_warned(code),
+                         f"a `{code}` warning names `{name}`, which the override keeps")
+        self.role_is("copy_b", "excluded", "suspected_leak", "predicts_target")
+        self.require(self.c.name("copy_b") in self.names_warned("suspected_leak"),
+                     "no `suspected_leak` warning names copy_b")
+        self.x_roles_recorded()
+
+    def c_roles_codes_roles(self):
+        told = [w for w in self.at("warnings") if w["code"] == "role_overridden"]
+        for original, why in (("batch", "datetime"), ("row_id", "id_like")):
+            self.role_is(original, "feature", None, kind="numeric")
+            name = self.c.name(original)
+            mine = [w["message"] for w in told if w["column"] == name]
+            self.require(len(mine) == 1 and why in mine[0],
+                         f"the `role_overridden` warnings that name `{name}` are {mine}; "
+                         f"exactly one, holding {why!r} (CP12 section 3)")
+        # CP12 11.2: forced in, the dates are still named as dates under --no-time-order
+        dated = [w for w in self.warned("date_column_undeclared")
+                 if w["column"] == self.c.name("batch")]
+        self.require(len(dated) == 1 and "excluded" not in dated[0]["message"],
+                     f"{len(dated)} `date_column_undeclared` warning(s) name batch: "
+                     f"{[w['message'] for w in dated]}; exactly one, which does not say the "
+                     "column is excluded (CP12 11.2)")
+        self.x_roles_recorded()
+
+    def x_forced_identifier(self, name):
+        got = self.columns().get(name, {})
+        told = [w["message"] for w in self.warned("role_overridden") if w["column"] == name]
+        self.require(got.get("kind") == "numeric" and len(told) == 1 and "id_like" in told[0],
+                     f"`{name}`, a counter forced in, has kind {got.get('kind')!r} and the "
+                     f"role_overridden warnings {told}; a numeric feature with exactly one, "
+                     "holding id_like (CP12 section 3)")
+
+    def x_copies_as_base(self):
+        base = self.base
+        self.require(base is not None and base.get("finished"),
+                     "the unperturbed run did not finish, so there is nothing to compare with")
+        for key in ("n_holdout_copies", "n_rows_same_features"):
+            mine, theirs = self.at(f"validation.{key}"), base["doc"]["validation"].get(key)
+            self.require(mine == theirs,
+                         f"validation.{key} is {mine!r}; the unperturbed run's is {theirs!r}. "
+                         "An identifier forced in is not compared when copies are looked "
+                         "for (CP12 11.1)")
+
+    def x_identical_but_roles(self):
+        """Nothing changes but `input.roles` (and `meta.timing`; `input.source` is the
+        path of the table, which is the base's table under another file name)."""
+        base = self.base
+        self.require(base is not None and base.get("finished"),
+                     "the unperturbed run did not finish, so there is nothing to compare with")
+        name = self.c.role_from_base
+        named = [w["code"] for w in self.at("warnings") if w["column"] == name
+                 and w["code"] in ("role_overridden", "leak_screen_overridden")]
+        self.require(not named, f"`{name}`, a feature the rules make one, named feature by the "
+                                f"caller, is named by {named} (CP12 sections 3 and 4)")
+        mine, theirs = copy.deepcopy(self.r["doc"]), copy.deepcopy(base["doc"])
+        for doc in (mine, theirs):
+            doc["meta"].pop("timing", None)
+            doc["input"].pop("roles", None)
+            doc["input"].pop("source", None)
+        moved = [key for key in sorted(set(mine) | set(theirs)) if mine.get(key) != theirs.get(key)]
+        if "columns" in moved:
+            moved[moved.index("columns")] = "columns (" + ", ".join(
+                a["name"] for a, b in zip(mine["columns"], theirs["columns"]) if a != b) + ")"
+        self.require(not moved, "profile.json differs from the unperturbed run's, beyond "
+                                f"input.roles and meta.timing, in: {moved}")
+        same = (self.r["out"] / "predictions.csv").read_bytes() == \
+            (base["out"] / "predictions.csv").read_bytes()
+        self.require(same, "predictions.csv is not byte for byte the unperturbed run's")
 
     def c_messy_roles(self):
         for original, (role, reason, kind) in g.MESSY_ROLES.items():
@@ -3364,7 +3625,11 @@ def observed(result, case):
                  "status_copy", "target_copy", "noise_rounded", "noise_score", "target_code",
                  "pair_a", "pair_b", case.name("day"), case.name("record_id"),
                  case.name("status"), case.name("region_code"), case.name("west_flag"),
-                 case.name("refund_amount")}
+                 case.name("refund_amount"), "noise_forced", case.name("copy_a"),
+                 case.name("copy_b"), case.name("batch"), case.name("row_id"),
+                 case.name("opened"), "counter_forced"}
+        if case.run.startswith("roles_"):
+            watch.add(case.name("f1"))
         rows = {r["item"]: r["count"] for r in doc["rows"]}
         seen["cap"] = rows.get("dropped_row_cap")
         for key, label in (("largest_row_share", "share"),
@@ -3496,6 +3761,12 @@ CHANGE_WORDS = {
     "feature_rounded_10": "a numeric feature is put into 10 bands of equal width",
     "target_respelt_multi": "the three or more classes are respelt so that their sorted order "
                             "is reversed (zulu, yankee, xray, ...)",
+    "noise_forced_out": "a column `noise_forced` of fresh noise is added, and the call gives "
+                        "`--role noise_forced=excluded`",
+    "feature_named_feature": "the call gives `--role c=feature` for the first column the "
+                             "unperturbed run has as a feature with a null leak_rule",
+    "identifier_forced_in": "a column `counter_forced` counting 1 to n in file order is added, "
+                            "and the call gives `--role counter_forced=feature`",
 }
 
 
@@ -3594,7 +3865,20 @@ def run_battery(args):
         (work / "data").mkdir(parents=True, exist_ok=True)
         started = time.perf_counter()
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            results = list(pool.map(lambda c: read_outputs(launch(c, package, work)), cases))
+            # `feature_named_feature` (CP12) names a column the unperturbed run has as a
+            # feature: the runs as they are go first, and the column is chosen on them
+            first = [c for c in cases if c.change == "base"] \
+                if any(c.role_from_base for c in cases) else []
+            done = dict(zip(map(id, first), pool.map(
+                lambda c: read_outputs(launch(c, package, work)), first)))
+            ran_first = {c.run: done[id(c)] for c in first}
+            for c in cases:
+                if c.role_from_base is True:
+                    resolve_named_feature(c, ran_first.get(c.run))
+            rest = [c for c in cases if id(c) not in done]
+            done.update(zip(map(id, rest), pool.map(
+                lambda c: read_outputs(launch(c, package, work)), rest)))
+            results = [done[id(c)] for c in cases]
     except OSError as exc:
         raise HarnessError(f"could not write under {work} or start {sys.executable}: {exc}") \
             from exc

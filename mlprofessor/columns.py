@@ -10,6 +10,7 @@ pandas' parser.
 """
 import datetime
 import re
+from collections.abc import Mapping
 
 import numpy as np
 import pandas as pd
@@ -183,15 +184,17 @@ def _dense(n_values, n_distinct, smallest, largest):
     return 100 * n_distinct > 95 * n_values and 2 * n_distinct >= span
 
 
-def _numeric_rule(values):
-    """Rules 8 to 8c on the usable rows' values; returns (role, kind, reason)."""
+def _numeric_rule(values, ask_id=True):
+    """Rules 8 to 8c on the usable rows' values; returns (role, kind, reason).
+
+    `ask_id=False` leaves out rule 8b (a column the caller names as a feature)."""
     values = values[np.isfinite(values) & ~beyond_limit(values)]
     if values.size == 0:
         return "excluded", "numeric", "all_missing"
     distinct = np.unique(values)
     if distinct.size == 1:
         return "excluded", "numeric", "constant"
-    if _whole(values):
+    if ask_id and _whole(values):
         smallest, largest = int(distinct[0]), int(distinct[-1])
         if distinct.size == values.size:
             steps = np.diff(values)
@@ -204,8 +207,9 @@ def _numeric_rule(values):
     return "feature", "numeric", None
 
 
-def _integer_rule(series):
-    """Rules 8 to 8c for an integer-typed column, judged on the integers themselves.
+def _integer_rule(series, ask_id=True):
+    """Rules 8 to 8c for an integer-typed column, judged on the integers themselves;
+    `ask_id=False` leaves out rule 8b.
 
     As floats, distinct whole numbers above 2**53 can become one; the steps
     between neighbours are compared, never subtracted, and the range is taken
@@ -219,6 +223,8 @@ def _integer_rule(series):
     distinct = np.unique(values)
     if distinct.size == 1:
         return "excluded", "numeric", "constant"
+    if not ask_id:
+        return "feature", "numeric", None
     smallest, largest = int(distinct[0]), int(distinct[-1])
     if distinct.size == values.size:
         rising = bool(np.all(values[1:] > values[:-1]))
@@ -231,8 +237,10 @@ def _integer_rule(series):
     return "feature", "numeric", None
 
 
-def _text_rule(text_all, usable, n_usable):
-    """Rules 4 to 6c on the usable rows. Returns (role, kind, reason, numeric)."""
+def _text_rule(text_all, usable, n_usable, ask_id=True):
+    """Rules 4 to 6c on the usable rows. Returns (role, kind, reason, numeric).
+
+    `ask_id=False` leaves out rule 6a (a column the caller names as a feature)."""
     text = text_all.iloc[usable]
     present = text[text.notna()]
     n_present = len(present)
@@ -253,7 +261,7 @@ def _text_rule(text_all, usable, n_usable):
 
     if len(distinct) == 1:
         return "excluded", "categorical", "constant", False
-    if len(distinct) > ID_TEXT_SHARE * n_usable:
+    if ask_id and len(distinct) > ID_TEXT_SHARE * n_usable:
         return "excluded", "categorical", "id_like", False
     if len(distinct) > FREE_TEXT_SHARE * n_present:
         return "excluded", "categorical", "free_text", False
@@ -367,8 +375,11 @@ def _dates_as_numbers(series, usable):
     return values_that_are_no_dates(series.iloc[usable]) is not None
 
 
-def _judge_column(series, usable):
-    """One column's (role, kind, reason, n_coerced, extra infinities)."""
+def _judge_column(series, usable, forced=False):
+    """One column's (role, kind, reason, n_coerced, extra infinities).
+
+    `forced=True` (the caller names the column a feature) leaves out rules 2a, 6a
+    and 8b; the first of the other rules that applies decides."""
     usable_missing = series.iloc[usable].isna().to_numpy(dtype=bool)
     if usable_missing.all():
         return "excluded", None, "all_missing", 0, 0
@@ -376,7 +387,7 @@ def _judge_column(series, usable):
     family = type_family(series)
     if family == "datetime":
         return "excluded", None, "datetime", 0, 0
-    if _dates_as_numbers(series, usable):
+    if not forced and _dates_as_numbers(series, usable):
         kind = "numeric" if family == "numeric" else "categorical"
         return "excluded", kind, "datetime", 0, 0
     if family == "other":
@@ -385,35 +396,97 @@ def _judge_column(series, usable):
         values = numeric_values(series)
         n_too_large = int((np.isfinite(values) & beyond_limit(values)).sum())
         if pd.api.types.is_integer_dtype(series.dtype):
-            role, kind, reason = _integer_rule(series.iloc[usable])
+            role, kind, reason = _integer_rule(series.iloc[usable], ask_id=not forced)
         else:
-            role, kind, reason = _numeric_rule(values[usable])
+            role, kind, reason = _numeric_rule(values[usable], ask_id=not forced)
         return role, kind, reason, 0, n_too_large
 
     text_all = stripped_text(series)
-    role, kind, reason, read_as_numeric = _text_rule(text_all, usable, len(usable))
+    role, kind, reason, read_as_numeric = _text_rule(text_all, usable, len(usable),
+                                                     ask_id=not forced)
     if not read_as_numeric:
         return role, kind, reason, 0, 0
     parsed = parse_numbers(text_all)
     n_coerced = int((text_all.notna().to_numpy(dtype=bool) & np.isnan(parsed)).sum())
     n_parsed_infinite = int(beyond_limit(parsed).sum())
-    role, kind, reason = _numeric_rule(parsed[usable])
+    role, kind, reason = _numeric_rule(parsed[usable], ask_id=not forced)
     return role, kind, reason, n_coerced, n_parsed_infinite
 
 
-def column_roles(frame, target, time_col=None, group_col=None):
+def column_roles(frame, target, time_col=None, group_col=None, roles=None):
     """Step 5 alone: one record per column of `frame`, in order (spec 2.7).
 
     Object columns of numbers are read as numbers first (step 1a); `dtype` is
-    the type each column came with.
+    the type each column came with. `roles` is the caller's override (CP12).
     """
+    roles = check_roles(roles, target, time_col, group_col)
     if isinstance(group_col, str) and group_col not in frame.columns:
         raise errors.ColumnNotFoundError(
             f"No column named {group_col!r}. The columns are: "
             f"{', '.join(repr(str(c)) for c in frame.columns)}.")
+    check_roles_found(frame, roles)
     loaded_dtypes = {name: str(frame[name].dtype) for name in frame.columns}
     return roles_of_read_columns(read_number_columns(frame), target, time_col, loaded_dtypes,
-                                 group_col)
+                                 group_col, roles)
+
+
+# ------------------------------------------------------------ the caller's roles (CP12)
+
+ROLE_VALUES = ("feature", "excluded")
+
+
+def check_roles(roles, target, time_col=None, group_col=None):
+    """The `roles` argument as a dict of plain text, or `InputError` for one outside
+    spec 2.1. A subclass of `str` (a `str` Enum, a numpy string) is read as its text."""
+    if roles is None:
+        return {}
+    if not isinstance(roles, Mapping):
+        raise errors.InputError(
+            "roles must be None or a mapping from a column's name to 'feature' or "
+            f"'excluded'; got {type(roles).__name__}.")
+    checked = {}
+    for name, role in roles.items():
+        if not isinstance(name, str):
+            raise errors.InputError(
+                f"Every key of roles must be a column name (text); got {name!r}.")
+        if not isinstance(role, str) or role not in ROLE_VALUES:
+            raise errors.InputError(
+                f"The role of {name!r} in roles must be 'feature' or 'excluded'; "
+                f"got {role!r}.")
+        for argument, value in (("target", target), ("time_col", time_col),
+                                ("group_col", group_col)):
+            if isinstance(value, str) and name == value:
+                raise errors.InputError(
+                    f"roles names {name!r}, which is the {argument}; the role of that "
+                    f"column is said by {argument} alone. Leave it out of roles.")
+        checked[str.__str__(name)] = str.__str__(role)
+    return checked
+
+
+def check_roles_found(frame, roles):
+    """`ColumnNotFoundError` naming every key of `roles` that is no column of `frame`."""
+    columns = list(frame.columns)
+    missing = [name for name in roles if name not in columns]
+    if missing:
+        raise errors.ColumnNotFoundError(
+            "roles names no column called " + ", ".join(repr(name) for name in missing)
+            + ". The columns are: " + ", ".join(repr(str(c)) for c in columns) + ".")
+
+
+def roles_in_column_order(frame, roles):
+    """`input.roles`: the caller's roles, keyed in the order of the table's columns."""
+    return {(str.__str__(name) if isinstance(name, str) else str(name)): roles[name]
+            for name in frame.columns if name in roles}
+
+
+def refusal_error(refused):
+    """`RoleOverrideError` for the columns named `"feature"` that step 5 still excludes."""
+    named = ", ".join(f"{name!r} ({reason})" for name, reason in refused)
+    return errors.RoleOverrideError(
+        f"roles names as a feature the column(s) {named}, which the tool excludes even "
+        "with the rules for dates written as whole numbers and for identifiers left out. "
+        "Such a column cannot be a feature; remove it from roles, or change it in the "
+        "table and run again.")
 
 
 # ------------------------------------------------------------ the entity column (D57)
@@ -491,11 +564,28 @@ def read_entities(values, name=None):
     return np.asarray(codes, dtype=np.int64)
 
 
-def roles_of_read_columns(frame, target, time_col, loaded_dtypes, group_col=None):
-    """Step 5 on a table already read by step 1a; `loaded_dtypes` names each column's type as loaded."""
+def roles_of_read_columns(frame, target, time_col, loaded_dtypes, group_col=None,
+                          roles=None):
+    """Step 5 on a table already read by step 1a; `loaded_dtypes` names each column's type
+    as loaded. Raises `RoleOverrideError` for a refused override of `roles`."""
+    records, _, refused = assign_roles(frame, target, time_col, loaded_dtypes, group_col,
+                                       roles)
+    if refused:
+        raise refusal_error(refused)
+    return records
+
+
+def assign_roles(frame, target, time_col, loaded_dtypes, group_col=None, roles=None):
+    """Step 5 with the caller's `roles` applied (CP12 section 3).
+
+    Returns the records; `{name: reason}` for each column whose role the override
+    changed from the reason rule 2a, 6a or 8b would have given; and `[(name, reason)]`
+    for each column named `"feature"` that the other rules still exclude, in file order.
+    """
+    roles = roles or {}
     group_col = group_col if isinstance(group_col, str) else None
     usable = usable_rows(frame, target, time_col)["usable"]
-    records = []
+    records, overridden, refused = [], {}, []
     for position, name in enumerate(frame.columns):
         series = frame[name]
         n_missing = int(series.isna().sum())
@@ -508,17 +598,28 @@ def roles_of_read_columns(frame, target, time_col, loaded_dtypes, group_col=None
             # Never a feature, and no rule of step 5 is applied to it.
             role, kind, reason, n_coerced, n_infinite = "group", None, None, 0, 0
         else:
-            role, kind, reason, n_coerced, extra_infinite = _judge_column(series, usable)
+            wanted = roles.get(name)
+            forced = wanted == "feature"
+            role, kind, reason, n_coerced, extra_infinite = _judge_column(
+                series, usable, forced=forced)
             n_infinite += extra_infinite
             if reason == "datetime":
                 # Rule 2a: a column of dates holds no number to count (4.3).
                 n_infinite = 0
+            if forced and role == "excluded":
+                refused.append((str(name), reason))
+            elif forced:
+                asked = _judge_column(series, usable)
+                if asked[0] == "excluded":
+                    overridden[str(name)] = asked[2]
+            elif wanted == "excluded" and role == "feature":
+                role, reason = "excluded", "excluded_by_caller"
         records.append({
             "name": str(name), "position": position, "dtype": loaded_dtypes[name],
             "role": role, "kind": kind, "reason": reason, "leak_rule": None,
             "n_missing": n_missing, "n_coerced": n_coerced,
             "n_infinite": n_infinite, "n_imputed": 0,
         })
-    roles = pd.DataFrame.from_records(records, columns=COLUMN_KEYS)
-    roles["leak_rule"] = pd.Series([None] * len(roles), dtype=object)
-    return roles
+    table = pd.DataFrame.from_records(records, columns=COLUMN_KEYS)
+    table["leak_rule"] = pd.Series([None] * len(table), dtype=object)
+    return table, overridden, refused

@@ -8,7 +8,7 @@ import mutation_check as mc
 
 FILES = ["tests/test_roles_argument.py", "tests/test_roles_cli.py", "tests/test_roles_step5.py",
          "tests/test_roles_screen.py", "tests/test_roles_copies.py", "tests/test_guard_roles.py"]
-cases = ["good"] + [f"F{i}" for i in range(43, 50)] + [f"M{i}" for i in range(82, 98)]
+cases = ["good"] + [f"F{i}" for i in range(43, 50)] + [f"M{i}" for i in range(82, 99)]
 root = Path(tempfile.mkdtemp(prefix="mini_mut_"))
 results = {}
 for case in cases:

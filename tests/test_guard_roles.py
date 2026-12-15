@@ -359,24 +359,27 @@ def test_m94_rule_10_holds_on_the_features_left():
     _assert_no_combination_on_both_sides(result, frame, NOISE4)
 
 
-def test_m95_under_group_the_sets_leave_out_an_overruled_column():
-    """M95: an identifier forced in is not compared: the twins are still sets of two."""
-    frame = _twins_with("row_id", _ids, seed=133)
-    result = r.run(frame, roles={"row_id": "feature"}, duplicates="group", **SAID)
+def test_m95_no_bypass_warning_on_a_table_with_no_repeated_rows():
+    """M95 (as D91 redefines it): `copies_rule_bypassed` is raised only when the second
+    count meets the rule, not whenever a feature is overruled. An identifier forced in on
+    a table with no repeated rows: no warning."""
+    frame = r.signal_reg(300, seed=133, n_noise=2)
+    frame.insert(0, "row_id", np.arange(1, len(frame) + 1, dtype=np.int64))
+    result = r.run(frame, roles={"row_id": "feature"}, **SAID)
     assert len(r.naming(result, "row_id", r.ROLE_OVERRIDDEN)) == 1
-    v = result.to_dict()["validation"]
-    assert v["n_rows_same_features"] == len(frame), v
-    assert v["scheme"] == "grouped"
+    assert r.of_code(result, "copies_rule_bypassed") == []
 
 
-def test_m95_the_split_is_that_of_the_table_without_the_column():
-    """M95, second route: the grouped split depends only on which rows share a set (spec
-    2.7), so it is the split of the same table with no identifier."""
-    frame = _twins_with("row_id", _ids, seed=134)
-    result = r.run(frame, roles={"row_id": "feature"}, duplicates="group", **SAID)
-    without = r.run(frame.drop(columns=["row_id"]), duplicates="group", **SAID)
-    assert h.holdout_rows(result) == h.holdout_rows(without)
-    _assert_no_combination_on_both_sides(result, frame, NOISE4)
+def test_m95_no_bypass_warning_when_the_second_count_is_nine():
+    """M95, second route: exactly 9 holdout rows have a hidden copy (the build's own
+    split): fewer than 10, so no warning."""
+    import test_roles_copies as cp
+
+    frame, holdout = cp.planted(600, 9, seed=134)
+    result = r.run(frame, roles={"row_id": "feature"}, **SAID)
+    assert h.holdout_rows(result) == holdout, "precondition: the build's own split"
+    assert cp.second_count(result, frame) == 9
+    assert r.of_code(result, "copies_rule_bypassed") == []
 
 
 def test_m96_date_numbers_forced_in_keep_their_date_warning():
@@ -421,3 +424,31 @@ def test_m97_a_numpy_string_value_is_held_as_plain_text():
                    **SAID)
     ((key, value),) = result.to_dict()["input"]["roles"].items()
     assert type(key) is str and type(value) is str, (type(key), type(value))
+
+
+def test_m98_rows_that_differ_in_the_target_are_not_copies():
+    """M98: the second count reads the target. 12 holdout rows take the features of a
+    training row of the other class; with the fault they count, and the warning would
+    be raised."""
+    import test_roles_copies as cp
+
+    frame, holdout = cp.planted(600, 0, seed=139, also=12)
+    result = r.run(frame, roles={"row_id": "feature"}, **SAID)
+    assert h.holdout_rows(result) == holdout, "precondition: the build's own split"
+    assert cp.count_copies(frame, holdout, ["n1", "n2", "n3"]) == 12
+    assert r.of_code(result, "copies_rule_bypassed") == []
+
+
+def test_m98_the_warning_counts_only_the_copies_that_share_the_target():
+    """M98, second route: 12 true copies and 12 of the other class: the message holds 12,
+    not 24."""
+    import cp8_helpers as e
+    import test_roles_copies as cp
+
+    frame, holdout = cp.planted(600, 12, seed=140, also=12)
+    result = r.run(frame, roles={"row_id": "feature"}, **SAID)
+    assert h.holdout_rows(result) == holdout, "precondition: the build's own split"
+    found = r.of_code(result, "copies_rule_bypassed")
+    assert len(found) == 1, r.warnings(result)
+    numbers = e.whole_numbers_in(found[0]["message"])
+    assert 12 in numbers and 24 not in numbers, found[0]["message"]

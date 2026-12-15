@@ -4,9 +4,9 @@ The gate's self-test proves the gate against the reference implementation
 broken in fifty-eight ways (F1 to F49, and the other forms F6b, F6c, F6d, F7b,
 F7c, F7d, F8b, F12b and F14b: D46, D49, D50, D57, D58, D62 to D66, D69 to
 D81, D85, D88, D90, D91). This script proves the test suite the same way, against those
-fifty-eight and against ninety-seven smaller faults no gate check is relied on to
-catch (M1 to M97; verify/reference/mlprofessor/_variant.py lists them all):
-one hundred and fifty-five variants, and the good reference.
+fifty-eight and against ninety-eight smaller faults no gate check is relied on to
+catch (M1 to M98; verify/reference/mlprofessor/_variant.py lists them all):
+one hundred and fifty-six variants, and the good reference.
 
 For the known-good reference and for each variant it builds a throwaway
 project outside the repo and runs the whole suite there:
@@ -88,7 +88,7 @@ CASES = (["good"] + [f"F{i}" for i in range(1, 10)] + ["F6b", "F6c", "F6d", "F7b
          # The eleventh pass (CP12, D90), appended so that the order above stays.
          + [f"F{i}" for i in range(43, 49)] + [f"M{i}" for i in range(82, 94)]
          # The review of the eleventh pass (CP12 section 11, D91), appended last.
-         + ["F49"] + [f"M{i}" for i in range(94, 98)])
+         + ["F49"] + [f"M{i}" for i in range(94, 99)])
 PROBE = "test_mutation_check_probe.py"
 # Run by the loop against the application, never against a variant (see the docstring).
 NOT_RUN_HERE = "tests/test_judge_tools.py"

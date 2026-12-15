@@ -118,12 +118,20 @@ def test_the_section_does_not_say_a_text_column_can_be_forced_in():
     assert found == [], f"the section says a text column can be forced in: {found}"
 
 
-def test_the_section_names_duplicates_and_the_date_warning():
-    """Contract 11.1 and 11.2: what the override does to the copies rule and to the date
-    warning."""
+def test_the_section_names_the_copies_warning_and_the_date_warning():
+    """Contract 11.1 (as the owner ruled it, D91) and 11.2: the run goes ahead and
+    `copies_rule_bypassed` says so; the date warning is kept."""
     section = _section()
-    for needed in ("duplicates", "date_column_undeclared"):
+    for needed in ("copies_rule_bypassed", "duplicates", "date_column_undeclared"):
         assert needed in section, f"the section does not hold {needed!r}"
+
+
+def test_the_section_does_not_say_the_copies_still_stop_the_run():
+    """Contract 11.1 (D91): a table that stops for copies can finish once its identifier
+    is forced in. No sentence of the section says that it still stops."""
+    still = re.compile(r"\bstill stops?\b", re.I)
+    found = [s for s in _prose_sentences(_section()) if still.search(s)]
+    assert found == [], f"the section says the run still stops: {found}"
 
 
 def test_the_options_table_has_a_row_for_role():

@@ -110,12 +110,21 @@ series without a time column have every row written twice, beside one column tha
 the two writings apart (an identifier counting the rows in file order, or dates written
 YYYYMMDD drawn for each row), forced in by `roles`, under `duplicates` error, keep or
 group drawn from the seed; and a float identifier with an infinite and a too-large cell,
-`id_inf`, is among the columns. The judge compares rows, for step 8a, the sets of
-`duplicates="group"` and the stop of D69, in the compared columns only, the features no
-`role_overridden` warning names (11.1), and in this series holds each side's count of
-step 8a to its own count, under the random scheme where every usable row is split;
-dates written as numbers forced in carry exactly one `date_column_undeclared` under
-`time_col=False`, whose message does not say the column is excluded (11.2).
+`id_inf`, is among the columns. As the owner ruled 11.1 (D91), every feature is
+compared, overruled columns among them, so such a table finishes where it would have
+stopped. Held on each side: in this series its count of step 8a equals the judge's own
+over every feature and the target; and on every table one `copies_rule_bypassed`, column
+null, holding the second count, exactly when some feature is an overruled column (named
+by `role_overridden`) and some is not, the judge's count over the other features and
+the target meets the rule of step 8a and its count over every feature does not; none
+under a time column, none with no overruled feature. The counts need the training rows,
+so the full check is made with no time column where every usable row is split (random or
+grouped scheme, any `duplicates`); under the fast cap only "at most one" is held. The
+warning's presence is compared between the sides where warnings that depend on the split
+are compared today (under time order, where it never appears; elsewhere a difference is
+listed, not compared). Dates written as numbers forced in carry exactly one
+`date_column_undeclared` under `time_col=False`, whose message does not say the column
+is excluded (11.2).
 
 What the headline rests on is a property of each side alone (5.2, step 12; D77,
 D78, D80): every column record holds `shuffled_score`, `shuffled_skill` and
@@ -230,6 +239,7 @@ import json
 import math
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -1530,7 +1540,7 @@ def source_cells(case, data_dir, name):
     return list(case["frame"][name])
 
 
-def feature_keys(frame, doc, reached_models=False):
+def feature_keys(frame, doc, reached_models=False, leave_out=()):
     """One key per row: equal for two rows that agree in every feature column of step 5
     (a column that is a feature, or was one until the leak screen excluded it), compared
     as spec step 8a compares values. With `reached_models`, the columns that are
@@ -1539,15 +1549,13 @@ def feature_keys(frame, doc, reached_models=False):
     import numpy as np
     import pandas as pd
     parts = []
-    # CP12 11.1 (D91): an overruled column, a feature a role_overridden warning names, is
-    # not compared when copies are looked for
-    overruled = {w.get("column") for w in doc.get("warnings", [])
-                 if w.get("code") == "role_overridden"}
+    # every feature is compared, overruled columns among them (CP12 11.1 as the owner ruled
+    # it, D91); `leave_out` is for the judge's second count of copies_rule_bypassed
     for rec in doc["columns"]:
         if not (rec["role"] == "feature"
                 or (rec.get("reason") == "suspected_leak" and not reached_models)):
             continue
-        if rec["name"] in overruled:
+        if rec["name"] in leave_out:
             continue
         series = frame.iloc[:, rec["position"]]
         if isinstance(series.dtype, pd.CategoricalDtype):
@@ -1778,6 +1786,9 @@ def _roles_side(case, doc, frame, usable, given):
     warned = {}
     for w in doc.get("warnings", []):
         warned.setdefault(w.get("code"), []).append(w)
+    if isinstance(case["args"]["time_col"], str) and warned.get("copies_rule_bypassed"):
+        yield ("no copies_rule_bypassed under a time column (CP12 11.1)",
+               f"{len(warned['copies_rule_bypassed'])} record(s)")
     by = {c.get("name"): c for c in doc.get("columns", [])}
     for rec in doc.get("columns", []):
         name = rec.get("name")
@@ -2407,22 +2418,49 @@ def check_side(case, out, data_dir):
                 bad("copies above the rule under 'keep' carry holdout_copies_kept (2.5)", "absent")
         elif "holdout_copies_kept" in codes:
             bad("holdout_copies_kept only when the rule is met (2.5)", f"{copies} copies")
-        if case["number"] >= ELEVENTH_FROM and scheme == "random" and not capped \
-                and isinstance(copies, int) and not rows.get("dropped_gap"):
-            # CP12 11.1: the judge's own count of step 8a, over the compared columns and
-            # the target, the training rows being the usable rows not in the holdout
-            left = feature_keys(frame, doc, reached_models=True)
+        bypass = [w for w in doc.get("warnings", []) if w.get("code") == "copies_rule_bypassed"]
+        features = {c.get("name") for c in doc.get("columns", []) if c.get("role") == "feature"}
+        overruled = [w.get("column") for w in doc.get("warnings", [])
+                     if w.get("code") == "role_overridden" and w.get("column") in features]
+        if not overruled or set(overruled) >= features:
+            if bypass:
+                bad("copies_rule_bypassed only when some feature is an overruled column and "
+                    "some is not (CP12 11.1)", f"{len(bypass)} record(s); overruled {overruled}")
+        elif not capped and isinstance(copies, int):
+            # the judge's own counts, the training rows being the usable rows not held out
+            # (random or grouped scheme, every usable row split): step 8a over every
+            # feature, and the second count over the features that are not overruled
             t_at = [str(c) for c in frame.columns].index(args["target"])
             target_cells = list(frame.iloc[:, t_at])
-            keyed = [left[i] + (_target_key(target_cells[i]),) if left[i] else None
-                     for i in range(len(frame))]
             in_holdout = set(held)
-            training = {keyed[i] for i in np.flatnonzero(usable) if int(i) not in in_holdout}
-            mine = sum(1 for i in in_holdout if keyed[i] is not None and keyed[i] in training)
-            if mine != copies:
+
+            def count(keys):
+                keyed = [keys[i] + (_target_key(target_cells[i]),) for i in range(len(frame))]
+                training = {keyed[i] for i in np.flatnonzero(usable) if int(i) not in in_holdout}
+                return sum(1 for i in in_holdout if keyed[i] in training)
+
+            every = count(feature_keys(frame, doc, reached_models=True))
+            second = count(feature_keys(frame, doc, reached_models=True,
+                                        leave_out=set(overruled)))
+            holdout_n = max(1, rows["holdout"])
+            meets = lambda n: n >= 10 and n / holdout_n > 0.01  # noqa: E731
+            if case["number"] >= ELEVENTH_FROM and every != copies:
                 bad("the count of step 8a is of the holdout rows with a training row equal in "
-                    "every compared column and the target (CP12 11.1)",
-                    f"{copies} reported; the judge counts {mine}")
+                    "every feature and the target (step 8a; CP12 11.1)",
+                    f"{copies} reported; the judge counts {every}")
+            want = meets(second) and not meets(every)
+            if len(bypass) != (1 if want else 0) or (bypass and (
+                    bypass[0].get("column") is not None
+                    or second not in [int(x) for x in re.findall(
+                        r"(?<![\d.])\d+(?![\d.])", bypass[0].get("message", ""))])):
+                bad("one copies_rule_bypassed, column null, holding the second count, exactly "
+                    "when the count over the features that are not overruled columns and the "
+                    "target meets the rule of step 8a and the count over every feature does "
+                    "not (CP12 11.1)",
+                    f"{len(bypass)} record(s); the judge counts {second} and {every} of "
+                    f"{rows['holdout']} holdout rows; overruled {overruled}")
+        elif len(bypass) > 1:
+            bad("at most one copies_rule_bypassed (CP12 11.1)", f"{len(bypass)} records")
         folds = at(doc, "validation.folds")
         if isinstance(folds, list) and len(folds) == 5:
             valid = [f.get("validation_rows") for f in folds]

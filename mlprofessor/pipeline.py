@@ -272,9 +272,35 @@ def _kept_date_message(name, caveat):
     return message if caveat is None else f"{message} {caveat}"
 
 
-def compared_columns(features, overruled):
-    """The features copies are looked for in: those no `role_overridden` names (CP12 11.1)."""
-    return features[[name for name in features.columns if name not in overruled]]
+def _meets_copies_rule(n_copies, n_holdout):
+    """Step 8a's rule: more than 1% of the holdout rows, and at least 10 of them."""
+    return n_copies >= COPIES_MIN_ROWS and n_copies / n_holdout > COPIES_MAX_SHARE
+
+
+def bypassed_copies_warning(features, overruled, y_all, training_rows, holdout_rows,
+                            n_copies):
+    """`copies_rule_bypassed` (CP12 11.1), or None: the holdout rows that have a copy
+    once the columns roles forced in against rules 2a, 6a or 8b are left out, when they
+    meet the rule of step 8a and the count over every feature does not."""
+    forced = [name for name in features.columns if name in overruled]
+    others = [name for name in features.columns if name not in overruled]
+    n_holdout = len(holdout_rows)
+    if not forced or not others or _meets_copies_rule(n_copies, n_holdout):
+        return None
+    n_hidden = count_holdout_copies(features[others], y_all, training_rows, holdout_rows)
+    if not _meets_copies_rule(n_hidden, n_holdout):
+        return None
+    names = ", ".join(repr(name) for name in forced)
+    return _warning(
+        "copies_rule_bypassed", None,
+        f"{n_hidden} of the {n_holdout} holdout rows ({100.0 * n_hidden / n_holdout:.1f}%) "
+        "have a copy among the training rows once the column(s) " + names + ", made "
+        "features by roles, are left out: the same value in every other feature and the "
+        "same target. Those columns differ from row to row, so the rule for copies of "
+        "holdout rows (duplicates) did not see these rows as copies, and the run went "
+        "ahead. The headline may in part be the model's recall of rows it has seen. If the "
+        "repeated rows are one case written more than once, do not name "
+        + names + " as feature(s) in roles, or remove the repeats.")
 
 
 def _extreme_value_warnings(features, kinds, y_all, target, task_type, split_rows):
@@ -333,9 +359,6 @@ def _comparable_codes(values):
 def count_holdout_copies(features, y, training_rows, holdout_rows):
     """Step 8a: the holdout rows with a training row equal in every feature and, unless
     `y` is None, the target."""
-    if features.shape[1] == 0:
-        # No column to compare: no row is a copy of another (CP12 11.1).
-        return 0
     rows = np.concatenate([training_rows, holdout_rows])
     columns = [features[name].to_numpy()[rows] for name in features.columns]
     if y is not None:
@@ -352,9 +375,6 @@ def same_feature_sets(features, rows):
     """Step 7 under `duplicates="group"`: `rows` numbered 0.. by the set of rows that
     agree with them in every feature column (step 8a's comparison; the target plays no
     part); and the number of those rows that agree with another of them."""
-    if features.shape[1] == 0:
-        # No column to compare: no two rows agree (CP12 11.1).
-        return np.arange(len(rows), dtype=np.int64), 0
     columns = [features[name].to_numpy()[rows] for name in features.columns]
     codes = np.column_stack([_comparable_codes(values) for values in columns])
     _, key = np.unique(codes, axis=0, return_inverse=True)
@@ -1295,7 +1315,7 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
             return None, None
         if duplicates != "group":
             return (None if entity is None else entity[rows]), None
-        sets, n_same = same_feature_sets(compared_columns(features, overridden), rows)
+        sets, n_same = same_feature_sets(features, rows)
         if entity is not None:
             return joined_units(entity[rows], sets), n_same
         return (sets if n_same else None), n_same
@@ -1562,13 +1582,11 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
     n_copies = copy_share = None
     if not time_ordered:
         if duplicates == "group" and (roles["reason"] == "suspected_leak").any():
-            n_alike = count_holdout_copies(compared_columns(features, overridden), None,
-                                           training_rows, holdout_rows)
+            n_alike = count_holdout_copies(features, None, training_rows, holdout_rows)
             if n_alike:
                 raise errors.HoldoutCopiesError(
                     _alike_after_leak_message(n_alike, len(holdout_rows), roles))
-        n_copies = count_holdout_copies(compared_columns(features, overridden), y_all,
-                                        training_rows, holdout_rows)
+        n_copies = count_holdout_copies(features, y_all, training_rows, holdout_rows)
         copy_share = n_copies / len(holdout_rows)
         if n_copies >= COPIES_MIN_ROWS and copy_share > COPIES_MAX_SHARE:
             if duplicates != "keep":
@@ -1580,6 +1598,10 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
                 f"({100.0 * copy_share:.1f}%) have a copy among the training rows; they "
                 "were kept (duplicates='keep'), so the headline may be inflated by rows "
                 "a model can recall."))
+        bypassed = bypassed_copies_warning(features, overridden, y_all, training_rows,
+                                           holdout_rows, n_copies)
+        if bypassed is not None:
+            warnings.append(bypassed)
 
     # Step 9: select by five folds inside the training rows.
     metric = metric_of(task_type, n_classes)

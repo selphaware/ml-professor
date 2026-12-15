@@ -3,9 +3,9 @@
 A fixture builder overwrites this file in its own copy with one value; every
 other line of the package stays the same.
 
-One hundred and fifty-five faults in all: fifty-eight the gate's self-test proves a
+One hundred and fifty-six faults in all: fifty-eight the gate's self-test proves a
 check catches (F1 to F49, with the forms F6b, F6c, F6d, F7b, F7c, F7d, F8b, F12b and
-F14b), and ninety-seven that only the test suite is relied on for (M1 to M97).
+F14b), and ninety-eight that only the test suite is relied on for (M1 to M98).
 
 "F1" .. "F10" the gate's failure modes (spec.md section 8). The gate's
               self-test proves a check catches each.
@@ -149,9 +149,9 @@ F14b), and ninety-seven that only the test suite is relied on for (M1 to M97).
          rules exclude, a numeric feature)
     F48  a key of `roles` that is no column is dropped in silence
 "F49"        the failure mode of the review of the eleventh pass (CP12 section 11, D91)
-    F49  the copies of step 8a are compared in a column forced in against rule 8b
-         (or 2a, 6a): every row is then its own, the count is 0, and a table with
-         every row written twice finishes with recall reported as skill
+    F49  a forced-in identifier hides the copies and nothing says so: no
+         `copies_rule_bypassed` warning is ever raised, and a table with every row
+         written twice finishes with recall reported as skill, in silence
 "M1" .. "M51" small faults that no gate check is relied on to catch (D39, D46,
               D52, D57, D62 to D66, D69 to D76). They exist for the test
               suite: verify/mutation_check.py proves a test fails on each.
@@ -349,16 +349,19 @@ F14b), and ninety-seven that only the test suite is relied on for (M1 to M97).
     M92 a `role_overridden` warning is raised for every column named
         `"feature"`, whether or not the override changed its role
     M93 a role is compared without regard to case: `"Feature"` is accepted
-"M94" .. "M97" small faults of the review of the eleventh pass (CP12 section 11, D91).
+"M94" .. "M98" small faults of the review of the eleventh pass (CP12 section 11, D91).
     M94 under `duplicates="group"` the sets are still formed with a column the
         caller excluded: rows that agree in every feature and differ in it are
         kept apart
-    M95 under `duplicates="group"` the sets are formed with an overruled column:
-        no two rows agree, `n_rows_same_features` is 0 and the split is made row
-        by row
+    M95 `copies_rule_bypassed` is raised whenever a feature is an overruled
+        column, whether or not the second count meets the rule: a table with no
+        repeated rows carries it
     M96 a column of date numbers forced in gets no `date_column_undeclared`
         warning under `time_col=False`
     M97 `input.roles` of the result object (`to_dict()`) holds the caller's own
         objects: a value that is a `str` subclass stays one
+    M98 the second count of `copies_rule_bypassed` is made without the target:
+        holdout rows that agree with a training row in the features and differ
+        in the target are counted as copies
 """
 BROKEN = None

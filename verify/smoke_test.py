@@ -109,8 +109,8 @@ and `--role COLUMN=ROLE`. Four datasets and six runs of their own, none with a b
   F48 a key of roles that is no column is dropped in silence
 The review of that pass added one (CP12 section 11, D91), with a dataset, a run and a
 check of its own:
-  F49 the copies of step 8a are compared in a column forced in against rule 8b: every row
-      is then its own, and a table with every row written twice finishes
+  F49 a forced-in identifier hides the copies and nothing says so: no copies_rule_bypassed
+      warning is ever raised, and a table with every row written twice finishes in silence
 That makes 74 checks, 58 broken copies and 74 pairs of a check and a mode it names.
 
 The self-test proves more than gatekit asks. gatekit accepts a failure mode as
@@ -1320,9 +1320,10 @@ def make_roles_codes(seed, n=ROLES_ROWS):
 def make_roles_dup_noise(seed, n=600):
     """CP12 11.5 (D91): 600 rows of noise, `n1` to `n3` N(0, 1) and `outcome` yes or no
     drawn apart from them, each written twice: 1,200 rows in shuffled order, and
-    `row_id`, which counts 1 to 1,200 in file order. Every holdout row has a copy among
-    the training rows, so the copies rule stops the run; forcing `row_id` in, which
-    differs between the two writings of a row, must not change that (11.1)."""
+    `row_id`, which counts 1 to 1,200 in file order. With `row_id` excluded (no --role)
+    the copies rule stops the run. Forced in, `row_id` tells the two writings of a row
+    apart, the count of step 8a is 0 and the run finishes: one copies_rule_bypassed
+    warning must say so (11.1, the owner's ruling)."""
     rng = random.Random(seed)
     base = [[_f(rng.gauss(0, 1)) for _ in range(3)] + ["yes" if rng.random() < 0.5 else "no"]
             for _ in range(n)]
@@ -1749,7 +1750,7 @@ CHECK_RUNS = {
     "roles.codes_forced_in": ["roles_codes_in"],
     "roles.refused_stops": ["roles_refused"],
     "roles.unknown_column_stops": ["roles_unknown"],
-    "roles.copies_still_stop": ["roles_dup_forced"],
+    "roles.copies_bypass_named": ["roles_dup_forced"],
 }
 SLOW_CHECKS = {"model.selection_full", "output.same_at_any_n_jobs"}
 
@@ -4789,6 +4790,13 @@ def roles_codes_forced_in(ctx):
                 "the tool still reads it as dates written YYYYMMDD: under `--no-time-order` its "
                 "doubt about the caller's statement is said, beside the role_overridden "
                 "warning (CP12 11.2; it replaces section 3's paragraph on the statements)")
+    bypass = warnings_of(result, "copies_rule_bypassed")
+    ctx.require(not bypass,
+                f"`roles_codes` under `--role batch=feature --role row_id=feature` carries "
+                f"{len(bypass)} `copies_rule_bypassed` warning(s): {[w['message'] for w in bypass]}. "
+                "No row of that table is written twice, so the count over the other features "
+                "and the target does not meet the rule of step 8a, and nothing was hidden "
+                "(CP12 11.1)")
     opened = columns.get("opened", {})
     ctx.record("roles_codes_in opened", _role_of(opened))
     warned = [w for w in warnings_of(result, "date_column_undeclared")
@@ -4838,23 +4846,54 @@ def roles_unknown_column_stops(ctx):
                 f"`f9`: {what}. stderr was: {_tail(result['stderr'], 400)}")
 
 
-@gate.check("roles.copies_still_stop", catches=["F49"],
-            doc="a table with every row written twice still stops for copies when its "
-                "identifier is forced in: an overruled column is not compared (CP12 11.1)")
-def roles_copies_still_stop(ctx):
-    what = ("`roles_dup_noise` is 600 rows of noise, each written twice, and `row_id`, which "
-            "counts 1 to 1,200 and so differs between the two writings of a row. Forced in by "
-            "`--role row_id=feature`, it is an overruled column (rule 8b would have excluded "
-            "it) and is not one of the compared columns: every holdout row still has a copy "
-            "among the training rows, and the run stops, as it does with no --role (CP12 "
-            "11.1). A run that finishes reports a model's recall of the copies as skill. "
-            + ROLES_HINT)
-    stopped(ctx, "roles_dup_forced", "holdout_copies_in_training", what)
-    result = run(ctx, "roles_dup_forced")
-    ctx.require(result["rc"] == 3,
-                f"the tool exited {result['rc']} on `roles_dup_noise` under `--role "
-                "row_id=feature`; holdout_copies_in_training is a named error of the function, "
-                "exit code 3")
+@gate.check("roles.copies_bypass_named", catches=["F49"],
+            doc="a table with every row written twice finishes once its identifier is forced "
+                "in, and one copies_rule_bypassed warning says so, with the gate's own count")
+def roles_copies_bypass_named(ctx):
+    result = outputs(ctx, "roles_dup_forced")
+    label = "`roles_dup_noise` under `--role row_id=feature`"
+    row_id = _column_records(result).get("row_id", {})
+    ctx.record("roles_dup_forced row_id", _role_of(row_id))
+    told = [w for w in warnings_of(result, "role_overridden") if w["column"] == "row_id"]
+    ctx.require((row_id.get("role"), row_id.get("kind")) == ("feature", "numeric")
+                and len(told) == 1,
+                f"`row_id` on {label} has role {row_id.get('role')!r}, kind "
+                f"{row_id.get('kind')!r}, with {len(told)} `role_overridden` warning(s). It "
+                "counts 1 to 1,200 in file order, so rule 8b would exclude it; forced in, it is "
+                "a numeric feature named by one role_overridden warning (CP12 section 3). "
+                + ROLES_HINT)
+    copies = at(result, "validation.n_holdout_copies")
+    ctx.record("roles_dup_forced n_holdout_copies", copies)
+    ctx.require(copies == 0,
+                f"validation.n_holdout_copies on {label} is {copies!r}. The count of step 8a "
+                "compares every feature, `row_id` among them (CP12 11.1 as the owner ruled "
+                "it, D91), and `row_id` differs between the two writings of each row, so the "
+                "count is 0")
+    # the gate's own second count: holdout rows (predictions.csv) with a training row (every
+    # other source row: none is dropped, none capped) equal in n1, n2, n3 and the target
+    header, source = result["header"], result["source"]
+    keep = [header.index(name) for name in ("n1", "n2", "n3", result["target"])]
+    held = {position for position, _, _ in result["predictions"]}
+    key = lambda row: tuple(row[i].strip() for i in keep)  # noqa: E731
+    training = {key(row) for i, row in enumerate(source) if i not in held}
+    second = sum(1 for i in held if key(source[i]) in training)
+    ctx.record("roles_dup_forced the gate's second count", second)
+    bypass = warnings_of(result, "copies_rule_bypassed")
+    ctx.require(len(bypass) == 1 and bypass[0]["column"] is None,
+                f"{len(bypass)} `copies_rule_bypassed` warning(s) on {label} "
+                f"({[w['message'] for w in bypass]}). The gate counts {second} of the "
+                f"{len(held)} holdout rows with a training row equal in n1, n2, n3 and the "
+                "target: the second count meets the rule of step 8a and the count over every "
+                "feature does not, so exactly one warning, column null, says the forced-in "
+                "column hid the copies (CP12 11.1). With none, recall is reported as skill in "
+                "silence")
+    message = bypass[0]["message"]
+    numbers = [int(n) for n in re.findall(r"(?<![\d.])\d+(?![\d.])", message)]
+    ctx.require("'row_id'" in message and second in numbers,
+                f"the `copies_rule_bypassed` message on {label} is {message!r}: it must hold "
+                f"`'row_id'`, as Python's repr writes it, and the second count as a whole "
+                f"number, {second} by the gate's own count from predictions.csv and the source "
+                "(CP12 11.1)")
 
 
 # ---------------------------------------------------------------- fixtures --
@@ -5239,8 +5278,8 @@ def broken_unknown_role_dropped(tmp):
 
 # The one of the review of the eleventh pass (CP12 section 11, D91).
 
-@gate.failure_mode("F49", "the copies of step 8a are compared in a column forced in against "
-                          "rule 8b: every row is its own, and a table written twice finishes")
+@gate.failure_mode("F49", "a forced-in identifier hides the copies and nothing says so: no "
+                          "copies_rule_bypassed warning is ever raised")
 def broken_copies_in_overruled_column(tmp):
     return _fixture(tmp, "F49")
 

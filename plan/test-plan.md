@@ -6635,10 +6635,13 @@ D90 is the decision this pass builds; it builds D76 point 5. D91 amends it
 after the independent review. Read both in `docs/DECISIONS.md`, and
 `docs/change-prompts/CP12-role-override.md`, the contract of the pass,
 sections 1 to 9 and the addendum, section 11, which stands where it differs
-from sections 3, 4 or 8. The pass was built in one session from
+from sections 3, 4 or 8. Section 11.1 was first written one way (an overruled
+column left out of the copies rule, so that the run still stopped) and then,
+on the owner's ruling, the other: every feature is compared, the run goes
+ahead, and `copies_rule_bypassed` says so. The tests follow the ruling. The pass was built in one session from
 that contract, fixed in advance: the application, the reference and these
 tests were written apart from one another, and the names of every guard below
-(M82 to M97, F43 to F49) were fixed by the contract before any of them.
+(M82 to M98, F43 to F49) were fixed by the contract before any of them.
 
 ## Ground rules of the eleventh pass
 
@@ -6673,12 +6676,11 @@ tests were written apart from one another, and the names of every guard below
    fails with a message that names the precondition. These do:
    `test_roles_screen.py::test_under_group_an_excluded_leak_still_stops`,
    `::test_step_8a_compares_a_kept_leak_like_any_feature`, both M91 guards
-   in `test_guard_roles.py`, and in `test_roles_copies.py`
-   `test_f49_...`, `test_copies_still_stop_the_run_when_date_numbers_are_forced_in`,
-   `test_under_keep_the_count_is_made_on_the_compared_columns`,
-   `test_a_kept_leak_that_is_not_overruled_is_compared`,
-   `test_a_kept_leak_that_is_also_overruled_is_not_compared` and
-   `test_the_stop_of_d69_with_an_overruled_column_present`. Where a test
+   in `test_guard_roles.py`, and in `test_roles_copies.py` every test that
+   reads a count of copies. `test_roles_copies.planted` builds its tables on
+   the build's own `split_random`, so that a count is exactly what the test
+   planted (9, 10, 11 or 12 holdout rows), and each test asserts that the
+   run's holdout is that split's. Where a test
    compares two runs' splits (a table with and without a column), it rests on
    spec 2.7: the split depends on the number of rows, the classes, the seed
    and which rows share a set, and on nothing else.
@@ -6686,7 +6688,8 @@ tests were written apart from one another, and the names of every guard below
 5. **The rules of the earlier passes still hold**: the documented surface
    only; recompute, do not trust; no skipped or expected-to-fail test; nothing
    written outside `tmp_path`; the application imported inside test
-   functions; small tables (at most 600 rows), the fast profile and one core;
+   functions; small tables (at most 600 rows, but for one of 2,400 under the
+   fast cap and two of 4,000 for the 1% boundary), the fast profile and one core;
    both statements on every call, through `cp12_helpers.run`, `raised` and
    `run_cli`, which add nothing to a call (D63).
 
@@ -6717,15 +6720,15 @@ tests were written apart from one another, and the names of every guard below
 | `tests/test_roles_cli.py` | T85 | `--role`: repeated, cut at the last equals sign, the exit-2 refusals, the function's errors at exit 3, the summary, `--help` | 22 |
 | `tests/test_roles_step5.py` | T86 | contract sections 3 and 6: forced out, forced in, `role_overridden`, every refusal, the order of errors, the statements' messages, the collision rule, `stages.column_roles`; section 11.2, the date warning; the full profile and the fast cap; F43, F46, F47 | 66 |
 | `tests/test_roles_screen.py` | T87 | contract sections 4 and 5: a leak kept in eight cases, the other leak screened, the warning tier for a column that is not flagged, `duplicates="group"`, step 8a, the reconciliation, `input.roles`, `no_features`; F44, F45 | 49 |
-| `tests/test_roles_copies.py` | T87 | contract section 11.1: the compared columns, at step 8a, under `duplicates="group"`, in the stop of D69 and in spec 5.3 rule 10; F49 | 15 |
-| `tests/test_readme_pass11.py` | T88 | the README's section on the override against the running package | 9 |
+| `tests/test_roles_copies.py` | T87 | contract section 11.1 as the owner ruled it: every feature compared, the run goes ahead, `copies_rule_bypassed` exactly when due; F49 | 22 |
+| `tests/test_readme_pass11.py` | T88 | the README's section on the override against the running package | 10 |
 | `tests/test_judge_tools_pass11.py` | T89 | both tools exit 0, strictly | 2 |
-| `tests/test_guard_roles.py` | T89 | the small faults M82 to M97, two routes each | 32 |
+| `tests/test_guard_roles.py` | T89 | the small faults M82 to M98, two routes each | 34 |
 | `tests/cp12_helpers.py` | none | shared helpers; holds no test | |
 | the files of rule 7 | (as before) | as rule 7 says; nothing else | |
 
-The counts are of collected cases (`--collect-only`): 265 in the five roles
-files and `test_guard_roles.py`, 9 in the README file, 2 in the judge-tools
+The counts are of collected cases (`--collect-only`): 274 in the five roles
+files and `test_guard_roles.py`, 10 in the README file, 2 in the judge-tools
 file. `test_roles_copies.py` is owned by T87 here, beside the screen and the
 reconciliation, since step 8a and the sets of `duplicates="group"` come after
 the screen; the coordinator's task list was written before section 11 and
@@ -6883,47 +6886,56 @@ adds a statement or `roles` to a call.
 
 ### `tests/test_roles_copies.py`
 
-Contract section 11.1 (D91): the compared columns are the features that are
-not overruled columns (those a `role_overridden` warning names). The tables
-are noise with every row written twice, with a whole-number identifier (rule
-8b) or dates written `YYYYMMDD` drawn row by row (rule 2a).
+Contract section 11.1 as the owner ruled it (D91). An overruled column is a
+feature that a `role_overridden` warning names. Every feature is compared
+when copies are looked for, overruled columns among them; one
+`copies_rule_bypassed` warning, `column` null, is raised when there is no
+time column, some feature is overruled and some is not, the second count
+(holdout rows with a training row equal in the target and in every feature
+that is not overruled) meets the rule of step 8a, and the count of step 8a
+itself does not. The second count is the test's own, from the run's holdout
+rows and the source. The tables are noise with every row written twice,
+beside a whole-number identifier (rule 8b) or dates written `YYYYMMDD` drawn
+row by row (rule 2a); and tables of `planted`, which gives exactly *k*
+holdout rows a hidden copy on the build's own split.
 
-- `test_the_table_is_what_the_tests_take_it_to_be`, `[identifier]`,
-  `[date_numbers]`: the precondition, with no `roles`.
-- `test_f49_copies_still_stop_the_run_when_the_identifier_is_forced_in` (F49):
-  `holdout_copies_in_training` without `roles` and with the identifier named
-  `"feature"`; nothing written.
-- `test_copies_still_stop_the_run_when_date_numbers_are_forced_in`.
-- `test_under_keep_the_count_is_made_on_the_compared_columns`, two cases: the
-  run finishes with `holdout_copies_kept`; `n_holdout_copies` is the test's
-  own count on the compared columns and the count of the same table with no
-  such column, whose holdout is the same (spec 2.7).
-- `test_under_group_the_sets_are_those_of_the_table_without_the_column`, two
-  cases: `n_rows_same_features` equal (every row), `same_features_grouped`
-  raised, the same holdout, and rule 10 on the compared columns counted from
-  `predictions.csv` and the source.
-- `test_with_only_overruled_columns_nothing_is_compared`: an identifier and
-  date numbers alone: count 0, no `holdout_copies_kept`; under `"group"`
-  `n_rows_same_features` 0 and the random scheme.
-- `test_a_kept_leak_that_is_not_overruled_is_compared` (the twins differ in
-  it: no copies) and `test_a_kept_leak_that_is_also_overruled_is_not_compared`
-  (an identifier in a table sorted by the class, a leak by rule 2 and an
-  identifier by rule 8b: kept, both warnings, and the twins are copies).
-- `test_the_stop_of_d69_with_an_overruled_column_present`: under `"group"`,
-  `echo` excluded by the screen, an identifier forced in: the stop names
-  `echo`.
-- `test_with_no_role_overridden_the_count_is_as_with_no_roles`, three cases
-  (a feature named `"feature"`, a feature forced out, an identifier excluded
-  anyway).
-- `test_input_roles_is_in_the_order_of_the_tables_columns`,
-  `test_input_roles_is_an_empty_object_when_nothing_is_passed`,
-  `test_no_features_lists_a_caller_excluded_column_with_its_reason`.
+- `test_without_roles_the_copies_stop_the_run`, `[identifier]`,
+  `[date_numbers]`: the precondition.
+- `test_f49_a_column_forced_in_lets_the_run_finish_and_the_bypass_is_named`
+  (F49), two cases: the run finishes, `n_holdout_copies` 0, and one
+  `copies_rule_bypassed` warning, `column` null, whose message holds the
+  test's own second count as a whole number, `'code'` and `duplicates`.
+- `test_two_overruled_columns_are_named_in_file_order`.
+- `test_under_keep_the_run_finishes_with_the_bypass_warning` (no
+  `holdout_copies_kept`); `test_under_group_the_rows_are_split_one_by_one_and_the_bypass_is_named`
+  (the random scheme, `n_rows_same_features` 0, no `same_features_grouped`).
+- `test_no_key_is_added_for_the_second_count`.
+- `test_the_second_count_must_meet_the_rule_of_step_8a`, four cases: 9 of 150
+  (not raised), 10 of 150 (raised), 10 of 1,000, exactly 1% (not raised), 11
+  of 1,000 (raised); the 4,000-row tables under the full profile, with one
+  flat seam family, so that no cap applies.
+- `test_copies_that_differ_in_the_target_are_not_counted`.
+- Not raised: `test_not_raised_without_repeated_rows`,
+  `test_not_raised_when_every_feature_is_an_overruled_column`,
+  `test_not_raised_under_a_time_column`,
+  `test_not_raised_with_a_roles_that_raises_no_role_overridden` (three cases:
+  the run stops as without `roles`, and under `"keep"` carries
+  `holdout_copies_kept` with the count of no `roles`),
+  `test_not_raised_when_the_count_over_every_feature_meets_the_rule_itself`
+  (repeats that share the identifier's value: the stop, or
+  `holdout_copies_kept`, and no bypass warning).
+- `test_a_kept_leak_that_is_not_overruled_is_compared_and_names_no_bypass`.
+- `test_the_stop_of_d69_compares_an_overruled_column_too`: under `"group"`,
+  with `echo` excluded by the screen, the run stops without `roles`; with an
+  identifier forced in no holdout row agrees with a training row in every
+  feature left, the identifier among them, so the run finishes, and the
+  bypass warning names the identifier.
 
 ## D: the README (task T88)
 
 ### `tests/test_readme_pass11.py`
 
-Nine tests that hold `README.md` to the running package, the README read as
+Ten tests that hold `README.md` to the running package, the README read as
 `test_readme_examples` reads it and every command run from the repo root
 with `--out` in `tmp_path`. What they assert comes from the contract, not
 from the README's wording:
@@ -6939,8 +6951,12 @@ from the README's wording:
 - `test_the_section_does_not_say_a_text_column_can_be_forced_in` (ruling
   (b)): every sentence of the prose that speaks of forcing in or overruling a
   text column or text identifier holds a negation.
-- `test_the_section_names_duplicates_and_the_date_warning` (sections 11.1 and
-  11.2).
+- `test_the_section_names_the_copies_warning_and_the_date_warning`
+  (sections 11.1 and 11.2): `copies_rule_bypassed`, `duplicates`,
+  `date_column_undeclared`.
+- `test_the_section_does_not_say_the_copies_still_stop_the_run` (section 11.1
+  as the owner ruled it): no sentence of the prose says the run "still
+  stops".
 - `test_the_options_table_has_a_row_for_role`: one row of the options table
   of `## Command line`.
 - `test_the_readme_names_nothing_under_verify_or_tests`.
@@ -6995,9 +7011,10 @@ pass that also hold the fault.
 | M92 | `role_overridden` for every column named `"feature"` | `test_m92_no_warning_where_the_override_changed_nothing`, `test_m92_date_numbers_that_rule_2a_does_not_read_as_dates` |
 | M93 | a role is compared without regard to case | `test_m93_a_role_is_compared_with_regard_to_case`, `test_m93_the_step_function_refuses_a_role_in_capitals` |
 | M94 | under `duplicates="group"` the sets are still formed with a column the caller excluded (D91) | `test_m94_under_group_the_sets_leave_out_a_caller_excluded_column`, `test_m94_rule_10_holds_on_the_features_left` |
-| M95 | under `duplicates="group"` the sets are formed with an overruled column (D91) | `test_m95_under_group_the_sets_leave_out_an_overruled_column`, `test_m95_the_split_is_that_of_the_table_without_the_column` |
+| M95 | `copies_rule_bypassed` is raised whenever a feature is an overruled column, whether or not the second count meets the rule (D91) | `test_m95_no_bypass_warning_on_a_table_with_no_repeated_rows`, `test_m95_no_bypass_warning_when_the_second_count_is_nine` |
 | M96 | a column of date numbers forced in gets no `date_column_undeclared` warning under `time_col=False` (D91) | `test_m96_date_numbers_forced_in_keep_their_date_warning`, `test_m96_eight_digit_text_forced_in_keeps_its_date_warning` |
 | M97 | `input.roles` of the result object holds the caller's own objects (D91) | `test_m97_an_enum_value_is_held_as_plain_text`, `test_m97_a_numpy_string_value_is_held_as_plain_text` |
+| M98 | the second count is made without the target (D91) | `test_m98_rows_that_differ_in_the_target_are_not_copies`, `test_m98_the_warning_counts_only_the_copies_that_share_the_target` |
 
 The failure modes of the pass, each with a test of its own on a table of the
 test's own (the gate's checks are on the four datasets of contract section 8):
@@ -7010,12 +7027,12 @@ test's own (the gate's checks are on the four datasets of contract section 8):
 | F46 | `test_roles_step5.py::test_f46_codes_forced_in_are_numeric_features` |
 | F47 | `test_roles_step5.py::test_f47_a_date_column_in_text_forced_in_stops`, `test_roles_cli.py::test_a_refused_override_is_exit_3` |
 | F48 | `test_roles_argument.py::test_f48_a_key_that_is_no_column_stops_and_writes_nothing` |
-| F49 | `test_roles_copies.py::test_f49_copies_still_stop_the_run_when_the_identifier_is_forced_in` |
+| F49 | `test_roles_copies.py::test_f49_a_column_forced_in_lets_the_run_finish_and_the_bypass_is_named` (F49 is now the warning never raised) |
 
 No guard of this pass has yet been seen failing on its variant: the
 application had the change before the tests were first run, and the author
 did not run the mutation check. **The owner runs the full mutation check,
-with M82 to M97 and F43 to F49, before the pass is merged.**
+with M82 to M98 and F43 to F49, before the pass is merged.**
 
 ### Changed by section 11 (D91)
 
@@ -7036,12 +7053,29 @@ loosening):
   its kept column is not an overruled column, so its assertion stands;
   added that no `role_overridden` warning names it.
 
+Then the owner ruled section 11.1 the other way. `test_roles_copies.py` was
+rewritten whole: its first form held that an overruled column was left out
+of the copies rule (the run still stopped, `n_rows_same_features` was that of
+the table without the column, a kept leak that was also overruled was not
+compared); the second holds that every feature is compared and the run goes
+ahead with `copies_rule_bypassed`. The two M95 guards of the first form
+(`test_m95_under_group_the_sets_leave_out_an_overruled_column`,
+`test_m95_the_split_is_that_of_the_table_without_the_column`) were replaced
+by the two of the redefined M95, and M98 was added.
+`test_roles_step5.py::test_f46_codes_forced_in_are_numeric_features`,
+`::test_role_overridden_exactly_where_the_override_changed_the_outcome` and
+the two tests of the profiles gained an assertion that no
+`copies_rule_bypassed` is raised, since none of their tables repeats a row.
+`test_readme_pass11.py::test_the_section_names_duplicates_and_the_date_warning`
+became `test_the_section_names_the_copies_warning_and_the_date_warning`, and
+`test_the_section_does_not_say_the_copies_still_stop_the_run` was added.
+
 ## What must fail today, and what must pass today
 
 **Nothing of this pass is red.** As in the tenth pass, the application was
 built in the same session as the tests, and every test of this section passes
-against it: the 265 cases of the five roles files and `test_guard_roles.py`,
-in under a minute on the two-core machine of the session, the 9 of
+against it: the 274 cases of the five roles files and `test_guard_roles.py`,
+in about a minute on the two-core machine of the session, the 10 of
 `tests/test_readme_pass11.py`, and the four loosened tests. The two tests of `tests/test_judge_tools_pass11.py`
 were not run in the session; they are run with the long proofs, and on the
 owner's machine before the pass is merged.

@@ -370,6 +370,7 @@ module only; they are always in the output.
 | `extreme_value` | the column | One for each distinct value that lies far outside all the other values of its column: in a numeric feature that reaches the models, and in the target of a regression (step 11; D74, D76). The value is used as it is: no number is changed, no column is excluded and no row is dropped for it. The message holds the value and the number of rows that hold it, in the form section 11 pins. Never for a categorical column, an excluded column, the time column, the entity column or the target of a classification. |
 | `role_overridden` | the column | Exactly one for each column that `roles` names `"feature"` and that rule 2a, 6a or 8b of step 5 would have excluded had it been asked: the override changed the outcome (step 5, "The caller's override"; D90). The message holds the reason the rule would have given, `datetime` or `id_like`, and the word `roles`. Never for a column the rules make a feature anyway, and never for one named `"excluded"`. |
 | `leak_screen_overridden` | the column | Exactly one for each column that `roles` names `"feature"` and that rule 1 or rule 2 of the leak screen would have excluded (step 8; D90). The column stays a feature and `columns[].leak_rule` holds the rule. The message holds the rule's name, `missing_by_class` or `predicts_target`, and the word `roles`. Such a column gets no `suspected_leak` and no `strong_single_column` warning. |
+| `copies_rule_bypassed` | `null` | Exactly one, when a column the caller forced in against rule 2a, 6a or 8b has hidden copies from the rule of step 8a (step 5, "A column forced in can hide copies"; D91): there is no time column; at least one feature is named by a `role_overridden` warning and at least one is not; the holdout rows that have a copy among the training rows, counted in the target and in every feature that no `role_overridden` warning names, number more than 1% of the holdout rows and at least 10; and the count of step 8a itself does not meet that rule. Under every value of `duplicates`. The message holds that count as a whole number in digits, the name of every such column as `repr` writes it, in file order, and the word `duplicates`. It changes no number and stops nothing: the headline of such a run is in part or in whole recall of rows the model has seen (11). Never otherwise. |
 
 ### 2.6 Seam for tests (D26)
 
@@ -1238,44 +1239,54 @@ rows with the day written `YYYYMMDD`, `time_col=False` and the day named
 the column is known before the outcome, which a date is, and none that
 named the cause, a random split of rows ordered in time (10.13, F).
 
-**The compared columns (D91).** Call a feature that a `role_overridden`
-warning names an *overruled column*: the caller made it a feature where
-rule 2a, 6a or 8b would have excluded it. The tool reads such a column as an
-identifier or a date, a value that differs from row to row by its nature: a
-row written twice with two identifiers is still one observation written
-twice. **The compared columns are the columns with the role `feature` that
-are not overruled columns,** and everywhere the tool asks whether two rows
-agree in every feature it asks it of them:
+**A column forced in can hide copies: the run goes ahead, and says so (D91,
+the owner's ruling).** Call a feature that a `role_overridden` warning names
+an *overruled column*: the caller made it a feature where rule 2a, 6a or 8b
+would have excluded it. Such a column usually differs from row to row, so a
+row written twice with two identifiers is, to every comparison of rows, two
+different rows. **Nothing is left out of any comparison:** the copies of
+step 8a, the sets of `duplicates="group"` (step 7), the stop under `"group"`
+after the leak screen has excluded a column (D69) and rule 10 of 5.3 compare
+every column with the role `feature`, overruled columns among them. So a
+table that stops for copies can finish once its identifier is forced in, and
+under `"group"` its rows can be split one by one.
 
-- at step 8a, a holdout row has a copy among the training rows when a
-  training row equals it in every compared column and in the target; the
-  count, the share, the rule, the stop and the warning are as that step has
-  them, on that count;
-- under `duplicates="group"` (step 7) the sets are formed of the rows that
-  agree in every compared column, and `validation.n_rows_same_features` and
-  the `same_features_grouped` warning follow;
-- the stop under `"group"` after the leak screen has excluded a column
-  (step 8a; D69) asks whether a holdout row agrees with a training row in
-  every compared column that is left;
-- rule 10 of 5.3 is counted on the compared columns.
+**The run says when that has happened.** Exactly one warning,
+`copies_rule_bypassed`, with `column` null, is raised when all of these
+hold:
 
-A column the leak screen would have excluded and the caller kept (step 8)
-is a compared column like any feature, unless it is also an overruled
-column: a copy of a row has its target, and so its leak. A column the caller
-excluded is not a feature and is not compared. When no compared column is
-left, every feature being an overruled column, there is nothing to compare:
-the count of step 8a is 0, and under `"group"` no two rows agree. With no
-`roles`, and with a `roles` that raises no `role_overridden` warning, the
-compared columns are the features and nothing changes.
+- there is no time column;
+- at least one feature is an overruled column, and at least one is not;
+- **the second count meets the rule of step 8a.** Counted over the holdout
+  rows and the training rows of the run as it was split, a holdout row has
+  a copy when a training row equals it in the target and in every feature
+  that is not an overruled column, each value compared as step 8a compares
+  it; and those holdout rows number more than 1% of the holdout rows and at
+  least 10;
+- the count of step 8a itself, over every feature, does not meet that rule.
 
-**So the override changes what the models are handed, and never what the
-copies rule compares.** As first built it did: on 600 rows of noise each
-written twice, with a whole-number identifier, the run stopped without
-`roles` (230 of 300 holdout rows had a copy) and, with the identifier named
-`"feature"`, finished with a skill of 0.637 and a count of 0 (10.13, F). The
-identifier rules were what kept such a column out of the comparison, and
-the override had undone exactly that. `duplicates="keep"` remains the
-caller's way to say that repeated rows are separate observations.
+Its message holds the second count as a whole number in digits, the name of
+every overruled column, each in quotes as Python's `repr` writes a text, in
+file order, and the word `duplicates`. It is raised under every value of
+`duplicates`: under `"error"` the run would otherwise have stopped, under
+`"keep"` it would have carried `holdout_copies_kept`, and under `"group"`
+the rows that agree would have been kept together. **It changes nothing
+else:** no number, no row and no stop, and no key is added to the output
+for the second count. It is not raised when no feature is an overruled
+column, when every feature is one (there is nothing else to compare), under
+a time column, or when the count of step 8a meets the rule itself: then the
+stop, or `holdout_copies_kept`, already says it.
+
+Why it is a warning and not a stop (D91). On 600 rows of noise each written
+twice, with a whole-number identifier, the run stops without `roles` (230 of
+300 holdout rows have a copy) and, with the identifier named `"feature"`,
+finishes with a skill of 0.637 and a count of 0 (10.13, F). The identifier
+rules were what kept such a column out of the comparison, and the override
+undoes that. The pass first left such a column out of the comparison, so
+that the run still stopped; the owner chose instead to honour the caller's
+statement about the column and to say what follows from it. **The headline
+of a run that carries this warning is, in part or in whole, the model's
+recall of rows it has seen** (11).
 
 The leak screen's part of the override is in step 8.
 
@@ -2034,14 +2045,14 @@ seen in all but name, and a model that can recall a row scores on it. On pure
 noise with every row present twice the third review measured skill 0.918,
 p = 0.001, under the full profile, against 0.009 without the copies.
 
-**Which columns are compared (D90, D91).** The feature columns, as below,
-less any column that a `role_overridden` warning names: the *compared
-columns* of step 5. A column the caller forced in against the rule for dates
-written as whole numbers or an identifier rule is handed to the models and
-is not compared here, so a table that stops for copies still stops when its
-identifier is forced in. A column the caller excluded is not a feature, and
-is not compared either. Wherever this step says "every feature column", it
-means the compared columns.
+**Which columns are compared (D90, D91).** Every column with the role
+`feature`, as below. A column the caller excluded is not a feature, and is
+not compared. A column the caller forced in against the rule for dates
+written as whole numbers or an identifier rule is a feature, and is
+compared: since it usually differs from row to row, rows written twice then
+stop being copies, and this step finds none. The run goes ahead, and one
+`copies_rule_bypassed` warning says how many holdout rows have a copy once
+such columns are left out (step 5, "A column forced in can hide copies").
 
 **What this step does not see (D56, D60).** A copy is an exact copy. A row
 that differs from another in any feature column at all (one added column of
@@ -3276,9 +3287,8 @@ it is the headline baseline. A score of 0 is reported as it was measured.
 9. `input.time_col` and `input.group_col` are each a column's name or `false`
    (D63).
 10. In a finished run with `duplicates="group"` and no time column, no
-    combination of the values of the compared columns (step 5: the columns
-    with the role `feature` that no `role_overridden` warning names; with no
-    such warning, every feature: D91) is held
+    combination of the values of the columns with the role `feature` (a
+    column the caller forced in among them: D91) is held
     by a row of `predictions.csv` and also by a training row: counted from the
     two files and the source, each value compared as step 8a compares it
     (D69).
@@ -4124,10 +4134,12 @@ each is written to four decimal places from a seed of its own:
   target. `row_id` counts 1 to 1,200 in file order. `opened` is a date
   written as ISO 8601 text. With no `roles`, `batch` is `datetime` by rule
   2a, `row_id` is `id_like` and `opened` is `datetime` by rule 4.
-- `roles_dup_noise`: 600 rows of noise, three numeric features drawn N(0, 1)
+- `roles_dup_noise`: 600 rows of noise, three numeric features, `n1`, `n2`
+  and `n3`, drawn N(0, 1)
   and a yes or no target drawn apart from them, each row written twice, the
   1,200 rows shuffled, and `row_id`, which counts 1 to 1,200 in file order.
-  With no `roles` it stops for copies, as `dup_noise` does.
+  With no `roles` it stops for copies, as `dup_noise` does; with `row_id`
+  forced in it finishes, and says why.
 
 Every run is `--profile fast --seed 0 --n-jobs 1 --no-time-order
 --no-entities`, and is among the runs of the per-edit gate.
@@ -4150,7 +4162,7 @@ Every run is `--profile fast --seed 0 --n-jobs 1 --no-time-order
 | F46 | A `"feature"` override is recorded and not applied at step 5: rules 2a and 8b are still asked, and the column stays excluded with no error. | `roles.codes_forced_in` | `roles_codes_in` |
 | F47 | A `"feature"` override is honoured whatever the other rules say: a date column in text becomes a categorical feature, a constant a numeric one. | `roles.refused_stops` | `roles_refused` |
 | F48 | A key of `roles` that is no column is dropped in silence: a mistyped name, and the override the caller asked for is not made. | `roles.unknown_column_stops` | `roles_unknown` |
-| F49 | The copies of step 8a are compared in a column forced in against rule 8b: every row is then its own, the count is 0, and a table with every row written twice finishes with recall reported as skill (D91). | `roles.copies_still_stop` | `roles_dup_forced` |
+| F49 | A forced-in identifier hides the copies and nothing says so: no `copies_rule_bypassed` warning is ever raised, and a table with every row written twice finishes with recall reported as skill, in silence (D91). | `roles.copies_bypass_named` | `roles_dup_forced` |
 
 What each run must show:
 
@@ -4179,10 +4191,13 @@ What each run must show:
   and `datetime`, and no `profile.json`.
 - `roles.unknown_column_stops` (F48): `roles_unknown` exits 3 with
   `column_not_found`, the message naming `f9`, and no `profile.json`.
-- `roles.copies_still_stop` (F49): `roles_dup_forced` exits 3 with
-  `holdout_copies_in_training` and writes no `profile.json`: the identifier
-  the caller forced in is handed to no comparison of copies (step 5, "The
-  compared columns").
+- `roles.copies_bypass_named` (F49): `roles_dup_forced` finishes. `row_id` is
+  a numeric feature with its `role_overridden` warning,
+  `validation.n_holdout_copies` is 0, and exactly one `copies_rule_bypassed`
+  warning holds `'row_id'` and the gate's own second count, made from
+  `predictions.csv` and the source over `n1`, `n2`, `n3` and the target
+  (step 5, "A column forced in can hide copies"). The run's skill is recall
+  and is not asserted. `roles_codes_in` carries no such warning.
 
 None of the seven asserts a band: each is structural, or an exact equality of
 two runs' files. The broken copy F45 fails `roles.leak_kept_and_named` as
@@ -4246,9 +4261,9 @@ most of the gate's time (section 9; 10.9).
 
 **Every gate check that names a failure mode is seen to fail on that mode's own
 broken copy, in every run of the gate's self-test**, which prints the table
-that proves it and fails if one pair is missing: 67 pairs of a check and the
-mode it names, over 51 broken copies, among 67 checks (58, 44 and 60 before
-the tenth pass; D88). The checks that give
+that proves it and fails if one pair is missing: 74 pairs of a check and the
+mode it names, over 58 broken copies, among 74 checks (67, 51 and 67 before
+the eleventh pass, D90 and D91; 58, 44 and 60 before the tenth, D88). The checks that give
 a written reason in place of a failure mode are listed in the same output,
 with the copies
 they failed on, for information.
@@ -4360,15 +4375,18 @@ one fault (`verify/mutation_check.py`; the switch is in the reference's
 | M92 | A `role_overridden` warning is raised for every column named `"feature"`, whether or not the override changed its role (D90; step 5). | `test_guard_roles.py::test_m92_no_warning_where_the_override_changed_nothing`, `::test_m92_date_numbers_that_rule_2a_does_not_read_as_dates` |
 | M93 | A role is compared without regard to case: `"Feature"` is accepted (D90; 2.1). | `test_guard_roles.py::test_m93_a_role_is_compared_with_regard_to_case`, `::test_m93_the_step_function_refuses_a_role_in_capitals` |
 | M94 | Under `duplicates="group"` the sets are still formed with a column the caller excluded: rows that agree in every feature and differ in it are kept apart (D90, D91; steps 5, 7). | `test_guard_roles.py::test_m94_under_group_the_sets_leave_out_a_caller_excluded_column`, `::test_m94_rule_10_holds_on_the_features_left` |
-| M95 | Under `duplicates="group"` the sets are formed with an overruled column: no two rows agree, `n_rows_same_features` is 0 and the split is made row by row (D91; step 5, "The compared columns"). | `test_guard_roles.py::test_m95_under_group_the_sets_leave_out_an_overruled_column`, `::test_m95_the_split_is_that_of_the_table_without_the_column` |
+| M95 | `copies_rule_bypassed` is raised whenever a feature is an overruled column, whether or not the second count meets the rule: a table with no repeated rows carries it (D91; step 5). | `test_guard_roles.py::test_m95_no_bypass_warning_on_a_table_with_no_repeated_rows`, `::test_m95_no_bypass_warning_when_the_second_count_is_nine` |
 | M96 | A column of date numbers forced in gets no `date_column_undeclared` warning under `time_col=False` (D91; step 5). | `test_guard_roles.py::test_m96_date_numbers_forced_in_keep_their_date_warning`, `::test_m96_eight_digit_text_forced_in_keeps_its_date_warning` |
 | M97 | `input.roles` of the result object holds the caller's own objects: a value that is a `str` subclass stays one (D91; 5.2). | `test_guard_roles.py::test_m97_an_enum_value_is_held_as_plain_text`, `::test_m97_a_numpy_string_value_is_held_as_plain_text` |
+| M98 | The second count, behind `copies_rule_bypassed`, is made without the target: holdout rows that agree with a training row in the features and differ in the target are counted as copies (D91; step 5). | `test_guard_roles.py::test_m98_rows_that_differ_in_the_target_are_not_copies`, `::test_m98_the_warning_counts_only_the_copies_that_share_the_target` |
 
-M82 to M93 were added with the eleventh pass (D90), and M94 to M97 with its
-review (D91): the two places where a role was honoured by the models and
-wrongly also by the copies rule or its sets (M94, M95, beside the gate form
-F49, which fails `test_roles_copies.py::test_f49_copies_still_stop_the_run_when_the_identifier_is_forced_in`),
-the date warning silenced (M96), and a record that is not plain text (M97).
+M82 to M93 were added with the eleventh pass (D90), and M94 to M98 with its
+review (D91): the sets of `"group"` still formed with a column the caller
+excluded (M94); the bypass warning raised too often (M95) or on a count
+that forgets the target (M98), beside the gate form F49, the warning never
+raised, which fails
+`test_roles_copies.py::test_f49_a_column_forced_in_lets_the_run_finish_and_the_bypass_is_named`;
+the date warning silenced (M96); and a record that is not plain text (M97).
 Of M82 to M93: each is the plausible
 half-built form of one part of the override: a record that follows the
 caller's order (M82) or forgets what the tool saw (M83); a warning missing
@@ -4692,14 +4710,20 @@ is `excluded_by_caller`, and `input.roles` says so), `roles_leak_kept`
 `role_overridden` each, `batch` with its `date_column_undeclared` warning,
 whose message does not hold the word `excluded`, and `opened` still
 `datetime`), the two stops `roles_refused` and `roles_unknown`, and
-`roles_dup_forced` with its stop for copies (D91). On that last run the
-four changes that add a feature drawn afresh in every row are left out,
-with the reason stated: the two writings of a row then differ in a compared
-column, which is the limit of D60, stated already on `dup_noise`. `roles_dropped` is left out, with the
+`roles_dup_forced`, which finishes with its `copies_rule_bypassed` warning
+naming `'row_id'` (D91). On that last run the four changes that add a
+feature drawn afresh in every row are left out, with the reason stated:
+the two writings of a row then differ in a column that is not overruled,
+neither count meets the rule and no warning is due, which is the limit of
+D60, stated already on `dup_noise`. `roles_dropped` is left out, with the
 reason stated in the tool: what it shows is that it equals `roles_excluded`,
-a comparison of two runs that no change to one table bears on. The battery's
-own counts of rows that agree are made on the compared columns (step 5;
-D91). Three changes are new, and are tried on every run:
+a comparison of two runs that no change to one table bears on. On every
+finished run of every pair the battery also holds the bypass warning to its
+own two counts (D91): none under a time column, none unless some feature is
+overruled and some is not, and otherwise exactly one, with the second count
+and the columns' names in its message, when the conditions of step 5 hold,
+and none when they do not. Three changes are new, and are tried on every
+run:
 
 - `noise_forced_out` adds a column of fresh noise and names it `"excluded"`
   in `roles`: the column is `excluded`, `excluded_by_caller`, and the run
@@ -4712,19 +4736,23 @@ D91). Three changes are new, and are tried on every run:
   `role_overridden` or `leak_screen_overridden` warning names the column;
 - `identifier_forced_in` (D91) adds a column that counts 1 to *n* in file
   order and names it `"feature"`: the column is a numeric feature with
-  exactly one `role_overridden` warning holding `id_like`, the run claims
-  what `noise_added` claims (its band or its structural conclusion, or the
-  same stop), and `validation.n_holdout_copies` and `n_rows_same_features`
-  equal the unperturbed run's. On `dup_noise`, noise with every row written
-  twice, it claims the same stop for copies: the pair that would have caught
-  the fault of F49 before the review did.
+  exactly one `role_overridden` warning holding `id_like`, and the run
+  claims what `noise_added` claims (its band or its structural conclusion,
+  or the same stop). Where the unperturbed run stops for copies, on
+  `dup_noise` and on `few_valued_leak`, the pair finishes with exactly one
+  `copies_rule_bypassed` warning naming the added column, and is **a stated
+  limit (D91)**: the gate's conclusion for such a table, that recall is not
+  scored, fails there by the owner's ruling, and only that claim may fail;
+  the warning and the feature must still be as stated, or the pair fails
+  the tool.
 
 So the battery holds, on every table it knows, that naming a column does
 nothing where there is nothing to overrule, and that a column the caller
 excluded is to the run a column that is not there, and that an identifier
-forced in never changes what the copies rule finds. It grows from 1,725 tool
-runs to 2,098 (48 runs and 2,050 pairs; 2,126 left out with a reason).
-Nothing is added to the stated limits or to the open list.
+forced in hides copies only with the warning beside it. It grows from 1,725
+tool runs to 2,098 (48 runs and 2,050 pairs; 2,126 left out with a reason).
+The stated limits grow from seven pairs to nine, the two of D91; nothing is
+added to the open list.
 
 *The generated tables.* A series of the eleventh pass, numbered from
 3,000,000 (`--eleventh N`, 100 by default), so that no table below
@@ -4751,8 +4779,11 @@ table alone and is compared exactly; whether a kept column carries a
 `leak_rule` outside time order depends on which rows the split took, and is
 listed, not compared. Each side is also held, alone, to the reconciliation
 of 5.3, rules 24 and 25, to one `date_column_undeclared` warning on a
-date-number column forced in under `time_col=False`, and, under the random
-scheme, to the judge's own count of step 8a over the compared columns. The default is 1,400 tables: the 1,000, 200 of the
+date-number column forced in under `time_col=False`, to the judge's own
+count of step 8a over every feature, and to the bypass warning being there
+exactly when the judge's two counts say the conditions of step 5 hold
+(wherever there is no time column and every usable row is split; under the
+fast profile's cap, only that there is at most one). The default is 1,400 tables: the 1,000, 200 of the
 ninth pass's series, 100 of the tenth's and 100 of the eleventh's.
 
 **Three outcome classes, and a fixed list for two of them (D73).** Each tool
@@ -6575,12 +6606,12 @@ are byte for byte what they were.
 **D. The broken copies.** Each of F43 to F49 fails the gate check that names
 it, proven by hand with `--only` (the self-test takes hours on two cores);
 F45 also fails `roles.leak_kept_and_named`, and no other broken copy of the
-seven fails another of the seven checks. The twenty-three new variants (F43 to F49, M82 to M97) and the good
-reference were run against the pass's six test files, 265 tests: the good
-reference fails none, and each variant fails between 2 and 38, the tests
+seven fails another of the seven checks. The twenty-four new variants (F43 to F49, M82 to M98) and the good
+reference were run against the pass's six test files, 274 tests: the good
+reference fails none, and each variant fails between 2 and 37, the tests
 named for it among them (`reports/mini_mutation_new_variants.txt`). The
 whole suite passes on the application, the five judge-tools files left out:
-2,642 tests.
+2,652 tests.
 
 **F. What the independent review measured (D91).** On the pass as first
 built, on the application, full profile, seed 0
@@ -6594,22 +6625,25 @@ built, on the application, full profile, seed 0
   with a skill of 0.637 (p = 0.001) and a count of 0; with the date number,
   0.689; under `"group"` with the identifier forced in no two rows agreed
   and skill was 0.637. The same table without the repeats, identifier
-  forced in: −0.104. The reference gave 0.569 and 0.618. Hence the compared
-  columns of step 5.
+  forced in: −0.104. The reference gave 0.569 and 0.618. Hence the
+  `copies_rule_bypassed` warning of step 5 (the owner's ruling, D91: the
+  run goes ahead and says so).
 - A random walk of 900 daily rows with the day written `YYYYMMDD` and one
   noise column, `time_col=False`: skill −0.002 with the date warning; with
   the day named `"feature"`, 0.986 (p = 0.001) and no date warning. Hence
   the date warning that stands.
 
-As rebuilt, on the gate's `roles_dup_noise` on the reference: without
-`--role`, and with `--role row_id=feature`, the run stops with 228 of the
-300 holdout rows having a copy; with `--duplicates keep --role
-row_id=feature` it finishes with `holdout_copies_kept` and a skill of 0.523,
-which is recall and is not asserted.
+As built, on the gate's `roles_dup_noise` on the reference: without `--role`
+the run stops, 228 of the 300 holdout rows having a copy among the training
+rows; with `--role row_id=feature` it finishes with a count of 0, a skill of
+0.523, which is recall and is not asserted, and one `copies_rule_bypassed`
+warning that holds 228 and `'row_id'`. In the battery, a counting column
+forced in on the gate's `dup_noise` finishes with a skill of 0.629, and on
+`few_valued_leak` with −0.102, each with the warning.
 
 **E. Not measured here,** and left to the long proofs on GitHub's runners
 (D89): the gate's self-test with all 58 broken copies, the whole mutation
-check of 155 variants against the whole suite, the whole battery and the
+check of 156 variants against the whole suite, the whole battery and the
 whole generated-table test.
 
 ## 11. What is open
@@ -6740,9 +6774,12 @@ The builder decides these, and no test may pin them:
   `leak_screen_overridden` warning holds the rule's name, `missing_by_class`
   or `predicts_target`, and the word `roles` (step 8). The message of
   `column_not_found` for a key of `roles` holds every key of `roles` that is
-  no column (2.4). And the message of a `date_column_undeclared` warning for
-  a column the caller forced in holds what it holds for any column and does
-  not hold the word `excluded` (step 5; D91);
+  no column (2.4). And two more with its review (D91): the message of a
+  `date_column_undeclared` warning for a column the caller forced in holds
+  what it holds for any column and does not hold the word `excluded`; and
+  the message of `copies_rule_bypassed` holds the second count as a whole
+  number in digits, the name of every overruled column as `repr` writes
+  it, in file order, and the word `duplicates` (step 5);
 - under the grouped scheme, which units are held out and which fold each is
   in, beyond the properties of step 7; which entities the fast profile's cap
   keeps, beyond the properties of step 6; and the wording of `p_value_reason`
@@ -7124,8 +7161,24 @@ as open, and owned by pass 8, is built (8.2).
   (D88 point 1).** Under `task="auto"` it stops with `task_ambiguous`, whose
   message names both declarations.
 
-**The caller's override of column roles (D76 point 5, D90).**
+**The caller's override of column roles (D76 point 5, D90, D91).**
 
+- **A column forced in can hide copies, and the run goes ahead (D91, the
+  owner's ruling).** A column forced in against the rule for dates written
+  as whole numbers or an identifier rule is compared like any feature when
+  copies are looked for. It usually differs from row to row, so rows written
+  twice stop being copies: a table that stops with
+  `holdout_copies_in_training` can finish, and under `duplicates="group"`
+  its rows can be split one by one. One `copies_rule_bypassed` warning says
+  so, with the number of holdout rows that have a copy once such columns are
+  left out. **The headline of such a run is in part or in whole the model's
+  recall of rows it has seen:** on noise with every row written twice,
+  skill 0.637 where the truth is 0 (10.13, F). It is the one place where a
+  headline the tool takes to be inflated is printed without the caller
+  having passed `duplicates="keep"`: the caller's `roles` stands in for
+  that statement. The warning is raised only where the copies rule would
+  have been met; fewer hidden copies than that (1% of the holdout, or 10
+  rows) are not named, as fewer copies never were (D49).
 - **A kept leak drives the headline.** A column the caller names `"feature"`
   against the leak screen reaches the models, and when it is a leak the
   headline is the leak's. The run says so and changes nothing: the
@@ -7272,4 +7325,4 @@ figure on real data is believable.
 | D88 multiclass classification as built: the rulings D85 point 4 asked for (amends D4, D6, D11, D14, D23, D57, D66; completes D85) | (1) the task rule: `task="auto"` makes text of three or more values a classification and still stops a numeric target of 3 to 20 values, with a new message; `task="classification"` for any number of classes; `task.type` unchanged, `positive_class` null: 2.4 (`task_ambiguous`, `task_unsupported`), 2.5 (`whole_number_regression_target`), 2.7 (`decide_task`), 3 (steps 1a, 4), 5.2 (`task`), 5.4, 7, 9, 10.12 (A), 11. (2) the metric and what is written: `roc_auc_ovr`, `headline.class_scores`, `predictions.csv` with `p_0` onwards, the summary's line, the class codes, the seam's (rows, k): 2.2, 2.3, 2.6, 2.7, 3 (steps 4, 9, 11, 12, 12a), 4.2, 5.1, 5.2, 5.3 (rules 3, 4, 17, 22, 23), 5.4, 7, 8 (F36, F37, F42), 8.1 (M77, M78, M79, M81), 10.1, 10.12 (B), 11. (3) a class below the floor stops the run, `class_missing`, folds and resamples that lack a class not scored, the cap a simple sample: 2.4 (`too_few_rows`, `class_missing`), 2.5 (`fold_not_scored`, `small_holdout`), 3 (steps 6, 7, 12), 4.2, 7, 8 (F38, F41), 8.1 (M74, M75, M76), 10.12 (C), 11. (4) the leak screen: rule 1, each reader with a probability per class and the macro skill, the direct reader of as many leaves as classes, the floor of the reading by levels for each class, the class reading: 2.5 (`strong_single_column`), 3 (step 8), 4.2, 4.3, 7, 8 (F39, F40), 8.1 (M72, M73, M80), 10.12 (D), 11. (5) the grouped scheme: the tie rule and the draw for each class: 3 (step 7), 7, 8.1 (M70, M71), 10.12 (E), 11. (6) run time, and no cap: 4.1, 9, 10.12 (F), 11. Consequence: the judge's two other tools, 8.2; the long proofs on the owner's machine, 10.12 |
 | D89 the project runs anywhere | (1), (2) the README's commands and their test: 1 (the package and where it is run from); `tests/test_readme.py`. (3) what `python` stands for: 1, 9 (the stack is the owner's machine's); `CLAUDE.md`. (4) the long proofs on GitHub's runners: not in this spec; `.github/workflows/long-proofs.yml` |
 | D90 a caller's override of column roles (builds D76 point 5; amends D2, D19, D24, D66) | (1) the argument `roles` and `--role`: 2.1, 2.2, 2.4 (`input_error`, `column_not_found`), 2.7 (`column_roles`). (2) what can be forced in, the refusal and `role_overridden`: 3 (step 5, "The caller's override"), 2.4 (`role_override_refused`), 2.5. (3) a suspected leak forced in: 3 (step 8), 2.5 (`leak_screen_overridden`), 5.2 (`leak_rule`). (4) forced out: 3 (steps 5, 7, 8, 8a), 5.2 (`reason`). (5) the invariant and `input.roles`: 5.2, 5.3 (rules 24 and 25). The failure modes F43 to F48 and the faults M82 to M93: 8, 8.1; the judge's other tools: 8.2; what was measured: 10.13; the stated limits: 11 |
-| D91 what the override may not switch off: the copies rule and the date warning (amends D90 points 2 and 4; adds to D49, D62, D66, D69) | (1) the compared columns: 3 (step 5, "The compared columns"; steps 7 and 8a), 5.3 (rule 10); F49, M94 and M95: 8, 8.1. (2) a date column forced in is still named: 3 (step 5), 2.5 (`date_column_undeclared`), 11; M96: 8.1. (3) `input.roles` is plain text: 5.2; M97: 8.1. The command line and a leading dash: 2.2, 11. What the review measured: 10.13, F |
+| D91 after the review of the override: copies hidden by a forced-in column are named, not stopped; the date warning stands (amends D90 points 2 and 4; adds to D49, D60, D62, D66) | (1) every feature is compared, and `copies_rule_bypassed` says when a forced-in column has hidden copies: 3 (step 5, "A column forced in can hide copies"; step 8a), 2.5, 5.3 (rule 10), 11 (the stated limit); F49, M94, M95 and M98: 8, 8.1. (2) a date column forced in is still named: 3 (step 5), 2.5 (`date_column_undeclared`), 11; M96: 8.1. (3) `input.roles` is plain text: 5.2; M97: 8.1. The command line and a leading dash: 2.2, 11. What the review measured: 10.13, F |

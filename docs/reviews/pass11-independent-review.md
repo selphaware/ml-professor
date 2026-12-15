@@ -42,11 +42,16 @@ copies; `headline.rests_on` did not list `rid`. The reference agreed (skill
 differs in an added column, but rules 8b and 2a were what kept an
 identifier out of that comparison, and the override undid exactly that.
 
-**What became of it:** built, D91 point 1 (the compared columns). Gate
-check `roles.copies_still_stop` with the broken copy F49; small faults M94
-and M95; the battery change `identifier_forced_in`; generated tables with
-rows written twice beside a forced-in column. Reported to the owner for
-approval with the change.
+**What became of it:** put to the owner, who ruled (D91 point 1). The lead
+first built the stricter reading, in which the copies rule leaves such a
+column out and the run still stops. The owner chose the other: every
+feature is compared, the run goes ahead, and one `copies_rule_bypassed`
+warning says how many holdout rows have a copy once the forced-in columns
+are left out. It is a stated limit of spec 11. Gate check
+`roles.copies_bypass_named` with the broken copy F49 (the warning is never
+raised); small faults M94, M95 and M98; the battery change
+`identifier_forced_in`; generated tables with rows written twice beside a
+forced-in column.
 
 ### 2. Medium. Methodology, and a contradiction in the spec: a date-number column forced in silenced `date_column_undeclared`
 
@@ -124,6 +129,6 @@ named in the test plan; `--role -x=excluded` exits 2 and needs
 
 The suite, the gate, the self-test, the whole mutation check, the battery
 and the generated tables were not run again; nothing was run on Windows.
-No second review was run after D91 was built: the fixes were judged by the
+No second review was run after D91 was built, in either of its two forms: the fixes were judged by the
 gate, the tests, the broken copies and the judge's two other tools, as the
 record of the pass sets out.

@@ -1700,49 +1700,54 @@ gives the role `target`, `time` or `group`; a suspected leak that is kept
 drives the headline, and only the warning and the near-perfect warning say
 so. The contract of the pass is `docs/change-prompts/CP12-role-override.md`.
 
-## D91 — 2026-12-15 — What the override may not switch off: the copies rule and the date warning (amends D90 points 2 and 4; adds to D49, D62, D66, D69)
-Decision: Reported to the owner for approval with the change, as D88 was:
-the independent review of the eleventh pass (verdict: fix first) found two
-consequences of D90 that the owner's ruling had not named, and the pass was
-not left with either. (1) **A column forced in against rule 2a, 6a or 8b is
-not compared when copies are looked for.** On 600 rows of noise each written
-twice, with a distinct whole-number identifier, the pass as first built
-stopped with `holdout_copies_in_training` without `roles` (230 of 300
-holdout rows) and, with the identifier named `"feature"`, finished with a
-skill of 0.637 (p = 0.001) and a count of 0; with dates written as whole
-numbers, 0.689; under `duplicates="group"` the sets held one row each. The
-identifier rules were what kept such a column out of the comparison, and the
-override undid exactly that, with nothing said. Now the copies of step 8a,
-the sets of `duplicates="group"` and the stop of D69 compare the features
-other than the columns a `role_overridden` warning names. The override
-changes what the models are handed, never what the copies rule compares;
-`duplicates="keep"` remains the caller's way to say that repeated rows are
-separate observations. (2) **A date column forced in is still named as a
-date.** On a random walk of 900 daily rows with the day as `YYYYMMDD`,
+## D91 — 2026-12-15 — After the review of the override: copies hidden by a forced-in column are named, not stopped; the date warning stands (amends D90 points 2 and 4; adds to D49, D60, D62, D66)
+Decision: The independent review of the eleventh pass (verdict: fix first)
+found two consequences of D90 that the owner's ruling had not named. They
+were put to the owner on 2026-12-15, who ruled on the first; the second and
+third were built as proposed. (1) **A column forced in against rule 2a, 6a
+or 8b can hide copies, and the run goes ahead with a warning (the owner's
+ruling).** On 600 rows of noise each written twice, with a distinct
+whole-number identifier, the run stops with `holdout_copies_in_training`
+without `roles` (230 of 300 holdout rows) and, with the identifier named
+`"feature"`, finishes with a skill of 0.637 (p = 0.001) and a count of 0;
+with dates written as whole numbers, 0.689; under `duplicates="group"` the
+sets hold one row each. The identifier rules were what kept such a column
+out of the comparison of rows, and the override undoes that. The owner was
+offered two readings: the copies rule leaves such a column out and the run
+still stops (built first, as the lead's default), or the run goes ahead and
+says so. **The owner chose the second.** Every feature is compared, a
+forced-in column among them, and one warning, `copies_rule_bypassed`, is
+raised exactly when it has mattered: there is no time column, some feature
+is such a column and some is not, the holdout rows that have a copy among
+the training rows once those columns are left out number more than 1% of
+the holdout and at least 10, and the count of step 8a itself does not meet
+that rule. Its message holds that count and the columns' names. It changes
+no number and stops nothing. (2) **A date column forced in is still named
+as a date.** On a random walk of 900 daily rows with the day as `YYYYMMDD`,
 `time_col=False` and the day named `"feature"` gave a skill of 0.986 with
 three warnings that each ask whether the column is known before the
 outcome, which a date is; `date_column_undeclared`, the one warning that
-names the cause, had been silenced by the override (D90 as built said the
-statements' messages follow the roles as overridden, against its own rule
-that an override never silences a warning about the caller's statement).
-Now the column keeps its `date_column_undeclared` warning beside
-`role_overridden`, and the message of `time_order_undeclared` still names
-it. (3) `input.roles` holds plain text whatever subclass of `str` was
-passed.
-Alternatives considered: for (1), saying so in the `role_overridden` message
-and a count in `validation`, with the bypass a stated limit (rejected by the
-lead as the default, and the owner's to choose instead: D56 leaves nothing
-known to be wrong, and where a headline may be inflated the tool stops and
-asks: D49, D63); comparing a kept leak column no differently (kept: a kept
-leak is compared like any feature, since a copy of a row has its target and
-so its leak); stopping whenever an identifier is forced in (rejected: on a
-table with no repeated rows the override is harmless). For (2), keeping the
-warning silent because the caller said the column is no date (rejected: the
-tool's doubt about a statement has never been switched off by another
-statement).
-Consequence: one more failure mode (F49), gate check
-(`roles.copies_still_stop`) and dataset; four more small faults (M94 to
-M97); the check `roles.codes_forced_in` now asks for the date warning on
-`batch`. Spec 5.3 rule 10 is restated on the compared columns. If the owner
-prefers the other reading of (1), the change is one rule and its judge, and
-the limit goes to spec 11.
+names the cause, had been silenced by the override. Now the column keeps
+that warning beside `role_overridden`, and the message of
+`time_order_undeclared` still names it. (3) `input.roles` holds plain text
+whatever subclass of `str` was passed.
+Alternatives considered: for (1), leaving a forced-in column out of the
+copies rule, the sets of `"group"` and the stop of D69, so that a table
+that stops for copies still stops (the lead's recommendation, built and
+then withdrawn: the owner chose to honour the caller's statement about the
+column and to say what follows from it); a warning on every forced-in
+column whether or not copies were hidden (rejected: it would be noise on
+every table with no repeated rows); a key in `validation` for the second
+count (rejected: a new key in every output, for a number the warning
+carries). For (2), keeping the warning silent because the caller said the
+column is no date (rejected: the tool's doubt about a statement has never
+been switched off by another statement).
+Consequence: one more failure mode (F49: the bypass is never named), gate
+check (`roles.copies_bypass_named`) and dataset; five more small faults
+(M94 to M98); the check `roles.codes_forced_in` now asks for the date
+warning on `batch`. **A stated limit, in spec 11:** the headline of a run
+that carries `copies_rule_bypassed` is in part or in whole the model's
+recall of rows it has seen; the tool says so and goes ahead. This is the
+one place where a headline the tool takes to be inflated is printed without
+the caller having passed `duplicates="keep"`: the caller's `roles` stands
+in for that statement, and the warning says what it cost.

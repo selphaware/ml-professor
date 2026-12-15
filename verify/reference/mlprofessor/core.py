@@ -1,7 +1,7 @@
 """Reference implementation of spec.md, in the spec's order of operations.
 
 Judge fixture: the gate measures its bands on this code and breaks it in fifty-eight
-named ways; the test suite is proved against those and against ninety-seven smaller
+named ways; the test suite is proved against those and against ninety-eight smaller
 faults (see _variant.py). One module on purpose, so each step of the
 methodology can be read top to bottom in `_run`.
 """
@@ -1427,6 +1427,39 @@ def _holdout_copies(columns, y, train, holdout):
     what `duplicates="group"` keeps together, and not what a copy is. M30: it did."""
     code = _row_keys(columns, None if BROKEN == "M30" else y, np.concatenate([train, holdout]))
     return int(np.isin(code[len(train):], code[:len(train)]).sum())
+
+
+def _copies_rule_bypassed(warnings, prepared, overruled, y, train, holdout, rows, n_copies):
+    """CP12 11.1 (the owner's ruling, D91): with no time column, when some feature is an
+    overruled column and some is not, the second count, over the features that are not
+    overruled columns and the target, meets the rule of step 8a, and the count over every
+    feature does not: exactly one `copies_rule_bypassed` warning, `column` null. It changes
+    no number, no row and no stop. F49: never raised. M95: raised whenever a feature is an
+    overruled column. M98: the second count is made without the target."""
+    if BROKEN == "F49":
+        return
+    forced = [name for name in prepared if name in overruled]
+    others = [values[rows] for name, values in prepared.items() if name not in overruled]
+    if not forced or not others:
+        return
+    if n_copies >= COPY_ROWS and n_copies / len(holdout) > COPY_SHARE:
+        return                              # the stop or holdout_copies_kept says it
+    code = _row_keys(others, None if BROKEN == "M98" else y, np.concatenate([train, holdout]))
+    second = int(np.isin(code[len(train):], code[:len(train)]).sum())
+    meets = second >= COPY_ROWS and second / len(holdout) > COPY_SHARE
+    if not meets and BROKEN != "M95":
+        return
+    _warn(warnings, "copies_rule_bypassed",
+          f"{second} of the {len(holdout)} holdout rows have a copy among the training rows "
+          "in the target and every feature but the column(s) "
+          + ", ".join(repr(name) for name in forced)
+          + ", which roles made features where the rules of step 5 read them as an "
+          "identifier or a date. Those columns tell the copies apart, so the copies rule of "
+          "step 8a found none and did not apply: with the duplicates argument as passed the "
+          "run would otherwise have stopped, or warned that copies were kept, or kept the "
+          "rows that agree together. The headline may be, in part or in whole, the model's "
+          "recall of rows it has seen. Pass duplicates='keep' if the repeated rows are "
+          "separate observations, or remove the override")
 
 
 def _clusters(keys):
@@ -2944,11 +2977,11 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     # 5. column roles that need no target
     records, prepared, override = _roles(df, usable, target, time_col, loaded, group_name, roles)
 
-    def compared_columns(also_overruled=False, also_set_aside=False, leave_out=()):
-        """CP12 11.1: the columns two rows are compared in when copies are looked for, the
-        features that are not overruled columns, as prepared over every loaded row."""
-        held = [values for name, values in prepared.items() if name not in leave_out
-                and (also_overruled or name not in override["overruled"])]
+    def compared_columns(also_set_aside=False, leave_out=()):
+        """The columns two rows are compared in when copies are looked for: every feature,
+        overruled columns among them (CP12 11.1 as the owner ruled it, D91), as prepared
+        over every loaded row."""
+        held = [values for name, values in prepared.items() if name not in leave_out]
         return held + (list(override["set_aside"].values()) if also_set_aside else [])
     by_name = {r["name"]: r for r in records}
     undeclared = []
@@ -3178,11 +3211,8 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
             if duplicates == "group":
                 # D62: rows that agree in every feature column of step 5. The target
                 # plays no part. F12: it does, as built in the fifth pass.
-                # CP12 11.1: in the compared columns. M94: and in a column the caller
-                # excluded. M95: and in an overruled column
-                columns = compared_columns(BROKEN == "M95", BROKEN == "M94")
-                if prepared and not columns:    # every feature overruled: no two rows agree
-                    return found, 0
+                # in every feature. M94: and in a column the caller excluded
+                columns = compared_columns(BROKEN == "M94")
                 copy_of = _row_keys(columns, y_work_all if BROKEN == "F12" else None, part)
                 same_features = int((np.bincount(copy_of)[copy_of] > 1).sum())
                 if same_features and BROKEN != "M22":     # M22: found, counted, and not used
@@ -3552,12 +3582,9 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
         # left, whatever their targets, and may be on both sides: a held-out
         # combination then has rows among the training rows after all. F12b: only
         # the rows that are copies, target and all, are counted, as built.
-        # CP12 11.1: in the compared columns that are left
         left = [values[rows] for values in compared_columns(leave_out=gone_m90)]
         code = _row_keys(left, None, np.concatenate([train, holdout]))
         both = np.isin(code[len(train):], code[:len(train)])
-        if not left:                        # nothing to compare: no two rows agree
-            both = np.zeros(len(holdout), dtype=bool)
         # M33: the stop keeps the threshold of the copies rule, 1% and ten rows
         enough = both.any() if BROKEN != "M33" else \
             (both.sum() >= COPY_ROWS and both.mean() > COPY_SHARE)
@@ -3580,12 +3607,12 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                     "ordered in time, declare time_col: under time order this rule does not "
                     "apply." if dates else ""))
     if time_col is None:
-        # CP12 11.1: in the compared columns and the target; none left, no copy. M91:
-        # also in a column the caller excluded. F49: also in an overruled column
-        compared = compared_columns(BROKEN == "F49", BROKEN == "M91")
-        n_copies = _holdout_copies([values[rows] for values in compared], y, train, holdout) \
-            if compared else 0
+        # every feature and the target. M91: also a column the caller excluded
+        compared = compared_columns(BROKEN == "M91")
+        n_copies = _holdout_copies([values[rows] for values in compared], y, train, holdout)
         copy_share = n_copies / len(holdout)
+        _copies_rule_bypassed(warnings, prepared, override["overruled"], y, train, holdout,
+                              rows, n_copies)
         if n_copies >= COPY_ROWS and copy_share > COPY_SHARE:
             found = (f"{n_copies} of the {len(holdout)} holdout rows ({100 * copy_share:.1f}%) "
                      "have a copy among the training rows: the same value in every feature "

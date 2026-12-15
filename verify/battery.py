@@ -45,17 +45,23 @@ on the unperturbed run, which is then run first; on a run that stops, the table'
 feature): the files are the unperturbed run's but for `input.roles` and `meta.timing`,
 predictions.csv byte for byte.
 
-The review of that pass (CP12 section 11, D91) added a sixth run, `roles_dup_forced`
-(noise with every row written twice and `row_id` forced in: the stop for copies), and a
-third change, `identifier_forced_in`: a column counting 1 to n in file order, forced in by
-`--role`. It reaches the models, so it claims what `noise_added` claims (the run's band or
-its structure, or the same stop), and also that the column is a numeric feature with one
-`role_overridden` holding id_like and that `validation`'s count of copies and of rows
-that agree in every feature are the unperturbed run's. Two rows are compared, by the
-judge as by the tool, in the features no `role_overridden` warning names (11.1). On
-`roles_dup_forced`, the changes that add a feature drawn afresh in every row are left
-out: the two writings of a row then differ in a compared column (D60, stated on
-`dup_noise:noise_added`).
+The review of that pass (CP12 section 11, D91, as the owner ruled it) added a sixth run,
+`roles_dup_forced` (noise with every row written twice and `row_id` forced in: it
+finishes, with one `copies_rule_bypassed` naming `row_id`), and a third change,
+`identifier_forced_in`: a column counting 1 to n in file order, forced in by `--role`. It
+reaches the models, so it claims what `noise_added` claims (the run's band or its
+structure, or the same stop), and that the column is a numeric feature with one
+`role_overridden` holding id_like. Where the unperturbed run stops for copies (`dup_noise`,
+`few_valued_leak`) the pair must finish with one `copies_rule_bypassed` naming the column,
+and its headline, recall of rows seen, is the stated limit of D91 (`LIMIT_CLAIMS`: any
+other failure of such a pair fails the tool). On every finished run the judge holds
+`copies_rule_bypassed` to its own counts (`u_bypass`): one, column null, holding the
+second count, exactly when the 11.1 conditions hold where every usable row is split; none
+under a time column or with no overruled feature. Rows are compared in every feature, by
+the judge as by the tool. On `roles_dup_forced`, the changes that add a feature drawn
+afresh in every row are left out: the two writings of a row then differ in a feature that
+is not overruled, and the run's conclusion, the warning, rightly does not hold (D60,
+stated on `dup_noise:noise_added`).
 
     python verify/battery.py <package folder> [--only run[:change],...]
                              [--jobs N] [--list] [--json FILE] [--work FOLDER]
@@ -89,9 +95,13 @@ time column with an empty cell (D55), a distinct whole-number measure in a
 table sorted by it (D31), and under time order a copy of the target with
 noise above 1% of the target's spread (D76); and one pair where the headline
 skill has no value, so that nothing can be said of what a carrier does to it
-(D36, D80 point 2). **A pair asserts what the spec intends, never an outcome
-known to be wrong:** each of the seven is asserted as it should come out,
-fails, and is counted as a stated limit, not as holding.
+(D36, D80 point 2); and two pairs where an identifier forced in hides the
+copies of a table that stops for them, so the run goes ahead and says so and
+its headline is recall (D91: `LIMIT_CLAIMS` names the one claim whose failure
+is the limit; any other failure of those pairs fails the tool). **A pair
+asserts what the spec intends, never an outcome known to be wrong:** each of
+the nine is asserted as it should come out, fails, and is counted as a stated
+limit, not as holding.
 
 **A pair that plants a carrier of the target** (a coded copy, two columns
 that give the target only together, a copy with cells altered, and the
@@ -115,7 +125,7 @@ Four things to know.
 
 - It is not part of the gate, and no gate check runs it: since the eleventh pass
   and its review it starts 2,098 processes (48 gate runs as they are and 2,050
-  pairs; 2,126 pairs are left out, each with its reason), and, for the pairs whose
+  pairs; 2,126 pairs are left out, each with its reason; nine pairs are stated limits), and, for the pairs whose
   skill is outside the band, more of the judge's own. The tenth pass left it at
   1,725 (42 runs and 1,683 pairs). The ninth pass left it at 1,562
   (37 runs and 1,525 pairs). When it was 1,229 the reference took, with
@@ -193,6 +203,17 @@ STATED_LIMITS = {
     # where the headline skill has no value (a baseline with no error), nothing can be
     # said of how far a carrier moves it, and no fall is computed (D36, D80 point 2)
     ("flat_tail", "two_columns_together"): "D36",
+    # an identifier forced in tells every copy apart: the run goes ahead, says so with
+    # `copies_rule_bypassed`, and its headline is recall of rows seen (CP12 11.1, the
+    # owner's ruling, D91); on the two runs whose table stops for copies
+    ("dup_noise", "identifier_forced_in"): "D91",
+    ("few_valued_leak", "identifier_forced_in"): "D91",
+}
+# A listed pair whose limit is one claim: that claim's failure is the stated limit, and
+# any other failure of the pair fails the tool (D91: the run must still say so).
+LIMIT_CLAIMS = {
+    ("dup_noise", "identifier_forced_in"): "recall_not_scored",
+    ("few_valued_leak", "identifier_forced_in"): "recall_not_scored",
 }
 # (run, change) -> (the finding, its owner). Empty, by D73 and D74: the 30 pairs the
 # first run listed here were owned by pass 8, and every one of them must now hold.
@@ -343,9 +364,10 @@ RUNSPEC = {
     # A key of roles that is no column: the stop names it.
     "roles_unknown": dict(stop="column_not_found", mentions=["f9"], num="f1", date="opened"),
     # Added with the review of the eleventh pass (CP12 section 11, D91): noise with every
-    # row written twice and `row_id` forced in. The identifier is not compared when
-    # copies are looked for (11.1), so the run stops for copies as it does without it.
-    "roles_dup_forced": dict(stop="holdout_copies_in_training", num="n1"),
+    # row written twice and `row_id` forced in. The identifier tells the two writings of a
+    # row apart, so the count of step 8a is 0 and the run finishes; one
+    # `copies_rule_bypassed` warning names `row_id` (the owner's ruling).
+    "roles_dup_forced": dict(claims=["dup_bypass"], num="n1"),
 }
 # Runs of the gate that are left out, and why.
 LEFT_OUT_RUNS = {
@@ -1660,9 +1682,10 @@ def _told_apart(case):
     run goes ahead: a copy that differs in one feature is not detected (D60). That limit
     is stated on `dup_noise:noise_added`; it is not asserted again here."""
     if case.run == "roles_dup_forced":
-        return ("an added feature drawn afresh in every row makes the two writings of a row "
-                "differ in a compared column, so they are no longer copies (D60): stated on "
-                "`dup_noise:noise_added`, and not asserted again on this run")
+        return ("an added feature drawn afresh in every row tells the two writings of a row "
+                "apart in a feature that is not overruled, so they are copies under no count "
+                "and `copies_rule_bypassed`, the run's conclusion, is rightly not raised (D60, "
+                "stated on `dup_noise:noise_added`)")
     return None
 
 
@@ -1986,13 +2009,30 @@ def ch_identifier_forced_in(case, rng):
     structure), and the override must not change what the copies rule finds."""
     case.add_column("counter_forced", [i + 1 for i in range(len(case.rows))])
     case.roles["counter_forced"] = "feature"
+    if case.stop == "holdout_copies_in_training":
+        # The counter tells every copy apart, so the copies rule finds none and the run
+        # goes ahead (CP12 11.1, the owner's ruling): it must finish with exactly one
+        # `copies_rule_bypassed` naming the column. What the run then reports is recall:
+        # asserted as the gate would have it, a stop, which fails, and is the stated limit
+        # of D91 (`LIMIT_CLAIMS`): any other failure of the pair fails the tool.
+        case.stop = case.stop_ok = None
+        case.mentions, case.flags = [], []
+        case.claims = ["recall_not_scored"]
+        case.extra = [("bypass_named", "counter_forced"),
+                      ("forced_identifier", "counter_forced")]
+        case.kind = "bypass"
+        case.must = ("the run finishes with exactly one `copies_rule_bypassed` naming "
+                     "`counter_forced`, a numeric feature with one role_overridden holding "
+                     "id_like; its headline is recall of the copies, the stated limit of D91")
+        return None
     _holds(case, "a column counting 1 to n in file order, forced in against rule 8b, is a "
-                 "numeric feature with one role_overridden warning holding id_like; it is "
-                 "not compared when copies are looked for (CP12 11.1), so the count of step "
-                 "8a, and a stop for copies, are those of the unperturbed run")
+                 "numeric feature with one role_overridden warning holding id_like; one "
+                 "`copies_rule_bypassed` exactly when the copies it hides meet the rule of "
+                 "step 8a (CP12 11.1, checked on every finished run)")
     if not _stops(case) and not case.stop_ok:
         case.extra += [("added", "counter_forced", "feature", None, None, None),
-                       ("forced_identifier", "counter_forced"), ("copies_as_base",)]
+                       ("forced_identifier", "counter_forced")]
+    return None
 
 
 CHANGES.update({
@@ -2202,14 +2242,14 @@ class Judge:
         held = set(self.held())
         return [i for i in self.usable() if i not in held], sorted(held)
 
-    def feature_columns(self, with_leaks=False):
-        """The columns two rows are compared in (steps 7 and 8a). Since CP12 11.1 (D91) an
-        overruled column, a feature a `role_overridden` warning names, is not one."""
+    def feature_columns(self, with_leaks=False, leave_out=()):
+        """The columns two rows are compared in (steps 7 and 8a): every feature, overruled
+        columns among them (CP12 11.1 as the owner ruled it, D91). `leave_out`: names that
+        are not compared, for the judge's own second count of `copies_rule_bypassed`."""
         header = self.r["header"]
-        overruled = set(self.names_warned("role_overridden"))
         return [(header.index(c["name"]), c["kind"]) for c in self.at("columns")
                 if (c["role"] == "feature" or (with_leaks and c["reason"] == "suspected_leak"))
-                and c["name"] not in overruled]
+                and c["name"] not in leave_out]
 
     def combination(self, row, features):
         cells = self.r["source"][row]
@@ -2245,7 +2285,7 @@ class Judge:
             self.fails.append(("predictions", r["unreadable"]))
             return self.fails
         for name in ("u_rows", "u_columns", "u_headline", "u_statements", "u_random_counts",
-                     "u_copies", "u_finite", "u_largest_row", "u_rests_on"):
+                     "u_copies", "u_bypass", "u_finite", "u_largest_row", "u_rests_on"):
             self.claim(name, getattr(self, name))
         for name in c.claims:
             head, _, arg = name.partition(":")
@@ -2454,12 +2494,13 @@ class Judge:
         wrong = {k: (got.get(k), v) for k, v in want.items() if got.get(k) != v}
         self.require(not wrong, f"row counts (got, expected): {wrong}")
 
-    def copies(self):
+    def copies(self, leave_out=()):
         """Holdout rows with a copy among the training rows, by the judge's own count."""
         sides = self.split_rows()
         if sides is None:
             return None
-        features, t = self.feature_columns(), self.r["header"].index(self.c.target)
+        features = self.feature_columns(leave_out=leave_out)
+        t = self.r["header"].index(self.c.target)
 
         def key(i):
             return self.combination(i, features) + (norm_target(self.r["source"][i][t]),)
@@ -2489,6 +2530,43 @@ class Judge:
             self.require(not met and kept == 0,
                          f"the run finished with {n} of {held} holdout rows having a copy "
                          f"among the training rows, under duplicates={c.duplicates or 'error'}")
+
+    def u_bypass(self):
+        """CP12 11.1 (the owner's ruling, D91): exactly one `copies_rule_bypassed`, column
+        null, when there is no time column, some feature is an overruled column (named by
+        `role_overridden`) and some is not, the count over the features that are not
+        overruled columns and the target meets the rule of step 8a, and the count over
+        every feature does not; otherwise none. By the judge's own counts, where every
+        usable row is split; under a row cap only that one is at most one, and none where
+        no feature is overruled."""
+        found = self.warned("copies_rule_bypassed")
+        features = {c["name"] for c in self.at("columns") if c["role"] == "feature"}
+        overruled = [n for n in self.names_warned("role_overridden") if n in features]
+        if isinstance(self.c.time, str) or not overruled or set(overruled) >= features:
+            self.require(not found, f"{len(found)} `copies_rule_bypassed` warning(s), with the "
+                                    f"overruled column(s) {overruled} among the features "
+                                    f"{sorted(features)} and time column {self.c.time!r}")
+            return
+        every, second = self.copies(), self.copies(leave_out=set(overruled))
+        if every is None or second is None:
+            self.require(len(found) <= 1, f"{len(found)} `copies_rule_bypassed` warnings")
+            return
+        meets = lambda n, held: n >= 10 and n / held > 0.01  # noqa: E731
+        want = meets(*second) and not meets(*every)
+        self.require(len(found) == (1 if want else 0)
+                     and all(w["column"] is None for w in found),
+                     f"{len(found)} `copies_rule_bypassed` warning(s); the judge counts "
+                     f"{second[0]} of {second[1]} holdout rows with a copy in the target and "
+                     f"every feature but {overruled}, and {every[0]} over every feature, so "
+                     f"{'one' if want else 'none'} is due (CP12 11.1)")
+        if want:
+            message = found[0]["message"]
+            numbers = [int(x) for x in re.findall(r"(?<![\d.])\d+(?![\d.])", message)]
+            self.require(second[0] in numbers and "duplicates" in message
+                         and all(repr(n) in message for n in overruled),
+                         f"the `copies_rule_bypassed` message {message!r} does not hold the "
+                         f"second count {second[0]}, each of {overruled} as repr writes it "
+                         "and the word duplicates")
 
     def u_finite(self):
         self.require(not self.r["bad_numbers"], f"profile.json holds {self.r['bad_numbers']}")
@@ -2672,6 +2750,27 @@ class Judge:
                      "column is excluded (CP12 11.2)")
         self.x_roles_recorded()
 
+    def c_dup_bypass(self):
+        self.role_is("row_id", "feature", None, kind="numeric")
+        name = self.c.name("row_id")
+        told = [w for w in self.warned("role_overridden") if w["column"] == name]
+        self.require(len(told) == 1, f"{len(told)} `role_overridden` warning(s) name {name}")
+        self.x_bypass_named(name)
+
+    def x_bypass_named(self, name):
+        found = self.warned("copies_rule_bypassed")
+        self.require(len(found) == 1 and repr(name) in found[0]["message"],
+                     f"the `copies_rule_bypassed` warnings are {[w['message'] for w in found]}; "
+                     f"exactly one, naming {name!r} (CP12 11.1, the owner's ruling, D91)")
+
+    def c_recall_not_scored(self):
+        """The conclusion the gate holds for a table whose holdout rows have copies among the
+        training rows: the run stops, so no recall is scored as skill. With an identifier
+        forced in the run goes ahead and says so: the stated limit of D91."""
+        raise Fail(f"the run finished (skill {self.at('headline.skill')!r}): the copies among "
+                   "the training rows, hidden by the forced-in identifier, are scored as skill; "
+                   "copies_rule_bypassed says so (CP12 11.1, D91)")
+
     def x_forced_identifier(self, name):
         got = self.columns().get(name, {})
         told = [w["message"] for w in self.warned("role_overridden") if w["column"] == name]
@@ -2679,17 +2778,6 @@ class Judge:
                      f"`{name}`, a counter forced in, has kind {got.get('kind')!r} and the "
                      f"role_overridden warnings {told}; a numeric feature with exactly one, "
                      "holding id_like (CP12 section 3)")
-
-    def x_copies_as_base(self):
-        base = self.base
-        self.require(base is not None and base.get("finished"),
-                     "the unperturbed run did not finish, so there is nothing to compare with")
-        for key in ("n_holdout_copies", "n_rows_same_features"):
-            mine, theirs = self.at(f"validation.{key}"), base["doc"]["validation"].get(key)
-            self.require(mine == theirs,
-                         f"validation.{key} is {mine!r}; the unperturbed run's is {theirs!r}. "
-                         "An identifier forced in is not compared when copies are looked "
-                         "for (CP12 11.1)")
 
     def x_identical_but_roles(self):
         """Nothing changes but `input.roles` (and `meta.timing`; `input.source` is the
@@ -3900,6 +3988,9 @@ def run_battery(args):
     report, shown = [], {"fails": [], "stated limit": [], "open": [], "moved": []}
     for case, result, fails in zip(cases, results, verdicts):
         listed = case.listed
+        limit = LIMIT_CLAIMS.get((case.run, case.change))
+        if listed and limit and any(name != limit for name, _ in fails):
+            listed = None                   # the limit is one claim; anything else fails
         verdict = "holds" if not fails else listed[0] if listed else "fails"
         record = {"run": case.run, "change": case.change, "kind": case.kind, "must": case.must,
                   "class": verdict, "listed": f"{listed[0]}: {listed[1]}" if listed else None,

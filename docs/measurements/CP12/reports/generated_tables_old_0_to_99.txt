@@ -1,4 +1,4 @@
-generated tables: 100 table(s) from seed 20261122 (0 of the ninth pass's series, 0 of the tenth's, 0 of the eleventh's), 34 worker run(s), 2 at a time, under /home/claude/ml-professor/verify/artifacts/generated/run-hjbp4m39
+generated tables: 100 table(s) from seed 20261122 (0 of the ninth pass's series, 0 of the tenth's, 0 of the eleventh's), 34 worker run(s), 2 at a time, under /home/claude/ml-professor/verify/artifacts/generated/run-cuu7gwhi
   package:   /home/claude/ml-professor/mlprofessor
   reference: /home/claude/ml-professor/verify/reference/mlprofessor
 
@@ -16,5 +16,5 @@ NOT COMPARED (no part of the verdict): differences by kind
 
 application: 55 result(s) {'grouped': 13, 'random': 24, 'time_ordered': 18}, 45 named error(s) {'column_not_found': 1, 'entities_undeclared': 3, 'feature_name_collision': 1, 'gap_too_large': 4, 'group_column_invalid': 5, 'holdout_copies_in_training': 7, 'input_error': 2, 'non_finite_score': 1, 'target_constant': 1, 'task_ambiguous': 1, 'task_unsupported': 1, 'time_column_invalid': 1, 'time_order_undeclared': 5, 'too_few_groups': 5, 'too_few_rows': 7}, 0 other
 reference: 55 result(s) {'grouped': 13, 'random': 24, 'time_ordered': 18}, 45 named error(s) {'column_not_found': 1, 'entities_undeclared': 3, 'feature_name_collision': 1, 'gap_too_large': 4, 'group_column_invalid': 5, 'holdout_copies_in_training': 7, 'input_error': 2, 'non_finite_score': 1, 'target_constant': 1, 'task_ambiguous': 1, 'task_unsupported': 1, 'time_column_invalid': 1, 'time_order_undeclared': 5, 'too_few_groups': 5, 'too_few_rows': 7}, 0 other
-time: 42 s wall-clock at 2 worker(s) (1 s making the tables); in the tool: application 30 s, reference 18 s
+time: 33 s wall-clock at 2 worker(s) (1 s making the tables); in the tool: application 26 s, reference 12 s
 GENERATED TABLES: PASS (100 tables from seed 20261122: 100 agree, 0 stated limit, 0 open, 0 fail)

@@ -858,13 +858,15 @@ spells it: `all_missing`, `datetime` (a date type, or text in a date form),
 identifier cannot be forced in: with the identifier rule not asked, the free-text
 rule excludes it, and the run stops.
 
-A column forced in against the date-number or identifier rules changes what the
-models are handed, not what counts as a copy. When the tool looks for copies of
-holdout rows among the training rows, and when `duplicates="group"` forms its sets
-of rows that agree in every feature, it leaves such a column out: a row written
-twice with two identifiers is still one row written twice. So a table that stops
-with `holdout_copies_in_training` still stops with its identifier forced in, and
-`duplicates="keep"` is how to say that the repeated rows are separate observations.
+**A caution about copies.** A column forced in against the date-number or
+identifier rules usually differs from row to row, so rows written twice no longer
+look like copies: two writings of one row carry two identifiers. The run then goes
+ahead where it would have stopped with `holdout_copies_in_training`, and under
+`duplicates="group"` the rows are split one by one. One `copies_rule_bypassed`
+warning says so, with the number of holdout rows that have a copy among the training
+rows once the forced-in columns are left out. The headline of such a run is in part
+the model's recall of rows it has seen. If the repeated rows matter, do not force the
+identifier in, or remove the repeats.
 
 **A suspected leak forced in.** A column you name as a feature is read by the leak
 screen like every feature. Where the screen would exclude it, it stays a feature
@@ -1393,6 +1395,9 @@ These limits are stated plainly. Each one is something the tool does not check.
   free text), and it can overrule the leak screen. It declares no kind and gives no
   column the role target, time or group. A column of codes forced in is a number to
   the models.
+- **An identifier forced in can hide repeated rows.** The run goes ahead where it would
+  have stopped for copies, with one `copies_rule_bypassed` warning; its headline is in
+  part recall of rows the model has seen.
 
 ## Rows and columns
 

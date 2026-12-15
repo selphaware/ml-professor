@@ -211,6 +211,8 @@ def test_f46_codes_forced_in_are_numeric_features():
     assert (rec["role"], rec["reason"]) == ("excluded", "datetime"), rec
     assert len(r.naming(result, "opened", r.DATE_UNDECLARED)) == 1
     assert not r.reaches_models(log, "opened")
+    # Section 11.5 (D91): no rows are repeated, so no copies_rule_bypassed.
+    assert r.of_code(result, "copies_rule_bypassed") == []
     r.assert_reconciles(result, frame)
 
 
@@ -251,6 +253,7 @@ def test_role_overridden_exactly_where_the_override_changed_the_outcome():
 
     result = r.run(frame, roles={**anyway, "row_id": "feature"}, **SAID)
     assert [w["column"] for w in r.of_code(result, r.ROLE_OVERRIDDEN)] == ["row_id"]
+    assert r.of_code(result, "copies_rule_bypassed") == []
     r.assert_reconciles(result, frame)
 
 
@@ -555,6 +558,7 @@ def _assert_forced_both_ways(result, frame):
     into = r.record(result, "row_id")
     assert (into["role"], into["kind"], into["reason"]) == ("feature", "numeric", None), into
     assert [w["column"] for w in r.of_code(result, r.ROLE_OVERRIDDEN)] == ["row_id"]
+    assert r.of_code(result, "copies_rule_bypassed") == []
     r.assert_reconciles(result, frame)
 
 

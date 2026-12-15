@@ -1,4 +1,4 @@
-generated tables: 200 table(s) from seed 20261122 (0 of the ninth pass's series, 0 of the tenth's, 200 of the eleventh's), 68 worker run(s), 2 at a time, under /home/claude/ml-professor/verify/artifacts/generated/run-hneg1cq3
+generated tables: 200 table(s) from seed 20261122 (0 of the ninth pass's series, 0 of the tenth's, 200 of the eleventh's), 68 worker run(s), 2 at a time, under /home/claude/ml-professor/verify/artifacts/generated/run-pqafmykm
   package:   /home/claude/ml-professor/mlprofessor
   reference: /home/claude/ml-professor/verify/reference/mlprofessor
 
@@ -10,12 +10,12 @@ OPEN: owned, not yet built
 
 NOT COMPARED (no part of the verdict): differences by kind
       0  the table earns two named errors of steps 1 to 4, and which is raised is open (spec 2.4)
-     11  it depends on which rows a random or a grouped split took, or the fast cap kept (spec 11)
+     10  it depends on which rows a random or a grouped split took, or the fast cap kept (spec 11)
       0  both sides raise the warning; how many records it has is not pinned (spec 2.5)
       0  which estimator of the lag-1 autocorrelation the panel warning uses is open (spec 11)
 
-application: 86 result(s) {'grouped': 23, 'random': 31, 'time_ordered': 32}, 114 named error(s) {'column_not_found': 12, 'entities_undeclared': 4, 'fast_profile_group_too_large': 1, 'fast_profile_too_few_timestamps': 2, 'feature_name_collision': 1, 'gap_too_large': 2, 'group_column_invalid': 6, 'holdout_copies_in_training': 11, 'input_error': 11, 'role_override_refused': 23, 'target_constant': 3, 'task_ambiguous': 3, 'task_unsupported': 3, 'time_column_invalid': 6, 'time_order_undeclared': 8, 'too_few_groups': 8, 'too_few_rows': 10}, 0 other
-reference: 86 result(s) {'grouped': 23, 'random': 31, 'time_ordered': 32}, 114 named error(s) {'column_not_found': 12, 'entities_undeclared': 4, 'fast_profile_group_too_large': 1, 'fast_profile_too_few_timestamps': 2, 'feature_name_collision': 1, 'gap_too_large': 2, 'group_column_invalid': 6, 'holdout_copies_in_training': 11, 'input_error': 11, 'role_override_refused': 23, 'target_constant': 3, 'task_ambiguous': 3, 'task_unsupported': 3, 'time_column_invalid': 6, 'time_order_undeclared': 8, 'too_few_groups': 8, 'too_few_rows': 10}, 0 other
-time: 63 s wall-clock at 2 worker(s) (2 s making the tables); in the tool: application 45 s, reference 16 s
-kept: /home/claude/ml-professor/verify/artifacts/generated/run-hneg1cq3
+application: 94 result(s) {'grouped': 16, 'random': 46, 'time_ordered': 32}, 106 named error(s) {'column_not_found': 12, 'entities_undeclared': 4, 'fast_profile_group_too_large': 1, 'fast_profile_too_few_timestamps': 2, 'feature_name_collision': 1, 'gap_too_large': 2, 'group_column_invalid': 6, 'holdout_copies_in_training': 3, 'input_error': 11, 'role_override_refused': 23, 'target_constant': 3, 'task_ambiguous': 3, 'task_unsupported': 3, 'time_column_invalid': 6, 'time_order_undeclared': 8, 'too_few_groups': 8, 'too_few_rows': 10}, 0 other
+reference: 94 result(s) {'grouped': 16, 'random': 46, 'time_ordered': 32}, 106 named error(s) {'column_not_found': 12, 'entities_undeclared': 4, 'fast_profile_group_too_large': 1, 'fast_profile_too_few_timestamps': 2, 'feature_name_collision': 1, 'gap_too_large': 2, 'group_column_invalid': 6, 'holdout_copies_in_training': 3, 'input_error': 11, 'role_override_refused': 23, 'target_constant': 3, 'task_ambiguous': 3, 'task_unsupported': 3, 'time_column_invalid': 6, 'time_order_undeclared': 8, 'too_few_groups': 8, 'too_few_rows': 10}, 0 other
+time: 55 s wall-clock at 2 worker(s) (2 s making the tables); in the tool: application 39 s, reference 15 s
+kept: /home/claude/ml-professor/verify/artifacts/generated/run-pqafmykm
 GENERATED TABLES: PASS (200 tables from seed 20261122: 200 agree, 0 stated limit, 0 open, 0 fail)

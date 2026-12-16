@@ -499,6 +499,8 @@ Options (`python -m mlprofessor profile` takes these):
 | `--group-col` | the entity column: the rows of one entity stay together (see "Entities"); cannot be given with `--no-entities` | not said: the run stops |
 | `--no-entities` | states that no row belongs to one entity; cannot be given with `--group-col` | not said: the run stops |
 | `--role` | `COLUMN=ROLE`, with the role `feature` or `excluded`: overrules the role the tool gives that column; any number of times (see "Overriding a column's role") | none |
+| `--models` | the model families that run, separated by commas with no spaces: `linear`, `tree`, `forest`, `boosting`, `network`; under `fast` only `linear` and `tree` (see "Choosing the models") | the profile's own set |
+| `--max-iter` | the iteration cap of the logistic regression and the network, a whole number of at least 1 (see "Choosing the models") | 1000 |
 
 The command prints a short plain-text summary to standard output, in this order:
 
@@ -559,6 +561,8 @@ result = profile(
     group_col=False,      # required: an entity column's name, or False (no row belongs to one entity)
     duplicates="error",   # "error", "keep" or "group": see "Copies of holdout rows"
     roles=None,           # optional: {"column": "feature" or "excluded"}: see "Overriding a column's role"
+    models=None,          # optional: the families that run, e.g. ["linear", "network"]: see "Choosing the models"
+    max_iter=1000,        # the iteration cap of the logistic regression and the network
 )
 
 print(result.headline)     # dict: metric, score, baseline, skill, interval, p-value, ...
@@ -571,7 +575,10 @@ print(result.predictions)  # DataFrame: row, y_true, y_pred (holdout rows only;
 doc = result.to_dict()     # the whole of profile.json as a dict
 ```
 
-A DataFrame passed as `data` is never modified. Run the snippet from the repo
+The signature is `profile(data, target, task="auto", time_col=None, gap=0,
+profile="full", seed=0, out_dir=None, n_jobs=-1, duplicates="error",
+group_col=None, roles=None, models=None, max_iter=1000)`: fourteen parameters, in
+this order. A DataFrame passed as `data` is never modified. Run the snippet from the repo
 root so that the relative path resolves. Errors are subclasses of
 `mlprofessor.errors.ProfileError`; each has a `code` attribute. A call that
 leaves `time_col` or `group_col` out stops with the same codes as on the command
@@ -587,7 +594,7 @@ is raised.
 | Part | Holds |
 |---|---|
 | `meta` | tool, schema version, profile, seed, `n_jobs`, library versions, `timing` |
-| `input` | source, kind, target, the time column and the entity column as passed (a name or `false`), task requested, gap, row and column counts, duplicate rows, the `duplicates` argument, the `roles` argument (an empty object when none was passed) |
+| `input` | source, kind, target, the time column and the entity column as passed (a name or `false`), task requested, gap, row and column counts, duplicate rows, the `duplicates` argument, the `roles` argument (an empty object when none was passed), `models` (the families that ran, in table order) and `max_iter` (the cap) |
 | `rows` | seven counts: loaded, four reasons for dropping a row, training, holdout |
 | `columns` | one record per input column: role, kind, reason, leak rule, counts, and for each feature `shuffled_score`, `shuffled_skill` and `skill_fall` (see "What the headline rests on") |
 | `task` | type, whether it was decided by rule or declared, distinct values, classes, positive class (null with three or more classes) |
@@ -595,7 +602,7 @@ is raised.
 | `headline` | metric, score, chosen model, baseline and its score, skill (null when it has no value), `class_scores` (each class's score against the rest with three or more classes, otherwise null), interval on the score and on the skill, p-value, reasons; for a regression, `largest_row_share` and `largest_row` for the model and the baseline; `rests_on` and `rests_on_floor` (see "What the headline rests on") |
 | `baselines` | each baseline scored on the holdout, and which one was used; a regression under time order has both `training_mean` and `previous_value` |
 | `cv` | metric, folds scored, configurations, the chosen one, its mean and spread; for a regression, the largest-row keys over the selection folds |
-| `models` | one record per configuration: parameters, status, error, fold scores, mean, spread, chosen; for a regression, `largest_row_share` and `largest_row` over the selection folds |
+| `models` | one record per configuration, with its `family`: parameters, status, error, fold scores, mean, spread, chosen; for a regression, `largest_row_share` and `largest_row` over the selection folds |
 | `warnings` | records of code, column and message |
 | `limitations` | the nine fixed sentences described below |
 
@@ -932,6 +939,183 @@ error: role_override_refused: roles names as a feature the column(s) 'signup_dat
 
 `signup_date` holds text in a date form, which no override turns into a feature.
 
+## Choosing the models
+
+By default each profile fits its own set of model families: `linear`, `forest`
+and `boosting` under `full`, and `linear` and `tree` under `fast`. `models` lets
+you name the families that run instead. In Python it is a list (or a tuple or a
+set) of family names, for example `models=["linear", "network"]`. On the command
+line it is `--models` with the names separated by commas and no spaces,
+`--models linear,network`. `models=None`, the default, runs the profile's own
+set.
+
+There are five families. They always run in this order, which is the order of
+the models table and the tie-break between equal scores, whatever order you name
+them in. A name given twice counts once.
+
+| Name | What it is | Configurations under `full` | Under `fast` |
+|---|---|---|---|
+| `linear` | logistic regression (classification) or ridge regression | 6 | 1 |
+| `tree` | one decision tree | 1 (`tree-0`) | 1 |
+| `forest` | a random forest | 6 | not available |
+| `boosting` | histogram gradient boosting | 6 | not available |
+| `network` | a small neural network | 6 | not available |
+
+**The network.** `network` is scikit-learn's small feed-forward network
+(`MLPClassifier` for a classification, `MLPRegressor` for a regression). It runs
+only when you name it, and under the full profile only: it is in no default set.
+The tool trains it one pass at a time in a loop of its own. Each fit holds out a
+tenth of its own rows (within each class in a classification) and never trains on
+them. After every pass it measures the loss on that tenth: the log loss in a
+classification, the mean squared error on the standardised target in a
+regression. The loop stops when the loss has not fallen by more than 0.0001 for
+30 passes, or after `max_iter` passes. The weights kept are those of the last
+pass that lowered the best loss so far by more than 0.0001. It reads the loss,
+not accuracy: with a rare class accuracy sits at the common class's share from
+the first pass and never moves, so a fit stopped on it would keep weights that
+have learned nothing. Reading the loss removes that collapse. It does not remove
+the noise of a small inner tenth, which still matters on a rare class (see the
+limits below). The other
+settings are fixed too: the `adam` solver, `relu` units and a learning rate of
+0.01. It has a grid of six: one hidden layer of 100 or 32 units, or two of 64 and
+32, each with a penalty `alpha` of 0.0001 or 0.01. `models[].params` shows
+`hidden_layer_sizes` as a list (`[100]`, `[64, 32]`) and `alpha`. In a regression
+the network is fitted on the target standardised over the rows of each fit, and
+its predictions are turned back to the target's scale before they are scored. It
+takes three or more classes as every family does. A fit that raises fails its
+configuration, and the run goes on with the others. No family's settings or grid
+can be passed in this version.
+
+**Fewer kinds of model.** When `models` leaves out a family of the profile's
+default set, one `default_family_left_out` warning names each family left out.
+The headline of such a run measures fewer kinds of model than the tool's
+default. A low score says less than the default's would: a family you left out
+might have found what these did not.
+
+**Compare families in one run, not across runs.** To learn whether the network
+does better than the linear model, name both in one call (`--models
+linear,network`): the five folds inside the training rows choose between them,
+and the holdout is scored once. Running several calls with different `models`
+lists and keeping the one with the highest headline chooses on the holdout: that
+headline is no longer an honest measurement, and on tables of pure noise it is
+above zero on average.
+
+**The iteration cap.** `max_iter` (`--max-iter N`), a whole number of at least 1,
+1000 by default, is the iteration cap of the two models that iterate until they
+converge: the logistic regression of `linear` in a classification, and the
+network. It does not reach ridge regression, the tree or the forest, which have
+no cap. Boosting has its own `max_iter`, which is its number of trees (100 or
+300 on its grid); that is not changed. When scikit-learn reports that a fit of a
+configuration did not converge, one `not_converged` warning names every such
+configuration and the cap, and the fit's result is used as it is. For the
+network the count is the tool's own: a fit is named when it made `max_iter`
+passes and the 30 passes without improvement had not ended it. scikit-learn's
+own `ConvergenceWarning` is not passed on to Python's `warnings`: the tool's
+warning is in the output instead.
+
+**What is recorded.** `input.models` lists the families whose configurations are
+in the models table, in table order: the profile's set when nothing was passed.
+`input.max_iter` holds the cap.
+
+**Errors.** An invalid `models` or `max_iter` is an `input_error` before the table
+is loaded: a `models` that is not a list, tuple or set (a bare `"linear"` is
+refused), an empty one, a name that is not one of the five (the case counts), and
+under the fast profile `forest`, `boosting` or `network`, whose message says to
+use `full`. A `max_iter` that is not a whole number of at least 1 (`True` is
+refused too). On the command line an empty value, an empty item (`linear,,tree`),
+a name that is no family, a space after a comma, `--models` given twice, or a cap
+that is not a whole number exits with code `2`. `--models` is given once, with
+every family in it; `--max-iter` given twice keeps the last, as other options do; a family the fast profile does not have, or a cap
+below 1, exits with code `3`.
+
+**An example.** The linear model and the network on the example table:
+
+```
+python -m mlprofessor profile --data examples/customers.csv --target churned --no-time-order --no-entities --profile full --models linear,network --out runs/customers_models
+```
+
+The summary:
+
+```
+task: classification (rule), scheme: random
+rows: 400 loaded, 297 training, 100 holdout
+headline: roc_auc 0.813368 with linear-1; baseline chance 0.5; skill 0.626736
+interval (95%, bootstrap_rows): score 0.718183 to 0.89436
+interval on skill: 0.436367 to 0.78872
+p-value: 0.000999001 (1000 shuffles)
+rests on (columns whose skill falls by at least 0.176177 shuffled): 'support_calls' 0.286632, 'monthly_spend' 0.228646
+warnings: 3
+  date_column_undeclared [signup_date]: 'signup_date' looks like a date and is excluded (time_col=False). Pass it as time_col for a time-ordered split. Random split: this number is optimistic if the rows are ordered in time or one entity appears on many rows.
+  default_family_left_out: models leaves out forest, boosting, of the full profile's default families (linear, forest, boosting). The headline measures fewer kinds of model than the tool's default, and a low score from it says less.
+  small_holdout: Small holdout: the rarer class has 36 holdout rows (fewer than 50); the score is uncertain.
+wrote profile.json and predictions.csv to runs/customers_models
+```
+
+Here a linear configuration is chosen: on this table the network does no better.
+`input.models` is `["linear", "network"]`, and the models table holds `linear-0`
+to `linear-5` and `network-0` to `network-5`.
+
+In Python, with a lower cap:
+
+```python
+from mlprofessor import profile
+
+result = profile("examples/customers.csv", "churned", time_col=False, group_col=False,
+                 models=["linear", "network"], max_iter=200)
+print(result.to_dict()["input"]["models"])   # ['linear', 'network']
+print(result.warnings)                        # among them default_family_left_out
+```
+
+**Limits.**
+
+- The settings and the grid of each family are fixed.
+- The network's inner tenth is drawn at random among each fit's rows (within each
+  class in a classification), without regard to time order or entities: under
+  time order it is not the latest rows, and with entities it cuts through them.
+  It decides when a fit stops and which pass's weights are kept. No score that is
+  reported is computed on it: the fold scores and the headline are computed as
+  for every family.
+- A headline from a narrowed list measures fewer kinds of model, and a low score
+  from it says less. The best headline of several runs with different `models`
+  lists is chosen on the holdout and is not an honest measurement: compare
+  families by naming them together in one run.
+- **A rare class.** On a class of about 100 rows or fewer, the network alone can
+  still report far too little skill, never too much. Its inner tenth is a tenth of
+  the training rows, so it holds about 7.5% of the class's rows: under ten for
+  such a class. The inner loss is then noisy, and one fit (in the cases measured,
+  the final one) can keep the weights of one of its first passes. Measured on
+  tables of 2,000 rows, beside the linear model alone: with the rare class at 5%,
+  the network was worse by more than 0.10 on 2 tables of 18; at 2%, worse by more
+  than 0.20 on 3 tables of 16. What matters is the count of the class's rows, not
+  its share. **On such a target name `linear` beside `network`**
+  (`--models linear,network`): where the folds then choose the linear model, the
+  headline is its own.
+- **Rows written twice, under `duplicates="group"`.** Both copies of a row are in
+  each fit, so most of the inner tenth's rows have their copy among the rows the
+  network trains on. The inner loss then rewards recall, and the fit runs on,
+  often to the cap. No number is inflated, because the folds and the holdout keep
+  the copies together. But the run is much slower (minutes where the same rows
+  written once took seconds), and `not_converged` can name configurations where a
+  larger `max_iter` would not help. Remove the repeats, or leave the network out,
+  on such a table.
+- **One extreme target value** in a regression takes the network's
+  standardisation with it: the deviation of every fit that holds that row is
+  huge, and the network learns little of the other rows. `extreme_value` and
+  `largest_row_dominates` name the value and the row; look at them before
+  reading a network's headline.
+- **Few rows of a class in a fit.** The inner tenth is drawn within each class. A
+  class with one row in a fit makes that fit fail, and so its configuration. A
+  class of a few rows may have none in the inner tenth, and the fit goes ahead
+  without it there. Where a fold trains on a handful of rows (see "When the folds
+  cannot choose"), every network configuration fails; with the network alone the
+  run stops with `all_models_failed`.
+- `--models` is given once on the command line; a second one is refused.
+- The network is slower than the other families. The example above took about
+  13.5 seconds on one thread of a two-core machine, against about 2.4 seconds for
+  `--models linear` alone. A full-profile run of the network alone took about 25
+  seconds on 1,500 rows by 20 columns, and about 90 seconds on 20,000 rows by 20
+  columns there.
+
 ## Validation schemes
 
 Say `--time-col` (or `time_col="COLUMN"`) whenever row order carries meaning: rows
@@ -1230,7 +1414,9 @@ When you know which rows belong together, name their column with `group_col`
 
 - `full` (default): 18 model configurations across three families (linear,
   random forest, gradient boosting), five-fold cross-validation inside the
-  training rows, 1,000 resamples for the interval and p-value.
+  training rows, 1,000 resamples for the interval and p-value. With `models` it
+  can also run the single decision tree and the neural network, or fewer
+  families (see "Choosing the models").
 - `fast`: two configurations (a linear model and a single decision tree), no
   grid, 200 resamples, and a cap of 2,000 usable rows. Under the random scheme
   the 2,000 rows kept are drawn at random from the seed; under the time-ordered
@@ -1267,7 +1453,8 @@ baseline's error is zero (see above).
 It does not:
 
 - prove that a target cannot be predicted when skill is low; the families may
-  simply be wrong for the problem;
+  simply be wrong for the problem, and fewer of them run when `models` leaves
+  some out;
 - prove cause when skill is high;
 - detect look-ahead inside your own features (a feature built from future
   information is invisible to it);
@@ -1398,6 +1585,23 @@ These limits are stated plainly. Each one is something the tool does not check.
 - **An identifier forced in can hide repeated rows.** The run goes ahead where it would
   have stopped for copies, with one `copies_rule_bypassed` warning; its headline is in
   part recall of rows the model has seen.
+- **The model families' settings are fixed.** `models` chooses which families run,
+  not how; `max_iter` is the only setting a caller can change. A headline from a
+  narrowed list says less when it is low (`default_family_left_out`).
+- **The network's inner tenth ignores the scheme.** Each fit holds out a tenth of
+  its rows, drawn at random (within each class in a classification), under time
+  order and with entities too. It decides when the fit stops and which pass's
+  weights are kept; no reported score is computed on it.
+- **Runs with different `models` lists are not to be compared by their
+  headlines.** The best of them is chosen on the holdout. Name the families
+  together in one run, where the folds choose.
+- **The network alone can report far too little skill on a rare class** of about
+  100 rows or fewer, never too much: its inner tenth then holds under ten of the
+  class's rows. Name `linear` beside `network` on such a target.
+- **Under `duplicates="group"` the network runs slowly on rows written twice**,
+  often to the cap, with `not_converged`; no number is inflated.
+- **One extreme target value takes the network's standardisation with it** in a
+  regression; `extreme_value` and `largest_row_dominates` name it.
 
 ## Rows and columns
 

@@ -4,7 +4,7 @@ from mlprofessor.result import ProfileResult
 
 def profile(data, target, task="auto", time_col=None, gap=0,
             profile="full", seed=0, out_dir=None, n_jobs=-1, duplicates="error",
-            group_col=None, roles=None):
+            group_col=None, roles=None, models=None, max_iter=1000):
     """Measure how predictable `target` is in `data`. Returns a ProfileResult.
 
     Every call says two things: `time_col` (a column's name or False) and
@@ -18,12 +18,16 @@ def profile(data, target, task="auto", time_col=None, gap=0,
 
     `roles` maps a column's name to `"feature"` or `"excluded"`: the caller's
     override of the role step 5 and the leak screen would give that column.
+
+    `models` names the model families that run (`linear`, `tree`, `forest`,
+    `boosting`, `network`); None runs the profile's default set. `max_iter` is the
+    iteration cap of the logistic regression and the network.
     """
     from mlprofessor.pipeline import run
 
     return run(data, target, task=task, time_col=time_col, gap=gap, profile=profile,
                seed=seed, out_dir=out_dir, n_jobs=n_jobs, duplicates=duplicates,
-               group_col=group_col, roles=roles)
+               group_col=group_col, roles=roles, models_arg=models, max_iter=max_iter)
 
 
 __all__ = ["profile", "ProfileResult"]

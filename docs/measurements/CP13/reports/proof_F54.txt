@@ -1,0 +1,2 @@
+FAIL network.learns_the_rings: skill on network_rings, --models linear,network is 0.00923521, expected between 0.72 and 0.99: the network learns the ring (the linear model alone: 0.0092). Near the linear model's skill: the network configurations are not a multi-layer perceptron really fitted (CP13 section 4: MLPClassifier, adam, relu, early stopping with patience 30, learning rate 0.01), or its probabilities are read from the wrong column
+GATE: FAIL (1 of 1 checks failed)

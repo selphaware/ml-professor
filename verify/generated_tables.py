@@ -1,5 +1,5 @@
 """Generated tables: the application against the reference implementation (D56, D71,
-D73, D74, D85, D88, D90).
+D73, D74, D85, D88, D90, D92).
 
 The gate judges the tool on a few tables whose right conclusion is known, and the
 suite on tables made for one rule each. Neither looks at a table nobody thought
@@ -10,19 +10,21 @@ agree. Agreement proves neither side right. A disagreement is a finding: one
 side departs from the spec, or the spec does not say.
 
     python verify/generated_tables.py <package folder> [--reference FOLDER] [--tables N]
-           [--ninth N] [--tenth N] [--eleventh N] [--seed S] [--only i,j] [--jobs N]
+           [--ninth N] [--tenth N] [--eleventh N] [--twelfth N] [--seed S] [--only i,j]
+           [--jobs N]
            [--json FILE] [--keep] [--describe]
 
 `<package folder>` is the folder `mlprofessor` to judge. The reference defaults to
 verify/reference/mlprofessor. Without options: tables 0 to 999 of seed 20261122,
 the first 200 of the ninth pass's series, tables 1,000,000 to 1,000,199, and the
-first 100 of the tenth pass's series, tables 2,000,000 to 2,000,099, and the first 100
-of the eleventh pass's series, tables 3,000,000 to 3,000,099: 1,400 tables.
+first 100 of the tenth pass's series, tables 2,000,000 to 2,000,099, the first 100
+of the eleventh pass's series, tables 3,000,000 to 3,000,099, and the first 100 of the
+twelfth pass's series, tables 4,000,000 to 4,000,099: 1,500 tables.
 The first 1,200 took about 110 seconds at 24 workers on this machine (2026-11-26,
-idle); the tenth and eleventh passes' series add 100 tables each (`--tenth N`,
-`--eleventh N`), and how long the whole default run takes is to be measured on the
-owner's machine. Before a review the lead runs more, by hand: `--tables 10000
---ninth 2000 --tenth 2000 --eleventh 2000`, or other seeds.
+idle); the tenth, eleventh and twelfth passes' series add 100 tables each (`--tenth N`,
+`--eleventh N`, `--twelfth N`), and how long the whole default run takes is to be
+measured on the owner's machine. Before a review the lead runs more, by hand: `--tables
+10000 --ninth 2000 --tenth 2000 --eleventh 2000 --twelfth 2000`, or other seeds.
 
 `--json FILE` writes the counts, the class of every table by its number
 (`classes`) and, for every table that has a finding, the table and its findings
@@ -125,6 +127,36 @@ are compared today (under time order, where it never appears; elsewhere a differ
 listed, not compared). Dates written as numbers forced in carry exactly one
 `date_column_undeclared` under `time_col=False`, whose message does not say the column
 is excluded (11.2).
+
+The twelfth pass's series (CP13, D67, D75, D92), numbered from 4,000,000 up, is the
+eleventh series' recipe (its columns and its `roles` too), with the tenth series' target of
+3 to 6 classes in place of the base recipe's on about a quarter of the tables (drawn from
+`generated-tables:twelfth:classes:...`), and a call drawn from a stream of its own
+(`generated-tables:twelfth:...`): the profile, the full one only on a table of at most 400
+rows (`TWELFTH_FULL_ROWS`), so that the network, a family of the full profile, is fitted
+on small tables only; then neither argument; a valid `models` (a subset of the profile's
+families, the network among them under the full profile more often than not, in a
+shuffled order, sometimes a name twice, as a list, tuple, set or frozenset); an invalid
+one (empty, a bare text, an unknown name, a wrong case, an item that is not text, or
+forest, boosting or network under the fast profile); a valid `max_iter` (1, 2, 5, 50,
+1000, or a numpy integer); an invalid one (0, -3, True, 2.0, "10"); or a valid `models`
+and `max_iter` together. No table below 4,000,000 moves. `--describe` shows the call.
+Compared since the twelfth pass: `input.models` and `input.max_iter` exactly, the models
+table's configurations, families and params in order as before, and
+`default_family_left_out` as a warning the call alone decides. `not_converged`: under
+time order its count and the set of configurations it names are compared exactly (the
+rows of every fit, and their order, are the same on both sides, so the fits that reach
+the cap are too); elsewhere a difference in either is listed, not compared, since the
+fits are on the rows a random or grouped split chose (spec 11). Held on each side alone
+(CP13 sections 2, 3 and 5): an invalid `models` or `max_iter` is `input_error` and never
+a result; the models table holds the families the call gives, in the fixed order, with
+their configurations (6 each under the full profile, linear-0 and tree-0 under the fast
+one); `input.models` is its families in table order and `input.max_iter` the call's cap;
+one `default_family_left_out`, column null, naming each default family left out and the
+word models, exactly when `models` was passed and leaves one out; at most one
+`not_converged`, column null, naming only configurations of the table that have a cap,
+with the cap in digits and the word max_iter. These hold on the older tables too, which
+pass neither argument.
 
 What the headline rests on is a property of each side alone (5.2, step 12; D77,
 D78, D80): every column record holds `shuffled_score`, `shuffled_skill` and
@@ -266,6 +298,18 @@ TENTH_FROM, DEFAULT_TENTH = 2_000_000, 100
 # with columns of their own, added after the rows are put in their order, and a `roles`
 # argument drawn from the seed. Every table below is as it was.
 ELEVENTH_FROM, DEFAULT_ELEVENTH = 3_000_000, 100
+# The twelfth pass's series (CP13, D67, D75, D92): tables numbered from here on are the
+# eleventh series' recipe, a quarter of them with the tenth series' target of 3 to 6
+# classes, each called with `models` and `max_iter` drawn from a stream of their own.
+# Every table below is as it was.
+TWELFTH_FROM, DEFAULT_TWELFTH = 4_000_000, 100
+# The full profile, where the network may be named, only on tables of at most this many
+# rows, so that the series stays quick.
+TWELFTH_FULL_ROWS = 400
+FAMILIES = ("linear", "tree", "forest", "boosting", "network")
+DEFAULT_FAMILIES = {"full": ("linear", "forest", "boosting"), "fast": ("linear", "tree")}
+CONFIG_COUNTS = {"full": {"linear": 6, "tree": 1, "forest": 6, "boosting": 6, "network": 6},
+                 "fast": {"linear": 1, "tree": 1}}
 # A key of `roles` that the generator makes sure is no column of the table.
 ABSENT_KEY = "zz_absent"
 # The class floor (step 6; D88 point 3): at least this many usable rows of every class.
@@ -720,7 +764,11 @@ def make_table(seed, number):
                                             * width, 6))
             notes.append(f"f1 put into {q} bands of equal width")
     tenth = None
-    if TENTH_FROM <= number < ELEVENTH_FROM:
+    # CP13: a quarter of the twelfth series takes the tenth series' target, from a stream of
+    # its own, so that the network meets three classes or more
+    twelfth_classes = number >= TWELFTH_FROM and not few_valued and random.Random(
+        f"generated-tables:twelfth:classes:{seed}:{number}").random() < 0.25
+    if TENTH_FROM <= number < ELEVENTH_FROM or twelfth_classes:
         target, tenth, task_kind = _tenth_target(seed, number, n, f1, f2, effect, t, cols, few_valued,
                                                  kind, y_missing, text_series, notes)
 
@@ -870,6 +918,8 @@ def make_table(seed, number):
         oracle["tenth"] = tenth
     if number >= ELEVENTH_FROM:
         args["roles"] = _eleventh_roles(seed, number, frame, args, notes, twice)
+    if number >= TWELFTH_FROM:
+        _twelfth_arguments(seed, number, frame, args, notes)
     return {"number": number, "kind": kind, "frame": frame, "args": args, "oracle": oracle,
             "notes": notes, "blank_lines": blank_lines}
 
@@ -1224,6 +1274,90 @@ def _eleventh_roles(seed, number, frame, args, notes, twice=False):
     return roles
 
 
+def _twelfth_arguments(seed, number, frame, args, notes):
+    """The twelfth pass's call (CP13 section 2), from a stream of its own: the profile
+    (the full one only on a table of at most TWELFTH_FULL_ROWS rows), then one branch:
+    neither argument; a valid `models` (a subset of the profile's families, the network
+    among them under the full profile more often than not, in a shuffled order, sometimes
+    a name twice, as a list, tuple, set or frozenset); an invalid `models` (empty, a bare
+    text, an unknown name, a wrong case, an item that is not text, or a family of the full
+    profile under the fast one); a valid `max_iter` (1, 2, 5, 50, 1000, or a numpy
+    integer); an invalid one (0, -3, True, 2.0, "10"); or a valid `models` and a valid
+    `max_iter` together. The table and the rest of the call are the eleventh series'."""
+    import numpy as np
+    r12 = random.Random(f"generated-tables:twelfth:{seed}:{number}")
+    profile = "full" if len(frame) <= TWELFTH_FULL_ROWS and r12.random() < 0.85 else "fast"
+    branch = _pick(r12, [("neither", 5), ("models", 40), ("models_invalid", 8), ("cap", 8),
+                         ("cap_invalid", 6), ("both", 33)] if profile == "full" else
+                   [("neither", 8), ("models", 32), ("models_invalid", 14), ("cap", 12),
+                    ("cap_invalid", 9), ("both", 25)])
+    if branch == "models_invalid" and r12.random() < 0.3:
+        profile = "fast"                    # a family of the full profile under the fast one
+
+    def valid_models():
+        pool = list(FAMILIES if profile == "full" else DEFAULT_FAMILIES["fast"])
+        names = [f for f in pool if r12.random() < 0.45]
+        if profile == "full" and "network" not in names and r12.random() < 0.6:
+            names.append("network")
+        if not names:
+            names = [r12.choice(pool)]
+        r12.shuffle(names)
+        if r12.random() < 0.2:
+            names.append(r12.choice(names))     # a name given twice is one statement
+        box = _pick(r12, [("list", 55), ("tuple", 20), ("set", 15), ("frozenset", 10)])
+        return {"list": list, "tuple": tuple, "set": set, "frozenset": frozenset}[box](names)
+
+    def valid_cap():
+        return r12.choice([1, 2, 5, 50, 1000, np.int64(50), np.int32(5)])
+
+    said = []
+    if branch in ("models", "both"):
+        args["models"] = valid_models()
+    if branch in ("cap", "both"):
+        args["max_iter"] = valid_cap()
+    if branch == "models_invalid":
+        form = "fast_has_not" if profile == "fast" and r12.random() < 0.5 else _pick(
+            r12, [("empty", 1), ("bare_text", 1), ("unknown", 1), ("wrong_case", 1),
+                  ("not_text", 1)])
+        args["models"] = {"empty": [], "bare_text": "linear", "unknown": ["linear", "lineer"],
+                          "wrong_case": ["Linear", "tree"], "not_text": ["linear", 3],
+                          "fast_has_not": ["linear", r12.choice(["forest", "boosting",
+                                                                 "network"])]}[form]
+        said.append(f"models invalid ({form})")
+        if r12.random() < 0.3:
+            args["max_iter"] = valid_cap()
+    if branch == "cap_invalid":
+        args["max_iter"] = r12.choice([0, -3, True, 2.0, "10"])
+        said.append("max_iter invalid")
+        if r12.random() < 0.3:
+            args["models"] = valid_models()
+    args["profile"] = profile
+    notes.append(f"twelfth: profile {profile}; {branch}"
+                 + (f"; models={args['models']!r}" if "models" in args else "")
+                 + (f"; max_iter={args['max_iter']!r}" if "max_iter" in args else "")
+                 + ("; " + ", ".join(said) if said else ""))
+
+
+def twelfth_call(args):
+    """What the twelfth series' call says (CP13 section 2): (valid, the families that must
+    run in the fixed order, the cap). `valid` is False where the call is an InputError
+    before anything is loaded; the families and the cap are then None."""
+    import numpy as np
+    profile, models = args.get("profile", "full"), args.get("models", None)
+    cap = args.get("max_iter", 1000)
+    if isinstance(cap, bool) or not isinstance(cap, (int, np.integer)) or cap < 1:
+        return False, None, None
+    if models is None:
+        return True, list(DEFAULT_FAMILIES[profile]), int(cap)
+    if not isinstance(models, (list, tuple, set, frozenset)) or not models:
+        return False, None, None
+    for item in models:
+        if not isinstance(item, str) or item not in FAMILIES \
+                or item not in CONFIG_COUNTS[profile]:
+            return False, None, None
+    return True, [f for f in FAMILIES if f in models], int(cap)
+
+
 def write_csv(case, path):
     """The table as a CSV file: pandas' own writing, with blank lines put in after the
     data rows the generator chose (a blank line is not a row: spec section 6)."""
@@ -1285,6 +1419,9 @@ def describe(case):
                                                  "seed", "duplicates"))
     if "roles" in a:
         said += f", roles={a['roles']!r}"
+    for key in ("models", "max_iter"):         # CP13
+        if key in a:
+            said += f", {key}={a[key]!r}"
     return (f"table {case['number']}: {case['kind']}, {len(case['frame'])} rows x "
             f"{case['frame'].shape[1]} columns {list(map(str, case['frame'].columns))}; {said}; "
             + "; ".join(case["notes"]))
@@ -1850,6 +1987,71 @@ def _roles_side(case, doc, frame, usable, given):
                        "(CP12 11.2)", f"`{key}`: {dated}")
 
 
+CONFIG_NAME = re.compile(r"(?<![\w-])([a-z]+-\d+)(?![\w-])")
+
+
+def not_converged_names(doc):
+    """The configurations the `not_converged` warning names, read by the names of the
+    models table (CP13 3.2), in the order they appear; None when there is no warning."""
+    told = [w for w in doc.get("warnings", []) if w.get("code") == "not_converged"]
+    if not told:
+        return None
+    table = {m.get("config") for m in doc.get("models", [])}
+    return [name for name in CONFIG_NAME.findall(told[0].get("message", "")) if name in table]
+
+
+def _models_side(case, doc, families, cap):
+    """What CP13 pins about one side's finished run from the call alone (sections 2, 3, 5):
+    the families that run, in the fixed order, with their configurations; `input.models`
+    and `input.max_iter`; `default_family_left_out` exactly when `models` was passed and a
+    default family of the profile is missing; at most one `not_converged`, naming
+    configurations of the table that have a cap, with the cap and the word max_iter."""
+    args = case["args"]
+    profile = args.get("profile", "full")
+    table = [m.get("config") for m in doc.get("models", [])]
+    want = [f"{f}-{i}" for f in families for i in range(CONFIG_COUNTS[profile][f])]
+    if table != want:
+        yield ("the families that run are those named, in the fixed order, with their "
+               "configurations (CP13 2.1; spec 4.1)", f"the models table is {table}; the call "
+               f"gives {want}")
+    seen = []
+    for m in doc.get("models", []):
+        if m.get("family") not in seen:
+            seen.append(m.get("family"))
+    if at(doc, "input.models") != seen or seen != families:
+        yield ("input.models is the families of the models table in table order (CP13 5)",
+               f"input.models {at(doc, 'input.models')!r}; the table {seen}; the call {families}")
+    got_cap = at(doc, "input.max_iter")
+    if got_cap != cap or isinstance(got_cap, bool):
+        yield ("input.max_iter is the cap of the call, a whole number (CP13 5)",
+               f"input.max_iter {got_cap!r}; the call {cap}")
+    missing = [f for f in DEFAULT_FAMILIES[profile] if f not in families]
+    due = "models" in args and bool(missing)
+    told = [w for w in doc.get("warnings", []) if w.get("code") == "default_family_left_out"]
+    if len(told) != (1 if due else 0) or any(w.get("column") is not None for w in told) or (
+            told and not (all(f in told[0].get("message", "") for f in missing)
+                          and "models" in told[0].get("message", ""))):
+        yield ("one default_family_left_out, column null, naming each default family left out "
+               "and the word models, exactly when models was passed and leaves one out "
+               "(CP13 3.1)", f"{[w.get('message') for w in told]}; left out {missing}, "
+                             f"models {'passed' if 'models' in args else 'not passed'}")
+    stopped = [w for w in doc.get("warnings", []) if w.get("code") == "not_converged"]
+    if stopped:
+        message = stopped[0].get("message", "")
+        named = CONFIG_NAME.findall(message)
+        capped = {m.get("config") for m in doc.get("models", []) if m.get("family") == "network"
+                  or (m.get("family") == "linear" and at(doc, "task.type") == "classification")}
+        numbers = [int(x) for x in re.findall(r"(?<![\d.\w-])\d+(?![\d.])", message)]
+        if len(stopped) != 1 or stopped[0].get("column") is not None or not named \
+                or any(n not in capped for n in named) or cap not in numbers \
+                or "max_iter" not in message:
+            yield ("at most one not_converged, column null, naming configurations of the "
+                   "table that have a cap (a linear one of a classification, a network one), "
+                   "with the cap in digits and the word max_iter (CP13 3.2, 5)",
+                   f"{[w.get('message') for w in stopped]}; the table's capped configurations "
+                   f"{sorted(capped)}")
+
+
 def check_side(case, out, data_dir):
     """What the spec pins about one implementation's outcome on its own. Returns a list
     of (property, what was found)."""
@@ -1863,7 +2065,17 @@ def check_side(case, out, data_dir):
     given = args.get("roles") or {}
     said_columns = {args["target"]} | {args[k] for k in ("time_col", "group_col")
                                        if isinstance(args[k], str)}
+    valid, families, cap = twelfth_call(args)
+    if not valid and out["kind"] != "error":
+        bad("an invalid models or max_iter is an InputError before anything is loaded "
+            "(CP13 2.1, 2.2)", f"models={args.get('models')!r}, max_iter="
+                               f"{args.get('max_iter')!r}: it returned a result")
+        return wrong
     if out["kind"] == "error":
+        if not valid and out.get("code") != "input_error":
+            bad("an invalid models or max_iter is an InputError before anything is loaded "
+                "(CP13 2.1, 2.2)", f"models={args.get('models')!r}, max_iter="
+                                   f"{args.get('max_iter')!r}: the error is {out.get('code')!r}")
         if out.get("written"):
             bad("nothing is written when an error is raised (2.1)", f"wrote {out['written']}")
         if set(given) & said_columns and out.get("code") != "input_error":
@@ -1902,6 +2114,8 @@ def check_side(case, out, data_dir):
     scheme = at(doc, "validation.scheme")
     timed = scheme == "time_ordered"
     usable = ~o["y_missing"] & (~o["t_missing"] if o["declares_time"] else True)
+    for name, text in _models_side(case, doc, families, cap):
+        bad(name, text)
     for name, text in _roles_side(case, doc, frame, usable, given):
         bad(name, text)
     # ---- what the headline rests on (D77 points 1 and 2, D78 points 1, 3 and 7)
@@ -2571,12 +2785,12 @@ EXACT = ["meta.tool", "meta.schema_version", "meta.profile", "meta.seed", "meta.
          "validation.timestamps_unique", "validation.n_holdout_without_previous",
          "headline.metric", "headline.baseline", "headline.interval_level", "headline.n_resamples",
          "headline.block_length", "cv.metric", "cv.greater_is_better", "cv.n_folds",
-         "cv.n_configurations", "limitations", "input.roles"]
+         "cv.n_configurations", "limitations", "input.roles", "input.models", "input.max_iter"]
 # Warnings the table and the arguments alone decide, whatever rows a split picks.
 TABLE_CODES = {"date_column_undeclared", "values_coerced", "numeric_with_separators",
                "whole_number_regression_target", "blank_header", "infinite_values",
                "duplicate_rows", "unsupported_type", "interval_approximate", "no_previous_value",
-               "role_overridden"}
+               "role_overridden", "default_family_left_out"}
 # `class_missing` (contract 2.5, 2.6; D88 point 3) is the multiclass `one_class`: whether
 # the holdout or the training rows lack a class depends on which rows the split took.
 SPLIT_ERRORS = {"holdout_copies_in_training", "one_class", "too_few_groups",
@@ -2865,6 +3079,16 @@ def compare(case, app, ref, data_dir):
             aside("records", field, wa.get(key, 0), wb.get(key, 0))
         else:
             add("exact", field, wa.get(key, 0), wb.get(key, 0))
+    # CP13 3.2: which configurations `not_converged` names. Under time order the rows of
+    # every fit and their order are the same on both sides, so the fits that reach the cap
+    # are too; elsewhere they are fits on rows that the split chose (spec 11)
+    names_a, names_b = not_converged_names(a), not_converged_names(b)
+    if names_a is not None and names_b is not None and sorted(names_a) != sorted(names_b):
+        if timed:
+            add("exact", "warnings[not_converged] (the configurations named)", names_a, names_b)
+        else:
+            aside("rows", "warnings[not_converged] (the configurations named)", names_a,
+                  names_b)
     # predictions
     if timed:
         pa, pb = app["predictions"], ref["predictions"]
@@ -2974,6 +3198,9 @@ def main(argv=None):
     parser.add_argument("--eleventh", type=int, default=DEFAULT_ELEVENTH,
                         help="tables of the eleventh pass's series, from 3,000,000: a roles "
                              f"argument drawn from the seed (default {DEFAULT_ELEVENTH})")
+    parser.add_argument("--twelfth", type=int, default=DEFAULT_TWELFTH,
+                        help="tables of the twelfth pass's series, from 4,000,000: models and "
+                             f"max_iter drawn from the seed (default {DEFAULT_TWELFTH})")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED,
                         help=f"the generator's seed (default {DEFAULT_SEED})")
     parser.add_argument("--only", default=None, help="table numbers, comma-separated")
@@ -2992,7 +3219,8 @@ def main(argv=None):
         numbers = [int(x) for x in args.only.split(",") if x.strip()] if args.only \
             else list(range(args.tables)) + [NINTH_FROM + i for i in range(args.ninth)] \
             + [TENTH_FROM + i for i in range(args.tenth)] \
-            + [ELEVENTH_FROM + i for i in range(args.eleventh)]
+            + [ELEVENTH_FROM + i for i in range(args.eleventh)] \
+            + [TWELFTH_FROM + i for i in range(args.twelfth)]
     except SystemExit as exc:
         if exc.code in (0, None):
             return EXIT_OK
@@ -3044,9 +3272,11 @@ def main(argv=None):
         + [(reference.parent, "reference", c) for c in chunks]
     ninth = sum(1 for k in numbers if NINTH_FROM <= k < TENTH_FROM)
     tenth = sum(1 for k in numbers if TENTH_FROM <= k < ELEVENTH_FROM)
-    eleventh = sum(1 for k in numbers if k >= ELEVENTH_FROM)
+    eleventh = sum(1 for k in numbers if ELEVENTH_FROM <= k < TWELFTH_FROM)
+    twelfth = sum(1 for k in numbers if k >= TWELFTH_FROM)
     print(f"generated tables: {len(numbers)} table(s) from seed {args.seed} ({ninth} of the "
-          f"ninth pass's series, {tenth} of the tenth's, {eleventh} of the eleventh's), "
+          f"ninth pass's series, {tenth} of the tenth's, {eleventh} of the eleventh's, "
+          f"{twelfth} of the twelfth's), "
           f"{len(jobs)} worker run(s), "
           f"{args.jobs} at a time, under {work}")
     print(f"  package:   {package}\n  reference: {reference}")

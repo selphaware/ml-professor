@@ -1,0 +1,12 @@
+== M109: # the network keeps the weights of its last pass
+goodnow: {'passes': 44, 'best inner loss': 0.646209, 'inner loss of the weights kept': 0.646209}
+ M109: {'passes': 44, 'best inner loss': 0.646209, 'inner loss of the weights kept': 0.668569}
+== M110: # the inner tenth is trained on
+goodnow: {'passes': 49, 'rows seen by partial_fit per pass': 540, 'rows of the fit': 600}
+ M110: {'passes': 907, 'rows seen by partial_fit per pass': 600, 'rows of the fit': 600}
+== M111: # the inner tenth is drawn without regard to class
+goodnow: {'rare rows of the fit': 56, 'inner rows': 100, 'rare rows among them': 6, 'stratified would hold': np.float64(5.6)}
+ M111: {'rare rows of the fit': 56, 'inner rows': 100, 'rare rows among them': 5, 'stratified would hold': np.float64(5.6)}
+== M112: # not_converged is never raised for the network
+goodnow: {'ran': True, 'warnings': ['default_family_left_out', 'not_converged', 'small_holdout']} ['configurations network-0, network-1, network-2, network-3, network-4, ']
+ M112: {'ran': True, 'warnings': ['default_family_left_out', 'small_holdout']} []

@@ -31,11 +31,15 @@ def test_duplicates_is_the_tenth_parameter_and_defaults_to_error():
     assert list(params)[:10] == ["data", "target", "task", "time_col", "gap", "profile", "seed",
                                  "out_dir", "n_jobs", "duplicates"]
     # D59, D90: the eleventh pass adds `roles` after `group_col`.
-    assert list(params)[10:] in ([], ["group_col"], ["group_col", "roles"]), list(params)[10:]
+    # D59, D92: the twelfth adds `models` and `max_iter` after `roles`.
+    assert list(params)[10:] in ([], ["group_col"], ["group_col", "roles"],
+                                 ["group_col", "roles", "models", "max_iter"]), list(params)[10:]
     if list(params)[10:11] == ["group_col"]:
         assert params["group_col"].default is None
-    if list(params)[11:] == ["roles"]:
+    if list(params)[11:12] == ["roles"]:
         assert params["roles"].default is None
+    if list(params)[12:] == ["models", "max_iter"]:
+        assert params["models"].default is None and params["max_iter"].default == 1000
     assert params["duplicates"].default == "error"
     assert params["duplicates"].kind is inspect.Parameter.POSITIONAL_OR_KEYWORD
 

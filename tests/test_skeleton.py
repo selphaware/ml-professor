@@ -57,10 +57,14 @@ def test_profile_signature_and_defaults():
     for name, default in expected:
         assert params[name].default == default, name
     # D59, D90: the eleventh pass adds `roles` after `group_col`.
+    # D59, D92: the twelfth adds `models` and `max_iter` after `roles`.
     assert names[9:] in ([], ["duplicates"], ["duplicates", "group_col"],
-                         ["duplicates", "group_col", "roles"]), names[9:]
+                         ["duplicates", "group_col", "roles"],
+                         ["duplicates", "group_col", "roles", "models", "max_iter"]), names[9:]
     if "roles" in names[9:]:
         assert params["roles"].default is None
+    if "models" in names[9:]:
+        assert params["models"].default is None and params["max_iter"].default == 1000
     if "duplicates" in names[9:]:
         assert params["duplicates"].default == "error"
     if "group_col" in names[9:]:

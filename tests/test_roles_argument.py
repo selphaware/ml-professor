@@ -194,9 +194,10 @@ def test_none_and_an_empty_mapping_are_the_same_call():
 def test_input_gains_one_key_and_nothing_else():
     """Section 1: the one new key of `input` is `roles`."""
     result = r.run(_table(seed=6), **SAID)
-    assert set(result.to_dict()["input"]) == {
-        "source", "kind", "target", "time_col", "task", "gap", "n_rows", "n_columns",
-        "duplicate_rows", "duplicates", "group_col", "roles"}
+    # D59, D92: the twelfth pass adds `models` and `max_iter` to `input`.
+    eleventh = {"source", "kind", "target", "time_col", "task", "gap", "n_rows",
+                "n_columns", "duplicate_rows", "duplicates", "group_col", "roles"}
+    assert set(result.to_dict()["input"]) in (eleventh, eleventh | {"models", "max_iter"})
     assert result.to_dict()["meta"]["schema_version"] == 1
     assert result.to_dict()["limitations"] == h.LIMITATIONS
 
@@ -276,8 +277,11 @@ def test_the_signature_is_exactly_the_twelve_parameters():
     import mlprofessor
 
     params = inspect.signature(mlprofessor.profile).parameters
-    assert list(params) == [name for name, _ in r.SIGNATURE]
-    for name, default in r.SIGNATURE:
+    # D59, D92: the twelfth pass adds `models` (None) and `max_iter` (1000) after `roles`.
+    twelfth = r.SIGNATURE + [("models", None), ("max_iter", 1000)]
+    assert list(params) in ([name for name, _ in r.SIGNATURE],
+                            [name for name, _ in twelfth]), list(params)
+    for name, default in (r.SIGNATURE if len(params) == len(r.SIGNATURE) else twelfth):
         if name in ("data", "target"):
             assert params[name].default is inspect.Parameter.empty, name
         else:

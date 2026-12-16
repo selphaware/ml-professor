@@ -1,0 +1,2 @@
+FAIL network.noise: the mean of y_pred on `network_noise` is -0.0607065, outside the measured band [945.0, 1065.0] (the holdout's mean target is 985.573). The target is 1,000 + 250 x noise and the network is fitted on it standardised by the mean and deviation of each fit's rows; its predictions must be turned back (x deviation + mean) before they are scored or written (CP13 section 4). Near 0: they never were
+GATE: FAIL (1 of 1 checks failed)

@@ -14,6 +14,7 @@ these files show is summed up in spec 10.13.
 | `mini_mutation.py`, `reports/mini_mutation_new_variants.txt` | The good reference and the twenty-four new variants (F43 to F49, M82 to M98) against the pass's six test files, 274 tests: the good reference fails none, each variant fails the tests named for it. The whole mutation check is for GitHub's runners (D89). |
 | `reports/battery_ref.txt`, `reports/battery_app.txt` | The battery as the pass now stands (D91, the owner's ruling): the six roles runs with every change, and the change `identifier_forced_in` on every run. 331 tool runs on each side: 329 hold and 2 are the stated limits of D91, a counting column forced in on `dup_noise` and on `few_valued_leak`, each finishing with the `copies_rule_bypassed` warning. |
 | `reports/generated_tables_eleventh_series.txt`, `reports/generated_tables_old_0_to_99.txt` | The generated-table test as the pass now stands: 200 tables of the eleventh pass's series, with rows written twice beside a forced-in column among them, and the old tables 0 to 99. All agree. |
+| `reports/long_proofs_github.txt` | The long proofs on GitHub's runners on the pass as merged (2026-12-15): all 19 jobs passed. The verdict lines of each job. |
 
 The review itself, with the tables it ran and what became of each finding,
 is `docs/reviews/pass11-independent-review.md`.

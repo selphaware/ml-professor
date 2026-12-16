@@ -1,0 +1,224 @@
+Mini mutation check, CP13 (twelfth pass, after D93), 2026-12-16
+Files: tests/test_models_argument.py tests/test_models_cli.py tests/test_models_warnings.py tests/test_network.py tests/test_guard_models.py and the six loosened tests (302 cases).
+Each case: a throwaway project with tests/ copied from the repo and verify/reference/mlprofessor copied (not read), _variant.py written BROKEN = <case>. Up to 12 failing tests listed per case.
+Format: case | pytest summary | number failing
+
+good | 302 passed in 661.32s (0:11:01) | 0
+M99 | 8 failed, 294 passed in 887.37s (0:14:47) | 8
+     tests/test_models_argument.py::test_naming_the_fast_default_set_in_any_container_and_order_is_the_default_call[list_reversed]
+     tests/test_models_argument.py::test_naming_the_fast_default_set_in_any_container_and_order_is_the_default_call[tuple_reversed]
+     tests/test_models_argument.py::test_naming_the_full_default_set_is_the_default_call
+     tests/test_models_argument.py::test_all_five_under_the_full_profile
+     tests/test_models_cli.py::test_the_families_run_in_the_fixed_order_whatever_order_is_given
+     tests/test_models_cli.py::test_the_command_line_and_the_function_agree
+     tests/test_guard_models.py::test_m99_the_families_run_in_the_fixed_order_not_the_order_passed
+     tests/test_guard_models.py::test_m99_the_tie_break_follows_the_fixed_order
+M100 | 6 failed, 296 passed in 720.68s (0:12:00) | 6
+     tests/test_models_argument.py::test_an_invalid_models_is_an_input_error[fast-name-good_then_unknown]
+     tests/test_models_argument.py::test_an_invalid_models_is_an_input_error[full-name-good_then_unknown]
+     tests/test_models_argument.py::test_an_invalid_models_is_refused_before_anything_is_loaded[name-good_then_unknown]
+     tests/test_models_argument.py::test_before_loading_means_before_every_error_of_steps_1_to_5
+     tests/test_guard_models.py::test_m100_a_name_that_is_no_family_is_an_input_error
+     tests/test_guard_models.py::test_m100_a_name_in_capitals_beside_a_family_under_full_is_an_input_error
+M101 | 8 failed, 294 passed in 544.40s (0:09:04) | 8
+     tests/test_models_cli.py::test_the_summary_has_a_line_for_each_new_warning
+     tests/test_models_warnings.py::test_f52_a_fit_stopped_at_the_cap_is_named
+     tests/test_models_warnings.py::test_the_warning_names_exactly_the_configurations_that_reached_the_cap
+     tests/test_models_warnings.py::test_the_cap_reaches_every_logistic_fit_of_the_models
+     tests/test_models_warnings.py::test_no_convergence_warning_reaches_the_caller[logistic_fast]
+     tests/test_guard_models.py::test_m101_the_cap_is_handed_to_the_logistic_regression
+     tests/test_guard_models.py::test_m101_a_cap_of_1_changes_the_logistic_predictions
+     tests/test_guard_models.py::test_m103_only_the_configurations_that_reached_the_cap_are_named
+M102 | 11 failed, 291 passed in 418.68s (0:06:58) | 11
+     tests/test_network.py::test_every_pass_is_handed_the_same_nine_tenths_and_the_tenth_is_never_trained_on[regression]
+     tests/test_network.py::test_patience_ends_a_fit_30_passes_after_its_best_or_the_cap_does[regression]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[regression]
+     tests/test_network.py::test_f55_the_predictions_are_turned_back_to_the_targets_scale
+     tests/test_network.py::test_under_time_order_every_fit_standardises_on_its_own_rows
+     tests/test_network.py::test_a_constant_target_in_a_fit_is_read_with_a_deviation_of_1
+     tests/test_network.py::test_under_duplicates_group_every_pass_is_handed_rows_of_its_fit
+     tests/test_network.py::test_under_time_order_with_entities_every_pass_is_handed_rows_of_its_fit
+     tests/test_guard_models.py::test_m102_every_network_fit_standardises_on_its_own_rows
+     tests/test_guard_models.py::test_m102_the_final_fit_is_handed_the_training_target_on_its_own_statistics
+     tests/test_guard_models.py::test_m109_the_scored_predictions_are_those_of_the_best_pass
+M103 | 6 failed, 296 passed in 394.68s (0:06:34) | 6
+     tests/test_models_warnings.py::test_no_warning_at_the_default_cap_on_an_easy_table
+     tests/test_models_warnings.py::test_the_warning_names_exactly_the_configurations_that_reached_the_cap
+     tests/test_network.py::test_a_cap_above_the_natural_stop_names_nothing
+     tests/test_network.py::test_patience_is_asked_before_the_cap
+     tests/test_guard_models.py::test_m103_only_the_configurations_that_reached_the_cap_are_named
+     tests/test_guard_models.py::test_m103_no_warning_where_no_fit_reached_the_cap
+M104 | 3 failed, 299 passed, 181 warnings in 820.05s (0:13:40) | 3
+     tests/test_models_warnings.py::test_no_convergence_warning_reaches_the_caller[logistic_fast]
+     tests/test_guard_models.py::test_m104_no_convergence_warning_reaches_the_caller
+     tests/test_guard_models.py::test_m104_a_caller_who_turns_the_warning_into_an_error_gets_the_same_run
+M105 | 17 failed, 285 passed in 795.60s (0:13:15) | 17
+     tests/test_models_argument.py::test_naming_the_fast_default_set_in_any_container_and_order_is_the_default_call[list_reversed]
+     tests/test_models_argument.py::test_naming_the_fast_default_set_in_any_container_and_order_is_the_default_call[tuple_reversed]
+     tests/test_models_argument.py::test_naming_the_fast_default_set_in_any_container_and_order_is_the_default_call[set]
+     tests/test_models_argument.py::test_naming_the_fast_default_set_in_any_container_and_order_is_the_default_call[frozenset]
+     tests/test_models_argument.py::test_naming_the_fast_default_set_in_any_container_and_order_is_the_default_call[list]
+     tests/test_models_argument.py::test_naming_the_fast_default_set_in_any_container_and_order_is_the_default_call[repeated]
+     tests/test_models_argument.py::test_naming_the_full_default_set_is_the_default_call
+     tests/test_models_argument.py::test_all_five_under_the_full_profile
+     tests/test_models_cli.py::test_the_families_run_in_the_fixed_order_whatever_order_is_given
+     tests/test_models_warnings.py::test_no_warning_when_nothing_is_left_out_under_fast[list]
+     tests/test_models_warnings.py::test_no_warning_when_nothing_is_left_out_under_fast[tuple]
+     tests/test_models_warnings.py::test_no_warning_when_nothing_is_left_out_under_fast[set]
+M106 | 7 failed, 295 passed in 679.53s (0:11:19) | 7
+     tests/test_models_argument.py::test_an_invalid_models_is_an_input_error[fast-type-text]
+     tests/test_models_argument.py::test_an_invalid_models_is_an_input_error[full-type-text]
+     tests/test_models_argument.py::test_an_invalid_models_is_refused_before_anything_is_loaded[type-text]
+     tests/test_models_argument.py::test_under_the_seam_models_is_still_validated[text]
+     tests/test_guard_models.py::test_m106_a_bare_text_is_refused[fast-linear]
+     tests/test_guard_models.py::test_m106_a_bare_text_is_refused[full-tree]
+     tests/test_guard_models.py::test_m106_a_bare_text_is_refused_before_loading
+M107 | 4 failed, 298 passed in 552.97s (0:09:12) | 4
+     tests/test_models_argument.py::test_an_invalid_max_iter_is_an_input_error[true]
+     tests/test_models_argument.py::test_an_invalid_max_iter_is_refused_before_anything_is_loaded[true]
+     tests/test_guard_models.py::test_m107_true_is_not_a_cap
+     tests/test_guard_models.py::test_m107_true_is_refused_before_loading
+M108 | 6 failed, 296 passed in 228.36s (0:03:48) | 6
+     tests/test_models_argument.py::test_under_the_seam_its_families_run_whatever_models_holds[linear-fast]
+     tests/test_models_argument.py::test_under_the_seam_its_families_run_whatever_models_holds[linear-full]
+     tests/test_models_argument.py::test_under_the_seam_its_families_run_whatever_models_holds[two-fast]
+     tests/test_models_argument.py::test_under_the_seam_its_families_run_whatever_models_holds[two-full]
+     tests/test_guard_models.py::test_m108_under_the_seam_its_families_run_whatever_models_holds
+     tests/test_guard_models.py::test_m108_a_seam_family_named_like_a_built_in_one_does_not_filter_the_others
+M109 | 5 failed, 297 passed in 306.02s (0:05:06) | 5
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[two_classes]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[three_classes]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[regression]
+     tests/test_guard_models.py::test_m109_the_scored_predictions_are_those_of_the_best_pass
+     tests/test_guard_models.py::test_m109_every_fit_scores_with_the_weights_of_its_best_pass
+M110 | 27 failed, 275 passed in 1353.96s (0:22:33) | 27
+     tests/test_network.py::test_three_classes_are_read_in_class_order
+     tests/test_network.py::test_every_pass_is_handed_the_same_nine_tenths_and_the_tenth_is_never_trained_on[classification]
+     tests/test_network.py::test_every_pass_is_handed_the_same_nine_tenths_and_the_tenth_is_never_trained_on[regression]
+     tests/test_network.py::test_the_inner_tenth_is_drawn_within_each_class
+     tests/test_network.py::test_patience_ends_a_fit_30_passes_after_its_best_or_the_cap_does[classification]
+     tests/test_network.py::test_patience_ends_a_fit_30_passes_after_its_best_or_the_cap_does[regression]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[two_classes]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[three_classes]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[regression]
+     tests/test_network.py::test_f57_a_rare_class_does_not_end_the_fit_at_its_first_pass
+     tests/test_network.py::test_f55_the_predictions_are_turned_back_to_the_targets_scale
+     tests/test_network.py::test_under_time_order_every_fit_standardises_on_its_own_rows
+M111 | 14 failed, 288 passed in 756.64s (0:12:36) | 14
+     tests/test_network.py::test_three_classes_are_read_in_class_order
+     tests/test_network.py::test_every_pass_is_handed_the_same_nine_tenths_and_the_tenth_is_never_trained_on[classification]
+     tests/test_network.py::test_the_inner_tenth_is_drawn_within_each_class
+     tests/test_network.py::test_patience_ends_a_fit_30_passes_after_its_best_or_the_cap_does[classification]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[two_classes]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[three_classes]
+     tests/test_network.py::test_f57_a_rare_class_does_not_end_the_fit_at_its_first_pass
+     tests/test_network.py::test_a_cap_above_the_natural_stop_names_nothing
+     tests/test_network.py::test_patience_is_asked_before_the_cap
+     tests/test_network.py::test_a_fit_that_cannot_be_stratified_fails_its_configuration
+     tests/test_network.py::test_under_the_grouped_scheme_every_pass_is_handed_rows_of_its_fit
+     tests/test_guard_models.py::test_m109_every_fit_scores_with_the_weights_of_its_best_pass
+M112 | 7 failed, 295 passed in 552.54s (0:09:12) | 7
+     tests/test_models_warnings.py::test_never_a_tree_forest_or_boosting_configuration
+     tests/test_models_warnings.py::test_no_convergence_warning_reaches_the_caller[network_full]
+     tests/test_network.py::test_a_small_cap_names_every_network_configuration[1]
+     tests/test_network.py::test_a_small_cap_names_every_network_configuration[5]
+     tests/test_network.py::test_patience_is_asked_before_the_cap
+     tests/test_guard_models.py::test_m112_the_network_reaching_the_cap_is_named
+     tests/test_guard_models.py::test_m112_a_regression_network_at_a_cap_of_3_is_named
+F50 | 60 failed, 242 passed in 874.13s (0:14:34) | 60
+     tests/test_models_argument.py::test_f50_only_the_families_named_run_linear_alone[classification-fast]
+     tests/test_models_argument.py::test_f50_only_the_families_named_run_linear_alone[classification-full]
+     tests/test_models_argument.py::test_f50_only_the_families_named_run_linear_alone[regression-fast]
+     tests/test_models_argument.py::test_f50_only_the_families_named_run_linear_alone[regression-full]
+     tests/test_models_argument.py::test_f50_tree_alone_under_the_fast_profile
+     tests/test_models_argument.py::test_each_family_alone_under_the_full_profile[tree]
+     tests/test_models_argument.py::test_each_family_alone_under_the_full_profile[forest]
+     tests/test_models_argument.py::test_each_family_alone_under_the_full_profile[boosting]
+     tests/test_models_argument.py::test_each_family_alone_under_the_full_profile[network]
+     tests/test_models_argument.py::test_all_five_under_the_full_profile
+     tests/test_models_argument.py::test_a_network_configuration_writes_its_params_as_the_contract_says
+     tests/test_models_argument.py::test_under_the_seam_its_families_run_whatever_models_holds[linear-fast]
+F51 | 23 failed, 279 passed in 572.73s (0:09:32) | 23
+     tests/test_models_argument.py::test_f50_only_the_families_named_run_linear_alone[classification-fast]
+     tests/test_models_argument.py::test_f50_only_the_families_named_run_linear_alone[classification-full]
+     tests/test_models_argument.py::test_f50_only_the_families_named_run_linear_alone[regression-fast]
+     tests/test_models_argument.py::test_f50_only_the_families_named_run_linear_alone[regression-full]
+     tests/test_models_argument.py::test_each_family_alone_under_the_full_profile[tree]
+     tests/test_models_argument.py::test_each_family_alone_under_the_full_profile[forest]
+     tests/test_models_argument.py::test_each_family_alone_under_the_full_profile[boosting]
+     tests/test_models_argument.py::test_each_family_alone_under_the_full_profile[network]
+     tests/test_models_cli.py::test_a_name_given_twice_is_one_statement
+     tests/test_models_cli.py::test_the_summary_has_a_line_for_each_new_warning
+     tests/test_models_warnings.py::test_a_default_family_left_out_is_named[fast-linear]
+     tests/test_models_warnings.py::test_a_default_family_left_out_is_named[fast-tree]
+F52 | 13 failed, 289 passed in 918.86s (0:15:18) | 13
+     tests/test_models_cli.py::test_the_summary_has_a_line_for_each_new_warning
+     tests/test_models_warnings.py::test_f52_a_fit_stopped_at_the_cap_is_named
+     tests/test_models_warnings.py::test_the_warning_names_exactly_the_configurations_that_reached_the_cap
+     tests/test_models_warnings.py::test_never_a_tree_forest_or_boosting_configuration
+     tests/test_models_warnings.py::test_no_convergence_warning_reaches_the_caller[logistic_fast]
+     tests/test_models_warnings.py::test_no_convergence_warning_reaches_the_caller[network_full]
+     tests/test_network.py::test_a_small_cap_names_every_network_configuration[1]
+     tests/test_network.py::test_a_small_cap_names_every_network_configuration[5]
+     tests/test_network.py::test_patience_is_asked_before_the_cap
+     tests/test_guard_models.py::test_m101_a_cap_of_1_changes_the_logistic_predictions
+     tests/test_guard_models.py::test_m103_only_the_configurations_that_reached_the_cap_are_named
+     tests/test_guard_models.py::test_m112_the_network_reaching_the_cap_is_named
+F53 | 18 failed, 284 passed in 750.54s (0:12:30) | 18
+     tests/test_models_argument.py::test_a_family_the_fast_profile_does_not_have_is_an_input_error[list-forest]
+     tests/test_models_argument.py::test_a_family_the_fast_profile_does_not_have_is_an_input_error[list-boosting]
+     tests/test_models_argument.py::test_a_family_the_fast_profile_does_not_have_is_an_input_error[list-network]
+     tests/test_models_argument.py::test_a_family_the_fast_profile_does_not_have_is_an_input_error[tuple-forest]
+     tests/test_models_argument.py::test_a_family_the_fast_profile_does_not_have_is_an_input_error[tuple-boosting]
+     tests/test_models_argument.py::test_a_family_the_fast_profile_does_not_have_is_an_input_error[tuple-network]
+     tests/test_models_argument.py::test_a_family_the_fast_profile_does_not_have_is_an_input_error[set-forest]
+     tests/test_models_argument.py::test_a_family_the_fast_profile_does_not_have_is_an_input_error[set-boosting]
+     tests/test_models_argument.py::test_a_family_the_fast_profile_does_not_have_is_an_input_error[set-network]
+     tests/test_models_argument.py::test_a_family_the_fast_profile_does_not_have_is_an_input_error[frozenset-forest]
+     tests/test_models_argument.py::test_a_family_the_fast_profile_does_not_have_is_an_input_error[frozenset-boosting]
+     tests/test_models_argument.py::test_a_family_the_fast_profile_does_not_have_is_an_input_error[frozenset-network]
+F54 | 28 failed, 274 passed in 220.93s (0:03:40) | 28
+     tests/test_models_warnings.py::test_never_a_tree_forest_or_boosting_configuration
+     tests/test_network.py::test_the_estimator_of_the_table_reaches_scikit_learn[classification]
+     tests/test_network.py::test_the_estimator_of_the_table_reaches_scikit_learn[regression]
+     tests/test_network.py::test_three_classes_are_read_in_class_order
+     tests/test_network.py::test_the_inner_tenth_is_drawn_within_each_class
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[two_classes]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[three_classes]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[regression]
+     tests/test_network.py::test_f57_a_rare_class_does_not_end_the_fit_at_its_first_pass
+     tests/test_network.py::test_f55_the_predictions_are_turned_back_to_the_targets_scale
+     tests/test_network.py::test_under_time_order_every_fit_standardises_on_its_own_rows
+     tests/test_network.py::test_a_constant_target_in_a_fit_is_read_with_a_deviation_of_1
+F55 | 3 failed, 299 passed in 507.06s (0:08:27) | 3
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[regression]
+     tests/test_network.py::test_f55_the_predictions_are_turned_back_to_the_targets_scale
+     tests/test_guard_models.py::test_m109_the_scored_predictions_are_those_of_the_best_pass
+F56 | 26 failed, 276 passed in 201.25s (0:03:21) | 26
+     tests/test_network.py::test_the_estimator_of_the_table_reaches_scikit_learn[classification]
+     tests/test_network.py::test_the_estimator_of_the_table_reaches_scikit_learn[regression]
+     tests/test_network.py::test_three_classes_are_read_in_class_order
+     tests/test_network.py::test_every_pass_is_handed_the_same_nine_tenths_and_the_tenth_is_never_trained_on[classification]
+     tests/test_network.py::test_every_pass_is_handed_the_same_nine_tenths_and_the_tenth_is_never_trained_on[regression]
+     tests/test_network.py::test_the_inner_tenth_is_drawn_within_each_class
+     tests/test_network.py::test_patience_ends_a_fit_30_passes_after_its_best_or_the_cap_does[classification]
+     tests/test_network.py::test_patience_ends_a_fit_30_passes_after_its_best_or_the_cap_does[regression]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[two_classes]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[three_classes]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[regression]
+     tests/test_network.py::test_f57_a_rare_class_does_not_end_the_fit_at_its_first_pass
+F57 | 10 failed, 292 passed in 224.51s (0:03:44) | 10
+     tests/test_network.py::test_three_classes_are_read_in_class_order
+     tests/test_network.py::test_every_pass_is_handed_the_same_nine_tenths_and_the_tenth_is_never_trained_on[classification]
+     tests/test_network.py::test_patience_ends_a_fit_30_passes_after_its_best_or_the_cap_does[classification]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[two_classes]
+     tests/test_network.py::test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions[three_classes]
+     tests/test_network.py::test_f57_a_rare_class_does_not_end_the_fit_at_its_first_pass
+     tests/test_network.py::test_a_cap_above_the_natural_stop_names_nothing
+     tests/test_network.py::test_patience_is_asked_before_the_cap
+     tests/test_guard_models.py::test_m109_every_fit_scores_with_the_weights_of_its_best_pass
+     tests/test_guard_models.py::test_m110_the_inner_rows_are_never_trained_on
+
+The guards of M110 and M111 beyond the twelve listed, run alone on their variants:
+M110: test_m110_every_pass_is_handed_nine_tenths_of_the_fit FAILED, test_m110_the_inner_rows_are_never_trained_on FAILED
+M111: test_m111_the_inner_tenth_is_stratified FAILED, test_m111_three_classes_keep_their_counts_in_the_inner_tenth FAILED

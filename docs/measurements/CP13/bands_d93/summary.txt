@@ -1,0 +1,12 @@
+F1    network_noise_alone   n=30/30 skill -0.017..+0.115 mean +0.025 sd 0.032 [band -0.118..+0.167] chosen network 30 | y_pred mean 977.6..1024.4 (1000.2, sd 10.41) [band 953.3..1047.1] | 10.4..15.9s median 11.5
+F54   network_rings_both    n=30/30 skill -0.164..+0.100 mean -0.002 sd 0.063 [band -0.286..+0.282] chosen linear 30 | 4.1..8.5s median 6.3
+F55   network_noise_alone   n=30/30 skill -19.025..-13.581 mean -16.049 sd 1.317 [band -21.978..-10.121] chosen network 30 | y_pred mean -0.1..0.1 (0.0, sd 0.05) [band -0.2..0.2] | 9.5..14.8s median 11.7
+F57   network_rare_alone    n=30/30 skill -0.457..+0.585 mean -0.217 sd 0.219 [band -1.204..+0.770] chosen network 30 | 16.1..22.3s median 18.5
+app   network_noise_alone   n=30/30 skill -0.130..+0.003 mean -0.034 sd 0.026 [band -0.151..+0.083] chosen network 30 | y_pred mean 964.3..1027.4 (1001.3, sd 11.54) [band 949.3..1053.2] | 12.0..29.2s median 18.4
+app   network_rare_alone    n=30/30 skill +0.333..+0.647 mean +0.499 sd 0.080 [band +0.141..+0.857] chosen network 30 | 32.8..105.2s median 59.4
+app   network_rings_both    n=30/30 skill +0.781..+0.904 mean +0.856 sd 0.029 [band +0.728..+0.984] chosen network 30 | 44.5..211.8s median 105.5
+app   network_rings_linear  n=30/30 skill -0.081..+0.126 mean +0.011 sd 0.054 [band -0.234..+0.256] chosen linear 30 | 3.8..9.2s median 5.3
+good  network_noise_alone   n=30/30 skill -0.201..+0.007 mean -0.052 sd 0.037 [band -0.219..+0.115] chosen network 30 | y_pred mean 972.5..1038.3 (1004.9, sd 12.39) [band 949.2..1060.7] | 8.8..24.0s median 14.6
+good  network_rare_alone    n=30/30 skill +0.308..+0.672 mean +0.524 sd 0.089 [band +0.125..+0.922] chosen network 30 | 26.3..63.8s median 39.1
+good  network_rings_both    n=30/30 skill +0.793..+0.914 mean +0.852 sd 0.029 [band +0.720..+0.983] chosen network 30 | 30.4..138.0s median 71.6
+good  network_rings_linear  n=30/30 skill -0.164..+0.100 mean -0.002 sd 0.063 [band -0.286..+0.282] chosen linear 30 | 3.8..10.0s median 5.7

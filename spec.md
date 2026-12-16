@@ -2,7 +2,7 @@
 
 This file is what the application is built from and what the tests are written
 against. It restates the owner's decisions (`docs/DECISIONS.md`, cited as D1 to
-D91) without changing them, pins every value they leave to this stage, and
+D93) without changing them, pins every value they leave to this stage, and
 defines the interface precisely enough to test without seeing the code.
 
 Words used throughout: **pinned** means part of the contract; **open** means
@@ -75,12 +75,14 @@ is the builder's.
 mlprofessor.profile(data, target, task="auto", time_col=None, gap=0,
                     profile="full", seed=0, out_dir=None, n_jobs=-1,
                     duplicates="error", group_col=None,
-                    roles=None) -> ProfileResult
+                    roles=None, models=None,
+                    max_iter=1000) -> ProfileResult
 ```
 
-These twelve parameters, in this order and with these defaults, are the whole
-signature (D49, D54, D57, D90). The first ten are as they were before
-`group_col`, and the first eleven as they were before `roles`.
+These fourteen parameters, in this order and with these defaults, are the
+whole signature (D49, D54, D57, D90, D92). The first ten are as they were
+before `group_col`, the first eleven as they were before `roles`, and the
+first twelve as they were before `models` and `max_iter`.
 `None`, the default of `time_col` and of `group_col`, means "not said": D63
 changed what a call that leaves it there does, and not the signature.
 
@@ -98,6 +100,8 @@ changed what a call that leaves it there does, and not the signature.
 | `duplicates` | `"error"`, `"keep"` or `"group"` (D49, D57, D60). What happens, when there is no time column, to rows that are copies of one another (step 8a). `"error"`: the run stops once too many holdout rows have a copy among the training rows. `"keep"`: it goes ahead and the output says so. `"group"`: before the split, the rows that agree in every feature column are kept together, on one side of the holdout split and of every fold, whatever their target (step 7; D62). No combination of feature values is then on both sides of the split or in two folds, and the output says how many rows agreed with another. Under the time-ordered scheme it changes nothing. Any other value, a value that is not text among them (`True`, `None`), is an `InputError`. |
 | `group_col` | Name of the entity column, or `False`; `None` is "not said" (D57, D63). An entity is whatever several rows can belong to: a customer, a patient, a device, one series of a panel. A name: with no time column, the rows of one entity stay on one side of the holdout split and of every fold (step 7); with a time column the split is by time as ever, and each entity has its own previous value (step 11). The column is not a feature. `False`: the caller's statement that no rows belong together. `None`, passed or left as the default: nothing is said about entities, and the run stops, whatever the table holds: with `entities_undeclared` when time order was stated, and with `time_order_undeclared`, whose message then asks for both, when it was not (step 5; D63). What was passed is recorded in `input.group_col`. Any other value that is not text (`True`, a number) is an `InputError`, as is a `group_col` that equals `target` or `time_col`. |
 | `roles` | `None`, or a mapping (a `dict`, or any `collections.abc.Mapping`) from a column's name to `"feature"` or `"excluded"` (D76 point 5, D90). The caller's override of what step 5 and the leak screen of step 8 decide for that column. `"excluded"`: a column the rules make a feature is excluded, with the reason `excluded_by_caller`. `"feature"`: three rules of step 5 are not asked for the column (dates written as whole numbers, and the two identifier rules), and the leak screen does not exclude it; where the other rules of step 5 still exclude it the run stops with `role_override_refused` (step 5, "The caller's override"; step 8). `None` and an empty mapping say nothing and are the same call. What was passed is recorded in `input.roles`. An `InputError`: a `roles` that is neither `None` nor a mapping (a list of pairs, a text, a number, `True`); a key that is not a `str`; a value that is not exactly `"feature"` or `"excluded"` (any other text, `"Feature"` among them, or a value that is not text); a key that equals `target`, or that equals `time_col` or `group_col` when that argument names a column: those three roles are said by their own arguments. A key that is no column of the table is `column_not_found`. |
+| `models` | `None`, or a `list`, `tuple`, `set` or `frozenset` of family names: `linear`, `tree`, `forest`, `boosting`, `network` (D92; 4.1). The families that run are those it names, **in that fixed order whatever order they were passed in**; a name given more than once is one statement. `None` means the profile's default set, which is what it always was: `linear`, `forest`, `boosting` under `full`, and `linear`, `tree` under `fast`. Under `full` any of the five may be named; under `fast` only `linear` and `tree`. What ran is recorded in `input.models`, and a default family left out is named by one `default_family_left_out` warning (2.5). An `InputError`: a `models` that is neither `None` nor one of those four containers (a bare text such as `"linear"` is refused: it is not a list of names); an empty one; an item that is not a `str`; an item that is not exactly one of the five names, the case counting; and under `profile="fast"` an item that is `forest`, `boosting` or `network`, with a message that holds the name and the word `full`. Under the seam (2.6) the seam's families run whatever `models` holds, and `models` is still validated. |
+| `max_iter` | A positive whole number, default 1000: an `int` that is not a `bool`, or a numpy integer, of at least 1; anything else is an `InputError` (D75, D92). The iteration cap of every built-in model that iterates until it converges: the logistic regression of the `linear` family in a classification, where 1000 was fixed (D25), and the `network` family. It is not handed to ridge regression, which is solved directly and has no cap in effect, nor to trees and forests, which have no such setting, nor to `boosting`, whose own `max_iter` is its number of trees and stays on the pinned grid of 4.1. The leak screen is unchanged by it. The value is recorded in `input.max_iter`, and a fit that stops at the cap is named by one `not_converged` warning (2.5). |
 
 **The four combinations (D63).** `time_col=False` and `group_col=False`: the
 random scheme. `time_col=False` and an entity column: the grouped scheme. A
@@ -128,6 +132,7 @@ python -m mlprofessor profile --data FILE.csv --target COLUMN --out FOLDER
        [--profile full|fast] [--seed N] [--n-jobs N]
        [--duplicates error|keep|group]
        [--role COLUMN=ROLE ...]
+       [--models NAME[,NAME...]] [--max-iter N]
 ```
 
 It is a thin wrapper: it calls `profile(...)` with `out_dir=FOLDER` and prints a
@@ -153,6 +158,18 @@ the target is the function's `InputError`, and a column that is not in the
 file is `column_not_found`, exit 3. A column whose name starts with a dash is
 written with an equals sign after the option, `--role=-x=excluded`: `--role
 -x=excluded` is two options to the command line, and exits 2 (D91).
+
+**`--models NAME[,NAME...]` is the function's `models`, and `--max-iter N`
+its `max_iter` (D92).** The family names are separated by commas, with no
+spaces: `--models linear,forest,network`. Refused when the command line is
+parsed, exit 2: an empty value, an empty item (`linear,,tree`), a name that
+is not one of the five (a space after a comma makes one), and `--models`
+given twice on one command line, where the last would otherwise win in
+silence. A name given twice in one list is one statement. `forest`,
+`boosting` or `network` under `--profile fast` is the function's
+`InputError`, exit 3. For `--max-iter`, a value that is not a whole number
+is refused at parsing, exit 2; a whole number below 1 is the function's
+`InputError`, exit 3.
 
 **One of each pair is needed (D63, D66).** With neither of a pair, the
 function's `None` is passed, and the run stops as the function does, with its
@@ -275,7 +292,7 @@ command line prints. The message says what was found and what the caller can do.
 
 | Class | `code` | Raised when |
 |---|---|---|
-| `InputError` | `input_error` | An argument has an invalid value, a `seed` outside 0 to 4,294,967,295 among them (D45); `out_dir` cannot be used (2.1); `data` is neither a DataFrame nor a path; the file is missing, empty, not valid UTF-8 or not parseable as CSV; data rows have more fields than the header; `gap` above 0 without a time column; `time_col` equals `target`; `time_col` is `True`; `group_col` is neither a name, `None` nor `False`; `group_col` equals `target` or `time_col`; an invalid `roles` (2.1; D90). |
+| `InputError` | `input_error` | An argument has an invalid value, a `seed` outside 0 to 4,294,967,295 among them (D45); `out_dir` cannot be used (2.1); `data` is neither a DataFrame nor a path; the file is missing, empty, not valid UTF-8 or not parseable as CSV; data rows have more fields than the header; `gap` above 0 without a time column; `time_col` equals `target`; `time_col` is `True`; `group_col` is neither a name, `None` nor `False`; `group_col` equals `target` or `time_col`; an invalid `roles` (2.1; D90); an invalid `models` or `max_iter` (2.1; D92). |
 | `ColumnNotFoundError` | `column_not_found` | `target`, `time_col` or `group_col` is not a column, or a key of `roles` is not: the message holds every key of `roles` that is no column (D90). When several of them are no column, which the message names is open. |
 | `DuplicateColumnsError` | `duplicate_columns` | Two columns have the same name (D22). A name that holds only white space is a name like any other: two header cells of one space each are two columns of the same name (D42). |
 | `TargetConstantError` | `target_constant` | The target has fewer than two distinct values among the usable rows. |
@@ -371,6 +388,8 @@ module only; they are always in the output.
 | `role_overridden` | the column | Exactly one for each column that `roles` names `"feature"` and that rule 2a, 6a or 8b of step 5 would have excluded had it been asked: the override changed the outcome (step 5, "The caller's override"; D90). The message holds the reason the rule would have given, `datetime` or `id_like`, and the word `roles`. Never for a column the rules make a feature anyway, and never for one named `"excluded"`. |
 | `leak_screen_overridden` | the column | Exactly one for each column that `roles` names `"feature"` and that rule 1 or rule 2 of the leak screen would have excluded (step 8; D90). The column stays a feature and `columns[].leak_rule` holds the rule. The message holds the rule's name, `missing_by_class` or `predicts_target`, and the word `roles`. Such a column gets no `suspected_leak` and no `strong_single_column` warning. |
 | `copies_rule_bypassed` | `null` | Exactly one, when a column the caller forced in against rule 2a, 6a or 8b has hidden copies from the rule of step 8a (step 5, "A column forced in can hide copies"; D91): there is no time column; at least one feature is named by a `role_overridden` warning and at least one is not; the holdout rows that have a copy among the training rows, counted in the target and in every feature that no `role_overridden` warning names, number more than 1% of the holdout rows and at least 10; and the count of step 8a itself does not meet that rule. Under every value of `duplicates`. The message holds that count as a whole number in digits, the name of every such column as `repr` writes it, in file order, and the word `duplicates`. It changes no number and stops nothing: the headline of such a run is in part or in whole recall of rows the model has seen (11). Never otherwise. |
+| `default_family_left_out` | `null` | Exactly one, when the caller passed `models` and at least one family of the profile's default set is not among the families it names (D92). The message holds the name of every default family left out, in the fixed order of 4.1, and the word `models`. The headline of such a run measures fewer kinds of model than the tool's default, and a low score from it says less. Never when `models` is `None`; never when every default family of the profile is named, with or without others; never under the seam. |
+| `not_converged` | `null` | Exactly one, when at least one fit of at least one configuration ended because it reached `max_iter` without converging: any of its cross-validation fits, the final fit of the chosen configuration, or a fit of the fallback of D38 (step 9; D75, D92). The message holds the name of every such configuration, in the order of the models table, the cap as a whole number in digits, and the word `max_iter`. It changes nothing else: the fit's result is used as it is. **For the logistic regression the test is scikit-learn's own:** a `linear` configuration is named exactly when scikit-learn raised a `ConvergenceWarning` in one of its fits; its solver can also give up below the cap, when its line search fails, and that fit is named too, since nothing else would say it. **For the network the test is the tool's own count** (4.1; D93): a fit that made `max_iter` passes and that patience had not ended. The tool takes the warning from there, and **no `ConvergenceWarning` reaches the caller's Python `warnings` from any built-in fit.** At the default cap this is new on an old run: a table on which a logistic fit does not converge in 1,000 iterations finished in silence before D92 and carries this warning now. Never for `tree`, `forest`, `boosting` or ridge regression, which have no cap; never for a family supplied through the seam. |
 
 ### 2.6 Seam for tests (D26)
 
@@ -385,7 +404,10 @@ with extensions.use(families=[...], steps=[...]):
 ```
 
 - `families`, when not `None`, **replaces** the profile's model families for
-  the duration of the block, under either profile. It is a list of mappings
+  the duration of the block, under either profile, and whatever the caller's
+  `models` holds (D92): `models` is still validated, `input.models` holds the
+  seam's family names in their order, and neither `default_family_left_out`
+  nor `not_converged` is raised for them. It is a list of mappings
   `{"name": str, "grid": [params, ...], "make": callable}`. List order is the
   tie-break order; `grid[0]` is the family's default. Configurations are named
   `<name>-<index>`. `make(task, params, seed, n_jobs)` returns a new unfitted
@@ -2210,8 +2232,13 @@ predicts:
 The same preprocessing serves every model family. `n_imputed` of a feature is
 the number of its missing cells among the training and holdout rows.
 
-**9. Select by five folds inside the training rows (D8, D16, D88).** For each
-configuration of each family (section 4.1), in family order then grid order,
+**9. Select by five folds inside the training rows (D8, D16, D88, D92).** The
+iteration cap of every fit of this step and of the final fit is the caller's
+`max_iter` (2.1; 4.1 says which models it reaches), and a configuration one
+of whose fits here, in the final fit of step 10 or in the fallback of D38
+did not converge is named by the one `not_converged` warning (2.5). For
+each configuration of each family that runs (the caller's `models`, or the
+profile's default set: 2.1 and section 4.1), in family order then grid order,
 and for each scored fold: fit the preprocessing and the model on the fold's
 training rows, predict its validation rows, and score them: ROC AUC for
 classification, mean squared error for regression. `cv_mean` is the mean over
@@ -2918,23 +2945,31 @@ the measurements. How the generator is seeded for each purpose is open.
 
 ### 4.1 Model families and grids (D8, D16, D25, D88)
 
-Family order, which is also the tie-break order: `linear`, then `forest`, then
-`boosting` under `full`; `linear`, then `tree` under `fast`. Configuration
-names are `<family>-<index>`; index 0 is the family's default.
+There are five built-in families (D92). Their fixed order, which is the order
+of the models table and the tie-break order wherever two of them run
+together, is `linear`, `tree`, `forest`, `boosting`, `network`. Which of them
+run is the caller's `models` (2.1); with none passed, the profile's default
+set, as it always was. Configuration names are `<family>-<index>`; index 0 is
+the family's default.
 
-**`profile="fast"`**: two configurations, no grid: `linear-0` and `tree-0`.
+**`profile="fast"`**: by default two configurations, no grid: `linear-0` and
+`tree-0`. Only those two families may be named under it.
 
-**`profile="full"`**: 18 configurations, 90 cross-validation fits (the limit is
-8 per family, 24 and 120).
+**`profile="full"`**: by default `linear`, `forest` and `boosting`: 18
+configurations, 90 cross-validation fits. Any of the five may be named; with
+all five, 25 configurations and 125 fits (the limit was 8 per family, 24 and
+120, when there were three families; it is 8 per family and five families
+now).
 
 | Family | scikit-learn estimator | Fixed | Grid (index 0 first) |
 |---|---|---|---|
-| `linear`, classification | `LogisticRegression` | `max_iter=1000` | `C`: 1.0, 0.001, 0.01, 0.1, 10.0, 100.0 |
+| `linear`, classification | `LogisticRegression` | `max_iter=max_iter`, the caller's cap, 1000 by default (D75) | `C`: 1.0, 0.001, 0.01, 0.1, 10.0, 100.0 |
 | `linear`, regression | `Ridge` | | `alpha`: 1.0, 0.01, 0.1, 10.0, 100.0, 1000.0 |
-| `tree` (fast only) | `DecisionTreeClassifier` / `Regressor` | `random_state=seed`; depth unlimited | none |
+| `tree` (a default under `fast`; under `full` when named) | `DecisionTreeClassifier` / `Regressor` | `random_state=seed`; depth unlimited | none: the one configuration `tree-0` under either profile |
 | `forest`, classification | `RandomForestClassifier` | `n_estimators=100`, `random_state=seed`, `n_jobs=n_jobs` | (`min_samples_leaf`, `max_features`): (1, "sqrt"), (1, 1/3), (5, "sqrt"), (5, 1/3), (20, "sqrt"), (20, 1/3) |
 | `forest`, regression | `RandomForestRegressor` | as above | (1, 1/3), (1, "sqrt"), (5, 1/3), (5, "sqrt"), (20, 1/3), (20, "sqrt") |
 | `boosting` | `HistGradientBoostingClassifier` / `Regressor` | `early_stopping=False`, `random_state=seed` | (`max_leaf_nodes`, `learning_rate`, `max_iter`): (31, 0.1, 100), (31, 0.05, 300), (7, 0.1, 100), (7, 0.05, 300), (63, 0.1, 100), (63, 0.05, 300) |
+| `network` (never a default; `full` only) | `MLPClassifier` / `MLPRegressor`, trained a pass at a time by the tool's own loop (below; D93) | `solver="adam"`, `activation="relu"`, `learning_rate_init=0.01`, `random_state=seed`; scikit-learn's own early stopping is not used. The loop: an inner tenth held out, patience 30 passes, an improvement of more than 0.0001 in the inner loss, at most `max_iter` passes, the best pass kept | (`hidden_layer_sizes`, `alpha`): ((100,), 0.0001), ((100,), 0.01), ((32,), 0.0001), ((32,), 0.01), ((64, 32), 0.0001), ((64, 32), 0.01) |
 
 Every argument not listed is scikit-learn's default. The forest is at full
 strength: every tree draws on all training rows (no `max_samples`). The
@@ -2943,7 +2978,77 @@ the only departure from scikit-learn's defaults (D16). Three settings are
 pinned by D25: six configurations per family; histogram gradient boosting with
 early stopping off, so that its behaviour does not change at 10,000 rows; and
 1,000 iterations for logistic regression. `params` in the models table holds
-exactly the grid arguments (`{}` for `tree-0`).
+exactly the grid arguments (`{}` for `tree-0`; for a `network` configuration
+`hidden_layer_sizes` is written as a list of whole numbers, `[100]` or
+`[64, 32]`).
+
+**The `network` family (D67, D92, D93)** is scikit-learn's small
+feed-forward network, on the same preprocessed matrix as every family,
+**trained one pass at a time by the tool's own loop, which stops on the
+loss of rows held out inside the fit.** One fit, step by step; two correct
+builds do exactly this, so that on the same rows they give the same numbers:
+
+1. In a regression, the mean and the standard deviation of the target over
+   the rows the fit is handed (`numpy.std` with no correction, as the
+   feature columns are scaled; a deviation of 0 is read as 1) standardise
+   the target, for this family only. Every later step sees the standardised
+   target.
+2. The inner tenth is held out:
+   `sklearn.model_selection.train_test_split(X, y, test_size=0.1,
+   random_state=seed, stratify=y)` in a classification, and the same call
+   with no `stratify` in a regression. The first part is the inner training
+   rows, the second the inner rows, each in the order the call returns.
+3. The estimator is made with the fixed settings of the table and the two
+   grid arguments, and nothing else.
+4. Pass by pass, up to `max_iter` passes: `partial_fit` on the inner
+   training rows (in a classification with `classes=numpy.unique(y)` of the
+   fit's rows), then the **inner loss** on the inner rows:
+   `sklearn.metrics.log_loss(y_inner, predict_proba(X_inner),
+   labels=classes)` in a classification, and in a regression the mean of
+   the squared differences between `predict(X_inner)` and the standardised
+   target. A loss that is finite and lower than the best so far by more
+   than 0.0001 (`best - loss > 0.0001`) becomes the best (the first finite
+   loss always does): a copy
+   of `coefs_` and `intercepts_` is kept and the count of passes without
+   improvement goes back to 0. Otherwise the count goes up by one, and when
+   it reaches 30 the loop ends. Patience is asked first: a loop that
+   patience ends on its `max_iter`-th pass was ended by patience.
+5. The kept weights are put back. A fit with no finite loss raises.
+6. Predictions are `predict_proba`, its columns in class order, or in a
+   regression `predict` × the deviation + the mean of step 1, before
+   anything reads them.
+
+**The rule reads the loss, never accuracy (D93, the owner's ruling).**
+scikit-learn's own early stopping scores the inner rows by accuracy in a
+classification. With a rare class accuracy stands at the majority's share
+from the first pass, and the fit keeps its first pass's weights: on tables
+with 5% of one class and a real linear signal the family alone reported a
+skill below 0.3 on 7 of 18, where the linear model gave 0.68 to 0.81
+(10.14). The patience of thirty passes and the learning rate of 0.01 are
+the owner's ruling of D92: with scikit-learn's own ten passes and 0.001 the
+family learned nothing on a class shaped as a ring (10.14).
+
+**The inner tenth** is rows of the fit, so never a row of the fold's
+validation part and never a holdout row. It is never trained on. It decides
+when the fit stops and which pass's weights are kept; no score that is
+reported is computed on it. In a classification it is drawn within each
+class; otherwise at random among the fit's rows, whatever the scheme: under
+time order it is not the latest rows, and with entities it cuts through
+them (11).
+
+**`not_converged` for the network is the tool's own count** (2.5): a
+configuration is named when one of its fits made `max_iter` passes and
+patience had not ended it. No other family, no baseline and no score is
+touched by the standardised target; on a raw target of mean 1,000 most fits
+reached the cap or took 20 times as long (10.14). With three or more
+classes the network takes the classes as they are. A fit that raises fails
+its configuration, as for every family, and so does a prediction that is
+not finite (D44). A fit in which a class has one row raises inside
+`train_test_split`, which needs two of a class to draw within it, and so
+does a fit too small for a tenth; a class of two to four rows in a fit
+usually has no row in the inner tenth, and the fit goes ahead with its loss
+read on the other classes (11). The same seed gives the same files at any `n_jobs`:
+BLAS is held to one thread.
 
 **With three or more classes the families, constructors and grids are the
 same (D88 point 2).** scikit-learn fits the logistic regression as one
@@ -3119,6 +3224,8 @@ Top-level keys, all always present:
 | `duplicates` | string | the `duplicates` argument as passed: `"error"`, `"keep"` or `"group"` (D49, D57) |
 | `group_col` | string or `false` | the `group_col` argument as passed: a column's name, or `false` for the caller's statement that no rows belong together. **Never null in a finished run** (D57, D63) |
 | `roles` | object | the `roles` argument as passed (D90): each key a column's name, each value `"feature"` or `"excluded"`, the keys in the order of the table's columns whatever order they were passed in. `{}` when the caller passed `None` or an empty mapping. Always present. Each key and each value is plain text: in the result object as in the file it is of the exact type `str`, whatever subclass of `str` the caller passed (D91) |
+| `models` | array of strings | the names of the families whose configurations are in the models table, in table order (D92): the profile's default set when the caller passed none, the caller's families in the fixed order of 4.1 when `models` was passed, the seam's families under the seam. Always present |
+| `max_iter` | integer | the `max_iter` argument (D75, D92). Always present; 1000 when the caller passed none |
 
 **`rows`**: a list of exactly these seven records `{item, count}`, in this
 order: `loaded`, `dropped_missing_target`, `dropped_missing_time`,
@@ -3363,6 +3470,14 @@ it is the headline baseline. A score of 0 is reported as it was measured.
     `"excluded"`; every column a `role_overridden` warning names has the
     role `feature`, the kind `numeric`, and is a key of `input.roles` with
     the value `"feature"` (D90).
+26. `input.models` equals the distinct values of `models[].family`, in the
+    order of the models table. A `default_family_left_out` warning is present
+    exactly when the caller passed `models`, no seam is in force and a
+    default family of the profile is not in `input.models` (D92).
+27. Every configuration that a `not_converged` warning names is in the
+    models table and is a `linear` configuration of a classification or a
+    `network` configuration; `input.max_iter` is a whole number of at least
+    1 (D75, D92).
 
 ### 5.4 Fixed texts
 
@@ -4206,6 +4321,106 @@ either; each of the others fails its own check alone among the seven. The
 check `output.complete` asks for `input.roles` as a key that must be present
 and may be empty (10.13).
 
+**The twelfth pass: the caller's choice of model families, the iteration cap
+and the network (D67, D75, D92, D93).** Eight forms, the eighth added with
+the review of the pass (D93), each the plausible
+half-built form of one part of the change, each with a broken copy of the
+reference and a gate check that names it. Four datasets are added last, so
+that no seed and no file of an older one moves; each is written to four
+decimal places from a seed of its own:
+
+- `models_signal`: 1,200 rows, a classification of two classes. `f1`, `f2`,
+  `n1` and `n2` are drawn N(0, 1) and `outcome` is yes or no from a logistic
+  of 1.2 × `f1` − 0.8 × `f2`.
+- `network_rings`: 1,500 rows, a classification of two classes. `x1`, `x2`,
+  `n1` and `n2` are N(0, 1) and `inside` is yes when the point (`x1`, `x2`)
+  lies between 0.8 and 1.6 from the origin, about 45% of the rows, with 5%
+  of the labels then flipped at random. No straight line separates a ring:
+  it is the table on which the stopping rule was measured (10.14).
+- `network_noise`: 1,500 rows, a regression. `n1` to `n6` are N(0, 1) and
+  `amount` is 1,000 + 250 × N(0, 1), drawn apart from them.
+- `network_rare` (D93): 3,000 rows, a classification of two classes of which
+  one is rare. `x1`, `x2`, `n1` and `n2` are N(0, 1), and `rare` is yes with
+  probability 0.25 × logistic(4 (*r* − 1.7)) × logistic(4 (2.8 − *r*)), *r*
+  being the distance of (`x1`, `x2`) from the origin: about one row in
+  seventeen, on a band of the rim. No row is more likely than not to be of
+  the rare class, so the share of inner rows classed rightly stands at the
+  majority's share from the first pass; and no straight line carries the
+  signal, so a first pass has not learned it. The construction was set by
+  measurement (10.14).
+
+Every run is `--seed 0 --n-jobs 1 --no-time-order --no-entities`. The first
+three are fast runs of the per-edit gate; the five of the full profile are
+read by the four `network.` checks, which are slow checks.
+
+| Run | Dataset | Profile | Arguments beside those |
+|---|---|---|---|
+| `models_only_linear` | `models_signal` | `fast` | `--models linear` |
+| `models_cap_one` | `models_signal` | `fast` | `--max-iter 1` |
+| `models_fast_network` | `models_signal` | `fast` | `--models linear,network` |
+| `network_rings_linear` | `network_rings` | `full` | `--models linear` |
+| `network_rings_both` | `network_rings` | `full` | `--models linear,network` |
+| `network_noise_alone` | `network_noise` | `full` | `--models network` |
+| `network_noise_again` | `network_noise` | `full` | `--models network`, the same call a second time |
+| `network_rare_alone` (D93) | `network_rare` | `full` | `--models network` |
+
+| Id | The silent failure | Gate check | Run |
+|---|---|---|---|
+| F50 | `models` is written to `input.models` and not applied: the profile's default families all run, and the output says otherwise. | `models.only_named_run` | `models_only_linear` |
+| F51 | A default family is left out and nothing says so: no `default_family_left_out` warning, and a headline from fewer kinds of model reads like any other. | `models.left_out_named` | `models_only_linear` |
+| F52 | A fit stops at the cap and nothing says so: no `not_converged` warning is ever raised. | `maxiter.cap_named` | `models_cap_one` |
+| F53 | Under the fast profile a family it does not have is dropped in silence and the run goes ahead without it. | `models.fast_network_stops` | `models_fast_network` |
+| F54 | The `network` family is listed and never really fitted: its configurations are built as the linear model's. | `network.learns_the_rings` | `network_rings_both` |
+| F55 | In a regression the network's predictions are never turned back from the standardised target: they are written and scored on the wrong scale. | `network.noise` | `network_noise_alone` |
+| F56 | The network ignores the seed: two identical calls differ. | `network.deterministic` | `network_noise_again` |
+| F57 | The network's stopping rule reads accuracy on the inner rows, not the loss: a pass is the best so far when the share of inner rows classed rightly is higher by more than 0.0001. On a rare class no pass beats the first, and the fit keeps the weights of its first pass (D93). | `network.rare_class` | `network_rare_alone` |
+
+What each run must show:
+
+- `models.only_named_run` (F50): in `models_only_linear` the models table
+  holds `linear-0` alone, `input.models` is `["linear"]` and
+  `cv.n_configurations` is 1.
+- `models.left_out_named` (F51): the same run carries exactly one
+  `default_family_left_out` warning, with a null column, and its message
+  holds `tree` and `models`.
+- `maxiter.cap_named` (F52): in `models_cap_one`, `input.max_iter` is 1 and
+  exactly one `not_converged` warning, with a null column, names `linear-0`
+  and holds the cap and `max_iter`; `models_only_linear`, at the default
+  cap, holds `input.max_iter` 1000 and no such warning.
+- `models.fast_network_stops` (F53): `models_fast_network` exits 3 with
+  `input_error`, a message that holds `network` and `full`, and writes no
+  `profile.json`.
+- `network.learns_the_rings` (F54): `network_rings_linear` lists `linear-0`
+  to `linear-5` and its skill is in the band of a model that cannot learn a
+  ring, about zero; `network_rings_both` lists those and `network-0` to
+  `network-5`, with exactly the `params` of the grid, a network
+  configuration is chosen, and its skill is in the band of 10.1.
+- `network.noise` (F55): `network_noise_alone` lists the six network
+  configurations alone; the mean of `y_pred` lies between 945 and 1,065,
+  beside a target of mean 1,000; `headline.score` is the squared error the
+  gate recomputes from `predictions.csv`; and skill is in the band of
+  noise. The broken copy that refits on every row (F1) lands inside this
+  band on all 30 seeds, so the check does not name it (10.14).
+- `network.deterministic` (F56): `network_noise_alone` and
+  `network_noise_again` wrote the same `predictions.csv`, byte for byte, and
+  the same `profile.json` apart from `meta.timing`.
+- `network.rare_class` (F57): `network_rare_alone` lists the six network
+  configurations alone, `headline.score` is the ROC AUC the gate recomputes
+  from `predictions.csv`, and skill is in the band of 10.1. **This check has
+  no clear gap on every seed, and says so:** over 30 data seeds the broken
+  copy fell far below the band on 28 and inside it on 2 (10.14). On the
+  gate's own dataset it is at −0.369 against a band that starts at 0.12, so
+  the self-test sees the check fail. The exact proof of the rule is a test
+  that counts the passes of a fit (8.1 and `plan/test-plan.md`); the gate
+  check is the large form of it, as far as a score can show it.
+
+Three of the eight assert a band, four bands in all, measured over 30 data
+seeds (10.1, 10.14). The broken copy F50 fails the three `network.` checks
+that read the models table as well as its own check, since each holds the
+table to the families named; each of the others fails its own check alone
+among the eight. The check `output.complete` asks for `input.models` and
+`input.max_iter` as keys that must be present.
+
 
 What each run must show follows from section 3, and the gate holds it by its
 own count wherever a count can be made:
@@ -4261,9 +4476,10 @@ most of the gate's time (section 9; 10.9).
 
 **Every gate check that names a failure mode is seen to fail on that mode's own
 broken copy, in every run of the gate's self-test**, which prints the table
-that proves it and fails if one pair is missing: 74 pairs of a check and the
-mode it names, over 58 broken copies, among 74 checks (67, 51 and 67 before
-the eleventh pass, D90 and D91; 58, 44 and 60 before the tenth, D88). The checks that give
+that proves it and fails if one pair is missing: 82 pairs of a check and the
+mode it names, over 66 broken copies, among 82 checks (74, 58 and 74 before
+the twelfth pass, D92 and D93; 67, 51 and 67 before
+the eleventh, D90 and D91; 58, 44 and 60 before the tenth, D88). The checks that give
 a written reason in place of a failure mode are listed in the same output,
 with the copies
 they failed on, for information.
@@ -4379,6 +4595,33 @@ one fault (`verify/mutation_check.py`; the switch is in the reference's
 | M96 | A column of date numbers forced in gets no `date_column_undeclared` warning under `time_col=False` (D91; step 5). | `test_guard_roles.py::test_m96_date_numbers_forced_in_keep_their_date_warning`, `::test_m96_eight_digit_text_forced_in_keeps_its_date_warning` |
 | M97 | `input.roles` of the result object holds the caller's own objects: a value that is a `str` subclass stays one (D91; 5.2). | `test_guard_roles.py::test_m97_an_enum_value_is_held_as_plain_text`, `::test_m97_a_numpy_string_value_is_held_as_plain_text` |
 | M98 | The second count, behind `copies_rule_bypassed`, is made without the target: holdout rows that agree with a training row in the features and differ in the target are counted as copies (D91; step 5). | `test_guard_roles.py::test_m98_rows_that_differ_in_the_target_are_not_copies`, `::test_m98_the_warning_counts_only_the_copies_that_share_the_target` |
+| M99 | The families run in the order they were passed, not in the fixed order: the models table, `input.models` and the tie-break follow the caller's order (D92; 2.1, 4.1). | `test_guard_models.py::test_m99_the_families_run_in_the_fixed_order_not_the_order_passed`, `::test_m99_the_tie_break_follows_the_fixed_order` |
+| M100 | A name of `models` that is no family is dropped in silence, where it is an `InputError` (D92; 2.1). | `test_guard_models.py::test_m100_a_name_that_is_no_family_is_an_input_error`, `::test_m100_a_name_in_capitals_beside_a_family_under_full_is_an_input_error` |
+| M101 | `max_iter` is written to `input.max_iter` and not handed to the logistic regression, which keeps 1000 (D75, D92; 4.1). | `test_guard_models.py::test_m101_the_cap_is_handed_to_the_logistic_regression`, `::test_m101_a_cap_of_1_changes_the_logistic_predictions` |
+| M102 | The network's regression target is standardised with the mean and deviation of every usable row, not of the rows of each fit: the holdout's targets reach a fitted step (D92; 4.1). | `test_guard_models.py::test_m102_every_network_fit_standardises_on_its_own_rows`, `::test_m102_the_final_fit_is_handed_the_training_target_on_its_own_statistics` |
+| M103 | `not_converged` names every configuration of a family that has a cap, whether or not its fits reached it (D92; 2.5). | `test_guard_models.py::test_m103_only_the_configurations_that_reached_the_cap_are_named`, `::test_m103_no_warning_where_no_fit_reached_the_cap` |
+| M104 | scikit-learn's `ConvergenceWarning` still reaches the caller's Python `warnings` (D92; 2.5). | `test_guard_models.py::test_m104_no_convergence_warning_reaches_the_caller`, `::test_m104_a_caller_who_turns_the_warning_into_an_error_gets_the_same_run` |
+| M105 | `default_family_left_out` is raised whenever `models` is passed, also when every default family is named (D92; 2.5). | `test_guard_models.py::test_m105_no_warning_when_every_default_family_is_named`, `::test_m105_no_warning_for_a_superset_under_full` |
+| M106 | A bare text is read as a list: `models="linear"` is accepted (D92; 2.1). | `test_guard_models.py::test_m106_a_bare_text_is_refused`, `::test_m106_a_bare_text_is_refused_before_loading` |
+| M107 | `max_iter=True` is accepted as 1 (D92; 2.1). | `test_guard_models.py::test_m107_true_is_not_a_cap`, `::test_m107_true_is_refused_before_loading` |
+| M108 | Under the seam the caller's `models` still decides: the seam's families are replaced by the built-in ones it names (D92; 2.6). | `test_guard_models.py::test_m108_under_the_seam_its_families_run_whatever_models_holds`, `::test_m108_a_seam_family_named_like_a_built_in_one_does_not_filter_the_others` |
+| M109 | The network keeps the weights of its last pass, not of the pass with the lowest inner loss (D93; 4.1). | `test_guard_models.py::test_m109_the_scored_predictions_are_those_of_the_best_pass`, `::test_m109_every_fit_scores_with_the_weights_of_its_best_pass` |
+| M110 | The inner tenth is not held out: every row of the fit is handed to each pass, and the tenth is scored after it was trained on (D93; 4.1). | `test_guard_models.py::test_m110_every_pass_is_handed_nine_tenths_of_the_fit`, `::test_m110_the_inner_rows_are_never_trained_on` |
+| M111 | In a classification the inner tenth is drawn without regard to class: no `stratify` (D93; 4.1). | `test_guard_models.py::test_m111_the_inner_tenth_is_stratified`, `::test_m111_three_classes_keep_their_counts_in_the_inner_tenth` |
+| M112 | `not_converged` is never raised for the network: only scikit-learn's own warning is read, and the loop raises none (D93; 2.5). | `test_guard_models.py::test_m112_the_network_reaching_the_cap_is_named`, `::test_m112_a_regression_network_at_a_cap_of_3_is_named` |
+
+M99 to M108 were added with the twelfth pass (D92), each the plausible
+half-built form of one part of it: an order that follows the caller (M99);
+an argument that is not refused (M100, M106, M107); a cap that is recorded
+and not handed on (M101); statistics taken from rows a fit must not see
+(M102); a warning raised too often (M103, M105) or left where it was
+(M104); and a seam that no longer decides which families run (M108). M109
+to M112 were added with the review of the pass (D93), each one step of the
+network's loop done wrongly: the pass kept, the rows held out, how they are
+drawn, and the count that names a fit at the cap. Each
+has two guard tests in `tests/test_guard_models.py`, and the gate forms F50
+to F57 each fail a test named for them in the pass's other files
+(`plan/test-plan.md`).
 
 M82 to M93 were added with the eleventh pass (D90), and M94 to M98 with its
 review (D91): the sets of `"group"` still formed with a column the caller
@@ -4551,7 +4794,7 @@ that passes today and fails on its variant:
 The gate goes on catching the large forms; the fake goes on catching, exactly,
 a model or a seam-supplied step that is handed a row it must not see.
 
-### 8.2 The judge's other tools (D56, D71, D72, D73, D74, D76, D77, D78, D80, D81, D85, D88)
+### 8.2 The judge's other tools (D56, D71, D72, D73, D74, D76, D77, D78, D80, D81, D85, D88, D90, D92)
 
 The last four reviews each found a fault by changing one cell or adding one
 column to a table on which the gate already proved the right conclusion, or
@@ -4783,8 +5026,69 @@ date-number column forced in under `time_col=False`, to the judge's own
 count of step 8a over every feature, and to the bypass warning being there
 exactly when the judge's two counts say the conditions of step 5 hold
 (wherever there is no time column and every usable row is split; under the
-fast profile's cap, only that there is at most one). The default is 1,400 tables: the 1,000, 200 of the
+fast profile's cap, only that there is at most one). The default was 1,400 tables: the 1,000, 200 of the
 ninth pass's series, 100 of the tenth's and 100 of the eleventh's.
+
+**Since the twelfth pass (D92)** both tools know the model list and the cap.
+
+*The battery.* A gate run's `--models` and `--max-iter` are carried by every
+change, as `--role` is. The three fast runs of the pass join it with their
+conclusions: `models_only_linear` (`linear-0` alone, `input.models`
+`["linear"]`, one `default_family_left_out` naming `tree`, no
+`not_converged`), `models_cap_one` (`input.max_iter` 1, one `not_converged`
+naming `linear-0` alone) and `models_fast_network` (the stop). The five
+full-profile network runs are left out, with the reason: the battery takes
+the fast runs of the gate. Three changes are new, tried on every run where
+they apply:
+
+- `default_set_named` passes `--models tree,linear`, the fast profile's
+  default set in another order. Claim: the same files as the unperturbed
+  run, `predictions.csv` byte for byte and `profile.json` apart from
+  `meta.timing` and the table's path, and no `default_family_left_out`;
+  where the run stops, the same stop.
+- `cap_stated` passes `--max-iter 1000`. The same claim.
+- `one_family_left_out` passes `--models linear`. Where the unperturbed run
+  stops, the same stop. Otherwise the run finishes, or stops with
+  `all_models_failed` or `non_finite_score`; the models table holds
+  `linear-0` alone; exactly one `default_family_left_out` names `tree`; and
+  what no model decides has not moved: `input` but for `models`, `task`,
+  `rows`, `validation`, `baselines`, every column's role, kind, reason,
+  leak rule and counts, the baseline of the headline, the holdout rows and
+  `y_true` of `predictions.csv`, and every warning but those a model's
+  numbers decide. **It claims nothing about skill:** no band was measured
+  for the linear model alone.
+
+Each is left out, with the reason, on a run that already passes that
+argument. On every finished run of every pair the battery also holds the
+rules 26 and 27 of 5.3 by its own reading of the output. That takes the
+battery from 2,098 tool runs to 2,354 (51 runs and 2,303 pairs; 2,287 left
+out with a reason). The stated limits stay at nine pairs, and nothing is
+open.
+
+*The generated tables.* A series of the twelfth pass, numbered from
+4,000,000 (`--twelfth N`, 100 by default), so that no table below 4,000,000
+moves: the eleventh series' recipe for the table and its `roles`, about a
+quarter of the tables with a target of 3 to 6 classes, and a `models` and a
+`max_iter` drawn from a stream of their own and aimed at each branch: neither
+argument; a valid `models` (a subset of the profile's families in a shuffled
+order, sometimes with a repeated name, as a list, a tuple, a set or a
+frozenset, the network among them under the full profile more often than
+not); an invalid one (empty, a bare text, an unknown name, a wrong case, an
+item that is not text, `forest`, `boosting` or `network` under the fast
+profile); a valid `max_iter` (1, 2, 5, 50, 1000, a numpy integer); an
+invalid one (0, −3, `True`, 2.0, `"10"`); and both together. The full
+profile is drawn only on tables of at most 400 rows, so that the network
+stays quick. Compared exactly: `input.models`, `input.max_iter`, the models
+table in order, and `default_family_left_out`. **`not_converged` is compared
+exactly under time order,** where the rows of every fit are the same on both
+sides: its count and the set of configurations it names. Under a random or
+grouped split a difference in either is listed and not compared, since each
+side fitted on the rows its own split took (11, "which rows land where").
+On each side alone the tool holds that an invalid call is an `input_error`
+and never a result, that the table is the call's families in the fixed
+order, and the two warnings' rules. The default is 1,500 tables: the 1,000,
+200 of the ninth pass's series and 100 each of the tenth's, the eleventh's
+and the twelfth's.
 
 **Three outcome classes, and a fixed list for two of them (D73).** Each tool
 reports every pair, or table, in one of three outcome classes (not to be
@@ -4843,7 +5147,9 @@ the application finished before its tests were, so no list of failures was
 written for it: the older files are unchanged and still read the ninth
 pass's lists (D88). For the eleventh pass it is
 `tests/test_judge_tools_pass11.py`, owned by T89; that pass was built in one
-session as well (D90). All five files ask for the same run of each tool.
+session as well (D90), and for the twelfth
+`tests/test_judge_tools_pass12.py`, owned by T94 (D92). All six files ask
+for the same run of each tool.
 The mutation check leaves all of those files out: its
 throwaway projects have no `verify/`, and the tools judge the application
 against the reference, not a variant of the reference. The lead runs both by
@@ -5157,6 +5463,10 @@ from the reference's still lands inside. All bands are on `headline.skill`.
 | `data.identifier_survives_shuffle` | `messy_shuffled`, `--no-time-order --no-entities` | 0.660 to 0.820 (0.739, 0.040) | 0.55 to 0.91 (reused from `messy`) | F27 lands inside the band (0.660 to 0.820) and is caught by the role of `record_id` | |
 | `multi.signal` | `signal_multi`, `--no-time-order --no-entities` (D88) | 0.626 to 0.780 (0.718, 0.038); the application 0.642 to 0.794 (0.723, 0.041) | 0.54 to 0.89 | F37: −0.077 to +0.053, and `west` has the highest class score on none of the 30 seeds (on all 30 for the reference and the application); the check also requires `west` to have the highest class score | 0.49 |
 | `multi.noise` | `noise_multi`, `--no-time-order --no-entities` (D88) | −0.061 to +0.063 (−0.005, 0.033); the application −0.110 to +0.071 (+0.001, 0.041) | −0.16 to 0.15 | F1: +0.553 to +1.000 (1.000 on the 17 seeds where the tree is chosen) | 0.40 |
+| `network.learns_the_rings` | `network_rings`, full profile, `--models linear` (D92) | −0.164 to +0.100 (−0.002, 0.063), a linear configuration chosen on all 30; the application −0.081 to +0.126 (+0.011, 0.054) | −0.29 to 0.29 | none: the band of a model that cannot learn the ring | |
+| `network.learns_the_rings` | `network_rings`, full profile, `--models linear,network` (D92, D93) | 0.793 to 0.914 (0.852, 0.029), a network configuration chosen on all 30; the application 0.781 to 0.904 (0.856, 0.029), a network on all 30 | 0.72 to 0.99 | F54: −0.164 to +0.100, a linear configuration chosen on all 30 | 0.62 |
+| `network.noise` | `network_noise`, full profile, `--models network` (D92, D93) | −0.201 to +0.007 (−0.052, 0.037); the application −0.130 to +0.003 (−0.034, 0.026) | −0.22 to 0.12 | F55: −19.0 to −13.6 | 13.4 |
+| `network.rare_class` | `network_rare`, full profile, `--models network` (D93) | 0.308 to 0.672 (0.524, 0.089); the application 0.333 to 0.647 (0.499, 0.080) | 0.12 to 0.93 | F57: −0.457 to −0.103 on 28 seeds of 30, and 0.436 and 0.585 on the other 2 | **none on every seed**: 0.41 on 28 of 30 (10.14) |
 
 `leak.near_leak_warned` asserts no score: on `near_leak` the headline is the
 near-copy itself (0.969 to 1.000 over 30 seeds, against 0.672 to 0.801 on
@@ -6641,10 +6951,171 @@ warning that holds 228 and `'row_id'`. In the battery, a counting column
 forced in on the gate's `dup_noise` finishes with a skill of 0.629, and on
 `few_valued_leak` with −0.102, each with the warning.
 
-**E. Not measured here,** and left to the long proofs on GitHub's runners
-(D89): the gate's self-test with all 58 broken copies, the whole mutation
+**E. Not measured in the session,** and run by the long proofs on GitHub's
+runners (D89), where every job passed on the pass as merged (2026-12-15;
+`docs/measurements/CP12/reports/long_proofs_github.txt`: the suite 2,652
+tests, the gate 74 checks, 2,089 battery pairs holding with 9 stated
+limits, 1,400 tables agreeing, 156 variants each caught): the gate's self-test with all 58 broken copies, the whole mutation
 check of 156 variants against the whole suite, the whole battery and the
 whole generated-table test.
+
+### 10.14 Measured for the twelfth pass (D92)
+
+Scripts, outputs and the notes that say what each proves:
+`docs/measurements/CP13/`, and for part A `docs/measurements/CP12/next-pass/`.
+Measured on the two-core Linux machine of the session with the pinned
+libraries; timings there are of that machine, mostly under load, and are
+not the reference timings of section 9.
+
+**A. Before the pass: a fit that stops at its cap said nothing.** With the
+cap forced to 3, the logistic fits of a run sent scikit-learn's
+`ConvergenceWarning` to Python's `warnings` only, 6 times under the fast
+profile and 31 under the full one, and the output held nothing. At the cap
+of 1,000, on the standardised columns every family is handed, the logistic
+regression converged in 12 to 40 iterations on every table tried. Hence
+`not_converged`, and a default that changes no run tried.
+
+**B. The network's stopping rule, the owner's ruling.** On a class shaped as
+a ring (the gate's `network_rings`), 8 seeds, three shapes of network:
+
+| Rule | Holdout skill | Passes | One fit |
+|---|---|---|---|
+| early stopping, patience 10, learning rate 0.001 (scikit-learn's own, the rule first approved) | median 0.04 to 0.08 | 12 to 84 | |
+| early stopping, patience 30, learning rate 0.01 (as first built; C says what replaced its score) | least 0.32 to 0.83, median 0.83 to 0.87 | | 0.24 to 0.36 s |
+| stop on the training loss (scikit-learn's default with no early stopping) | median about 0.85 | mostly the cap of 1,000 | 1.5 to 2.3 s |
+| boosting, for comparison | 0.86 to 0.88 | | |
+
+With the first rule the validation score did not move in the first ten
+passes and the fit stopped before it had learned anything. On twelve tables
+that are mostly linear the rule as built scored higher on the holdout than
+the first on 10, at up to 2.7 times its time. Stopping on the training loss
+took from 4 to 72 times as long as early stopping on those tables and
+scored lower on the holdout on 11 of 16. In a regression on a raw target
+near 1,000 most fits reached the cap or took more than 20 seconds, where
+the standardised target took about one. On those tables boosting scored
+higher than every setting of the network, and the network higher than the
+linear model on 20 of 24: the reason it is a family the caller names and
+no default (D92).
+
+**C. The review, and the rule that reads the loss (D93).** The rule of B was
+scikit-learn's own early stopping, which scores the inner tenth by accuracy
+in a classification. The independent reviewer ran 18 tables of 2,000 rows
+with four N(0, 1) columns, `z` = 1.5 × `x1` − `x2` plus logistic noise and
+the class "yes" for the top 5% of `z`: the network alone gave a skill below
+0.3 on 7 (0.07, 0.06, −0.26, 0.00, −0.05, −0.10, 0.09), with a median of
+0.70, where the linear model alone gave 0.68 to 0.81 on all 18. Inner
+accuracy stood at 0.95 from the first pass, and 19 and 26 of the 30
+selection fits of two of those runs ended at pass 32 with the weights of
+pass 1. The lead then measured, in direct fits of the three shapes
+(`logloss_stop.py`), a loop that stops on the log loss of a stratified inner
+tenth, with the same patience and learning rate:
+
+| Table | The accuracy rule | The loss rule |
+|---|---|---|
+| the rare class, 10 seeds, 30 fits | below 0.2 on 7 | lowest 0.56; the logistic regression 0.67 to 0.80 |
+| the ring, 8 seeds, 24 fits | below 0.6 on 3 (0.57, 0.24, 0.11) | lowest 0.74 |
+
+The slowest fits went from about 0.7 seconds to between 2 and 4. **The owner
+chose the loss rule (D93),** and 4.1 is that loop. In full runs of the
+application on the reviewer's seven collapsed tables the network alone then
+gave 0.655, 0.697, 0.641, 0.732, 0.698, 0.603 and **0.408**, beside the
+linear model's 0.716, 0.730, 0.685, 0.776, 0.750, 0.682 and 0.738: the
+collapse is gone, and one run of seven is still far below the linear model
+(11). scikit-learn rebuilds its random stream from the integer seed at
+every `partial_fit`, so each pass visits the rows in the same shuffled
+order; against a stream that runs on from pass to pass (`reshuffle.py`, 90
+fits on the rare class and 36 on the ring) the mean skill was 0.700 against
+0.706 and 0.779 against 0.783, so it is left as scikit-learn does it. One
+fit of those 36 on the ring ended near zero (0.03): a shape that waited out
+its patience on a flat stretch of the loss. The folds choose among six
+configurations, and on the gate's ring a network configuration was chosen
+on all 30 seeds with a skill of at least 0.78.
+
+**D. The bands of the three checks** (10.1), measured again with the loss
+rule over 30 data seeds on the reference, the application and the broken
+copies, tool seed 0, one thread (`bands_d93/`; the first build's are in
+`bands_first_build/`). Each band is the reference's mean ± 4.5 standard
+deviations, rounded outwards.
+
+| Run and quantity | Reference, first build | Reference, D93 | Application, D93 | Broken copy |
+|---|---|---|---|---|
+| `network_rings_linear`, skill | −0.164 to +0.100 | the same: no network | −0.081 to +0.126 | |
+| `network_rings_both`, skill | 0.761 to 0.923 | 0.793 to 0.914 | 0.781 to 0.904 | F54: −0.164 to +0.100 |
+| `network_noise_alone`, skill | −0.161 to −0.012 | −0.201 to +0.007 | −0.130 to +0.003 | F55: −19.0 to −13.6 |
+| `network_noise_alone`, mean of `y_pred` | 968.6 to 1,041.9 | 972.5 to 1,038.3 | 964.3 to 1,027.4 | F55: −0.1 to +0.1 |
+| `network_rare_alone`, skill | | 0.308 to 0.672 | 0.333 to 0.647 | F57: −0.457 to −0.103 on 28 seeds; 0.436 and 0.585 on 2 |
+
+On `network_rings_both` a network configuration was chosen on all 30 seeds
+on each side. **F1 on `network_noise_alone`,** the copy that refits on every
+row: −0.017 to +0.115, inside the band on all 30 seeds: a network that
+stops on rows it has not trained on gains little from rows it has seen, so
+this check cannot name F1 and does not. No good run of the measurement
+carried `not_converged`.
+
+**The rare-class check has no clear gap on every seed.** Four constructions
+were measured for `network_rare`. A linear signal of the same rarity gave no
+gap at all (good 0.53 to 0.75, F57 0.26 to 0.70): one pass at a learning
+rate of 0.01 already learns a line. A rim that is open outwards gave F57
+−0.58 to −0.22 on 28 seeds and 0.48 and 0.58 on 2: after a dozen passes a
+fit comes to put one lone far-out row of the rare class above one half, the
+count of rows classed rightly rises by that one row, and the accuracy rule
+moves on to trained weights; the same at 2,400 rows. The band cut off on
+the outside, as built, gave no such escape in 60 direct fits, and in the
+tool 28 seeds of 30 at −0.457 to −0.103, with 0.436 and 0.585 on the other
+two. A run makes 31 fits and the folds choose whichever configuration
+escaped, so a rare event per fit is about one run in fifteen. The check is
+kept: the gate's own dataset has F57 at −0.369, far outside the band, and
+the exact proof of the rule is a test that counts passes (8.1). A build
+that carried F57 on other rows than the reference's would pass this check
+about one time in fifteen, and the test would still fail it. The second review
+bent the application's rule to accuracy in its own process: −0.261 on the
+gate's table and −0.47 to −0.14 on eight more, all below the band. **The
+gate's own table is the reference's lowest of its 30** (0.308, a margin of
+0.19 to the band's lower end): a change of the dataset's seed or of a
+library needs this measurement again before the band is trusted.
+
+**E. The invariant and the broken copies.** With neither argument passed,
+every fast run of the gate that existed before the pass wrote the same
+`predictions.csv`, byte for byte, and the same `profile.json` apart from
+`meta.timing` and the two new keys: 56 run folders on the application,
+before and after D93, and 46 finished runs and 14 stops on the reference,
+with the older full-profile runs at one thread among them; three
+full-profile tables of the builder's own and eight of the reviewer's (every
+scheme, both tasks, three classes) were the same on the application before
+and after. Each of F50 to F57 fails the gate check that names it; F50 also
+fails the `network.` checks that read the models table. Each of M99 to M112
+behaves as its row says on a script of its own. No gate run but
+`models_cap_one` carries `not_converged`. **Under time order, where the rows
+of every fit are the same on both sides, the two builds give the same
+network fold scores to the last digit** in a classification, and in the
+generated tables agree to 2.3e-13 in a fold score, no more than the forest
+and the linear model differ there.
+
+**F. Choosing among runs** (the review; 11). 41 tables of pure noise, 300
+rows, six noise columns, a binary target; every `models` list is scored on
+the same holdout. The default set: mean skill 0.000, p below 0.05 on 2 of
+41. All five families in one run: −0.006, 1 of 41. The best of six runs,
+the default and each family alone: +0.130 (−0.05 to +0.37), with a skill
+interval wholly above zero on 5 of the 41.
+
+**G. Run time, and where it goes.** A full-profile run of the network alone
+on the gate's ring (1,500 rows, six configurations, 31 fits, 6,067 passes)
+took 47 seconds of one core on the application. Under a profiler about a
+quarter of it was scikit-learn's training step and most of the rest the
+input checks scikit-learn makes on every call of `partial_fit`,
+`predict_proba` and `log_loss`; switching those checks off where its
+configuration allows (`assume_finite`, `skip_parameter_validation`) saved a
+tenth and changed no number, and was not built. The gate's limit for a
+full-profile run was raised from 180 to 360 seconds for these runs: a
+harness limit, not a band. One run alone, one thread, on the reference, first build:
+`models_only_linear` 1.9 s, `models_cap_one` 1.8 s, `network_rings_linear`
+2.6 s, `network_rings_both` 7.7 s, `network_noise_alone` 5.7 s. Medians
+over the 30 seeds on two busy cores, before and after D93, reference:
+`network_rings_both` 31 s and 72 s (the application 106 s);
+`network_noise_alone` 17 s and 15 s; `network_rare_alone` 39 s (the
+application 59 s). On the application, all cores of two, a full-profile run
+of the network alone on 1,500 rows by 20 columns: 13 s before D93 and 25 s
+after; on 20,000 rows 91 s and 87 s. To be measured on the owner's machine.
 
 ## 11. What is open
 
@@ -6779,7 +7250,16 @@ The builder decides these, and no test may pin them:
   what it holds for any column and does not hold the word `excluded`; and
   the message of `copies_rule_bypassed` holds the second count as a whole
   number in digits, the name of every overruled column as `repr` writes
-  it, in file order, and the word `duplicates` (step 5);
+  it, in file order, and the word `duplicates` (step 5). And, since the
+  twelfth pass, four more (D92). The message of an `InputError` for
+  `forest`, `boosting` or `network` under the fast profile holds that name
+  and the word `full` (2.1). The message of `default_family_left_out` holds
+  the name of every default family left out, in the fixed order, and the
+  word `models` (2.5). The message of `not_converged` holds the name of
+  every configuration it is about, in the order of the models table, the
+  cap as a whole number in digits, and the word `max_iter` (2.5). Where a
+  warning stands among the others in `warnings` is open, as it is for every
+  code;
 - under the grouped scheme, which units are held out and which fold each is
   in, beyond the properties of step 7; which entities the fast profile's cap
   keeps, beyond the properties of step 6; and the wording of `p_value_reason`
@@ -7161,6 +7641,101 @@ as open, and owned by pass 8, is built (8.2).
   (D88 point 1).** Under `task="auto"` it stops with `task_ambiguous`, whose
   message names both declarations.
 
+**The caller's choice of model families, the cap and the network (D67, D75,
+D92).**
+
+- **A headline from a narrowed list measures fewer kinds of model.** With a
+  default family left out, a low score says less than a low score from the
+  default set: that these families did poorly, not that the tool's usual
+  range did. One `default_family_left_out` warning says so; the number is
+  not changed and no second run is made.
+- **The settings of a family cannot be passed.** `models` chooses families;
+  each runs its pinned grid of 4.1 and its fixed settings. The owner asked
+  on 2026-12-16 for grids set by the caller, so that a range can be run: it
+  is on the roadmap and not decided (D92, alternatives; `docs/BACKLOG.md`).
+- **The highest headline among several runs has been chosen on the
+  holdout.** The split does not depend on `models`, so runs of one table
+  with different lists are scored on the same holdout rows, and picking the
+  best of them is selection on the holdout: on 41 tables of noise the
+  default set's mean skill was 0.000 and the best of six runs' +0.130, with
+  a skill interval wholly above zero on 5 (10.14). **Families are compared
+  inside one run, by naming them together, where the folds choose.** The
+  tool cannot see earlier runs and says nothing.
+- **The network's inner tenth is drawn without regard to time order or
+  entities.** In a classification it is drawn within each class, otherwise
+  at random among the rows of the fit: under time order it is not the
+  latest rows, and with entities it cuts through them. It decides when a
+  fit stops and which pass's weights are kept; no reported score is
+  computed on those rows, and the folds and the holdout are those of every
+  family. On a strongly persistent series or a panel the inner loss
+  flatters the fit and it can run on past the pass an honest inner split
+  would have kept: the fold scores, which choose the configuration, and the
+  headline are still honest, and such a fit shows there as a lower score.
+- **On a rare class the network alone can still score far below the
+  default set, and what matters is the count of the rare class's rows,
+  not its share.** The inner tenth holds a tenth of the training rows of
+  each class: about 7.5% of the class's rows in the final fit, so a class
+  of about 100 rows or fewer leaves under ten to stop on. The inner loss is
+  then noisy and a fit can keep one of its first passes. Since D93 the
+  family no longer reports no skill where there is some, but it can report
+  far too little, and always too little, never too much. Measured by the
+  second review on the first review's table (2,000 rows; the network alone
+  beside the linear model alone): with 5% of the rare class, 18 seeds, 0.408
+  to 0.808 against 0.682 to 0.806, worse by more than 0.10 on 2 and by more
+  than 0.20 on 1; with 2%, 16 seeds, 0.379 to 0.929 against 0.566 to 0.919,
+  worse by more than 0.10 on 7 and by more than 0.20 on 3, with the
+  network's whole skill interval below the linear model's skill on 3; with
+  10%, 8 seeds, at worst 0.064 below. In each clear case one fit did it, the
+  final one: it kept pass 3 of 33, on an inner tenth of 150 rows with 3 or 7
+  of the rare class, with a best inner loss no lower than the loss of the
+  class shares alone, while the fold fits of the same run kept passes 11 to
+  274. In direct fits on 20,000 rows, 60 rare rows gave 0.63 to 0.78 beside
+  the logistic regression's 0.77 to 0.83, and 20 gave 0.29 to 0.68 beside
+  0.72 to 0.84. **Name `linear` beside the network on such a target:** where
+  the folds then choose the linear model the headline is its own (0.855
+  where the network alone gave 0.433); where they choose a network
+  configuration the headline still rests on that one refit. The only
+  warnings are `default_family_left_out` and, where it applies,
+  `small_holdout`. A warning that names a final fit whose inner loss never
+  fell below that of the class shares is proposed and not decided
+  (`docs/BACKLOG.md`).
+- **Rows written twice, under `duplicates="group"`, sit on both sides of the
+  network's inner split.** Both copies of a row are in each fit, so nine
+  inner rows in ten have their copy among the rows trained on: the inner
+  loss rewards recall and the fit runs on, often to the cap. No number is
+  inflated, since the folds and the holdout keep the copies together: on
+  noise written twice the network alone gave −0.07, −0.09 and +0.14. The
+  cost is time (105 to 217 seconds where the same rows written once took 12
+  to 16), `not_converged` on runs where a larger `max_iter` would only add
+  recall, and on one table of two with signal a lower score (0.461 where the
+  rows written once gave 0.598). Under `duplicates="keep"` the network adds
+  nothing beyond what `holdout_copies_kept` says.
+- **One extreme target value takes the network's standardisation with it.**
+  With one cell of 1e6 in a target that otherwise spreads 1.6, the deviation
+  of every fit that holds the row is 33,000 and the fit learns nothing of
+  the other rows (skill −78 to +0.04 over four seeds). `extreme_value` and
+  `largest_row_dominates` name the value and the row on every such run.
+- **Where a fold trains on a handful of rows the network cannot run.** A
+  fit needs rows enough for a tenth, and two of each class to draw within
+  it. In the folds of `selection_not_made` (step 9), where one fold trains
+  on ten rows, every network configuration fails: with another family named
+  beside it the run finishes with six `model_failed` warnings, and with the
+  network alone it stops with `all_models_failed`.
+- **The network is slow, and never a default.** It is run on one matrix
+  standardised for every family, with a grid of six; it has no GPU path. On
+  the tables measured boosting scored higher than every setting of it
+  (10.14). Under the fast profile it cannot be named.
+- **A logistic fit that gives up below the cap is named as one that reached
+  it.** `not_converged` names a `linear` configuration whenever scikit-learn
+  reports that a fit did not converge. That can be a line
+  search that fails before the cap; the message says "or earlier", and a
+  larger `max_iter` does not help that fit.
+- **`max_iter` reaches two models only.** Ridge regression is solved
+  directly, trees and forests have no such setting, and boosting's own
+  `max_iter` is its number of trees, on the pinned grid.
+
+**Do not add a rule for one of these limits in a task that does not own it.**
+
 **The caller's override of column roles (D76 point 5, D90, D91).**
 
 - **A column forced in can hide copies, and the run goes ahead (D91, the
@@ -7309,7 +7884,7 @@ figure on real data is believable.
 | D72 rulings on the plan of pass 7 | (1) the date rule by distinct values, with its second clause: 3 (steps 3 and 5), 4.2, 4.3, 10.9, 11. (2) the stop after a removed leak, with no threshold: 2.4, 3 (step 8a). (3) the two fixed texts: 5.4. (4) the code `fast_profile_group_too_large` and the full profile's own error: 2.4, 3 (step 6). (5) an entity of a quarter or more is always kept; entity columns only: 3 (step 6), 4.2, 5.3, 7, 8 (F15), 10.9, 11. (6) the application's reading pinned: 2.5 (`fold_not_scored`), 5.2 (`duplicate_rows`), 7, 8.1 (M38, M39), 9. (7) the gate's launch settings: 8, 9, 10.9; `verify/smoke_test.py`. (8) who runs the two tools: 8.2; `plan/test-plan.md` ("Seventh pass"), task T60 |
 | D73 what the judge's new tools found, and the order of work | (1) the previous value at repeated timestamps: 3 (step 11). (2) the leak screen: 3 (step 8). (3) one extreme cell: 3 (step 11). (4) the order of the rows of a fit: 2.6, 3 (step 9). (5) the three outcome classes and the open lists, now empty: 8.2, 11. Built in the eighth pass as D74 and D76 rule: 8 (F23 to F28), 8.1 (M40 to M51), 10.10 |
 | D74 rulings on the plan of pass 8 | (1) the previous value at repeated timestamps, and the panel warning naming its baseline: 2.5, 2.7 (`previous_value`), 3 (steps 8, 11), 5.2 (`baselines`), 5.3, 5.4, 7, 8 (F23), 8.1 (M40, M51), 10.10. (2) the leak screen's repair: 2.5, 3 (step 8 and "Numbers that are not finite", rule 2), 4.2, 4.3, 7, 8 (F24, F25), 8.1 (M41, M42, M47), 9, 10.2, 10.10, 11; its fallback reading with the chosen model is replaced by D76; a categorical column's direct reading is replaced by the reading by levels, and rule 2 with too many rows marked is amended, by D77 points 3 and 5. (3) the largest row's share and the `extreme_value` warning: 2.3, 2.5, 3 (steps 9, 11), 4.2, 4.3, 5.2, 5.3, 7, 8 (F26), 8.1 (M45, M46), 8.2 (the claim for one extreme cell), 10.10, 11. (4) the order of the rows of a fit: 2.6, 3 (step 9), 7, 8.1 (M49), 9, 11. (5) the second clause of the id-like rule: 3 (step 5, rule 8b), 4.3, 7, 8 (F27), 8.1 (M50), 10.2, 10.10, 11. (6) no choice where the folds cannot choose: 2.5, 3 (steps 9, 10), 4.2, 5.3, 7, 8 (F28), 8.1 (M48), 10.1, 10.10. (7) the two tests of the judge's tools: 10.10; `plan/test-plan.md`. (8) the names: 8, 8.1 |
-| D75 the caller sets the iteration cap | on the roadmap, and not built in this pass: no part of this spec. 4.1 still fixes logistic regression at 1,000 iterations. It is built with the change that adds the neural network family, after the hardening passes |
+| D75 the caller sets the iteration cap | built with the twelfth pass, under D92: `max_iter` and `--max-iter`, 2.1, 2.2; `not_converged`, 2.5; the families it is handed to, 4.1; `input.max_iter`, 5.2 |
 | D76 second rulings on the plan of pass 8 | (1) the order reading of the warning tier: 2.5, 3 (step 8), 4.2, 4.3, 7, 8.1 (M43, M44), 10.10, 11; read between rows of neighbouring distinct values since D77 point 4. (2) noise on a copy under time order: 7, 8.2, 10.10, 11 ("Known limits"). (3) `extreme_value` and its cut-off: 3 (step 11), 4.3, 10.10, 11. (4) a lag excluded under `time_col=False`: 3 (step 8), 11. (5) a caller's override of column roles, after the hardening passes: 3 (step 8), 11. (6) the battery's four stated limits, and no pair that asserts a wrong outcome counted as holding: 8.2 |
 | D77 seventh review accepted; the headline says what it rests on (amends D11, D30, D33, D56, D74, D76) | (1) the statement of each feature: 2.2, 2.7, 3 (step 12a), 4.2, 5.2, 5.3 (rule 17), 7, 8 (F29, F31), 8.1, 10.11, 11. (2) the near-perfect warning: 2.5, 3 (step 12a), 4.3, 5.3 (rule 20), 7, 8 (F30), 8.1, 10.11, 11. (3) the reading by levels: 2.5, 3 (step 8), 4.2, 7, 8 (F32), 8.1, 10.11, 11. (4) the order reading without the tie fault: 2.5, 3 (step 8), 4.2, 4.3, 7, 8 (F33), 8.1, 10.11. (5) a copy with a handful of cells changed: 3 (step 8), 7, 8 (F34), 8.1, 10.11, 11. (6) a time-ordered holdout far above a quarter: 2.5, 3 (step 7), 4.3, 5.3 (rule 21), 5.4, 7, 8 (F35), 8.1, 10.11. (7) the judge-tools test: 8.2, in the form of D78 point 8. (8) the battery: 8.2, 10.11. (9) what is a limit of the screen: 11, amended by D78, D80 and D81 |
 | D78 rulings on the plan of pass 9 (amends D77 points 1, 3, 7 and 9) | (1) the list in the headline and in the summary: 2.2, 3 (step 12a), 5.2, 5.3 (rule 19). (2) a carrier below 0.98 is named there: 8.2, 11. (3) copies shuffled together: 3 (step 12a), 4.3, 7, 8 (F31). (4) eight bands or fewer warned about: 11, in the words of D80 point 3. (5) unseen levels not scored, and the floor of the reading: 3 (step 8), 4.2. (6) a column of codes excluded, with the `group_col` sentence: 2.5, 3 (step 8), 5.4, 11. (7) the details: 2.5 (`shuffled_score_not_computed`, `holdout_far_above_quarter`), 3 (steps 7, 8, 12a), 4.2, 4.3. (8) each pass's judge-tools test: 8.2; `plan/test-plan.md` ("Ninth pass") |
@@ -7326,3 +7901,5 @@ figure on real data is believable.
 | D89 the project runs anywhere | (1), (2) the README's commands and their test: 1 (the package and where it is run from); `tests/test_readme.py`. (3) what `python` stands for: 1, 9 (the stack is the owner's machine's); `CLAUDE.md`. (4) the long proofs on GitHub's runners: not in this spec; `.github/workflows/long-proofs.yml` |
 | D90 a caller's override of column roles (builds D76 point 5; amends D2, D19, D24, D66) | (1) the argument `roles` and `--role`: 2.1, 2.2, 2.4 (`input_error`, `column_not_found`), 2.7 (`column_roles`). (2) what can be forced in, the refusal and `role_overridden`: 3 (step 5, "The caller's override"), 2.4 (`role_override_refused`), 2.5. (3) a suspected leak forced in: 3 (step 8), 2.5 (`leak_screen_overridden`), 5.2 (`leak_rule`). (4) forced out: 3 (steps 5, 7, 8, 8a), 5.2 (`reason`). (5) the invariant and `input.roles`: 5.2, 5.3 (rules 24 and 25). The failure modes F43 to F48 and the faults M82 to M93: 8, 8.1; the judge's other tools: 8.2; what was measured: 10.13; the stated limits: 11 |
 | D91 after the review of the override: copies hidden by a forced-in column are named, not stopped; the date warning stands (amends D90 points 2 and 4; adds to D49, D60, D62, D66) | (1) every feature is compared, and `copies_rule_bypassed` says when a forced-in column has hidden copies: 3 (step 5, "A column forced in can hide copies"; step 8a), 2.5, 5.3 (rule 10), 11 (the stated limit); F49, M94, M95 and M98: 8, 8.1. (2) a date column forced in is still named: 3 (step 5), 2.5 (`date_column_undeclared`), 11; M96: 8.1. (3) `input.roles` is plain text: 5.2; M97: 8.1. The command line and a leading dash: 2.2, 11. What the review measured: 10.13, F |
+| D92 the caller chooses the model families; the network is one of them and no default (amends D8, D25 and D67; builds D75) | (1) `models` and `--models`, the five names and their fixed order, the default sets: 2.1, 2.2, 2.4, 2.6, 4.1, 5.2 (`input.models`), 5.3 (rule 26). (2) the network is not a default: 4.1. (3) `default_family_left_out`: 2.5. (4) `max_iter`, `--max-iter` and `not_converged`: 2.1, 2.2, 2.5, 3 (step 9, which names both), 4.1, 5.2 (`input.max_iter`), 5.3 (rule 27). (5) the `network` family and (6) its stopping rule: 4.1, 11. The failure modes F50 to F56 and the faults M99 to M108: 8, 8.1; the judge's other tools: 8.2; what was measured: 10.14; the stated limits: 11 |
+| D93 after the review of the network: it stops on the loss of its inner rows, in a loop of the tool's own (amends D92 points 5 and 6) | the loop, step by step, the inner tenth and why the rule reads the loss: 4.1; `not_converged` for the network by the tool's own count: 2.5, 4.1; `--models` given once: 2.2; the failure mode F57, its dataset and check: 8; M109 to M112: 8.1; what was measured: 10.1, 10.14; the stated limits (comparing runs, the inner tenth, small folds): 11 |

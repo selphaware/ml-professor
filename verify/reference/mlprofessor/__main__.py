@@ -3,7 +3,7 @@ import argparse
 import sys
 
 from ._variant import BROKEN
-from .core import profile, role_value, summary
+from .core import FAMILY_ORDER, profile, role_value, summary
 from .errors import ProfileError
 
 
@@ -25,6 +25,37 @@ def _roles_given(parser, given):
             parser.error(f"--role gives column {name!r} two roles, {roles[name]} and {role}")
         roles[name] = role
     return roles
+
+
+class _Once(argparse.Action):
+    """CP13 2.3 (after the review): `--models` is given once. A command line that holds it
+    twice is refused at parsing, exit 2, where the last would otherwise win in silence."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, "_models_seen", False):
+            parser.error(f"{option_string} is given twice: name every family in one "
+                         f"{option_string}, separated by commas")
+        namespace._models_seen = True
+        setattr(namespace, self.dest, values)
+
+
+def _models_given(parser, value):
+    """CP13 2.3: `--models NAME[,NAME...]` as a list of names, or None when not given.
+    Refused here, exit 2: an empty value, an empty item, a name that is not one of the
+    five families. A name given twice is one statement; the order is the function's."""
+    if value is None:
+        return None
+    if not value:
+        parser.error("--models is empty: name one family or more of " + ",".join(FAMILY_ORDER))
+    names = value.split(",")
+    for name in names:
+        if not name:
+            parser.error(f"--models {value!r} has an empty item: names are separated by one "
+                         "comma, with no spaces")
+        if name not in FAMILY_ORDER:
+            parser.error(f"--models names {name!r}, which is no family: the families are "
+                         + ",".join(FAMILY_ORDER))
+    return names
 
 
 def main(argv=None):
@@ -64,15 +95,22 @@ def main(argv=None):
     p.add_argument("--role", action="append", default=None, metavar="COLUMN=ROLE",
                    help="override the role step 5 gives a column: feature or excluded. Any "
                         "number of times")
+    p.add_argument("--models", default=None, metavar="NAME[,NAME...]", action=_Once,
+                   help="the model families to run, separated by commas: "
+                        + ", ".join(FAMILY_ORDER) + ". The default is the profile's own set")
+    p.add_argument("--max-iter", type=int, default=1000, metavar="N",
+                   help="the iteration cap of the logistic regression and of the network "
+                        "(default 1000)")
     args = parser.parse_args(argv)
     roles = _roles_given(p, args.role)
+    models = _models_given(p, args.models)
     try:
         result = profile(args.data, args.target, task=args.task,
                          time_col=False if args.no_time_order else args.time_col,
                          gap=args.gap, profile=args.profile, seed=args.seed,
                          out_dir=args.out, n_jobs=args.n_jobs, duplicates=args.duplicates,
                          group_col=False if args.no_entities else args.group_col,
-                         roles=roles)
+                         roles=roles, models=models, max_iter=args.max_iter)
     except ProfileError as exc:
         print(f"error: {exc.code}: {exc}", file=sys.stderr)
         return 3

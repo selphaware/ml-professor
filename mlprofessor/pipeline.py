@@ -55,7 +55,8 @@ def _is_whole(value):
 
 
 def check_arguments(data, target, task, time_col, gap, profile, seed, out_dir, n_jobs,
-                    duplicates="error", group_col=None, roles=None):
+                    duplicates="error", group_col=None, roles=None, models_arg=None,
+                    max_iter=models.DEFAULT_MAX_ITER):
     """Raise `InputError` for any argument value outside spec 2.1, before loading."""
     if not isinstance(data, (pd.DataFrame, str, os.PathLike)):
         raise errors.InputError(
@@ -97,6 +98,8 @@ def check_arguments(data, target, task, time_col, gap, profile, seed, out_dir, n
         raise errors.InputError(
             "group_col and time_col name the same column; name two columns.")
     check_roles(roles, target, time_col, group_col)
+    models.check_models(models_arg, profile)
+    models.check_max_iter(max_iter)
     if out_dir is not None:
         _check_out_dir(os.fspath(out_dir))
 
@@ -723,16 +726,25 @@ class FitData:
         self.predict_y = y[predict_rows]
 
 
-def fit_estimator(config, task, data, seed, n_jobs):
-    """A fresh estimator of `config`, fitted on the fit's training rows."""
+def fit_estimator(config, task, data, seed, n_jobs, reached_cap=None):
+    """A fresh estimator of `config`, fitted on the fit's training rows.
+
+    A built-in fit that ends at its iteration cap adds `config`'s name to `reached_cap`
+    (a set) when one is given; its `ConvergenceWarning` never reaches the caller. A
+    family of the seam is fitted as it is, and is never named (CP13 section 3.2).
+    """
     estimator = config["make"](task, dict(config["params"]), seed, n_jobs)
-    estimator.fit(data.train_x, data.train_y)
+    if models.seam_in_force():
+        estimator.fit(data.train_x, data.train_y)
+    elif (models.fit_reaching_cap(estimator, data.train_x, data.train_y)
+          and reached_cap is not None):
+        reached_cap.add(config["config"])
     return estimator
 
 
-def fit_and_predict(config, task, data, seed, n_jobs, n_classes=2):
+def fit_and_predict(config, task, data, seed, n_jobs, n_classes=2, reached_cap=None):
     """A fresh estimator of `config`, fitted on the fit's training rows; its predictions."""
-    estimator = fit_estimator(config, task, data, seed, n_jobs)
+    estimator = fit_estimator(config, task, data, seed, n_jobs, reached_cap)
     return models.predict_values(estimator, data.predict_x, task, n_classes)
 
 
@@ -830,12 +842,14 @@ def largest_row(errors, rows):
 
 
 def select(configs, features, kinds, y, folds, scored, task_type, metric, seed, n_jobs,
-           n_classes, fit_rank=None):
+           n_classes, fit_rank=None, reached_cap=None):
     """Step 9: every configuration on every scored fold. Returns the models records.
 
     `n_classes` is the task's number of classes (2 in a regression, where it is not
     read). In a regression each record that stays fitted also holds the share of its
-    squared error over the pooled validation rows that its largest row carries.
+    squared error over the pooled validation rows that its largest row carries. The
+    names of the configurations a fit of which ended at its cap are added to
+    `reached_cap` when it is a set.
     """
     records = [{
         "config": c["config"], "family": c["family"], "params": dict(c["params"]),
@@ -859,7 +873,8 @@ def select(configs, features, kinds, y, folds, scored, task_type, metric, seed, 
             # prediction and the reading of what it handed back (step 9). The
             # scoring below is the tool's own; if it raises, the run ends.
             try:
-                values = fit_and_predict(config, task_type, data, seed, n_jobs, n_classes)
+                values = fit_and_predict(config, task_type, data, seed, n_jobs, n_classes,
+                                         reached_cap)
             except errors.ProfileError:
                 raise
             except Exception as exc:  # a configuration that raises is recorded, never dropped
@@ -1185,14 +1200,48 @@ def state_what_the_headline_rests_on(estimator, config, task_type, metric, final
     return statements, not_computed
 
 
+# ------------------------------------------------------------ the families (CP13)
+
+def _left_out_warning(profile, names, seam):
+    """`default_family_left_out`: the caller's `models` leaves out a default family of
+    the profile. None when `models` was not passed, or under the seam."""
+    if names is None or seam:
+        return None
+    missing = [name for name in models.DEFAULT_FAMILIES[profile] if name not in names]
+    if not missing:
+        return None
+    return _warning(
+        "default_family_left_out", None,
+        f"models leaves out {', '.join(missing)}, of the {profile} profile's default "
+        f"families ({', '.join(models.DEFAULT_FAMILIES[profile])}). The headline measures "
+        "fewer kinds of model than the tool's default, and a low score from it says less.")
+
+
+def _not_converged_warning(model_records, reached_cap, max_iter):
+    """`not_converged`: the configurations a fit of which ended at the cap, in the order
+    of the models table. None when there is none."""
+    named = [record["config"] for record in model_records if record["config"] in reached_cap]
+    if not named:
+        return None
+    return _warning(
+        "not_converged", None,
+        f"{', '.join(named)}: at least one fit stopped without converging, at the cap "
+        f"of max_iter={max_iter} iterations or earlier; its result is used as it is. A "
+        "larger max_iter lets a fit that reached the cap run further.")
+
+
 # ------------------------------------------------------------ the run
 
 def run(data, target, task="auto", time_col=None, gap=0, profile="full", seed=0,
-        out_dir=None, n_jobs=-1, duplicates="error", group_col=None, roles=None):
-    """`profile()` itself: see spec 2.1 and section 3."""
+        out_dir=None, n_jobs=-1, duplicates="error", group_col=None, roles=None,
+        models_arg=None, max_iter=models.DEFAULT_MAX_ITER):
+    """`profile()` itself: see spec 2.1 and section 3. `models_arg` is `profile()`'s
+    `models`."""
     check_arguments(data, target, task, time_col, gap, profile, seed, out_dir, n_jobs,
-                    duplicates, group_col, roles)
+                    duplicates, group_col, roles, models_arg, max_iter)
     roles = check_roles(roles, target, time_col, group_col)
+    families = {"names": models.check_models(models_arg, profile),
+                "max_iter": models.check_max_iter(max_iter)}
     jobs = resolve_n_jobs(n_jobs)
     # `False` states that time order does not matter; past step 5 it reads as `None`.
     time_name = time_col if isinstance(time_col, str) else None
@@ -1203,7 +1252,7 @@ def run(data, target, task="auto", time_col=None, gap=0, profile="full", seed=0,
     with threadpool_limits(limits={"blas": 1, "openmp": jobs}),             np.errstate(over="ignore", invalid="ignore", divide="ignore"):
         document, predictions = _run_profile(data, target, task, time_name, int(gap),
                                              profile, int(seed), jobs, duplicates,
-                                             stated, group_col, roles)
+                                             stated, group_col, roles, families)
     document["meta"]["n_jobs"] = jobs
     document["meta"]["timing"] = {"seconds": round(time.perf_counter() - started, 3)}
     result = ProfileResult(document, predictions)
@@ -1213,10 +1262,13 @@ def run(data, target, task="auto", time_col=None, gap=0, profile="full", seed=0,
 
 
 def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, duplicates,
-                 time_order_stated, group_arg, caller_roles):
+                 time_order_stated, group_arg, caller_roles, families=None):
     """The run. `time_col` is a name or None; `time_order_stated` says whether None
     came from `time_col=False`. `group_arg` is `group_col` as passed; `caller_roles`
-    the checked `roles` (a dict)."""
+    the checked `roles` (a dict); `families` the checked `models` (`"names"`, a tuple in
+    the fixed order or None) and `max_iter`."""
+    if families is None:
+        families = {"names": None, "max_iter": models.DEFAULT_MAX_ITER}
     # Step 1: load and count.
     loaded_frame, info = load_table(data)
     # Step 1a: object columns of numbers are read as numbers, once; every later
@@ -1606,14 +1658,21 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
     # Step 9: select by five folds inside the training rows.
     metric = metric_of(task_type, n_classes)
     greater_is_better = metric != "mse"
-    configs = models.configurations(models.active_families(task_type, profile))
+    seam = models.seam_in_force()
+    configs = models.configurations(models.active_families(
+        task_type, profile, families["names"], families["max_iter"]))
+    left_out = _left_out_warning(profile, families["names"], seam)
+    if left_out is not None:
+        warnings.append(left_out)
+    reached_cap = set()
     fit_rank = None
     if time_ordered:
         # The rank of each kept row's timestamp: the order of the rows of a fit.
         fit_rank = np.zeros(n_loaded, dtype=np.int64)
         fit_rank[kept] = np.unique(kept_keys, return_inverse=True)[1].reshape(-1)
     model_records = select(configs, features, kinds, y_all, folds, scored, task_type,
-                           metric, seed, n_jobs, n_classes, fit_rank=fit_rank)
+                           metric, seed, n_jobs, n_classes, fit_rank=fit_rank,
+                           reached_cap=reached_cap)
 
     # Steps 10 and 11: refit the chosen one on all training rows; score the holdout once.
     final = FitData(features, kinds, y_all, training_rows, holdout_rows, fit_rank)
@@ -1625,7 +1684,8 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
                    if record["status"] == "fitted" and record["cv_mean"] is not None]
     for index in ranking:
         try:
-            estimator = fit_estimator(configs[index], task_type, final, seed, n_jobs)
+            estimator = fit_estimator(configs[index], task_type, final, seed, n_jobs,
+                                      reached_cap)
             holdout_pred = models.predict_values(estimator, final.predict_x, task_type,
                                                  n_classes)
         except errors.ProfileError:
@@ -1641,6 +1701,9 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
             warnings.append(_warning(
                 "model_failed", None,
                 f"Configuration {record['config']} failed: {record['error']}"))
+    capped = _not_converged_warning(model_records, reached_cap, families["max_iter"])
+    if capped is not None:
+        warnings.append(capped)
     if chosen_index is None:
         raise errors.AllModelsFailedError(
             "Every model configuration failed: " + "; ".join(
@@ -1843,6 +1906,8 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
             "n_columns": int(frame.shape[1]), "duplicate_rows": duplicate_rows,
             "duplicates": duplicates, "group_col": group_arg,
             "roles": roles_in_column_order(frame, caller_roles),
+            "models": list(dict.fromkeys(record["family"] for record in model_records)),
+            "max_iter": families["max_iter"],
         },
         "rows": rows,
         "columns": _column_records(roles),

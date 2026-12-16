@@ -1,0 +1,5 @@
+PASS network.learns_the_rings
+PASS network.noise
+PASS network.deterministic
+PASS network.rare_class
+GATE: PASS (4 checks)

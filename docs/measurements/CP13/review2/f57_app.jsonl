@@ -1,0 +1,10 @@
+{"side": "app", "mode": "acc", "k": 0, "skill": -0.2606857142857143, "model": "network-1", "warn": ["default_family_left_out"], "secs": 25.5, "err": null}
+{"side": "app", "mode": "acc", "k": 1, "skill": -0.3524980299448385, "model": "network-1", "warn": ["default_family_left_out", "small_holdout"], "secs": 20.1, "err": null}
+{"side": "app", "mode": "acc", "k": 2, "skill": -0.14551552526236067, "model": "network-3", "warn": ["default_family_left_out", "small_holdout"], "secs": 15.6, "err": null}
+{"side": "app", "mode": "acc", "k": 3, "skill": -0.25692321660966677, "model": "network-2", "warn": ["default_family_left_out", "small_holdout"], "secs": 16.2, "err": null}
+{"side": "app", "mode": "acc", "k": 4, "skill": -0.18767294643872479, "model": "network-2", "warn": ["default_family_left_out", "small_holdout"], "secs": 15.9, "err": null}
+{"side": "app", "mode": "acc", "k": 5, "skill": -0.30471837944664026, "model": "network-1", "warn": ["default_family_left_out", "small_holdout"], "secs": 15.7, "err": null}
+{"side": "app", "mode": "acc", "k": 6, "skill": -0.47491256389561476, "model": "network-4", "warn": ["default_family_left_out", "small_holdout"], "secs": 14.7, "err": null}
+{"side": "app", "mode": "acc", "k": 7, "skill": -0.36394072607645056, "model": "network-1", "warn": ["default_family_left_out", "small_holdout"], "secs": 14.8, "err": null}
+{"side": "app", "mode": "acc", "k": 8, "skill": -0.1425689519306541, "model": "network-2", "warn": ["default_family_left_out", "small_holdout"], "secs": 15.6, "err": null}
+{"side": "app", "mode": "acc", "k": 9, "skill": -0.41475609354955434, "model": "network-3", "warn": ["default_family_left_out", "small_holdout"], "secs": 15.8, "err": null}

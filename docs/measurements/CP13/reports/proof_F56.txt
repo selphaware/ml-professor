@@ -1,0 +1,2 @@
+FAIL network.deterministic: two identical calls on `network_noise` under `--profile full --models network --seed 0` wrote different profile.json files: profile.json.columns[0].shuffled_score: 64682.61902810362 != 64027.48923006134. The network takes random_state=seed: its starting weights and the tenth of each fit's rows that early stopping holds out are drawn from it (CP13 section 4)
+GATE: FAIL (1 of 1 checks failed)

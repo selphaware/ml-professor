@@ -32,11 +32,16 @@ def test_profile_has_eleven_parameters():
         ["data", "target", "task", "time_col", "gap", "profile", "seed", "out_dir",
          "n_jobs", "duplicates", "group_col"],
         ["data", "target", "task", "time_col", "gap", "profile", "seed", "out_dir",
-         "n_jobs", "duplicates", "group_col", "roles"]), list(params)
+         "n_jobs", "duplicates", "group_col", "roles"],
+        # D59, D92: the twelfth pass adds `models` and `max_iter` after `roles`.
+        ["data", "target", "task", "time_col", "gap", "profile", "seed", "out_dir",
+         "n_jobs", "duplicates", "group_col", "roles", "models", "max_iter"]), list(params)
     assert params["duplicates"].default == "error"
     assert params["group_col"].default is None
     if "roles" in params:
         assert params["roles"].default is None
+    if "models" in params:
+        assert params["models"].default is None and params["max_iter"].default == 1000
 
 
 @pytest.mark.parametrize("task", TASKS)

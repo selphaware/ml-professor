@@ -1,0 +1,12 @@
+F1     network_noise_alone    n=30/30 skill -0.046..+0.169 mean +0.043 sd 0.047 chosen network 30 | mean y_pred 971.4..1022.9 mean 998.5 sd 13.23 | 15.8..37.7s | not_converged 0
+F54    network_rings_both     n=30/30 skill -0.164..+0.100 mean -0.002 sd 0.063 chosen linear 30 | 3.4..6.6s | not_converged 0
+F54    network_rings_linear   n=30/30 skill -0.164..+0.100 mean -0.002 sd 0.063 chosen linear 30 | 3.5..6.3s | not_converged 0
+F55    network_noise_alone    n=30/30 skill -19.024..-13.583 mean -16.050 sd 1.318 chosen network 30 | mean y_pred -0.1..0.1 mean -0.0 sd 0.06 | 14.3..23.5s | not_converged 0
+app    network_noise_alone    n=30/30 skill -0.083..+0.018 mean -0.034 sd 0.021 chosen network 30 | mean y_pred 971.8..1039.5 mean 1001.9 sd 14.56 | 4.5..20.0s | not_converged 0
+app    network_rings_both     n=30/30 skill +0.809..+0.927 mean +0.862 sd 0.027 chosen network 30 | 9.5..42.2s | not_converged 0
+app    network_rings_linear   n=30/30 skill -0.081..+0.126 mean +0.011 sd 0.054 chosen linear 30 | 1.7..7.5s | not_converged 0
+good   models_cap_one         n=1/1 skill +0.731..+0.731 mean +0.731 sd 0.000 chosen linear 1 | 1.8..1.8s | not_converged 1
+good   models_only_linear     n=1/1 skill +0.733..+0.733 mean +0.733 sd 0.000 chosen linear 1 | 1.9..1.9s | not_converged 0
+good   network_noise_alone    n=30/30 skill -0.161..-0.012 mean -0.060 sd 0.036 chosen network 30 | mean y_pred 968.6..1041.9 mean 1003.4 sd 15.36 | 5.7..27.4s | not_converged 0
+good   network_rings_both     n=30/30 skill +0.761..+0.923 mean +0.857 sd 0.028 chosen network 30 | 7.7..53.3s | not_converged 0
+good   network_rings_linear   n=30/30 skill -0.164..+0.100 mean -0.002 sd 0.063 chosen linear 30 | 2.6..9.8s | not_converged 0

@@ -111,7 +111,24 @@ The review of that pass added one (CP12 section 11, D91), with a dataset, a run 
 check of its own:
   F49 a forced-in identifier hides the copies and nothing says so: no copies_rule_bypassed
       warning is ever raised, and a table with every row written twice finishes in silence
-That makes 74 checks, 58 broken copies and 74 pairs of a check and a mode it names.
+The twelfth pass added seven (CP13, D67, D75, D92): the caller's list of model families,
+`--models`, the iteration cap, `--max-iter`, and a small neural network, the `network`
+family. Three datasets and seven runs of their own; two checks assert a measured band:
+  F50 models is written to input.models and not applied: the default families all run
+  F51 a default family is left out and nothing says so: no default_family_left_out warning
+  F52 a fit stops at the cap and nothing says so: no not_converged warning is ever raised
+  F53 under the fast profile a family it does not have is dropped in silence
+  F54 the network family is listed and never really fitted: its configurations are built
+      as the linear model's
+  F55 in a regression the network's predictions are never turned back from the
+      standardised target
+  F56 the network ignores the seed: two identical calls differ
+The review of that pass (CP13 section 10, D93) made the network stop on the log loss of
+an inner tenth, in a loop of the tool's own, and added one, with a dataset, a slow run and
+a check of its own (`network_rare`, `network_rare_alone`, `network.rare_class`):
+  F57 the network's stopping rule reads accuracy on the inner rows, not the loss: on a
+      rare class no pass beats the first, and the first pass's weights are kept
+That makes 82 checks, 66 broken copies and 82 pairs of a check and a mode it names.
 
 The self-test proves more than gatekit asks. gatekit accepts a failure mode as
 soon as one check that names it fails on its fixture. Here every check that
@@ -315,6 +332,12 @@ PARALLEL = 16                # tool runs side by side, each single-threaded (D72
 # are left for the end. The review of that pass (CP12 section 11) adds one more: 56 of 61. Not timed on the owner's machine; on the two-core machine of the
 # session, with other work on it, the per-edit gate on the reference took 58 seconds before
 # the six runs were added.
+# The twelfth pass (CP13) adds three fast runs of 1,200 rows and four full-profile runs that
+# fit the network: 59 of the 68 runs are started on each edit, and the nine full-profile
+# runs are left for the end. On the two-core machine of that session, with other agents at
+# work on it, the per-edit gate on the reference took 66 seconds before the runs were added.
+# The review of that pass (D93) adds one full-profile run, `network_rare_alone`: 59 of the 69
+# runs are started on each edit, and the ten full-profile runs are left for the end.
 START_SPACING = 0.25
 FAST_CAP = 2000              # spec.md: the fast profile's row cap
 SEED = 1115                  # base seed of every dataset the gate uses
@@ -410,7 +433,45 @@ BANDS = {
     # -0.110..+0.071 (mean +0.001, sd 0.041). F1 (refit on all rows): +0.553..+1.000 (1.000
     # where the tree is chosen, 17 of 30). Gap from F1 to the band: 0.40.
     "noise_multi": (-0.16, 0.15),
+    # The twelfth pass (CP13): full-profile runs, measured on the reference over data seeds
+    # 1115 + 100k, k = 0..29, tool seed 0, one thread; each band the reference's mean +- 4.5
+    # sd, rounded outwards, as spec 10.12 derives the tenth pass's. Measured again after the
+    # review (D93), with the network trained by the tool's own loop and stopped on the loss
+    # of its inner tenth; the first build's numbers are kept beside them.
+    # `network_rings` under `--models linear`: good -0.164..+0.100 (mean -0.002, sd 0.063),
+    # a linear configuration on 30 of 30, the same before and after D93 (no network runs);
+    # the application -0.081..+0.126 (mean +0.011, sd 0.054).
+    "network_rings_linear": (-0.29, 0.29),
+    # `network_rings` under `--models linear,network`, D93: good 0.793..0.914 (mean 0.852,
+    # sd 0.029), a network configuration chosen on 30 of 30. F54 (the network built as the
+    # linear model): -0.164..+0.100, a linear configuration chosen on 30 of 30. Gap from F54
+    # to the band: 0.62. The application, D93: 0.781..0.904 (mean 0.856, sd 0.029), a network
+    # configuration chosen on 30 of 30. First build (scikit-learn's early stopping): good
+    # 0.761..0.923 (mean 0.857, sd 0.028), band (0.73, 0.99).
+    "network_rings_both": (0.72, 0.99),
+    # `network_noise` under `--models network`, D93: good -0.201..+0.007 (mean -0.052, sd
+    # 0.037). F55 (predictions never turned back): -19.03..-13.58. F1 (refit on all rows),
+    # for information only: -0.017..+0.115 (mean +0.025, sd 0.032), inside the band: the
+    # network does not learn the holdout's noise, so this check does not name F1
+    # (multi.noise and the model.noise_* checks do). The application, D93: -0.130..+0.003
+    # (mean -0.034, sd 0.026). First build: good -0.161..-0.012, band (-0.23, 0.11).
+    "network_noise": (-0.22, 0.12),
+    # `network_rare` under `--models network` (D93; the band of the rim, 3,000 rows): good
+    # 0.308..0.672 (mean 0.524, sd 0.089), the same 30 seeds. F57 (the stopping rule reads
+    # accuracy): -0.457..-0.103 on 28 of 30 seeds, the first pass's weights kept in every
+    # fit; on 2 (k = 20 and 26) one fit, the refit or one configuration's, came to put an
+    # inner row of the rare class above one half, its accuracy rose by one row and it moved
+    # on to trained weights: 0.436 and 0.585, inside the band. On the gate's own seed, k = 0,
+    # F57 gives -0.369. The application: 0.333..0.647 (mean 0.499, sd 0.080). NOT A CLEAR GAP
+    # ON EVERY SEED: put to the lead with CP13 (part 3).
+    "network_rare": (0.12, 0.93),
 }
+# The mean of y_pred on `network_noise` under `--models network` (the target is 1,000 + 250
+# x noise), the same 30 seeds, D93: good 972.5..1038.3 (mean 1004.9, sd 12.39); band mean
+# +- 4.5 sd, rounded outwards. F55: -0.1..+0.1, on the scale of the standardised target.
+# F1: 977.6..1024.4. The application, D93: 964.3..1027.4 (mean 1001.3, sd 11.54). First
+# build: good 968.6..1041.9, band (930, 1075).
+NETWORK_NOISE_MEAN_PRED = (945.0, 1065.0)
 # The fast profile's p-value takes the values k/201. On noise_clf: good 0.0100..0.965
 # (never at the floor in 30 seeds); F1 exactly 1/201 = 0.004975 on all 30. The cut-off
 # sits between 1/201 and 2/201. A correct implementation lands on the floor by chance
@@ -1333,6 +1394,92 @@ def make_roles_dup_noise(seed, n=600):
         [row[:3] + [str(i + 1)] + row[3:] for i, row in enumerate(rows)], ()
 
 
+MODELS_ROWS = 1200
+RINGS_ROWS = 1500
+RING_INNER, RING_OUTER = 0.8, 1.6     # the ring: 0.8 < sqrt(x1**2 + x2**2) < 1.6
+RING_FLIPS = 0.05                      # the share of labels drawn at random
+NETWORK_NOISE_ROWS = 1500
+NOISE_TARGET_MEAN, NOISE_TARGET_SPREAD = 1000.0, 250.0
+
+
+def make_models_signal(seed, n=MODELS_ROWS):
+    """CP13 section 7: a classification of two classes, `outcome` yes or no, drawn from a
+    logistic of 1.2 x `f1` - 0.8 x `f2`; `n1` and `n2` are noise. Every column N(0, 1).
+    Plain linear signal, far below either cut-off of the leak screen."""
+    rng = random.Random(seed)
+    rows = []
+    for _ in range(n):
+        f1, f2, n1, n2 = (rng.gauss(0, 1) for _ in range(4))
+        y = "yes" if rng.random() < 1 / (1 + math.exp(-(1.2 * f1 - 0.8 * f2))) else "no"
+        rows.append([_f(f1), _f(f2), _f(n1), _f(n2), y])
+    return ["f1", "f2", "n1", "n2", "outcome"], rows, ()
+
+
+def make_network_rings(seed, n=RINGS_ROWS):
+    """CP13 section 7: a classification of two classes that no straight line separates.
+    `x1`, `x2`, `n1` and `n2` are N(0, 1); `inside` is yes when the point (x1, x2) lies in
+    the ring 0.8 < r < 1.6 (about 45% of the rows), and for 5% of the rows, drawn at
+    random, the label is turned over. A linear model has no skill; a network learns the
+    ring (docs/measurements/CP13, the ring the owner's ruling was measured on)."""
+    rng = random.Random(seed)
+    rows = []
+    for _ in range(n):
+        x1, x2, n1, n2 = (rng.gauss(0, 1) for _ in range(4))
+        inside = RING_INNER < math.hypot(x1, x2) < RING_OUTER
+        if rng.random() < RING_FLIPS:
+            inside = not inside
+        rows.append([_f(x1), _f(x2), _f(n1), _f(n2), "yes" if inside else "no"])
+    return ["x1", "x2", "n1", "n2", "inside"], rows, ()
+
+
+def make_network_noise(seed, n=NETWORK_NOISE_ROWS):
+    """CP13 section 7: a regression with no signal. `n1` to `n6` are N(0, 1); `amount` is
+    1,000 + 250 x N(0, 1), drawn apart from them: a target far from the scale of the
+    standardised one the network is fitted on."""
+    rng = random.Random(seed)
+    rows = []
+    for _ in range(n):
+        noise = [rng.gauss(0, 1) for _ in range(6)]
+        amount = NOISE_TARGET_MEAN + NOISE_TARGET_SPREAD * rng.gauss(0, 1)
+        rows.append([_f(v) for v in noise] + [_f(amount)])
+    return [f"n{i}" for i in range(1, 7)] + ["amount"], rows, ()
+
+
+RARE_ROWS = 3000
+# P(yes) = 0.25 x logistic(4 (r - 1.7)) x logistic(4 (2.8 - r)), r = hypot(x1, x2)
+RARE_CEILING, RARE_SLOPE, RARE_INNER, RARE_OUTER = 0.25, 4.0, 1.7, 2.8
+
+
+def make_network_rare(seed, n=RARE_ROWS):
+    """CP13 section 7 (D93): a classification with a rare class and a real signal. `x1`,
+    `x2`, `n1` and `n2` are N(0, 1); `rare` is yes with probability 0.25 x logistic(4 (r -
+    1.7)) x logistic(4 (2.8 - r)), r the distance of (x1, x2) from the origin: about one
+    row in seventeen, on a band of the rim.
+
+    Built by measurement (scratch d93, three constructions before it). The probability
+    stays under 0.25, so no row is more likely than not to be of the rare class: the share
+    of inner rows classed rightly stands at the majority's share from the first pass, and
+    a stopping rule that reads it keeps the weights of that pass. No straight line carries
+    the signal, so a first pass has not learned it. The band is cut off outside: on an open
+    rim (0.2 x logistic(4 (r - 1.8))) a fit came to put one lone far-out row above one half
+    after a dozen passes, which raised accuracy by one row and let the accuracy rule move on
+    to trained weights, on 2 seeds of 30. Cutting the band off did not cure that in the
+    tool: this construction too has the accuracy rule inside the band on 2 seeds of 30 (the
+    comment at `BANDS` has the numbers), and on the gate's own seed far below it. A linear
+    signal of the same rarity gave no gap.
+    The log loss moves whenever the probabilities do, and a fit that stops on it learns the
+    band."""
+    rng = random.Random(seed)
+    rows = []
+    for _ in range(n):
+        x1, x2, n1, n2 = (rng.gauss(0, 1) for _ in range(4))
+        r = math.hypot(x1, x2)
+        p = RARE_CEILING / (1 + math.exp(-RARE_SLOPE * (r - RARE_INNER))) \
+            / (1 + math.exp(-RARE_SLOPE * (RARE_OUTER - r)))
+        rows.append([_f(x1), _f(x2), _f(n1), _f(n2), "yes" if rng.random() < p else "no"])
+    return ["x1", "x2", "n1", "n2", "rare"], rows, ()
+
+
 # name -> (builder, target column). Seeds are SEED + position.
 DATASETS = {
     "signal_clf": (lambda s: make_signal_clf(s), "outcome"),
@@ -1400,6 +1547,12 @@ DATASETS = {
     "roles_codes": (lambda s: make_roles_codes(s), "outcome"),
     # Added with the review of the eleventh pass (CP12 section 11, D91), last.
     "roles_dup_noise": (lambda s: make_roles_dup_noise(s), "outcome"),
+    # Added with the twelfth pass (CP13, D67, D75, D92), last, so no seed above moves.
+    "models_signal": (lambda s: make_models_signal(s), "outcome"),
+    "network_rings": (lambda s: make_network_rings(s), "inside"),
+    "network_noise": (lambda s: make_network_noise(s), "amount"),
+    # Added with the review of the twelfth pass (CP13 section 10, D93), last.
+    "network_rare": (lambda s: make_network_rare(s), "rare"),
 }
 
 
@@ -1668,11 +1821,31 @@ RUNS = {
     "roles_unknown": ("roles_codes", ["--role", "f9=excluded"] + NEITHER, "fast", 1),
     # Added with the review of the eleventh pass (CP12 section 11, D91), last.
     "roles_dup_forced": ("roles_dup_noise", ["--role", "row_id=feature"] + NEITHER, "fast", 1),
+    # Added with the twelfth pass (CP13, D67, D75, D92), last, so the order above stays.
+    # The caller's families (`--models`) and the iteration cap (`--max-iter`). The three
+    # fast runs are on each edit; the four full-profile runs fit the network and are read
+    # by the slow checks only.
+    "models_only_linear": ("models_signal", ["--models", "linear"] + NEITHER, "fast", 1),
+    "models_cap_one": ("models_signal", ["--max-iter", "1"] + NEITHER, "fast", 1),
+    "models_fast_network": ("models_signal", ["--models", "linear,network"] + NEITHER,
+                            "fast", 1),
+    "network_rings_linear": ("network_rings", ["--models", "linear"] + NEITHER, "full", 1),
+    "network_rings_both": ("network_rings", ["--models", "linear,network"] + NEITHER,
+                           "full", 1),
+    "network_noise_alone": ("network_noise", ["--models", "network"] + NEITHER, "full", 1),
+    # The same call a second time, into a folder of its own.
+    "network_noise_again": ("network_noise", ["--models", "network"] + NEITHER, "full", 1),
+    # Added with the review of the twelfth pass (CP13 section 10, D93), last.
+    "network_rare_alone": ("network_rare", ["--models", "network"] + NEITHER, "full", 1),
 }
 # Time limits per run. Measured on the reference: a fast run 3 to 6 seconds, a full
 # run 9 to 17 alone and about 20 when eight run side by side. Two waves of hung fast
 # runs must still end inside the per-edit hook's 150 seconds.
-SLOW_RUN_SECONDS, FAST_RUN_SECONDS = 180, 60
+# A full-profile run that fits the network makes a few thousand passes, each a handful of
+# scikit-learn calls: about 50 seconds of one core for `network_rings_both` (measured in
+# the session of D93, spec 10.14), and four times that when sixteen runs share four cores.
+# The limit is a harness limit, not a band: it was 180 until the twelfth pass.
+SLOW_RUN_SECONDS, FAST_RUN_SECONDS = 360, 60
 
 # check id -> the runs it reads. Setup starts exactly these, side by side.
 CHECK_RUNS = {
@@ -1751,8 +1924,23 @@ CHECK_RUNS = {
     "roles.refused_stops": ["roles_refused"],
     "roles.unknown_column_stops": ["roles_unknown"],
     "roles.copies_bypass_named": ["roles_dup_forced"],
+    "models.only_named_run": ["models_only_linear"],
+    "models.left_out_named": ["models_only_linear"],
+    "maxiter.cap_named": ["models_cap_one", "models_only_linear"],
+    "models.fast_network_stops": ["models_fast_network"],
+    "network.learns_the_rings": ["network_rings_linear", "network_rings_both"],
+    "network.noise": ["network_noise_alone"],
+    "network.deterministic": ["network_noise_alone", "network_noise_again"],
+    "network.rare_class": ["network_rare_alone"],
 }
-SLOW_CHECKS = {"model.selection_full", "output.same_at_any_n_jobs"}
+# The checks that read a full-profile run are slow (CP13 section 7: a check whose runs
+# take more than a few seconds is slow). Measured on the reference on the two-core
+# machine of the twelfth pass, one run alone: network_rings_linear 2.6 s,
+# network_rings_both 7.7 s, network_noise_alone 5.7 s; a fast run of models_signal
+# 1.8 to 1.9 s.
+SLOW_CHECKS = {"model.selection_full", "output.same_at_any_n_jobs",
+               "network.learns_the_rings", "network.noise", "network.deterministic",
+               "network.rare_class"}
 
 
 def _selected_checks(ctx):
@@ -2055,7 +2243,7 @@ def _runs_dir(ctx):
 
     A gate run on a build writes to verify/artifacts/runs, the folder a failure
     message and CLAUDE.md send the builder to. The self-test runs the reference
-    and fifty-eight broken copies of it through the same checks; it writes to a folder
+    and sixty-five broken copies of it through the same checks; it writes to a folder
     per fixture under verify/artifacts/selftest_runs, so that after it `runs/`
     still holds the last gate run on the build and not a broken fixture's output
     (D46; second review, finding 6).
@@ -4015,7 +4203,7 @@ def result_matches_json(ctx):
 REQUIRED = {
     "meta": ["tool", "schema_version", "profile", "seed", "n_jobs", "versions", "timing"],
     "input": ["source", "kind", "target", "time_col", "task", "gap", "n_rows", "n_columns",
-              "duplicate_rows", "group_col", "roles"],
+              "duplicate_rows", "group_col", "roles", "models", "max_iter"],
     "task": ["type", "decided_by", "n_distinct", "target_dtype", "classes", "positive_class"],
     "validation": ["scheme", "holdout_share", "n_folds", "stratified", "gap", "time_col",
                    "time_form", "train_end", "holdout_start", "holdout_end",
@@ -4044,6 +4232,8 @@ RECORD_KEYS = {
 # run and null in every run but one of three classes or more (D85, D88): output.complete
 # requires it null on signal_clf. `input.roles` is present in every finished run, an object,
 # `{}` when no --role was given (CP12 section 5): output.complete requires `{}` on signal_clf.
+# `input.models` and `input.max_iter` are present in every finished run (CP13 section 5): on
+# signal_clf, given neither argument, the fast profile's default set and 1000.
 MAY_BE_NULL = {"validation.time_col", "validation.time_form",
                "validation.train_end", "validation.holdout_start", "validation.holdout_end",
                "validation.n_train_timestamps", "validation.n_holdout_timestamps",
@@ -4083,6 +4273,17 @@ def output_complete(ctx):
                 "run given no --role: it is an object, always present, holding the caller's "
                 "override of column roles, and {} when nothing was passed (CP12 sections 1 "
                 "and 5). A run with no override changes in nothing else")
+    ctx.require(doc["input"]["models"] == ["linear", "tree"],
+                f"`input.models` in profile.json is {doc['input']['models']!r} on `signal_clf`, a "
+                "fast run given no --models: it is always present, the list of the families "
+                "whose configurations are in the models table, in table order; with nothing "
+                "passed, the fast profile's default set [\"linear\", \"tree\"] (CP13 sections "
+                "1 and 5)")
+    max_iter = doc["input"]["max_iter"]
+    ctx.require(max_iter == 1000 and isinstance(max_iter, int) and not isinstance(max_iter, bool),
+                f"`input.max_iter` in profile.json is {max_iter!r} on `signal_clf`, a run given no "
+                "--max-iter: it is always present, a whole number, 1000 by default (CP13 "
+                "sections 1, 2.2 and 5)")
     for section, keys in RECORD_KEYS.items():
         items = records(result, section, keys)
         ctx.require(items or section == "warnings", f"`{section}` in profile.json is empty")
@@ -4896,6 +5097,254 @@ def roles_copies_bypass_named(ctx):
                 "(CP12 11.1)")
 
 
+# The seven checks of the twelfth pass (CP13, D67, D75, D92): the caller's families,
+# `--models`, the iteration cap, `--max-iter`, and the `network` family. Every run passes
+# `--no-time-order --no-entities`. The four `models.`/`maxiter.` checks read the three
+# fast runs of `models_signal`; the three `network.` checks read the four full-profile
+# runs and are slow. Two assert a measured band: `network.learns_the_rings` and
+# `network.noise`.
+
+MODELS_HINT = "This run passes `--no-time-order --no-entities` (spec.md 2.1; D63)."
+# The network's grid, index 0 first, as models[].params writes it (CP13 section 4).
+NETWORK_PARAMS = [{"hidden_layer_sizes": [100], "alpha": 0.0001},
+                  {"hidden_layer_sizes": [100], "alpha": 0.01},
+                  {"hidden_layer_sizes": [32], "alpha": 0.0001},
+                  {"hidden_layer_sizes": [32], "alpha": 0.01},
+                  {"hidden_layer_sizes": [64, 32], "alpha": 0.0001},
+                  {"hidden_layer_sizes": [64, 32], "alpha": 0.01}]
+WHOLE_NUMBERS = re.compile(r"(?<![\d.])\d+(?![\d.])")
+
+
+def _configs(result):
+    return [m["config"] for m in records(result, "models", ["config", "family", "params"])]
+
+
+@gate.check("models.only_named_run", catches=["F50"],
+            doc="`--models linear` under the fast profile: the models table holds linear-0 and "
+                "nothing else, and input.models is [\"linear\"]")
+def models_only_named_run(ctx):
+    result = outputs(ctx, "models_only_linear")
+    configs = _configs(result)
+    given = at(result, "input.models")
+    n_configs = at(result, "cv.n_configurations")
+    ctx.record("models_only_linear configurations", configs)
+    ctx.record("models_only_linear input.models", given)
+    ctx.require(configs == ["linear-0"],
+                f"the models table on `models_signal` under `--profile fast --models linear` "
+                f"lists {configs}. The caller named one family, so linear-0, the fast profile's "
+                "one linear configuration, runs and nothing else (CP13 2.1): a family the caller "
+                "did not name never runs, and a `models` that is recorded and not applied "
+                "measures the default set under the caller's name. " + MODELS_HINT)
+    ctx.require(given == ["linear"],
+                f"input.models on `models_signal` under `--models linear` is {given!r}; it is the "
+                "list of the families whose configurations are in the models table, in table "
+                "order: [\"linear\"] (CP13 section 5)")
+    ctx.require(n_configs == 1,
+                f"cv.n_configurations on `models_signal` under `--models linear` is {n_configs!r}; "
+                "one configuration ran, linear-0")
+
+
+@gate.check("models.left_out_named", catches=["F51"],
+            doc="`--models linear` under the fast profile leaves out `tree`: one "
+                "default_family_left_out warning names it")
+def models_left_out_named(ctx):
+    result = outputs(ctx, "models_only_linear")
+    told = warnings_of(result, "default_family_left_out")
+    ctx.record("models_only_linear default_family_left_out", len(told))
+    ctx.require(len(told) == 1 and told[0]["column"] is None,
+                f"{len(told)} `default_family_left_out` warning(s) on `models_signal` under "
+                f"`--profile fast --models linear` ({[w['message'] for w in told]}). The fast "
+                "profile's default set is linear and tree; the caller named linear only, so "
+                "exactly one warning, column null, says that tree was left out: the headline "
+                "measures fewer kinds of model than the tool's default, and a low score from it "
+                "says less (CP13 3.1). " + MODELS_HINT)
+    message = told[0]["message"]
+    ctx.require("tree" in message and "models" in message,
+                f"the `default_family_left_out` message on `models_signal` is {message!r}: it "
+                "must name every default family left out, here `tree`, and hold the word "
+                "`models` (CP13 3.1)")
+
+
+@gate.check("maxiter.cap_named", catches=["F52"],
+            doc="`--max-iter 1`: input.max_iter is 1 and one not_converged warning names "
+                "linear-0, the cap and max_iter; no such warning at the default cap")
+def maxiter_cap_named(ctx):
+    capped, plain_run = outputs(ctx, "models_cap_one"), outputs(ctx, "models_only_linear")
+    cap = at(capped, "input.max_iter")
+    ctx.record("models_cap_one input.max_iter", cap)
+    ctx.require(cap == 1 and not isinstance(cap, bool),
+                f"input.max_iter on `models_signal` under `--profile fast --max-iter 1` is "
+                f"{cap!r}; it is the cap the caller passed, the whole number 1 (CP13 section 5). "
+                + MODELS_HINT)
+    told = warnings_of(capped, "not_converged")
+    ctx.record("models_cap_one not_converged", [w["message"] for w in told])
+    ctx.require(len(told) == 1 and told[0]["column"] is None,
+                f"{len(told)} `not_converged` warning(s) on `models_signal` under `--max-iter 1` "
+                f"({[w['message'] for w in told]}). The logistic regression of linear-0 stops "
+                "after one iteration, far from converged, and scikit-learn says so with a "
+                "ConvergenceWarning: exactly one warning, column null, names every "
+                "configuration with a fit that reached the cap (CP13 3.2). With none, a model "
+                "stopped at its cap is scored as if it had converged, in silence")
+    message = told[0]["message"]
+    numbers = [int(n) for n in WHOLE_NUMBERS.findall(message)]
+    ctx.require("linear-0" in message and "tree-0" not in message and 1 in numbers
+                and "max_iter" in message,
+                f"the `not_converged` message on `models_signal` under `--max-iter 1` is "
+                f"{message!r}: it must name linear-0 (and not tree-0, which has no cap), hold "
+                "the cap 1 as a whole number in digits, and the word `max_iter` (CP13 3.2)")
+    default_cap = at(plain_run, "input.max_iter")
+    others = warnings_of(plain_run, "not_converged")
+    ctx.record("models_only_linear not_converged", len(others))
+    ctx.require(default_cap == 1000 and not others,
+                f"on `models_signal` under `--models linear`, with no --max-iter, input.max_iter "
+                f"is {default_cap!r} and the `not_converged` warnings are "
+                f"{[w['message'] for w in others]}. At the default cap of 1000 the logistic "
+                "regression converges on this table, so no warning names it: a warning raised "
+                "whatever happened says nothing (CP13 3.2)")
+
+
+@gate.check("models.fast_network_stops", catches=["F53"],
+            doc="`--profile fast --models linear,network` stops with input_error naming "
+                "network and full; nothing is written")
+def models_fast_network_stops(ctx):
+    what = ("the fast profile is its two small models, linear and tree; `network` under "
+            "`--profile fast` is an InputError before anything is loaded, never a family "
+            "dropped in silence (CP13 2.1, 2.3). " + MODELS_HINT)
+    stopped(ctx, "models_fast_network", "input_error", what)
+    result = run(ctx, "models_fast_network")
+    ctx.require(result["rc"] == 3,
+                f"the tool exited {result['rc']} on `models_signal` under `--profile fast "
+                "--models linear,network`; a named error of the function is exit code 3 (a "
+                "refusal of argparse, exit 2, is only for a name that is no family)")
+    message = result["stderr"].split("input_error", 1)[-1]
+    ctx.require("network" in message and "full" in message,
+                f"the tool stopped on `models_signal` with `input_error` but the message does "
+                f"not hold both `network` and `full`: {what}. stderr was: "
+                f"{_tail(result['stderr'], 400)}")
+
+
+@gate.check("network.learns_the_rings", catches=["F54"], slow=True,
+            doc="full profile on a ring: the linear model alone has no skill, and with the "
+                "network the headline is far above it and a network configuration is chosen")
+def network_learns_the_rings(ctx):
+    alone, both = outputs(ctx, "network_rings_linear"), outputs(ctx, "network_rings_both")
+    for result, run_name, families in ((alone, "network_rings_linear", ["linear"]),
+                                       (both, "network_rings_both", ["linear", "network"])):
+        given = at(result, "input.models")
+        configs = _configs(result)
+        want = [f"{f}-{i}" for f in families for i in range(6)]
+        ctx.record(f"{run_name} configurations", len(configs))
+        ctx.require(given == families and configs == want,
+                    f"on `network_rings` under `--profile full --models {','.join(families)}` "
+                    f"input.models is {given!r} and the models table lists {configs}; the "
+                    f"families named run, in the fixed order, six configurations each under "
+                    f"the full profile: {want} (CP13 2.1). " + MODELS_HINT)
+    params = [m["params"] for m in records(both, "models", ["config", "params"])
+              if str(m["config"]).startswith("network-")]
+    ctx.require(params == NETWORK_PARAMS,
+                f"the params of network-0 to network-5 on `network_rings` are {params}; each "
+                "holds exactly the two grid arguments, hidden_layer_sizes as a list of whole "
+                f"numbers: {NETWORK_PARAMS} (CP13 section 4)")
+    skill_alone = at(alone, "headline.skill", "number")
+    skill_both = at(both, "headline.skill", "number")
+    chosen = at(both, "headline.model")
+    ctx.record("network_rings_linear skill", skill_alone)
+    ctx.record("network_rings_both skill", skill_both)
+    ctx.record("network_rings_both chosen", chosen)
+    band(ctx, skill_alone, "network_rings_linear", "skill on network_rings, --models linear",
+         "the class is whether (x1, x2) lies inside a ring about the origin, which no straight "
+         "line separates, so a linear model alone has about no skill. Far above zero: the "
+         "linear family is not what ran, or something leaks")
+    band(ctx, skill_both, "network_rings_both", "skill on network_rings, --models linear,network",
+         f"the network learns the ring (the linear model alone: {skill_alone:.4f}). Near the "
+         "linear model's skill: the network configurations are not a multi-layer perceptron "
+         "really fitted (CP13 section 4: MLPClassifier, adam, relu, learning rate 0.01, "
+         "trained pass by pass by the tool's own loop and stopped on the log loss of an inner "
+         "tenth, patience 30), or its probabilities are read from the wrong column")
+    ctx.require(isinstance(chosen, str) and chosen.startswith("network-"),
+                f"the chosen configuration on `network_rings` under `--models linear,network` is "
+                f"{chosen!r}, with skill {skill_both:.4f}; the network, which learns the ring, "
+                "must be chosen over the linear model, which cannot")
+
+
+@gate.check("network.noise", catches=["F55"], slow=True,
+            doc="full profile, the network alone, on a regression of noise with a target near "
+                "1,000: no skill, and the predictions on the target's scale")
+def network_noise(ctx):
+    result = outputs(ctx, "network_noise_alone")
+    given = at(result, "input.models")
+    configs = _configs(result)
+    ctx.require(given == ["network"] and configs == [f"network-{i}" for i in range(6)],
+                f"on `network_noise` under `--profile full --models network` input.models is "
+                f"{given!r} and the models table lists {configs}; the network alone runs, "
+                "network-0 to network-5 (CP13 2.1). " + MODELS_HINT)
+    holdout_check(ctx, result, "network_noise")
+    guesses = [guess for _, _, guess in result["predictions"]]
+    mean_pred = mean(guesses)
+    truth = [float(t) for _, t, _ in result["predictions"]]
+    ctx.record("network_noise mean y_pred", mean_pred)
+    low, high = NETWORK_NOISE_MEAN_PRED
+    ctx.require(low <= mean_pred <= high,
+                f"the mean of y_pred on `network_noise` is {mean_pred:.6g}, outside the measured "
+                f"band [{low}, {high}] (the holdout's mean target is {mean(truth):.6g}). The "
+                "target is 1,000 + 250 x noise and the network is fitted on it standardised by "
+                "the mean and deviation of each fit's rows; its predictions must be turned back "
+                "(x deviation + mean) before they are scored or written (CP13 section 4). Near "
+                "0: they never were")
+    score = at(result, "headline.score", "number")
+    ctx.require(close(score, mse(truth, guesses)),
+                f"headline.score on `network_noise` is {score:.6g}; the squared error the gate "
+                f"recomputes from predictions.csv is {mse(truth, guesses):.6g}")
+    band(ctx, at(result, "headline.skill", "number"), "network_noise",
+         "skill on network_noise, --models network",
+         "the target is drawn apart from all six columns, so honest skill is about zero. Far "
+         "below: the network's predictions are on another scale than the target (never turned "
+         "back from the standardised target). Far above: a fitted step saw the holdout")
+
+
+@gate.check("network.deterministic", catches=["F56"], slow=True,
+            doc="the network alone, the same call twice: identical files apart from meta.timing")
+def network_deterministic(ctx):
+    first, second = outputs(ctx, "network_noise_alone"), outputs(ctx, "network_noise_again")
+    a, b = _without(first["doc"], "meta.timing"), _without(second["doc"], "meta.timing")
+    ctx.record("network deterministic", a == b)
+    ctx.require(a == b,
+                "two identical calls on `network_noise` under `--profile full --models network "
+                "--seed 0` wrote different profile.json files: "
+                f"{_same_json(a, b, 'profile.json') or 'the files are not identical'}. The "
+                "network takes random_state=seed: its starting weights, the order of its passes "
+                "and the inner tenth of each fit's rows (train_test_split, random_state=seed) "
+                "are drawn from it (CP13 section 4)")
+    ctx.require(first["predictions_bytes"] == second["predictions_bytes"],
+                "two identical calls on `network_noise` under `--models network --seed 0` wrote "
+                "different predictions.csv files: the network ignores the seed")
+
+
+@gate.check("network.rare_class", catches=["F57"], slow=True,
+            doc="full profile, the network alone, on a rare class with a real signal: the six "
+                "network configurations alone, and skill in a measured band")
+def network_rare_class(ctx):
+    result = outputs(ctx, "network_rare_alone")
+    given = at(result, "input.models")
+    configs = _configs(result)
+    ctx.require(given == ["network"] and configs == [f"network-{i}" for i in range(6)],
+                f"on `network_rare` under `--profile full --models network` input.models is "
+                f"{given!r} and the models table lists {configs}; the network alone runs, "
+                "network-0 to network-5 (CP13 2.1). " + MODELS_HINT)
+    holdout_check(ctx, result, "network_rare")
+    skill = at(result, "headline.skill", "number")
+    ctx.record("network_rare skill", skill)
+    ctx.require(close(at(result, "headline.score", "number"), recomputed_auc(result, "yes")),
+                "headline.score on `network_rare` is not the ROC AUC of predictions.csv")
+    band(ctx, skill, "network_rare", "skill on network_rare, --models network",
+         "`rare` is yes for about one row in seventeen, on a band of the rim of (x1, x2), "
+         "with a probability that never reaches 0.25, so the share of inner rows classed "
+         "rightly stands at the majority's share from the first pass. Far below the band "
+         "(about -0.4 to -0.1): the network's fit stops on that share, not on the log loss of "
+         "the inner rows, so no pass beats the first and the weights of the first pass are "
+         "kept (CP13 section 4, D93: the stopping rule reads the loss, never accuracy)")
+
+
 # ---------------------------------------------------------------- fixtures --
 
 def _fixture(tmp, broken):
@@ -5282,6 +5731,58 @@ def broken_unknown_role_dropped(tmp):
                           "copies_rule_bypassed warning is ever raised")
 def broken_copies_in_overruled_column(tmp):
     return _fixture(tmp, "F49")
+
+
+# The seven of the twelfth pass (CP13, D67, D75, D92): the caller's families, the iteration
+# cap and the network, each with a rule of the pass taken out or bent.
+
+@gate.failure_mode("F50", "models is written to input.models and not applied: the profile's "
+                          "default families all run")
+def broken_models_not_applied(tmp):
+    return _fixture(tmp, "F50")
+
+
+@gate.failure_mode("F51", "a default family is left out and nothing says so: no "
+                          "default_family_left_out warning")
+def broken_left_out_unnamed(tmp):
+    return _fixture(tmp, "F51")
+
+
+@gate.failure_mode("F52", "a fit stops at the cap and nothing says so: no not_converged warning "
+                          "is ever raised")
+def broken_cap_unnamed(tmp):
+    return _fixture(tmp, "F52")
+
+
+@gate.failure_mode("F53", "under the fast profile a family it does not have is dropped in "
+                          "silence and the run goes ahead without it")
+def broken_fast_family_dropped(tmp):
+    return _fixture(tmp, "F53")
+
+
+@gate.failure_mode("F54", "the network family is listed and never really fitted: its "
+                          "configurations are built as the linear model's")
+def broken_network_is_linear(tmp):
+    return _fixture(tmp, "F54")
+
+
+@gate.failure_mode("F55", "in a regression the network's predictions are never turned back from "
+                          "the standardised target")
+def broken_network_scale(tmp):
+    return _fixture(tmp, "F55")
+
+
+@gate.failure_mode("F56", "the network ignores the seed: two identical calls differ")
+def broken_network_unseeded(tmp):
+    return _fixture(tmp, "F56")
+
+
+# The one of the review of the twelfth pass (CP13 section 10, D93).
+
+@gate.failure_mode("F57", "the network's stopping rule reads accuracy on the inner rows, not "
+                          "the loss: on a rare class no pass beats the first")
+def broken_stops_on_accuracy(tmp):
+    return _fixture(tmp, "F57")
 
 
 if __name__ == "__main__":

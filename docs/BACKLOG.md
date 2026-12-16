@@ -15,8 +15,10 @@ broader repeat screen under D60, or the ruling that replaces it, and every
 remaining weakness here. Pass 10 (CP11, 2026-12-12): multiclass
 classification under D85 and D88, built before the neural network family
 (D75) and the override of column roles (D76), which stay on the roadmap. Pass 11
-(CP12, 2026-12-15): the caller's override of column roles under D90 and D91;
-the neural network family with `max_iter` (D75) stays on the roadmap.
+(CP12, 2026-12-15): the caller's override of column roles under D90 and D91.
+Pass 12 (CP13, 2026-12-16): the caller's choice of model families, the
+iteration cap `max_iter` (D75) and the scikit-learn network family, which
+runs only when named, under D92.
 
 ## After pass 8: the broader repeat screen (D60)
 
@@ -37,14 +39,17 @@ the neural network family with `max_iter` (D75) stays on the roadmap.
   no count can tell copies from look-alikes; and whether the made-up tables
   in the gate can reproduce the dependence between real columns.
 
-## Roadmap (D67, D68, D75, D76, D85, D88)
+## Roadmap (D67, D68, D75, D76, D85, D88, D92)
 
 1. Library core: closing. Then, as phase 1's last changes, the
    pip-installable package (D68), multiclass classification (D85; built as
    the tenth pass, CP11, under D88), a caller's override of column roles
    (D76; built as the eleventh pass, CP12, under D90 and D91), and a small
    scikit-learn neural network family together with the caller's `max_iter`
-   (D75).
+   and the caller's choice of families (D67, D75; built as the twelfth
+   pass, CP13, under D92). Next, by the owner's request of 2026-12-16 and
+   not yet decided: grids and settings of a family set by the caller, so
+   that a range of them can be run (D92, alternatives).
 2. Feature engineering on one table.
 3. Several datasets and joins, with cross-table aggregate features.
 4. Deep learning with Keras or PyTorch, including sequence models.
@@ -405,3 +410,22 @@ is left:
   the fast cap and the full profile by hand and found both sides right; the
   pass adds a case of each. A fuller matrix would be a type-matrix file for
   `roles`, as `tests/test_type_matrix_group.py` is for the entity column.
+
+## Proposed after the twelfth pass, not decided (2026-12-16)
+
+1. **Settings and grids of a family set by the caller,** so that a range of
+   them can be run (the owner's request; D92, alternatives). One design for
+   every family's grid, with a cap on the number of configurations.
+2. **A warning for a network fit that never learned** (the second review of
+   the twelfth pass, `docs/reviews/pass12-independent-review.md`). On a rare
+   class the network's final fit can keep one of its first passes, and the
+   headline is then far too low with nothing to say so. Proposed: name a
+   final fit whose best inner loss is not below the loss of the class shares
+   alone (in a regression, of the mean). Of the three clear cases measured,
+   two meet that test exactly and the third is within 8%. D93 rejected a
+   warning as a substitute for the loss rule, not beside it. It needs its
+   decision, a measured threshold and a check before it is built.
+3. **The network's inner tenth drawn by entity, by time or by the sets of
+   `duplicates="group"`,** where the caller declared one (spec 11 states the
+   limit as it is). A change of rule: it needs its decision first.
+

@@ -463,8 +463,11 @@ that the loop's ratchet holds the new gate checks and tests from now on.
   it finishes with a count of 0, a skill of 0.523 and the warning, which
   holds 228 and `'row_id'`.
 
-**To be run on GitHub's runners (D89) before the change is merged,** by the
-workflow `Long proofs`, which a pull request that changes the workflow
+**Run on GitHub's runners (D89) before the change was merged, and passed in
+full** (2026-12-15, run 49651175143 on the final commit; all 19 jobs; the
+verdict lines are in
+`docs/measurements/CP12/reports/long_proofs_github.txt`). They were run by
+the workflow `Long proofs`, which a pull request that changes the workflow
 starts by itself (this one does: it leaves `tests/test_judge_tools_pass11.py`
 out of the suite job):
 

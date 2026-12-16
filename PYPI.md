@@ -57,6 +57,33 @@ look like copies and the run goes ahead where it would have stopped; one
 `copies_rule_bypassed` warning then says so, and the headline is in part recall of
 rows the model has seen.
 
+By default each profile fits its own model families: `linear`, `forest` and
+`boosting` under `profile="full"`, `linear` and `tree` under `profile="fast"`.
+`models` names the families that run instead, from `linear`, `tree`, `forest`,
+`boosting` and `network` (`--models linear,network` on the command line); they
+always run in that order. `network`, scikit-learn's small feed-forward network
+with fixed settings and a grid of six, runs only when named and under the full
+profile only. The tool trains it pass by pass in its own loop, stopping on the log
+loss (or squared error) of a tenth held out inside each fit, with a patience of 30
+passes, and keeps the weights of the last pass that lowered the best loss by more than
+0.0001; it reads the loss, not accuracy,
+because accuracy does not move with a rare class. That tenth is drawn without
+regard to time order or entities. On a rare class of about 100 rows or fewer the
+network alone can still report far too little skill (never too much), because its
+inner tenth then holds under ten of that class's rows: name `linear` beside
+`network` on such a target. Under `duplicates="group"`, on rows written twice, the
+network's fits run on, often to the cap, so the run is much slower and
+`not_converged` may name them, though no number is inflated. A list that leaves out a default family gets a
+`default_family_left_out` warning: such a headline measures fewer kinds of model,
+and a low score from it says less. `max_iter` (`--max-iter`, 1000 by default) is
+the iteration cap of the logistic regression and the network; boosting's own
+`max_iter`, its number of trees, is not changed. A fit that does not converge is
+named by one `not_converged` warning. `input.models` and `input.max_iter` record
+both. The families' settings are fixed, and the network is slower than the
+others. Compare families by naming them together in one run (`--models` is
+given once), where the folds choose: the best headline of several runs with
+different lists has been chosen on the holdout and is not an honest measurement.
+
 From the command line:
 
 ```

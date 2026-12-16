@@ -77,18 +77,26 @@ def test_every_table_the_readme_names_is_kept_in_the_repo():
 
 
 def _forced(args, out):
-    """The command as written, with --out into tmp_path and fast, one-core runs forced."""
+    """The command as written, with --out into tmp_path and fast, one-core runs forced.
+
+    D59, D92: a command whose `--models` names a family the fast profile does not have
+    (`forest`, `boosting`, `network`) must stop under it, so its `--profile` is left as
+    written."""
+    models = (_option(args, "--models") or "").split(",")
+    keep_profile = any(name in ("forest", "boosting", "network") for name in models)
+    forced = ("--out", "--n-jobs") if keep_profile else ("--out", "--profile", "--n-jobs")
     kept, skip = [], False
     for token in args:
         if skip:
             skip = False
             continue
         name = token.split("=", 1)[0]
-        if name in ("--out", "--profile", "--n-jobs"):
+        if name in forced:
             skip = "=" not in token
             continue
         kept.append(token)
-    return kept + ["--out", str(out), "--profile", "fast", "--n-jobs", "1"]
+    profile = [] if keep_profile else ["--profile", "fast"]
+    return kept + ["--out", str(out), *profile, "--n-jobs", "1"]
 
 
 def test_every_readme_command_runs(tmp_path):

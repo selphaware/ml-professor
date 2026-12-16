@@ -2,7 +2,7 @@
 
 A Python package, `mlprofessor`, that measures how predictable one target
 column of one table is. The contract is `spec.md`. The decisions behind it are
-`docs/DECISIONS.md` (D1 to D91). The build order is `plan/tasks.json`; what the
+`docs/DECISIONS.md` (D1 to D93). The build order is `plan/tasks.json`; what the
 tests prove is `plan/test-plan.md`. The method and the table of common failures
 are in the skill `mlprofessor-build`.
 
@@ -26,21 +26,26 @@ tests, the judge or the loop names a folder or an interpreter of one machine.
 **The long proofs on GitHub (D89).** `.github/workflows/long-proofs.yml`
 runs, on Linux runners of 4 cores, what the per-edit gate leaves out: the
 suite, the full gate, the gate's self-test, the mutation check over every
-variant in eleven shards, the whole battery and the whole generated-table
+variant in shards of twelve, the whole battery and the whole generated-table
 test. Run it by hand (Actions > Long proofs > Run workflow, all of them or
 one); it also runs on a pull request that changes the workflow. Its suite
-leaves out only the five `tests/test_judge_tools*.py` files, because it runs
-those two tools directly, once instead of five times. It publishes nothing.
+leaves out only the six `tests/test_judge_tools*.py` files, because it runs
+those two tools directly, once instead of six times. It publishes nothing.
 On 2026-12-12, with the tenth pass and D89 in place, every job passed: the
 suite 2,368 tests; the gate 67 checks; the self-test 51 broken copies and 67
 pairs; the mutation check 132 variants; the battery 1,718 pairs holding, 7
 stated limits and 0 open; the generated tables 1,300 agreeing
-(`docs/measurements/CP11/reports/long_proofs_github.txt`). All but the
-self-test finish within 45 minutes. Not run there: `loop/run_loop.py doctor`,
+(`docs/measurements/CP11/reports/long_proofs_github.txt`). On 2026-12-15,
+with the eleventh pass as merged, every job passed again: the suite 2,652
+tests; the gate 74 checks; the self-test 58 broken copies and 74 pairs; the
+mutation check 156 variants in thirteen shards; the battery 2,089 pairs
+holding, 9 stated limits and 0 open; the generated tables 1,400 agreeing
+(`docs/measurements/CP12/reports/long_proofs_github.txt`). All but the
+self-test finish within 50 minutes. Not run there: `loop/run_loop.py doctor`,
 which is about the owner's machine.
 
 One gate check alone: add `--only <check id>`. The per-edit run adds `--fast`,
-which leaves out the two slow checks; they run when you finish. A gate failure
+which leaves out the slow checks (`--list` marks them); they run when you finish. A gate failure
 names the dataset, the value and the likely cause; the files it read are in
 `verify/artifacts/runs/<run>/` and the data in `verify/artifacts/data/`. That
 folder always holds the last gate run on the build: the gate's own self-test
@@ -57,7 +62,8 @@ strict test is `tests/test_judge_tools_pass10.py`, owned by T84; that pass
 was built in one session (D88), so no list of failures it owns was written,
 and the three older files are as the ninth pass left them. The eleventh
 pass's strict test is `tests/test_judge_tools_pass11.py`, owned by T89; that
-pass too was built in one session (D90). While working on another task, run that
+pass too was built in one session (D90). The twelfth pass's is
+`tests/test_judge_tools_pass12.py`, owned by T94, built the same way (D92). While working on another task, run that
 task's own test files.
 
 ## The methodology in five lines
@@ -354,6 +360,75 @@ warning beside `role_overridden` (its message does not say `excluded`), and
 the message of `time_order_undeclared` still names it. An override never
 silences what the tool says about the caller's own statement.
 
+**The caller chooses the model families (D92).** `models` is `None` or a
+list, tuple or set of family names (`--models NAME[,NAME...]`): `linear`,
+`tree`, `forest`, `boosting`, `network`. The families that run are those
+named, **in that fixed order whatever order was passed**; `None` is the
+profile's default set, which is what it always was (`linear`, `forest`,
+`boosting` under `full`; `linear`, `tree` under `fast`). Under `full` any of
+the five may be named (`tree` is the one configuration `tree-0`; all five
+are 25 configurations); under `fast` only `linear` and `tree`. An invalid
+`models` is an `InputError` before anything is loaded: another type (a bare
+text is refused), empty, an item that is not text, a name that is not one of
+the five, or `forest`, `boosting` or `network` under `fast`. **A default
+family left out is named:** one `default_family_left_out` warning, never
+when `models` is `None` or names every default family. `input.models` holds
+the families of the models table, in table order. Under the seam the seam's
+families run whatever `models` holds.
+
+**The iteration cap is the caller's, and a fit that stops at it is named
+(D75, D92).** `max_iter` (`--max-iter N`) is a whole number of at least 1,
+default 1000, handed to the logistic regression and to the network and to
+nothing else: boosting's own `max_iter` is its number of trees and stays on
+the grid. When any fit of any configuration ends at the cap, in the folds,
+the final fit or the fallback, one `not_converged` warning names every such
+configuration in table order and the cap; the fit's result is used as it
+is. **No `ConvergenceWarning` reaches the caller's Python `warnings` from a
+built-in fit.** `input.max_iter` holds the cap.
+
+**The network is a family the caller names, never a default (D67, D92).**
+`network` is scikit-learn's `MLPClassifier` / `MLPRegressor` (adam, relu, a
+learning rate of 0.01) with a grid of six (`hidden_layer_sizes`, `alpha`),
+under the full profile only. **In a regression its target is standardised on
+the rows of each fit,** and the predictions are turned back before anything
+reads them. **With neither argument passed, every run is what it was** but
+for `input.models` and `input.max_iter`.
+
+**The network stops on the loss of rows held out inside the fit, never on
+accuracy (D93, the owner's ruling after the review).** The tool trains it
+one pass at a time (`partial_fit`): a tenth of the fit's rows is held out,
+within each class in a classification, and never trained on; after each
+pass the log loss on it, or in a regression the squared error on the
+standardised target; a pass is the best so far when its loss is lower by
+more than 0.0001; thirty passes without one end the fit, and so does
+`max_iter`; the weights of the best pass are kept. Spec 4.1 has it step by
+step, and both builds follow it call for call. scikit-learn's own early
+stopping reads accuracy, which on a rare class never improves on the first
+pass: the family alone reported no skill on 7 of 18 tables where the linear
+model found 0.68 to 0.81. **`not_converged` names a network configuration by
+the tool's own count:** a fit that made `max_iter` passes and that patience
+had not ended. The patience and the learning rate are the owner's ruling of
+D92 on a measurement.
+
+**Stated limits of the model list and the network (spec 11).** A headline
+from a narrowed list measures fewer kinds of model. **The highest headline
+among several runs with different `models` lists has been chosen on the
+holdout:** families are compared inside one run, by naming them together,
+where the folds choose. The inner tenth is drawn without regard to time
+order or entities; it decides when a fit stops and which pass is kept, and
+no reported score. Where a fold trains on a handful of rows the network
+cannot run. The settings of a family cannot be passed by the caller in this
+version. **On a rare class the network alone can still score far below the
+default set, always too low and never too high:** the inner tenth of the
+final fit holds about 7.5% of the class's rows, so a class of about 100
+rows or fewer leaves under ten to stop on (with 2% of 2,000 rows, worse
+than the linear model by more than 0.20 on 3 tables of 16). Name `linear`
+beside it. **Under `duplicates="group"` a row's copy sits on the other side
+of the inner split:** the fit runs on towards the cap, slower and no
+better, with no number inflated. One extreme target value takes the
+network's standardisation with it; `extreme_value` names it. **Do not add a
+rule for a stated limit.**
+
 **Nothing is open (D73, D74, D76).** The faults that the judge's two other
 tools listed as open are built in the eighth pass. What is left is stated
 limits, each with its decision and its numbers in spec section 11: under time
@@ -364,9 +439,11 @@ about, not excluded (D76); a lag is excluded as a suspected leak under
 not named; an exact copy of the target is named by no rule where a baseline
 of the screen has no error (D36). **Do not add a rule for a stated limit in a
 task that does not own it:** each needs its decision first. Multiclass
-classification (D85) is built, with the tenth pass (D88), and a caller's
-override of column roles (D76 point 5) with the eleventh (D90). `max_iter`
-and the neural network family (D75) remain on the roadmap and are not built.
+classification (D85) is built, with the tenth pass (D88), a caller's
+override of column roles (D76 point 5) with the eleventh (D90), and the
+caller's choice of families, `max_iter` and the network family (D67, D75)
+with the twelfth (D92). Grids set by the caller are on the roadmap and are
+not built.
 
 **No input ends in an error that is not named (D50 to D52).** Whatever type a
 column has and whatever it holds, in any role, the run ends in a result or in
@@ -391,7 +468,7 @@ document that holds a float that is not finite, in any part of it.
 | Part of `profile.json` | Holds | On `ProfileResult` |
 |---|---|---|
 | `meta` | tool, schema version, profile, seed, `n_jobs`, library versions, `timing` | `to_dict()` |
-| `input` | source, kind, target, `time_col` as passed (a name or `false`, never null: D63), task requested, gap, rows, columns, duplicate rows, the `duplicates` argument (D49), `group_col` as passed (a name or `false`, never null: D63), `roles` as passed, in the table's column order, `{}` when nothing was passed (D90) | `to_dict()` |
+| `input` | source, kind, target, `time_col` as passed (a name or `false`, never null: D63), task requested, gap, rows, columns, duplicate rows, the `duplicates` argument (D49), `group_col` as passed (a name or `false`, never null: D63), `roles` as passed, in the table's column order, `{}` when nothing was passed (D90), `models`, the families of the models table in table order, and `max_iter`, the iteration cap, 1000 when none was passed (D92) | `to_dict()` |
 | `rows` | seven counts: loaded, four `dropped_` reasons, training, holdout | `.rows` |
 | `columns` | one record per input column: role (`target`, `time`, `group`, `feature`, `excluded`), kind, reason (`excluded_by_caller` for a column the caller excluded: D90), leak rule (also set for a feature the caller kept against the screen: D90), `shuffled_score`, `shuffled_skill` and `skill_fall` (null for a column that reached no model: D77), four counts (`n_infinite` also counts feature values too large for the tree models, above 3.4028234663852886e+38: D48; and the infinite cells of the target and of the time column: D57). `dtype` is the type as loaded: `object` for an object column read as numbers (D51) | `.columns` |
 | `task` | type (`classification` for any number of classes: D88), decided by rule or declared, distinct values, classes, positive class (null with three classes or more: D88; a text target is read without the white space round it: D46; a class value is written as a boolean, a number or text: D53) | `to_dict()` |
@@ -466,6 +543,14 @@ document that holds a float that is not finite, in any part of it.
 | F47 | a `"feature"` override is honoured whatever the other rules say: a date column in text becomes a feature (D90) | roles.refused_stops |
 | F48 | a key of `roles` that is no column is dropped in silence (D90) | roles.unknown_column_stops |
 | F49 | a forced-in identifier hides the copies and no `copies_rule_bypassed` warning is ever raised: a table with every row written twice finishes in silence (D91) | roles.copies_bypass_named |
+| F50 | `models` is recorded and not applied: the profile's default families all run (D92) | models.only_named_run |
+| F51 | a default family is left out and no `default_family_left_out` warning says so (D92) | models.left_out_named |
+| F52 | a fit stops at the cap and no `not_converged` warning is ever raised (D75, D92) | maxiter.cap_named |
+| F53 | under the fast profile a family it does not have is dropped in silence and the run goes ahead (D92) | models.fast_network_stops |
+| F54 | the `network` family is listed and never really fitted: its configurations are the linear model's (D92) | network.learns_the_rings |
+| F55 | in a regression the network's predictions are never turned back from the standardised target (D92) | network.noise |
+| F56 | the network ignores the seed: two identical calls differ (D92) | network.deterministic |
+| F57 | the network's stopping rule reads accuracy on its inner rows, not the loss: on a rare class it keeps the weights of its first pass (D93) | network.rare_class |
 
 F6b, F6c, F6d, F7b, F7c, F7d, F8b, F12b and F14b are the other forms of F6,
 F7, F8, F12 and F14, each with a broken copy of the reference of its own (D46,
@@ -477,19 +562,57 @@ F29 to F35 are the rules of the ninth pass, each taken out of a broken copy
 classification, each taken out or bent in a broken copy (D85, D88); F1 and
 F2 are also named by a check of that pass. F43 to F49 are the parts of the
 eleventh pass, the caller's override of column roles, each half built in a
-broken copy (D90, D91). F23 to F28 are the faults the judge's two other tools found on their first
+broken copy (D90, D91). F50 to F56 are the parts of the twelfth pass, the
+caller's choice of families, the cap and the network, each half built in a
+broken copy (D92), and F57 is the stopping rule its review replaced (D93). F23 to F28 are the faults the judge's two other tools found on their first
 run (D73), each with a broken copy, a gate run and a check of its own (D74).
 **Every check in this table is seen to fail on the broken copy of the mode it
 names**, in every run of the gate's self-test (`verify/smoke_test.py
---selftest`: fifty-eight broken copies and 74 pairs of a check and its mode,
-among 74 checks; it takes about 26 minutes, measured before the tenth pass), which
+--selftest`: sixty-six broken copies and 82 pairs of a check and its mode,
+among 82 checks; it takes about 26 minutes, measured before the tenth pass), which
 prints the table that proves it and fails if one pair is missing. The nine
 pairs of the tenth pass were first proven by hand on a two-core machine;
 the self-test then passed with them on GitHub's runners (2026-12-12, D89):
 51 broken copies, 67 of 67 pairs seen failing. On those runners, of 4
 cores, it takes from 1.5 to 3 hours. The seven pairs of the eleventh pass
 were proven by hand in its session, each check failing on the broken copy
-of its mode (`docs/change-prompts/CP12-role-override.md`).
+of its mode (`docs/change-prompts/CP12-role-override.md`); the self-test
+then passed with them on GitHub's runners (2026-12-15): 58 broken copies,
+74 of 74 pairs seen failing, in 2 hours 25 minutes. The eight pairs of the
+twelfth pass were proven by hand in its session
+(`docs/measurements/CP13/reports/`); the self-test with them is for GitHub's
+runners.
+
+Eight checks came with the twelfth pass, on four datasets added last
+(D92, D93), every run under `--no-time-order --no-entities`. Four are fast
+and structural, on `models_signal`, a classification with a linear signal:
+`models.only_named_run` and `models.left_out_named` run it with `--models
+linear` (the table holds `linear-0` alone, `input.models` is `["linear"]`,
+and one `default_family_left_out` warning names `tree`);
+`maxiter.cap_named` runs it with `--max-iter 1` (`input.max_iter` 1, one
+`not_converged` warning naming `linear-0`, and none at the default cap);
+`models.fast_network_stops` runs it with `--models linear,network`: exit 3,
+`input_error`, the message holding `network` and `full`, no `profile.json`.
+Four are slow, under the full profile. `network.learns_the_rings` runs
+`network_rings`, a class that is whether a point lies inside a ring, with
+`--models linear` (skill in the band of a model that cannot learn it, −0.29
+to 0.29) and with `--models linear,network` (a network configuration
+chosen, the grid's `params`, skill 0.72 to 0.99). `network.noise` runs
+`network_noise`, a regression of noise with a target near 1,000, with
+`--models network`: skill −0.22 to 0.12, the mean of `y_pred` between 945
+and 1,065, the score recomputed from `predictions.csv`.
+`network.deterministic` makes that call twice: the same files.
+`network.rare_class` (D93) runs `network_rare`, 3,000 rows with a class of
+about one row in seventeen on a band of the rim, where no row is more likely
+than not to be of it, with `--models network`: skill 0.12 to 0.93. The four
+bands were measured over 30 seeds with the rule of D93 (spec 10.1, 10.14).
+The broken copy F1 lands inside the noise band on all 30 seeds, so that
+check names F55 alone. **`network.rare_class` has no clear gap on every
+seed:** F57 fell far below the band on 28 seeds of 30 and inside it on 2;
+on the gate's own dataset it is at −0.369, and the exact proof of the rule
+is the tests that count a fit's passes (`tests/test_network.py`,
+`tests/test_guard_models.py`). Do not read a pass of that check alone as
+proof that the rule reads the loss.
 
 Seven checks came with the eleventh pass, on five datasets added last (D90,
 D91), every run under `--no-time-order --no-entities`; none asserts a band.
@@ -636,7 +759,7 @@ the holdout, where skill has no value and must be reported as null. Each is
 seen to fail on another mode's broken copy in every self-test: its list of
 checks never seen to fail is empty.
 
-## The judge's two other tools (D56, D71, D72, D73, D74, D76, D77, D78, D80, D81, D85, D88)
+## The judge's two other tools (D56, D71, D72, D73, D74, D76, D77, D78, D80, D81, D85, D88, D90, D92)
 
 Neither is part of the gate, so neither runs on an edit. Each has its own
 command, the gate's exit codes, and writes under `verify/artifacts/` only.
@@ -720,6 +843,25 @@ python verify/generated_tables.py mlprofessor
   is aimed at each branch of the override, with tables of rows written twice
   beside a forced-in identifier or date number (D91): 1,400 tables by default. Nothing
   is added to the open list.
+- **The model list and the cap (D92).** A gate run's `--models` and
+  `--max-iter` are carried by every change of the battery. The three fast
+  runs of the twelfth pass join it with their conclusions; the full-profile
+  network runs are left out, with the reason. Three changes are new, tried
+  on every run where they apply: `default_set_named` names the profile's
+  default set in another order and `cap_stated` passes `--max-iter 1000`,
+  each claiming the same files; `one_family_left_out` passes `--models
+  linear`, claiming `linear-0` alone, one `default_family_left_out` naming
+  `tree`, and that nothing a model does not decide has moved (it claims
+  nothing about skill). On every finished run the battery holds rules 26
+  and 27 of spec 5.3. That is 2,354 tool runs, where it was 2,098; the
+  stated limits stay at nine. The generated tables gain a series of the
+  twelfth pass, numbered from 4,000,000 (`--twelfth N`, 100 by default),
+  with a `models` and a `max_iter` drawn from the seed and aimed at each
+  branch, valid and invalid, the network among them on tables of at most
+  400 rows: 1,500 tables by default. Which configurations `not_converged`
+  names is compared exactly under time order, where both sides fit the same
+  rows, and listed, not compared, elsewhere. Nothing is added to the open
+  list.
 - **One extreme cell.** The battery's claim for it (D74): skill in the run's
   band; or the result names the row or the value, and the same call on the
   table without the named rows is in the band. The judge makes that second
@@ -733,7 +875,8 @@ python verify/generated_tables.py mlprofessor
   is owned by the pass's last task. Both older files are in the loop's
   ratchet, so neither can be strict while the build is under way. For the
   tenth pass the strict test is `tests/test_judge_tools_pass10.py`, owned by
-  T84, and for the eleventh `tests/test_judge_tools_pass11.py`, owned by T89. The tenth pass was built in one session (D88), so it has no list of owned
+  T84, for the eleventh `tests/test_judge_tools_pass11.py`, owned by T89,
+  and for the twelfth `tests/test_judge_tools_pass12.py`, owned by T94. The tenth pass was built in one session (D88), so it has no list of owned
   failures: the three older files are as the ninth pass left them
   (`tests/test_judge_tools.py` and `tests/test_judge_tools_pass8.py`
   accepting, `tests/test_judge_tools_pass9.py` strict), and all four ask for
@@ -853,6 +996,20 @@ suite, each in the way that can see it:
 | M96 | date numbers forced in get no `date_column_undeclared` warning under `time_col=False` (D91) | `test_guard_roles.py::test_m96_date_numbers_forced_in_keep_their_date_warning` |
 | M97 | `input.roles` of the result object holds the caller's own objects, not plain text (D91) | `test_guard_roles.py::test_m97_an_enum_value_is_held_as_plain_text` |
 | M98 | the count behind `copies_rule_bypassed` is made without the target: rows that agree in the features and differ in the target count as copies (D91) | `test_guard_roles.py::test_m98_rows_that_differ_in_the_target_are_not_copies` |
+| M99 | the families run in the order they were passed, not in the fixed order: the table, `input.models` and the tie-break follow the caller (D92) | `test_guard_models.py::test_m99_the_families_run_in_the_fixed_order_not_the_order_passed` |
+| M100 | a name of `models` that is no family is dropped in silence (D92) | `test_guard_models.py::test_m100_a_name_that_is_no_family_is_an_input_error` |
+| M101 | `max_iter` is recorded and not handed to the logistic regression, which keeps 1000 (D75, D92) | `test_guard_models.py::test_m101_the_cap_is_handed_to_the_logistic_regression` |
+| M102 | the network's regression target is standardised over every usable row, not the rows of each fit (D92) | `test_guard_models.py::test_m102_every_network_fit_standardises_on_its_own_rows` |
+| M103 | `not_converged` names every configuration of a family that has a cap, whether or not a fit reached it (D92) | `test_guard_models.py::test_m103_only_the_configurations_that_reached_the_cap_are_named` |
+| M104 | scikit-learn's `ConvergenceWarning` still reaches the caller's Python `warnings` (D92) | `test_guard_models.py::test_m104_no_convergence_warning_reaches_the_caller` |
+| M105 | `default_family_left_out` is raised whenever `models` is passed, also when every default family is named (D92) | `test_guard_models.py::test_m105_no_warning_when_every_default_family_is_named` |
+| M106 | a bare text is read as a list: `models="linear"` is accepted (D92) | `test_guard_models.py::test_m106_a_bare_text_is_refused` |
+| M107 | `max_iter=True` is accepted as 1 (D92) | `test_guard_models.py::test_m107_true_is_not_a_cap` |
+| M108 | under the seam the caller's `models` still decides which families run (D92) | `test_guard_models.py::test_m108_under_the_seam_its_families_run_whatever_models_holds` |
+| M109 | the network keeps the weights of its last pass, not of the pass with the lowest inner loss (D93) | `test_guard_models.py::test_m109_the_scored_predictions_are_those_of_the_best_pass` |
+| M110 | the network's inner tenth is not held out: every row of the fit is handed to each pass (D93) | `test_guard_models.py::test_m110_every_pass_is_handed_nine_tenths_of_the_fit` |
+| M111 | in a classification the network's inner tenth is drawn without regard to class (D93) | `test_guard_models.py::test_m111_the_inner_tenth_is_stratified` |
+| M112 | `not_converged` is never raised for the network: its own count of passes is not read (D93) | `test_guard_models.py::test_m112_the_network_reaching_the_cap_is_named` |
 
 A guard that fails means the application is wrong, not the test. Three more
 tests of that kind hold what was decided and the application already does:
@@ -863,10 +1020,10 @@ is never skipped, before a header of two columns as before one of three
 (`test_guard_header_lines.py`, which fails on F6d).
 
 The mutation check runs the whole suite against the reference and against
-each of one hundred and fifty-six variants of it: the fifty-eight of the table
-above and M1 to M98. The good reference must fail nothing, and every variant
+each of one hundred and seventy-eight variants of it: the sixty-six of the table
+above and M1 to M112. The good reference must fail nothing, and every variant
 at least one test. It leaves out `tests/test_judge_tools.py` and each pass's
-own file of that kind (`_pass8`, `_pass9`, `_pass10`, `_pass11`), which run the judge's two other
+own file of that kind (`_pass8`, `_pass9`, `_pass10`, `_pass11`, `_pass12`), which run the judge's two other
 tools on the application. `--only` runs some cases alone. In the session of
 the tenth pass it was run on the good reference and the 19 new variants
 (none of 2,327 tests fails on the good one; each variant fails at least
@@ -877,7 +1034,15 @@ eleventh pass the twenty-four new variants and the good reference were run
 against the pass's own six test files (274 tests): the good reference
 fails none, and each variant fails the tests named for it
 (`docs/measurements/CP12/reports/mini_mutation_new_variants.txt`); the whole
-check, of 156 variants, is for GitHub's runners.
+check then passed on GitHub's runners (2026-12-15), in thirteen shards of
+twelve: each of the 156 variants fails at least one test, and the good
+reference none of 2,601. In the session of the twelfth pass the twenty-two
+new variants (F50 to F57, M99 to M112) and the good reference were run
+against the pass's own five test files and the six loosened tests (302
+tests), after D93: the good reference fails none, and each variant fails
+between 3 and 60, the guards named for it among them
+(`docs/measurements/CP13/reports/mini_mutation.txt`); the whole check, of
+178 variants in fifteen shards, is for GitHub's runners.
 
 Eleven of these faults were each held by one test until the seventh pass (M1,
 M5, M6, M8, M10, M11, M12, M17, M21, M23, M28). Each has a second, by another
@@ -916,7 +1081,14 @@ asked for the owner's interpreter to exist at its path; it now asks that no
 command of the README names a folder or an interpreter of one machine. The
 eleventh pass loosens four (D59, D90), those that pinned the signature of
 eleven parameters: each accepts it as built for its pass or with `roles`
-after `group_col`, and `tests/test_roles_argument.py` pins the twelve.
+after `group_col`, and `tests/test_roles_argument.py` pins the twelve. The
+twelfth pass loosens six tests and one helper (D59, D92): the five that
+pinned the signature, each now accepting it as built for its pass or with
+`models` and `max_iter` after `roles`; the one that pinned the keys of
+`input`; and the helper that runs the README's commands under the fast
+profile, which leaves a command that names `forest`, `boosting` or
+`network` to run as written. `tests/test_models_argument.py` pins the
+fourteen.
 
 **The type matrix (D52).** `tests/test_type_matrix.py` runs `profile()` on
 about 800 small tables: every kind of pandas column (each integer and float
@@ -1030,8 +1202,8 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
   `tests/`, `loop/`, `.claude/`. If a check, a test or the spec looks wrong,
   stop and say so plainly, with the evidence. Never widen a band.
 - `verify/reference/` is the judge's own fixture, with one hundred and
-  fifty-six deliberate faults wired into it (fifty-eight the gate catches,
-  ninety-eight only the tests are relied on for). It is not a starting point: do not copy from it.
+  seventy-eight deliberate faults wired into it (sixty-six the gate catches,
+  one hundred and twelve only the tests are relied on for). It is not a starting point: do not copy from it.
 - `verify/battery.py` and `verify/generated_tables.py` are the judge's too.
   Run them; never edit them, and never add a pair or a finding to their lists.
 - Application code never mentions the gate, the tests or the loop.

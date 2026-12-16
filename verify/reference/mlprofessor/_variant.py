@@ -3,9 +3,9 @@
 A fixture builder overwrites this file in its own copy with one value; every
 other line of the package stays the same.
 
-One hundred and fifty-six faults in all: fifty-eight the gate's self-test proves a
-check catches (F1 to F49, with the forms F6b, F6c, F6d, F7b, F7c, F7d, F8b, F12b and
-F14b), and ninety-eight that only the test suite is relied on for (M1 to M98).
+One hundred and seventy-eight faults in all: sixty-six the gate's self-test proves a
+check catches (F1 to F57, with the forms F6b, F6c, F6d, F7b, F7c, F7d, F8b, F12b and
+F14b), and one hundred and twelve that only the test suite is relied on for (M1 to M112).
 
 "F1" .. "F10" the gate's failure modes (spec.md section 8). The gate's
               self-test proves a check catches each.
@@ -152,6 +152,31 @@ F14b), and ninety-eight that only the test suite is relied on for (M1 to M98).
     F49  a forced-in identifier hides the copies and nothing says so: no
          `copies_rule_bypassed` warning is ever raised, and a table with every row
          written twice finishes with recall reported as skill, in silence
+"F50" .. "F56" the failure modes of the twelfth pass (CP13, D67, D75, D92): the caller's
+              list of model families, the iteration cap and the `network` family, each
+              with a gate run and a check that names it.
+    F50  `models` is written to `input.models` and not applied: the profile's
+         default families all run
+    F51  a default family is left out and nothing says so: no
+         `default_family_left_out` warning
+    F52  a fit stops at the cap and nothing says so: no `not_converged` warning
+         is ever raised
+    F53  under the fast profile a family it does not have is dropped in silence
+         and the run goes ahead without it
+    F54  the `network` family is listed and never really fitted: its
+         configurations are built as the linear model's (a logistic regression
+         with C 1.0, or a ridge regression with alpha 1.0), and the tool's loop
+         is never entered
+    F55  in a regression the network's predictions are never turned back from the
+         standardised target (step 6 of CP13 section 4): they are written and scored
+         on the wrong scale
+    F56  the network ignores the seed (`random_state=None` for the estimator and for
+         the inner tenth): two identical calls differ
+"F57"        the failure mode of the review of the twelfth pass (CP13 section 10, D93)
+    F57  the network's stopping rule reads accuracy on the inner rows, not the loss: the
+         same loop and the same inner tenth, but a pass is the best so far when the
+         share of inner rows classed rightly is higher by more than 0.0001 (a
+         classification only). On a rare class no pass beats the first
 "M1" .. "M51" small faults that no gate check is relied on to catch (D39, D46,
               D52, D57, D62 to D66, D69 to D76). They exist for the test
               suite: verify/mutation_check.py proves a test fails on each.
@@ -363,5 +388,34 @@ F14b), and ninety-eight that only the test suite is relied on for (M1 to M98).
     M98 the second count of `copies_rule_bypassed` is made without the target:
         holdout rows that agree with a training row in the features and differ
         in the target are counted as copies
+"M99" .. "M108" small faults of the twelfth pass (CP13, D67, D75, D92).
+    M99  the families run in the order they were passed, not in the fixed order:
+         the models table, `input.models` and the tie-break follow the caller's
+         order
+    M100 a name of `models` that is no family is dropped in silence, where it is
+         an `InputError`
+    M101 `max_iter` is written to `input.max_iter` and not handed to the logistic
+         regression, which keeps 1000
+    M102 the network's regression target is standardised with the mean and
+         deviation of every usable row, not of the rows of each fit (step 1)
+    M103 `not_converged` names every configuration of a family that has a cap
+         (linear in a classification, network), whether or not its fits reached it
+    M104 scikit-learn's `ConvergenceWarning` still reaches the caller's Python
+         `warnings`
+    M105 `default_family_left_out` is raised whenever `models` is passed, also
+         when every default family is named
+    M106 a bare text is read as a list: `models="linear"` is accepted
+    M107 `max_iter=True` is accepted as 1
+    M108 under the seam the caller's `models` still decides: the built-in
+         families it names replace the seam's
+"M109" .. "M112" small faults of the review of the twelfth pass (CP13 section 10, D93).
+    M109 the network keeps the weights of its last pass, not of the pass with the
+         lowest inner loss
+    M110 the inner tenth is not held out: every row of the fit is handed to each
+         pass, and the tenth is scored after it was trained on
+    M111 in a classification the inner tenth is drawn without regard to class (no
+         `stratify`)
+    M112 `not_converged` is never raised for the network: only scikit-learn's own
+         warning is read, and the loop raises none
 """
 BROKEN = None

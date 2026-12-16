@@ -1,0 +1,6 @@
+rare logistic       min +0.570 p10 +0.685 median +0.765 mean +0.753
+rare same shuffle   min +0.510 p10 +0.602 median +0.718 mean +0.700 | passes median 51 max 221
+rare fresh shuffle  min +0.437 p10 +0.614 median +0.724 mean +0.706 | passes median 56 max 161
+ring logistic       min -0.125 p10 -0.099 median -0.019 mean -0.014
+ring same shuffle   min +0.034 p10 +0.747 median +0.832 mean +0.779 | passes median 120 max 617
+ring fresh shuffle  min +0.009 p10 +0.737 median +0.854 mean +0.783 | passes median 136 max 366

@@ -1,0 +1,30 @@
+== M99: # families run in the order passed
+ good: {'ran': True, 'input.models': ['linear', 'tree'], 'input.max_iter': 1000, 'configs': ['linear-0', 'tree-0'], 'warnings': ['small_holdout']}
+  M99: {'ran': True, 'input.models': ['tree', 'linear'], 'input.max_iter': 1000, 'configs': ['tree-0', 'linear-0'], 'warnings': ['small_holdout']}
+== M100: # a name that is no family is dropped in silence
+ good: {'ran': False, 'error': 'input_error', 'message': "models names 'lineer', which is no family: the families are linear, tree, forest, boosting, network (the case counts)"}
+ M100: {'ran': True, 'input.models': ['linear'], 'input.max_iter': 1000, 'configs': ['linear-0'], 'warnings': ['default_family_left_out', 'small_holdout']}
+== M101: # max_iter not handed to the logistic regression
+ good: {'ran': True, 'input.models': ['linear'], 'input.max_iter': 1, 'configs': ['linear-0'], 'warnings': ['default_family_left_out', 'not_converged', 'small_holdout']}
+ M101: {'ran': True, 'input.models': ['linear'], 'input.max_iter': 1, 'configs': ['linear-0'], 'warnings': ['default_family_left_out', 'small_holdout']}
+== M102: # network target standardised with every usable row
+ good: {'fit mean': 1020.274, 'fit rows mean': np.float64(1020.274), 'every row mean': np.float64(990.845), 'fit sd': 240.533, 'fit rows sd': np.float64(240.533)}
+ M102: {'fit mean': 990.845, 'fit rows mean': np.float64(1020.274), 'every row mean': np.float64(990.845), 'fit sd': 248.776, 'fit rows sd': np.float64(240.533)}
+== M103: # not_converged names every capped configuration
+ good: {'ran': True, 'input.models': ['linear', 'tree'], 'input.max_iter': 1000, 'configs': ['linear-0', 'tree-0'], 'warnings': ['small_holdout']}
+ M103: {'ran': True, 'input.models': ['linear', 'tree'], 'input.max_iter': 1000, 'configs': ['linear-0', 'tree-0'], 'warnings': ['not_converged', 'small_holdout']}
+== M104: # ConvergenceWarning reaches the caller
+ good: {'ran': True, 'not_converged in output': True, 'ConvergenceWarnings seen by caller': 0}
+ M104: {'ran': True, 'not_converged in output': True, 'ConvergenceWarnings seen by caller': 6}
+== M105: # default_family_left_out when every default is named
+ good: {'ran': True, 'input.models': ['linear', 'tree'], 'input.max_iter': 1000, 'configs': ['linear-0', 'tree-0'], 'warnings': ['small_holdout']}
+ M105: {'ran': True, 'input.models': ['linear', 'tree'], 'input.max_iter': 1000, 'configs': ['linear-0', 'tree-0'], 'warnings': ['default_family_left_out', 'small_holdout']}
+== M106: # a bare text read as a list
+ good: {'ran': False, 'error': 'input_error', 'message': "models must be None or a list, tuple, set or frozenset of family names (linear, tree, forest, boosting, network); not 'l"}
+ M106: {'ran': True, 'input.models': ['linear'], 'input.max_iter': 1000, 'configs': ['linear-0'], 'warnings': ['default_family_left_out', 'small_holdout']}
+== M107: # max_iter=True accepted as 1
+ good: {'ran': False, 'error': 'input_error', 'message': 'max_iter must be a whole number of at least 1, not True'}
+ M107: {'ran': True, 'input.models': ['linear', 'tree'], 'input.max_iter': 1, 'configs': ['linear-0', 'tree-0'], 'warnings': ['not_converged', 'small_holdout']}
+== M108: # under the seam the caller's models decides
+ good: {'ran': True, 'input.models': ['fake'], 'input.max_iter': 1000, 'configs': ['fake-0'], 'warnings': ['small_holdout']}
+ M108: {'ran': True, 'input.models': ['linear'], 'input.max_iter': 1000, 'configs': ['linear-0'], 'warnings': ['small_holdout']}

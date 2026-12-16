@@ -11,6 +11,24 @@ import sys
 from mlprofessor import errors
 
 ROLES = ("feature", "excluded")
+FAMILIES = ("linear", "tree", "forest", "boosting", "network")
+
+
+def _families(value):
+    """`--models NAME[,NAME...]`: family names separated by commas, as a list in the
+    order given; an empty value, an empty item or a name that is no family is refused."""
+    if value == "":
+        raise argparse.ArgumentTypeError("the value is empty; name at least one family")
+    names = value.split(",")
+    for name in names:
+        if name == "":
+            raise argparse.ArgumentTypeError(
+                f"{value!r} holds an empty item; separate names by single commas, "
+                "with no spaces")
+        if name not in FAMILIES:
+            raise argparse.ArgumentTypeError(
+                f"{name!r} is no model family; the families are " + ", ".join(FAMILIES))
+    return list(dict.fromkeys(names))
 
 
 def _role(value):
@@ -24,6 +42,15 @@ def _role(value):
         raise argparse.ArgumentTypeError(
             f"{value!r}: the role must be 'feature' or 'excluded'; got {role!r}")
     return column, role
+
+
+class _GivenOnce(argparse.Action):
+    """Stores the option's value; the option given a second time is refused."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            parser.error(f"argument {option_string}: given more than once; give it once")
+        setattr(namespace, self.dest, values)
 
 
 def _roles(pairs, parser):
@@ -94,6 +121,15 @@ def _build_parser():
                      metavar="COLUMN=ROLE",
                      help="override a column's role: feature or excluded; any number of "
                           "times. The value is cut at its last '='")
+    run.add_argument("--models", type=_families, default=None, action=_GivenOnce,
+                     metavar="NAME[,NAME...]",
+                     help="the model families that run, separated by commas: linear, "
+                          "tree, forest, boosting, network (default: the profile's own, "
+                          "linear,forest,boosting under full and linear,tree under fast). "
+                          "fast has linear and tree only")
+    run.add_argument("--max-iter", type=int, default=1000, metavar="N",
+                     help="the iteration cap of the logistic regression and the network "
+                          "(default: 1000)")
     return parser
 
 
@@ -111,7 +147,8 @@ def main(argv=None):
             args.data, args.target, task=args.task, time_col=time_col,
             gap=args.gap, profile=args.profile, seed=args.seed,
             out_dir=args.out, n_jobs=args.n_jobs, duplicates=args.duplicates,
-            group_col=group_col, roles=roles,
+            group_col=group_col, roles=roles, models=args.models,
+            max_iter=args.max_iter,
         )
     except errors.ProfileError as exc:
         print(f"error: {exc.code}: {exc}", file=sys.stderr)

@@ -1751,3 +1751,110 @@ recall of rows it has seen; the tool says so and goes ahead. This is the
 one place where a headline the tool takes to be inflated is printed without
 the caller having passed `duplicates="keep"`: the caller's `roles` stands
 in for that statement, and the warning says what it cost.
+
+## D92 — 2026-12-16 — The caller chooses the model families; the network is one of them and no default (amends D8, D25 and D67; builds D75)
+Decision: The owner ruled on 2026-12-16, and the twelfth pass (CP13) builds
+it. (1) **The caller chooses the families.** `profile()` gains `models`, a
+list of family names, and the command line `--models`. The built-in
+families are `linear`, `tree`, `forest`, `boosting` and `network`, in that
+fixed order, which is the order of the models table and of ties whatever
+order the caller gives. Each profile's default set is what it was
+(`linear`, `forest`, `boosting` under `full`; `linear`, `tree` under
+`fast`). Under `full` any of the five may be named; under `fast` only its
+own two. An unknown name, an empty list or a bare text is an input error.
+(2) **The neural network is not a default.** D67 put it beside the three
+families for every full run. The owner chose instead that it runs only when
+named: no existing result moves, and the slowest family costs time only to
+the caller who asks for it. (3) **A default family left out is named.** A
+run on fewer kinds of model than the default measures less, so one
+`default_family_left_out` warning says which were left out. (4) **The cap
+of D75** is `max_iter`, default 1,000, handed to logistic regression and to
+the network; ridge regression is solved directly and has no cap in effect.
+A fit that stops at the cap is named by one `not_converged` warning, and
+scikit-learn's own warning no longer escapes to Python's `warnings` with
+nothing in the output, as it did. (5) **The network** is scikit-learn's
+`MLPClassifier` and `MLPRegressor`, six configurations (three shapes of
+hidden layers at two strengths of regularisation), full profile only; in a
+regression its target is standardised on the rows of each fit, for this
+family only, since on a raw target of mean 1,000 most fits reached the cap
+or took 20 times as long. (6) **The stopping rule.** The owner first
+approved early stopping with scikit-learn's own patience of ten passes and
+learning rate of 0.001, on timings from tables with mostly linear signal.
+Measured then on a class shaped as a ring, over 8 seeds and the three
+shapes, that rule stopped after 12 to 40 passes with a median skill of 0.04
+to 0.08, where gradient boosting scored 0.88. Put to the owner the same
+day, who chose **early stopping with a patience of thirty passes and a
+learning rate of 0.01**: a median skill of 0.83 to 0.87 on the ring in
+every shape, in about a third of a second a fit; and on the earlier tables
+a higher holdout score than the first rule in 10 of 12 comparisons, at up
+to about 2.7 times its time. Early stopping holds out a tenth of each fit's
+own rows at random, whatever the scheme: a stated limit.
+Alternatives considered: the network in every full run (D67 as it stood:
+it would move full-profile results and lengthen every run, and gradient
+boosting scored higher on every table measured); a switch for the network
+alone in place of a list (rejected by the owner: the caller should choose
+among all the families); scikit-learn's default stopping, on the training
+loss (it learned the ring, but took 5 to 10 times as long and usually ran
+into the cap of 1,000); letting the caller set the network's settings and
+run a range of them (the owner asked for it; the lead proposed it as the
+next change, one design for every family's grid, and it is not in this
+pass).
+Consequence: fourteen parameters. With neither argument passed every
+output is what it was, but for `input.models` and `input.max_iter`. Seven
+failure modes (F50 to F56) and ten small faults (M99 to M108); two checks
+assert bands, measured over 30 seeds in the pass. Full-profile limits of
+spec 4.1 are restated: 18 configurations by default, 25 with every family
+named. The contract of the pass is
+`docs/change-prompts/CP13-models-and-network.md`.
+
+## D93 — 2026-12-16 — After the review of the network: it stops on the loss of its inner rows, in a loop of the tool's own (amends D92 points 5 and 6)
+Decision: The owner ruled on 2026-12-16, after the independent review of
+the twelfth pass. As D92 first built it, the network was scikit-learn's
+with `early_stopping=True`, which scores the tenth of rows it holds out by
+accuracy in a classification. With a rare class accuracy stands at the
+majority's share from the first pass and never improves, so the fit keeps
+the weights of its first pass. Measured by the reviewer on 18 tables of
+2,000 rows with 5% of one class and a real linear signal: the network alone
+reported a skill below 0.3 on 7 of them, where the linear model gave 0.68
+to 0.81 on all 18, with nothing in the output to say so. The lead then
+measured a loop that trains one pass at a time and stops on the log loss of
+a stratified inner tenth: on those tables its lowest skill was 0.56 over 30
+fits, where the accuracy rule fell below 0.2 on 7; on the ring of D92 its
+lowest was 0.74 over 24 fits, where the accuracy rule fell below 0.6 on 3.
+**The owner chose the loss rule, built in this pass** (option A). (1) The
+network is trained by the tool's own loop over scikit-learn's `partial_fit`:
+a tenth of the fit's rows held out (within each class in a classification),
+never trained on; after each pass the log loss on them, or in a regression
+the squared error on the standardised target; a pass is the best so far
+when its loss is lower by more than 0.0001; thirty passes without one end
+the fit; the weights of the best pass are kept. (2) The patience of thirty
+passes and the learning rate of 0.01 of D92 stand. (3) `max_iter` is the
+most passes a fit may make, and `not_converged` names a network
+configuration by the tool's own count: a fit that made `max_iter` passes
+and that patience had not ended. (4) The project's rule, "for a rare class,
+never accuracy", holds inside a fit as it holds for the headline.
+Alternatives considered: ship as built, with the limit stated in the spec
+and the README, and build the loss rule with the next change (option B: put
+to the owner, who chose A; it would have shipped a family that can report
+no skill where there is some, on the kind of target fraud, churn and
+default are); stopping on the training loss, scikit-learn's default with no
+early stopping (measured by the reviewer on the rare-class tables: 0.47 to
+0.66 in 482 to 1,000 passes, about ten times the time, and worse than early
+stopping wherever early stopping worked); overriding scikit-learn's private
+scoring method (not a public interface: a later release could change it in
+silence); a warning that names a network fit which never improved on its
+first passes (it names the symptom and leaves the number wrong).
+Consequence: the network's numbers are those of the new rule, and the three
+bands of the first build are measured again. One more failure mode (F57:
+the rule reads accuracy), with a dataset of a rare class and a gate check
+that names it, and four more small faults (M109 to M112): 82 checks, 66
+failure modes, 178 variants. The network is somewhat slower: in the lead's
+measurement the slowest fits went from about 0.7 seconds to between 2 and
+4. Stated limits added with the review, with no change of behaviour: the
+highest headline among runs with different `models` lists has been chosen
+on the holdout; the inner tenth is drawn without regard to time order or
+entities; where a fold trains on a handful of rows the network cannot run.
+Section 4 and section 10 of
+`docs/change-prompts/CP13-models-and-network.md` hold the rule step by
+step and the numbers.
+

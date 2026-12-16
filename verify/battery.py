@@ -63,6 +63,36 @@ afresh in every row are left out: the two writings of a row then differ in a fea
 is not overruled, and the run's conclusion, the warning, rightly does not hold (D60,
 stated on `dup_noise:noise_added`).
 
+Since the twelfth pass (CP13, D67, D75, D92) a run may carry `--models NAME[,NAME...]` and
+`--max-iter N`: every change carries both along. Three runs of that pass join with their
+conclusions, structural, no band: `models_only_linear` (linear-0 alone, one
+`default_family_left_out` naming tree, no `not_converged` at the default cap),
+`models_cap_one` (linear-0 and tree-0, one `not_converged` naming linear-0 alone) and the
+stop of `models_fast_network` (`input_error`, naming network and full). Its four
+full-profile runs are left out, with their reason: the battery takes the fast runs of the
+gate, and the network is a family of the full profile only (and so is the run the
+review of the pass added, `network_rare_alone`, D93). Three changes of the pass
+change the call only, and claim only what cannot move: `default_set_named` passes
+`--models tree,linear`, the fast profile's default set in another order (the files of the
+unperturbed run but for `meta.timing`, predictions.csv byte for byte, no
+`default_family_left_out`); `cap_stated` passes `--max-iter 1000` (the same files); and
+`one_family_left_out` passes `--models linear` (on a run that stops, the same stop, since
+every stop of the gate's fast runs comes before step 9; on one that finishes, linear-0
+alone, one `default_family_left_out` naming tree, and what no family decides is the
+unperturbed run's: input but for `models` and `source`, task, rows, every column's role,
+kind, reason, leak_rule and counts, validation, baselines, the headline's baseline and
+its score, the fold counts of cv, the holdout rows and y_true of predictions.csv, and
+every warning but those whose presence depends on the configurations that ran,
+`MODEL_WARNINGS`; no claim on skill). The first two are left out on a run that passes
+the argument already, the third on a run that passes `--models`. On every finished run
+the judge holds the reconciliation rules of CP13 section 5 (`u_models`): `input.models`
+is the distinct families of the models table in table order, the call's own in the fixed
+order when `--models` was passed; `input.max_iter` the call's cap, 1000 when none; one
+`default_family_left_out` exactly when `--models` was passed and a family of the fast
+profile's default set is missing, naming each and the word models; at most one
+`not_converged`, every configuration it names in the table and of a family with a cap,
+holding the cap and the word max_iter.
+
     python verify/battery.py <package folder> [--only run[:change],...]
                              [--jobs N] [--list] [--json FILE] [--work FOLDER]
 
@@ -123,10 +153,13 @@ Exit codes
 
 Four things to know.
 
-- It is not part of the gate, and no gate check runs it: since the eleventh pass
-  and its review it starts 2,098 processes (48 gate runs as they are and 2,050
-  pairs; 2,126 pairs are left out, each with its reason; nine pairs are stated limits), and, for the pairs whose
-  skill is outside the band, more of the judge's own. The tenth pass left it at
+- It is not part of the gate, and no gate check runs it: since the twelfth pass it
+  starts 2,354 processes (51 gate runs as they are and 2,303 pairs; 2,287 pairs are
+  left out, each with its reason; nine pairs are stated limits), and, for the pairs whose
+  skill is outside the band, more of the judge's own. The eleventh pass and its review
+  left it at 2,098 (48 runs and 2,050 pairs). The 304 tool runs of the twelfth pass's
+  selection (its three runs with every change, and its three changes on every run) were
+  timed on a two-core machine with other work on it (2026-12-16; see CP13). The tenth pass left it at
   1,725 (42 runs and 1,683 pairs). The ninth pass left it at 1,562
   (37 runs and 1,525 pairs). When it was 1,229 the reference took, with
   nothing else on the machine, 274 to 296 seconds at 32 side by side, the
@@ -368,6 +401,16 @@ RUNSPEC = {
     # row apart, so the count of step 8a is 0 and the run finishes; one
     # `copies_rule_bypassed` warning names `row_id` (the owner's ruling).
     "roles_dup_forced": dict(claims=["dup_bypass"], num="n1"),
+    # Added with the twelfth pass (CP13, D67, D75, D92): the caller's families (`--models`)
+    # and the iteration cap (`--max-iter`), which every change carries along. Structural, no
+    # band: none is measured for `models_signal` under the fast profile.
+    # `--models linear`: linear-0 alone, one `default_family_left_out` naming tree, and no
+    # `not_converged` at the default cap.
+    "models_only_linear": dict(claims=["only_linear"], num="f1"),
+    # `--max-iter 1`: linear-0 and tree-0, and one `not_converged` naming linear-0 alone.
+    "models_cap_one": dict(claims=["cap_one"], num="f1"),
+    # `--models linear,network` under the fast profile: refused before anything is loaded.
+    "models_fast_network": dict(stop="input_error", mentions=["network", "full"], num="f1"),
 }
 # Runs of the gate that are left out, and why.
 LEFT_OUT_RUNS = {
@@ -406,6 +449,22 @@ LEFT_OUT_RUNS = {
                      "that it equals `roles_excluded`, a comparison of two runs that no change "
                      "to one table bears on. `roles_excluded`, on the same rows, carries every "
                      "change, and `signal_reg` the band of such a table",
+    # The twelfth pass (CP13): the four runs that fit the network are of the full profile.
+    "network_rings_linear": "full profile: the battery takes the fast runs of the gate, and "
+                            "the network is a family of the full profile only (CP13 2.1); "
+                            "the gate's slow check carries its conclusion, a measured band",
+    "network_rings_both": "full profile: the battery takes the fast runs of the gate, and the "
+                          "network is a family of the full profile only (CP13 2.1); the "
+                          "gate's slow check carries its conclusion, a measured band",
+    "network_noise_alone": "full profile: the battery takes the fast runs of the gate, and the "
+                           "network is a family of the full profile only (CP13 2.1); the "
+                           "gate's slow check carries its conclusion, a measured band",
+    "network_noise_again": "full profile, and its conclusion is that two identical calls agree, "
+                           "which no change to one table bears on",
+    # The review of the twelfth pass (CP13 section 10, D93).
+    "network_rare_alone": "full profile: the battery takes the fast runs of the gate, and the "
+                          "network is a family of the full profile only (CP13 2.1); the "
+                          "gate's slow check carries its conclusion, a measured band",
 }
 
 
@@ -438,6 +497,30 @@ def parse_roles(extra):
     return roles
 
 
+def parse_models(extra):
+    """The `--models` and `--max-iter` of a gate run (CP13): (list of names or None, the
+    cap as written or None)."""
+    models = cap = None
+    words = iter(extra)
+    for word in words:
+        if word == "--models":
+            models = next(words).split(",")
+        elif word == "--max-iter":
+            cap = next(words)
+    return models, cap
+
+
+# CP13: the fast profile's default set, in the fixed order of the models table, and the
+# warning codes whose presence or text depends on which configurations ran (compared by
+# `one_family_left_out` on neither side). Every other warning is about the table, the
+# call, the split or the baselines, and cannot move when only the families change.
+FAST_DEFAULT = ["linear", "tree"]
+MODEL_WARNINGS = {"default_family_left_out", "not_converged", "model_failed",
+                  "largest_row_dominates", "near_perfect_headline",
+                  "shuffled_score_not_computed"}
+CONFIG_NAME = re.compile(r"(?<![\w-])([a-z]+-\d+)(?![\w-])")
+
+
 class Case:
     """One table and one call: a gate run, as it is or with one change."""
 
@@ -460,6 +543,9 @@ class Case:
         # change that renames a column carries the override to the new name (`args`)
         self.roles = parse_roles(extra)
         self.role_from_base = None              # `feature_named_feature`: chosen on the base
+        # CP13: the caller's families and iteration cap, carried by every change
+        self.models, self.max_iter = parse_models(extra)
+        self.stop_any = ()                      # named errors a finished base's pair may end in
         info = RUNSPEC[run]
         self.info = info
         self.stop = info.get("stop")            # the named error the run must end in
@@ -531,6 +617,10 @@ class Case:
             words += ["--duplicates", self.duplicates]
         for name, role in self.roles.items():   # CP12: under the column's name here
             words += ["--role", f"{self.name(name)}={role}"]
+        if self.models is not None:             # CP13
+            words += ["--models", ",".join(self.models)]
+        if self.max_iter is not None:
+            words += ["--max-iter", str(self.max_iter)]
         return words
 
     # what the table holds, for the changes
@@ -2042,6 +2132,69 @@ CHANGES.update({
 })
 
 
+# ---------------------------------------- the changes of the twelfth pass --
+# Added with CP13 (D67, D75, D92): the caller's families and the iteration cap. Each changes
+# the call only, and claims only what cannot move.
+
+def ch_default_set_named(case, rng):
+    if case.models is not None:
+        return ("the run passes --models already: naming the default set in its place would "
+                "change the families that run, not state them")
+    case.models = list(reversed(FAST_DEFAULT))  # tree,linear: not the fixed order
+    if not _stops(case):
+        case.extra.append(("identical_files", "input.models", "default_family_left_out"))
+    _same(case, "`--models tree,linear` names exactly the fast profile's default set, in another "
+                "order: the families run in the fixed order whatever the order passed, and no "
+                "default family is left out (CP13 2.1, 3.1), so the files are those of the "
+                "unperturbed run but for meta.timing, predictions.csv byte for byte, and no "
+                "`default_family_left_out` warning")
+    return None
+
+
+def ch_cap_stated(case, rng):
+    if case.max_iter is not None:
+        return ("the run passes --max-iter already: stating the default in its place would "
+                "change the cap, not state it")
+    case.max_iter = "1000"
+    if not _stops(case):
+        case.extra.append(("identical_files", "input.max_iter", None))
+    _same(case, "`--max-iter 1000` states the default cap (CP13 2.2): the files are those of the "
+                "unperturbed run but for meta.timing, predictions.csv byte for byte")
+    return None
+
+
+def ch_one_family_left_out(case, rng):
+    if case.models is not None:
+        return ("the run passes --models already: the change is about a call that names no "
+                "families")
+    case.models = ["linear"]
+    if _stops(case):
+        _same(case, "`--models linear` changes no step before step 9, and every stop of the "
+                    "gate's fast runs is before it")
+        return None
+    case.stop_any = ("all_models_failed", "non_finite_score")
+    case.claims = []        # no band: none is seen to hold with the linear model alone
+    case.extra += [("only_linear",), ("unmoved_but_models",)]
+    case.kind = "structure"
+    case.must = ("`--models linear` on a fast run that finishes: the run finishes (or stops at "
+                 "step 9 or later with all_models_failed or non_finite_score); the models table "
+                 "holds linear-0 alone and input.models is [linear]; exactly one "
+                 "`default_family_left_out` names tree (CP13 3.1); and what no family decides "
+                 "is the unperturbed run's: input but for models and source, task, rows, every "
+                 "column's role, kind, reason, leak_rule and counts, validation, baselines, the "
+                 "baseline of the headline and its score, the fold counts of cv, the holdout "
+                 "rows and y_true of predictions.csv, and every warning but "
+                 + ", ".join(sorted(MODEL_WARNINGS)) + ". No claim on skill")
+    return None
+
+
+CHANGES.update({
+    "default_set_named": ch_default_set_named,
+    "cap_stated": ch_cap_stated,
+    "one_family_left_out": ch_one_family_left_out,
+})
+
+
 def build_pairs(only=None):
     """Every pair in scope, and every pair left out with its reason."""
     wanted = [w.strip() for w in (only or "").split(",") if w.strip()]
@@ -2277,6 +2430,9 @@ class Judge:
         if c.stop_ok and not r["finished"] and r["code"] == c.stop_ok:
             self.claim("stop", lambda: self.stopped(c.stop_ok))
             return self.fails
+        if c.stop_any and not r["finished"] and r["code"] in c.stop_any:
+            self.claim("stop", lambda: self.stopped(r["code"], []))
+            return self.fails
         if not r["finished"]:
             self.fails.append(("finish", f"exit {r['rc']}, `{r['code']}`: "
                                          + g._tail(r["stderr"], 300)))
@@ -2285,7 +2441,8 @@ class Judge:
             self.fails.append(("predictions", r["unreadable"]))
             return self.fails
         for name in ("u_rows", "u_columns", "u_headline", "u_statements", "u_random_counts",
-                     "u_copies", "u_bypass", "u_finite", "u_largest_row", "u_rests_on"):
+                     "u_copies", "u_bypass", "u_finite", "u_largest_row", "u_rests_on",
+                     "u_models"):
             self.claim(name, getattr(self, name))
         for name in c.claims:
             head, _, arg = name.partition(":")
@@ -2568,6 +2725,62 @@ class Judge:
                          f"second count {second[0]}, each of {overruled} as repr writes it "
                          "and the word duplicates")
 
+    def u_models(self):
+        """CP13 section 5, on every finished run: `input.models` is the distinct families of
+        the models table in table order (the caller's own, in the fixed order, when --models
+        was passed); `input.max_iter` the cap the call gave, 1000 when none; one
+        `default_family_left_out` exactly when --models was passed and a family of the fast
+        profile's default set is missing, holding each one missing and the word models; at
+        most one `not_converged`, every configuration it names in the table and of a family
+        with a cap, its message holding the cap and the word max_iter."""
+        c = self.c
+        table = [m["config"] for m in self.at("models")]
+        families = []
+        for m in self.at("models"):
+            if m["family"] not in families:
+                families.append(m["family"])
+        given = self.at("input.models")
+        self.require(given == families,
+                     f"input.models is {given!r}; the models table holds the families "
+                     f"{families}, in table order")
+        if c.models is not None:
+            want = [f for f in ("linear", "tree", "forest", "boosting", "network")
+                    if f in c.models]
+            self.require(given == want, f"input.models is {given!r}; the call named "
+                                        f"{c.models}, so {want} in the fixed order")
+        cap = self.at("input.max_iter")
+        want_cap = int(c.max_iter) if c.max_iter is not None else 1000
+        self.require(cap == want_cap and not isinstance(cap, bool),
+                     f"input.max_iter is {cap!r}; the call gave {want_cap}")
+        missing = [f for f in FAST_DEFAULT if f not in given]
+        found = self.warned("default_family_left_out")
+        due = c.models is not None and bool(missing)
+        said = f"named {c.models}" if c.models is not None else "named no families"
+        self.require(len(found) == (1 if due else 0)
+                     and all(w["column"] is None for w in found),
+                     f"{len(found)} `default_family_left_out` warning(s); the call {said}, so "
+                     f"{'one, naming ' + str(missing) if due else 'none'} is due (CP13 3.1, 5)")
+        if due:
+            message = found[0]["message"]
+            self.require(all(f in message for f in missing) and "models" in message,
+                         f"the `default_family_left_out` message {message!r} does not name "
+                         f"each of {missing} and the word models")
+        stopped = self.warned("not_converged")
+        self.require(len(stopped) <= 1, f"{len(stopped)} `not_converged` warnings")
+        if stopped:
+            message = stopped[0]["message"]
+            named = CONFIG_NAME.findall(message)
+            capped = {m["config"] for m in self.at("models") if m["family"] == "network"
+                      or (m["family"] == "linear" and self.at("task.type") == "classification")}
+            numbers = [int(x) for x in re.findall(r"(?<![\d.\w-])\d+(?![\d.])", message)]
+            self.require(named and all(n in table and n in capped for n in named)
+                         and stopped[0]["column"] is None and "max_iter" in message
+                         and cap in numbers,
+                         f"the `not_converged` message {message!r} names {named}: each must be "
+                         f"a configuration of the table {table} with a cap (a linear one of a "
+                         f"classification, or a network one), and the message must hold the "
+                         f"cap {cap} and the word max_iter (CP13 3.2, 5)")
+
     def u_finite(self):
         self.require(not self.r["bad_numbers"], f"profile.json holds {self.r['bad_numbers']}")
         if self.at("headline.skill") is None:
@@ -2778,6 +2991,107 @@ class Judge:
                      f"`{name}`, a counter forced in, has kind {got.get('kind')!r} and the "
                      f"role_overridden warnings {told}; a numeric feature with exactly one, "
                      "holding id_like (CP12 section 3)")
+
+    # ---- the twelfth pass (CP13): the caller's families and the iteration cap
+    def c_only_linear(self):
+        self.x_only_linear()
+        self.require(not self.warned("not_converged"),
+                     f"a `not_converged` warning at the default cap: "
+                     f"{[w['message'] for w in self.warned('not_converged')]}; the logistic "
+                     "regression converges within 1000 iterations on this table")
+
+    def x_only_linear(self):
+        table = [m["config"] for m in self.at("models")]
+        self.require(table == ["linear-0"] and self.at("input.models") == ["linear"]
+                     and self.at("cv.n_configurations") == 1,
+                     f"the models table is {table}, input.models {self.at('input.models')!r}; "
+                     "`--models linear` runs linear-0 alone (CP13 2.1)")
+        found = self.warned("default_family_left_out")
+        self.require(len(found) == 1 and "tree" in found[0]["message"],
+                     f"the `default_family_left_out` warnings are "
+                     f"{[w['message'] for w in found]}; exactly one, naming tree (CP13 3.1)")
+
+    def c_cap_one(self):
+        table = [m["config"] for m in self.at("models")]
+        self.require(table == ["linear-0", "tree-0"] and self.at("input.max_iter") == 1,
+                     f"the models table is {table}, input.max_iter {self.at('input.max_iter')!r}")
+        found = self.warned("not_converged")
+        named = CONFIG_NAME.findall(found[0]["message"]) if len(found) == 1 else None
+        self.require(named == ["linear-0"],
+                     f"the `not_converged` warnings are {[w['message'] for w in found]}; "
+                     "exactly one, naming linear-0 alone: one iteration of the logistic "
+                     "regression does not converge, and the tree has no cap (CP13 3.2)")
+
+    def x_identical_files(self, key, absent):
+        """Nothing changes but `meta.timing` (and `input.source`, the path of the table,
+        which is the base's table under another file name). `key` is the input key the
+        change states; it must hold what it held. `absent`: a warning code that must not
+        be raised."""
+        base = self.base
+        self.require(base is not None and base.get("finished"),
+                     "the unperturbed run did not finish, so there is nothing to compare with")
+        if absent:
+            self.require(not self.warned(absent), f"a `{absent}` warning: "
+                         f"{[w['message'] for w in self.warned(absent)]}")
+        mine, theirs = copy.deepcopy(self.r["doc"]), copy.deepcopy(base["doc"])
+        for doc in (mine, theirs):
+            doc["meta"].pop("timing", None)
+            doc["input"].pop("source", None)
+        moved = [k for k in sorted(set(mine) | set(theirs)) if mine.get(k) != theirs.get(k)]
+        if "input" in moved:
+            moved[moved.index("input")] = "input (" + ", ".join(
+                k for k in sorted(set(mine["input"]) | set(theirs["input"]))
+                if mine["input"].get(k) != theirs["input"].get(k)) + ")"
+        if "warnings" in moved:
+            moved[moved.index("warnings")] = "warnings (" + ", ".join(
+                sorted({w["code"] for w in mine["warnings"]}
+                       ^ {w["code"] for w in theirs["warnings"]}) or ["texts"]) + ")"
+        self.require(not moved, f"profile.json differs from the unperturbed run's, beyond "
+                                f"meta.timing, in: {moved} ({key} is stated as it was)")
+        same = (self.r["out"] / "predictions.csv").read_bytes() == \
+            (base["out"] / "predictions.csv").read_bytes()
+        self.require(same, "predictions.csv is not byte for byte the unperturbed run's")
+
+    def x_unmoved_but_models(self):
+        """`one_family_left_out`: what no family decides is the unperturbed run's."""
+        base = self.base
+        self.require(base is not None and base.get("finished"),
+                     "the unperturbed run did not finish, so there is nothing to compare with")
+        mine, theirs = self.r["doc"], base["doc"]
+        moved = []
+        a, b = dict(mine["input"]), dict(theirs["input"])
+        for d in (a, b):
+            for k in ("models", "source"):
+                d.pop(k, None)
+        if a != b:
+            moved.append("input (" + ", ".join(k for k in sorted(set(a) | set(b))
+                                                if a.get(k) != b.get(k)) + ")")
+        for part in ("task", "rows", "validation", "baselines"):
+            if mine.get(part) != theirs.get(part):
+                moved.append(part)
+        keys = ("name", "position", "dtype", "role", "kind", "reason", "leak_rule",
+                "n_missing", "n_coerced", "n_infinite", "n_imputed")
+        cols = [[{k: col.get(k) for k in keys} for col in doc["columns"]]
+                for doc in (mine, theirs)]
+        if cols[0] != cols[1]:
+            moved.append("columns (" + ", ".join(x["name"] for x, y in zip(*cols) if x != y)
+                         + ")")
+        for key in ("metric", "baseline", "baseline_score"):
+            if mine["headline"].get(key) != theirs["headline"].get(key):
+                moved.append(f"headline.{key}")
+        for key in ("metric", "greater_is_better", "n_folds", "n_scored_folds"):
+            if mine["cv"].get(key) != theirs["cv"].get(key):
+                moved.append(f"cv.{key}")
+        warn = [sorted((w["code"], str(w["column"]), w["message"]) for w in doc["warnings"]
+                       if w["code"] not in MODEL_WARNINGS) for doc in (mine, theirs)]
+        if warn[0] != warn[1]:
+            moved.append("warnings (" + "; ".join(
+                f"{code} {col}" for code, col, _ in sorted(set(warn[0]) ^ set(warn[1]))) + ")")
+        rows = [[(p, t) for p, t, _ in r["predictions"]] for r in (self.r, base)]
+        if rows[0] != rows[1]:
+            moved.append("the holdout rows or y_true of predictions.csv")
+        self.require(not moved, "moved against the unperturbed run, where only the families "
+                                "changed: " + "; ".join(moved[:8]))
 
     def x_identical_but_roles(self):
         """Nothing changes but `input.roles` (and `meta.timing`; `input.source` is the
@@ -3853,6 +4167,10 @@ CHANGE_WORDS = {
                         "`--role noise_forced=excluded`",
     "feature_named_feature": "the call gives `--role c=feature` for the first column the "
                              "unperturbed run has as a feature with a null leak_rule",
+    "default_set_named": "the call passes --models tree,linear: the fast profile's default set, "
+                         "in an order other than the fixed one",
+    "cap_stated": "the call passes --max-iter 1000, the default cap",
+    "one_family_left_out": "the call passes --models linear: the tree is left out",
     "identifier_forced_in": "a column `counter_forced` counting 1 to n in file order is added, "
                             "and the call gives `--role counter_forced=feature`",
 }

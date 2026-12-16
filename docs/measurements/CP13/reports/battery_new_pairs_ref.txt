@@ -1,0 +1,4 @@
+304 tool runs, and 6 second calls by the judge, in 513 s at 2 side by side (1006 s of tool time): 51 gate runs as they are and 253 pairs; 161 pairs left out (--list says why)
+holds 304; stated limit 0 of 9 listed; open 0 of 0 listed; on neither list and failing 0
+pairs that plant a carrier of the target: 6. Excluded: 4; warned about by name: 0; named by the `near_perfect_headline` warning: 2; named in `headline.rests_on`: 0; the headline within the unperturbed run's floor of it: 0; the headline lowered by more than that floor: 0; none of these: 0
+BATTERY: PASS (holds 304, stated limit 0, open 0)

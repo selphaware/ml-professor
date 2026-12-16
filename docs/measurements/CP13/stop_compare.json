@@ -1,0 +1,298 @@
+[
+ {
+  "task": "clf",
+  "n": 5000,
+  "p": 20,
+  "setting": "B: early, patience 10, lr 0.001",
+  "hidden": [
+   100
+  ],
+  "seconds": 0.22,
+  "passes": 15,
+  "holdout_skill": 0.3093
+ },
+ {
+  "task": "clf",
+  "n": 5000,
+  "p": 20,
+  "setting": "B: early, patience 10, lr 0.001",
+  "hidden": [
+   32
+  ],
+  "seconds": 0.44,
+  "passes": 64,
+  "holdout_skill": 0.4064
+ },
+ {
+  "task": "clf",
+  "n": 5000,
+  "p": 20,
+  "setting": "B: early, patience 10, lr 0.001",
+  "hidden": [
+   64,
+   32
+  ],
+  "seconds": 0.29,
+  "passes": 20,
+  "holdout_skill": 0.3433
+ },
+ {
+  "task": "clf",
+  "n": 5000,
+  "p": 20,
+  "setting": "A: early, patience 30, lr 0.01",
+  "hidden": [
+   100
+  ],
+  "seconds": 0.59,
+  "passes": 49,
+  "holdout_skill": 0.4023
+ },
+ {
+  "task": "clf",
+  "n": 5000,
+  "p": 20,
+  "setting": "A: early, patience 30, lr 0.01",
+  "hidden": [
+   32
+  ],
+  "seconds": 0.32,
+  "passes": 38,
+  "holdout_skill": 0.4158
+ },
+ {
+  "task": "clf",
+  "n": 5000,
+  "p": 20,
+  "setting": "A: early, patience 30, lr 0.01",
+  "hidden": [
+   64,
+   32
+  ],
+  "seconds": 0.57,
+  "passes": 36,
+  "holdout_skill": 0.429
+ },
+ {
+  "task": "clf",
+  "n": 20000,
+  "p": 50,
+  "setting": "B: early, patience 10, lr 0.001",
+  "hidden": [
+   100
+  ],
+  "seconds": 0.81,
+  "passes": 16,
+  "holdout_skill": 0.5201
+ },
+ {
+  "task": "clf",
+  "n": 20000,
+  "p": 50,
+  "setting": "B: early, patience 10, lr 0.001",
+  "hidden": [
+   32
+  ],
+  "seconds": 1.02,
+  "passes": 42,
+  "holdout_skill": 0.5449
+ },
+ {
+  "task": "clf",
+  "n": 20000,
+  "p": 50,
+  "setting": "B: early, patience 10, lr 0.001",
+  "hidden": [
+   64,
+   32
+  ],
+  "seconds": 1.42,
+  "passes": 28,
+  "holdout_skill": 0.5237
+ },
+ {
+  "task": "clf",
+  "n": 20000,
+  "p": 50,
+  "setting": "A: early, patience 30, lr 0.01",
+  "hidden": [
+   100
+  ],
+  "seconds": 1.96,
+  "passes": 45,
+  "holdout_skill": 0.5419
+ },
+ {
+  "task": "clf",
+  "n": 20000,
+  "p": 50,
+  "setting": "A: early, patience 30, lr 0.01",
+  "hidden": [
+   32
+  ],
+  "seconds": 1.22,
+  "passes": 55,
+  "holdout_skill": 0.561
+ },
+ {
+  "task": "clf",
+  "n": 20000,
+  "p": 50,
+  "setting": "A: early, patience 30, lr 0.01",
+  "hidden": [
+   64,
+   32
+  ],
+  "seconds": 2.25,
+  "passes": 48,
+  "holdout_skill": 0.5153
+ },
+ {
+  "task": "reg",
+  "n": 5000,
+  "p": 20,
+  "setting": "B: early, patience 10, lr 0.001",
+  "hidden": [
+   100
+  ],
+  "seconds": 0.29,
+  "passes": 34,
+  "holdout_skill": 0.1741
+ },
+ {
+  "task": "reg",
+  "n": 5000,
+  "p": 20,
+  "setting": "B: early, patience 10, lr 0.001",
+  "hidden": [
+   32
+  ],
+  "seconds": 0.57,
+  "passes": 128,
+  "holdout_skill": 0.2331
+ },
+ {
+  "task": "reg",
+  "n": 5000,
+  "p": 20,
+  "setting": "B: early, patience 10, lr 0.001",
+  "hidden": [
+   64,
+   32
+  ],
+  "seconds": 0.37,
+  "passes": 38,
+  "holdout_skill": 0.15
+ },
+ {
+  "task": "reg",
+  "n": 5000,
+  "p": 20,
+  "setting": "A: early, patience 30, lr 0.01",
+  "hidden": [
+   100
+  ],
+  "seconds": 0.32,
+  "passes": 40,
+  "holdout_skill": 0.1899
+ },
+ {
+  "task": "reg",
+  "n": 5000,
+  "p": 20,
+  "setting": "A: early, patience 30, lr 0.01",
+  "hidden": [
+   32
+  ],
+  "seconds": 0.21,
+  "passes": 48,
+  "holdout_skill": 0.2322
+ },
+ {
+  "task": "reg",
+  "n": 5000,
+  "p": 20,
+  "setting": "A: early, patience 30, lr 0.01",
+  "hidden": [
+   64,
+   32
+  ],
+  "seconds": 0.36,
+  "passes": 39,
+  "holdout_skill": 0.1921
+ },
+ {
+  "task": "reg",
+  "n": 20000,
+  "p": 50,
+  "setting": "B: early, patience 10, lr 0.001",
+  "hidden": [
+   100
+  ],
+  "seconds": 0.92,
+  "passes": 25,
+  "holdout_skill": 0.3677
+ },
+ {
+  "task": "reg",
+  "n": 20000,
+  "p": 50,
+  "setting": "B: early, patience 10, lr 0.001",
+  "hidden": [
+   32
+  ],
+  "seconds": 1.78,
+  "passes": 81,
+  "holdout_skill": 0.4525
+ },
+ {
+  "task": "reg",
+  "n": 20000,
+  "p": 50,
+  "setting": "B: early, patience 10, lr 0.001",
+  "hidden": [
+   64,
+   32
+  ],
+  "seconds": 0.95,
+  "passes": 21,
+  "holdout_skill": 0.3587
+ },
+ {
+  "task": "reg",
+  "n": 20000,
+  "p": 50,
+  "setting": "A: early, patience 30, lr 0.01",
+  "hidden": [
+   100
+  ],
+  "seconds": 2.14,
+  "passes": 55,
+  "holdout_skill": 0.4368
+ },
+ {
+  "task": "reg",
+  "n": 20000,
+  "p": 50,
+  "setting": "A: early, patience 30, lr 0.01",
+  "hidden": [
+   32
+  ],
+  "seconds": 1.33,
+  "passes": 72,
+  "holdout_skill": 0.4827
+ },
+ {
+  "task": "reg",
+  "n": 20000,
+  "p": 50,
+  "setting": "A: early, patience 30, lr 0.01",
+  "hidden": [
+   64,
+   32
+  ],
+  "seconds": 1.63,
+  "passes": 38,
+  "holdout_skill": 0.4352
+ }
+]

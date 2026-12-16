@@ -7108,3 +7108,433 @@ owner's machine before the pass is merged.
   the names the contract fixes are asked for.
 - What the judge's two tools find on a variant of the reference: the lead
   runs them by hand.
+
+
+---
+
+# Twelfth pass (CP13): the caller's list of model families, the iteration cap, and a small neural network
+
+D92 is the decision this pass builds; it builds D67 (a small neural network from
+scikit-learn) and D75 (the caller sets the iteration cap). D93, the owner's ruling
+after the independent review, replaces scikit-learn's own early stopping with the
+tool's loop of `partial_fit` that stops on the inner loss. Read both in
+`docs/DECISIONS.md`, and `docs/change-prompts/CP13-models-and-network.md`, the
+contract of the pass, sections 1 to 10 (section 4 as rewritten for D93). The
+application, the reference and these tests were written apart from one another, from
+that contract; the names of every guard below (M99 to M112, F50 to F57) were fixed by
+the contract before any of them.
+
+## Ground rules of the twelfth pass
+
+1. **The invariant (contract section 1).** A call that passes neither `models` nor
+   `max_iter` produces what it produced before the pass, in every file and every
+   number, but for two new keys: `input.models`, the families that ran, and
+   `input.max_iter`, 1000. `meta.schema_version` stays 1 and the nine limitation
+   sentences are unchanged. No family is added to a default set. The tests hold it
+   directly (`test_models_argument.py::test_none_is_the_default_set_and_the_same_call_as_leaving_it_out`,
+   `::test_input_gains_two_keys_and_nothing_else`,
+   `::test_the_network_never_runs_unless_named`), and the whole suite holds it for
+   every older test: no older test passes `models` or `max_iter`.
+
+2. **The tests come from the contract and D92, not from either implementation.** The
+   author read neither `mlprofessor/` nor `verify/reference/`; only the public surface
+   and `stages.split_random`, `split_time`, `read_time` and `Preprocessor` were called. Where the
+   contract leaves a thing open no test pins it ("Not tested in the twelfth pass",
+   below). Message wording is open except for what the contract says a message holds:
+   the names of the default families left out, in the fixed order, and the word
+   `models`; the names of the configurations, in table order, the cap as a whole
+   number in digits, and the word `max_iter`; under the fast profile, the family's name
+   and the word `full`.
+
+3. **No band.** No test of this pass asserts a score. F54 rests on an exact fact: on a
+   noiseless XOR of two binary columns the two positive points' scores under any
+   straight line have the same sum as the two negative points', so no linear fold can
+   score a ROC AUC of 1, and a network can. F55 rests on an exact equality: the written
+   `y_pred` are the network's outputs turned back with the training rows' own mean and
+   `numpy.std`. Contract 4 pins the loop call for call, so the final fit is replayed with
+   scikit-learn directly and the run's predictions must equal the replay's to the last
+   digit (`numpy.array_equal`). F57 rests on a precondition computed from the recorded
+   passes (the share of inner rows classed rightly never rises above the first pass's
+   while the inner log loss falls) and asserts only what follows under the loss rule:
+   more than 31 passes, and weights other than the first pass's.
+
+4. **scikit-learn is watched from the outside** (`cp13_helpers.Recorder`). Since D93
+   the network is never `fit`: the recorder wraps `partial_fit` of `MLPClassifier` and
+   `MLPRegressor` (one estimator object is one fit, contract 4 step 3), their
+   `predict`/`predict_proba`, `fit` of the networks (counted: the loop makes none) and
+   `fit` of `LogisticRegression`. For each network it keeps the `get_params()` of its
+   first pass, the matrix and target of that pass, whether every later pass was handed
+   the same, the `classes` given, the number of passes, and every prediction: one made
+   on the matrix the fit first predicted after a pass is an inner prediction (the loop's
+   loss), any other is scored. Reading the parameters at the first pass was chosen over
+   wrapping `__init__`: `clone` and any wrapper the tool builds call `__init__` too, and
+   only the object being trained says what is used. The logistic regression's fits keep
+   scikit-learn's `ConvergenceWarning`, issued again after it is read so that the tool
+   sees what it would have seen. `cp13_helpers.Ctx` then finds the rows of each network
+   fit: the candidates are the run's row sets from the build's own split functions, the
+   matrix is `stages.Preprocessor`'s (which `profile()` uses, spec 2.7), and a fit is the
+   candidate whose `train_test_split` of contract 4 step 2 gives exactly the matrix and
+   target its passes were handed. From that the inner losses are recomputed from the
+   recorded inner predictions, the stopping rule is applied by the test's own
+   `stop_rule`, and the loop can be replayed (`replay`). `not_converged` is held to
+   scikit-learn's word for the logistic regression and to the loop's own count for the
+   network (`hit_configs`).
+
+5. **The precondition rule about the split.** A test that needs a property of a run
+   that the contract leaves open computes it and fails with a message naming the
+   precondition: the rows of each fit from the build's own `stages.split_random` and
+   `stages.split_time` (every network test that uses `Ctx`, and
+   `::test_a_constant_target_in_a_fit_is_read_with_a_deviation_of_1`,
+   `::test_a_fit_that_cannot_be_stratified_fails_its_configuration`); that the last pass
+   is not the best (the replays, both M109 guards); that a draw of the tenth without
+   regard to class differs (`::test_the_inner_tenth_is_drawn_within_each_class`, both
+   M111 guards); that patience ends every fit under a large cap (the two tests that read
+   natural stops); the F57 table's flat
+   accuracy and falling loss; which logistic configurations
+   reach a cap of 8 (`test_models_warnings.py::test_the_warning_names_exactly_...`,
+   `test_guard_models.py::test_m103_only_...`: some and not all); that no fit reaches a
+   generous cap (`test_m103_no_warning_where_no_fit_reached_the_cap`); that `linear-0`
+   and `tree-0` tie in every fold (`test_m99_the_tie_break_follows_the_fixed_order`).
+
+6. **The rules of the earlier passes still hold**: the documented surface only;
+   recompute, do not trust; no skipped or expected-to-fail test; nothing written outside
+   `tmp_path`; the application imported inside test functions; small tables (at most 600
+   rows), one core but for the one run at `n_jobs` 2; the full profile only where a
+   family it alone has is needed, with as few families as the point needs; both
+   statements on every call, through `cp13_helpers.run`, `full`, `raised` and
+   `run_cli`, which add nothing to a call (D63). One run of the five families under a
+   cap of 1 is shared by the session (`cp13_helpers.all_five_run`).
+
+7. **The first eleven passes are final.** No earlier test file and no earlier helper was
+   edited, but for the loosenings of rule 8, which D59 allows. New shared helpers are in
+   one new file, `tests/cp13_helpers.py`.
+
+8. **THE LOOSENINGS (D59, D92). Six tests in five files, and one helper.** Five tests
+   pinned the signature of `profile()` as their pass had it, and one the exact keys of
+   `input`; D92 adds two parameters after `roles`, `models` (default `None`) and
+   `max_iter` (default 1000), and two keys of `input`. The helper (D65) forced every
+   README command onto the fast profile, where a command that names the network must
+   stop. Each now accepts what it accepted, or the same followed by the
+   pass's addition, keeps its name, changes nothing else, and carries a comment naming
+   D59 and D92. The exact fourteen-parameter signature is pinned by
+   `test_models_argument.py::test_the_signature_is_exactly_the_fourteen_parameters`, and
+   the exact keys of `input` by `::test_input_gains_two_keys_and_nothing_else`.
+
+   | File and test | The old assertion | The new assertion |
+   |---|---|---|
+   | (a) `test_duplicates.py::test_duplicates_is_the_tenth_parameter_and_defaults_to_error` | the parameters after the tenth are `[]`, `["group_col"]` or `["group_col", "roles"]` | or `["group_col", "roles", "models", "max_iter"]`, with defaults `None` and 1000; the check of `roles`'s default reads the twelfth parameter alone (`[11:12]`) |
+   | (b) `test_groups_random.py::test_profile_has_eleven_parameters` | the eleven, or the eleven and `roles` | or the twelve and `models`, `max_iter`, with defaults `None` and 1000 |
+   | (c) `test_skeleton.py::test_profile_signature_and_defaults` | the parameters after `n_jobs` are `[]`, `["duplicates"]`, `["duplicates", "group_col"]` or `["duplicates", "group_col", "roles"]` | or the last followed by `"models", "max_iter"`, with defaults `None` and 1000 |
+   | (d) `test_statements.py::test_the_signature_keeps_its_eleven_parameters_and_their_defaults` | the eleven, or the eleven and `roles` | or the twelve and `models`, `max_iter`, with defaults `None` and 1000 |
+   | (e) `test_roles_argument.py::test_the_signature_is_exactly_the_twelve_parameters` | exactly the twelve, with their defaults | the twelve, or the twelve and `models` (`None`), `max_iter` (1000), each with its default and its default's type |
+   | (f) `test_roles_argument.py::test_input_gains_one_key_and_nothing_else` | the keys of `input` are exactly the eleventh pass's twelve | those twelve, or those and `models`, `max_iter` |
+   | (g) the helper `test_readme_examples.py::_forced`, used by `test_readme_examples.py::test_every_readme_command_runs` and `test_readme_statements.py::test_every_readme_command_states_both_and_runs_as_written` | every README command is run with `--profile fast` in place of its own | a command whose `--models` names `forest`, `boosting` or `network` keeps its own `--profile` (it runs as written); every other command is forced as before, and nothing else about either test changes |
+
+   No other existing test fails by design: none asserts that the full profile has no
+   tree, that a family name is unknown, or that a `ConvergenceWarning` is raised (all
+   were searched for).
+
+## Files of the twelfth pass
+
+| File | Task | About | Tests |
+|---|---|---|---|
+| `tests/test_models_argument.py` | T90 | contract 2.1, 2.2, 5: every `InputError` of `models` and `max_iter`, refused before loading; the fixed order in any container; a repeated name; the default sets and `None`; each family alone and all five under `full`; `tree-0` under `full`; the network's `params`; the seam; `input.models`, `input.max_iter`; the signature; F50, F53 | 178 |
+| `tests/test_models_cli.py` | T90 | contract 2.3: `--models`, `--max-iter`, the exit-2 refusals (`--models` given twice among them), the function's errors at exit 3, `--max-iter` twice keeps the last, the summary, `--help`, the command line and the function agree; F53 by the command line | 29 |
+| `tests/test_models_warnings.py` | T91 | contract 3 and 5: `default_family_left_out` and `not_converged`, when each is raised and when not, what each message holds; no `ConvergenceWarning` reaches the caller; the reconciliation; F51, F52 | 30 |
+| `tests/test_network.py` | T92 | contract 4 as rewritten (D93): the estimator as scikit-learn received it; each task finishes with the network alone; three classes in class order; the inner tenth (nine tenths every pass, never trained on, drawn within each class); patience; the final fit replayed to the last digit in three tasks; F57; the regression target; a constant target; no other family touched; failures, a fit that cannot be stratified and `all_models_failed`; the cap (1, 5, above the natural stop, patience asked first); the grouped scheme, `duplicates="group"`, time order with entities; F54, F55, F56, F57 | 30 |
+| `tests/test_readme_pass12.py` | T93 | the README's section on the pass against the running package | 6 |
+| `tests/test_judge_tools_pass12.py` | T94 | both tools exit 0, strictly | 2 |
+| `tests/test_guard_models.py` | T94 | the small faults M99 to M112, two routes each | 29 |
+| `tests/cp13_helpers.py` | none | shared helpers and the recorder; holds no test | |
+| the files of rule 8 | (as before) | as rule 8 says; nothing else | |
+
+The counts are of collected cases (`--collect-only`): 296 in the five files of T90 to
+T92 and `test_guard_models.py`. On the two-core machine of the session, against the
+application rebuilt for D93: `test_network.py` 153 seconds (its slowest are
+`test_patience_is_asked_before_the_cap`, a whole run twice, and F54, about 30 seconds
+each), `test_guard_models.py` about one minute, the other three files together about
+two.
+
+### `tests/cp13_helpers.py`
+
+Builds on `mlp_helpers`, `cp3_helpers`, `cp7_helpers` and `cp12_helpers`; imports no
+`mlprofessor` at module level and adds nothing to a call.
+
+- **Pinned names** of contract section 6; the signature of section 2; the grids of spec
+  4.1 and contract 4 (`expected_configs`, `same_params`); the default sets.
+- **Run wrappers**: `run` (fast, one core), `full`, `raised`, `run_cli`, `error_line`.
+- **Readers**: the models table, its configurations and families, `input.models`,
+  `input.max_iter`, the warnings of one code (`one_of_code`: exactly one, `column`
+  null), `configs_named` (the configuration names a message holds, in order),
+  `holds_whole_number` (the cap as a whole number in digits, not part of a name such as
+  `linear-1` or of a decimal), `assert_reconciles` (contract section 5).
+- **`Recorder`** (ground rule 4); `network_config` and `linear_config` (a fit's
+  configuration by its grid parameters); `PATIENCE`, `IMPROVEMENT` and `stop_rule` (the
+  loop's rule over a sequence of inner losses: the pass it ends on, the best pass,
+  whether patience ended it, patience asked first); `inner_losses`; `standardised` and
+  `is_standardised_from` (`numpy.std`, no correction, 0 read as 1); `Ctx`, `random_ctx`
+  and `time_ctx` (the rows of each fit, ground rule 4); `replay` (contract 4 steps 3 to
+  5 with scikit-learn directly); `net_hit` and `hit_configs` (the configurations
+  `not_converged` must name).
+- **Tables**: `xor_frame`, `scaled_reg` (mean 1,000, spread 250, every target
+  distinct), `trending_reg` (a daily target rising with time, optionally constant over
+  its first rows), `separable_clf`; in `test_network.py`, `_rare` (5% of one class, a
+  signal too weak for any row to pass one half), `_three_class_time`,
+  `_one_rare_row_in_the_first_fold`.
+- **`all_five_run`**: the session's one run of the five families, as a frozenset, under
+  `full` and a cap of 1, on 120 rows, with the recorder on.
+
+## A: the arguments and the command line (task T90)
+
+### `tests/test_models_argument.py`
+
+- `test_an_invalid_models_is_an_input_error`, 33 cases under each profile: not a list,
+  tuple, set or frozenset (a text, a text with a comma, bytes, a number, `True`, a dict,
+  a generator, a range, a numpy array, a Series); empty (each container); an item not a
+  `str` (a number, `None`, bytes, a tuple, a list, a good name then a number); not
+  exactly one of the five (case, white space, empty, two names in one text, `neural`,
+  `mlp`, `ridge`, `logistic`, `trees`, a good name then an unknown one). Nothing written.
+- `test_an_invalid_models_is_refused_before_anything_is_loaded`, the same 33 on a table
+  with duplicate column names; `test_before_loading_means_before_every_error_of_steps_1_to_5`.
+- `test_a_family_the_fast_profile_does_not_have_is_an_input_error`, `forest`,
+  `boosting`, `network` beside `linear`, in each of the four containers: the message
+  holds the name and `full`; `test_f53_the_fast_profile_never_drops_a_family_in_silence`
+  (F53).
+- `test_an_invalid_max_iter_is_an_input_error` and `..._refused_before_anything_is_loaded`,
+  12 cases each (0, −1, 1.0, 1.5, `"100"`, `None`, `True`, `False`, a numpy float, a
+  numpy bool, a numpy 0, a list); `test_a_numpy_integer_is_a_valid_cap_and_is_written_as_a_whole_number`
+  (four widths); `test_a_large_cap_is_valid`.
+- `test_naming_the_fast_default_set_in_any_container_and_order_is_the_default_call`, six
+  cases (reversed list and tuple, set, frozenset, list, a repeated name): the output of
+  the call with nothing passed but for `meta.timing`;
+  `test_none_is_the_default_set_and_the_same_call_as_leaving_it_out`;
+  `test_naming_the_full_default_set_is_the_default_call` (against the session's shared
+  full run, `full_runs`); `test_the_full_default_set_is_named_in_input_models`.
+- `test_input_gains_two_keys_and_nothing_else`, `test_input_models_and_max_iter_are_in_the_file_too`.
+- `test_f50_only_the_families_named_run_linear_alone` (F50), fast and full, both tasks;
+  `test_f50_tree_alone_under_the_fast_profile`;
+  `test_each_family_alone_under_the_full_profile`, `tree`, `forest`, `boosting`,
+  `network`; `test_all_five_under_the_full_profile` (25 configurations, grids, boosting's
+  `max_iter` 100 or 300 under a cap of 1); `test_a_network_configuration_writes_its_params_as_the_contract_says`;
+  `test_the_network_never_runs_unless_named`.
+- The seam: `test_under_the_seam_its_families_run_whatever_models_holds` (three values of
+  `models`, both profiles; `input.models` the seam's names),
+  `test_under_the_seam_models_is_still_validated` (four cases),
+  `test_under_the_seam_the_fast_profile_still_refuses_a_family_it_does_not_have`,
+  `test_under_the_seam_max_iter_is_recorded`.
+- `test_the_signature_is_exactly_the_fourteen_parameters`.
+
+### `tests/test_models_cli.py`
+
+- `test_models_takes_names_separated_by_commas`,
+  `test_the_families_run_in_the_fixed_order_whatever_order_is_given`,
+  `test_a_name_given_twice_is_one_statement`,
+  `test_nothing_passed_writes_the_default_set_and_the_default_cap`.
+- `test_each_refusal_of_the_parser_is_exit_2_and_writes_nothing`, 11 cases (an empty
+  value, an empty item, a trailing or a leading comma, an unknown name, a name in
+  capitals, a space after the comma, an unknown name beside a good one; `--max-iter`
+  1.5, a word, empty); `test_the_parser_refuses_before_the_file_is_read`, two cases.
+- Exit 3, the one line `error: input_error: ...`, nothing written:
+  `test_a_family_the_fast_profile_does_not_have_is_the_functions_input_error` (three
+  names), `test_f53_network_under_the_fast_profile_stops_with_exit_3` (F53),
+  `test_a_whole_number_below_1_is_the_functions_input_error` (0, −3).
+- `test_max_iter_is_written_to_the_output`, `test_the_command_line_and_the_function_agree`
+  (full profile, `--models tree,linear --max-iter 7`),
+  `test_the_summary_has_a_line_for_each_new_warning`,
+  `test_help_exits_0_and_names_both_options`.
+- After the review (contract 2.3): `test_models_given_twice_is_refused_at_parsing`
+  (`--models linear --models tree`, and the same name twice, exit 2, nothing written),
+  `test_max_iter_given_twice_keeps_the_last`.
+
+## B: the two warnings (task T91)
+
+### `tests/test_models_warnings.py`
+
+- `default_family_left_out`: `test_a_default_family_left_out_is_named`, five cases (the
+  names in the fixed order, `models`); `test_f51_the_fast_profile_without_its_tree_says_so`
+  (F51); never: `test_no_warning_when_nothing_is_left_out_under_fast` (six cases,
+  `None` among them), `test_no_warning_when_every_default_family_is_named_with_others`
+  (the five under `full`), `test_no_warning_under_the_seam` (both profiles).
+- `not_converged`: `test_f52_a_fit_stopped_at_the_cap_is_named` (F52: `linear-0`, the
+  cap 1, `max_iter`, and scikit-learn's own word that it stopped there);
+  `test_no_warning_at_the_default_cap_on_an_easy_table`;
+  `test_the_warning_names_exactly_the_configurations_that_reached_the_cap` (a cap of 8
+  under `full`); `test_the_cap_reaches_every_logistic_fit_of_the_models`;
+  `test_never_for_ridge_regression_or_the_tree` (both profiles);
+  `test_never_a_tree_forest_or_boosting_configuration` (the shared run of the five);
+  `test_never_for_a_seam_family`; `test_the_fit_s_result_is_used_as_it_is`.
+- `test_no_convergence_warning_reaches_the_caller`, the logistic regression under
+  `fast` and the network under `full`, each at a cap of 1, under
+  `warnings.simplefilter("always")`.
+- `test_the_run_reconciles_and_the_file_is_the_result`, five cases (section 5 and spec
+  5.3 rule 5).
+
+## C: the network (task T92)
+
+### `tests/test_network.py`
+
+Rewritten for D93: the first form read scikit-learn's `fit`, `n_iter_` and its
+`ConvergenceWarning` for the network, which the loop no longer gives.
+
+- `test_the_estimator_of_the_table_reaches_scikit_learn`, both tasks: at its first pass
+  every network holds the grid pair, `solver="adam"`, `activation="relu"`,
+  `learning_rate_init=0.01`, `random_state` the seed (7), and scikit-learn's default for
+  every other argument (`early_stopping` `False`, `max_iter` the estimator's own); no
+  `fit`; every pass handed the same rows; `classes` the fit's classes.
+- `test_two_classes_finish_with_the_network_alone`,
+  `test_a_regression_finishes_with_the_network_alone`,
+  `test_three_classes_are_read_in_class_order` (the `p_i` columns are the final fit's
+  scored `predict_proba` of the holdout rows, row for row).
+- The inner tenth: `test_every_pass_is_handed_the_same_nine_tenths_and_the_tenth_is_never_trained_on`
+  (both tasks), `test_the_inner_tenth_is_drawn_within_each_class`.
+- The loop: `test_patience_ends_a_fit_30_passes_after_its_best_or_the_cap_does` (both
+  tasks); `test_the_final_fit_replayed_with_scikit_learn_gives_the_scored_predictions`,
+  under `time_col`, two classes, three classes and a regression;
+  `test_f57_a_rare_class_does_not_end_the_fit_at_its_first_pass` (F57).
+- The regression target: `test_f55_the_predictions_are_turned_back_to_the_targets_scale`
+  (F55); `test_under_time_order_every_fit_standardises_on_its_own_rows`;
+  `test_a_constant_target_in_a_fit_is_read_with_a_deviation_of_1`;
+  `test_no_other_family_and_no_baseline_is_touched`.
+- The cap: `test_a_small_cap_names_every_network_configuration` (1 and 5),
+  `test_a_cap_above_the_natural_stop_names_nothing` (400),
+  `test_patience_is_asked_before_the_cap` (the cap set to a configuration's longest
+  natural stop: that configuration is not named, every longer one is).
+- Failures: `test_a_network_fit_that_raises_fails_its_configuration`,
+  `test_a_network_prediction_that_is_not_finite_fails_its_configuration`,
+  `test_a_fit_that_cannot_be_stratified_fails_its_configuration` (one row of a class in
+  the first fold under time order: the network's configurations fail beside `linear`;
+  with the network alone, `all_models_failed`).
+- The schemes (the review's gap (e)): `test_under_the_grouped_scheme_every_pass_is_handed_rows_of_its_fit`,
+  `test_under_duplicates_group_every_pass_is_handed_rows_of_its_fit`,
+  `test_under_time_order_with_entities_every_pass_is_handed_rows_of_its_fit`.
+- `test_f54_the_network_is_really_fitted` (F54, a cap of 200),
+  `test_f56_the_same_seed_gives_the_same_files_at_any_n_jobs` (F56).
+
+The first form's `test_the_fixed_settings_and_the_grid_reach_scikit_learn`,
+`test_the_classifier_and_the_regressor_are_the_ones_named`,
+`test_three_classes_finish_and_are_read_in_class_order`,
+`test_each_network_fit_is_handed_exactly_the_rows_of_its_fit` and
+`test_max_iter_reaches_the_network` were replaced by the tests above (the file had not
+been merged; no D59 loosening). In `test_models_warnings.py` and the other files nothing
+read the network's `ConvergenceWarning` but `hit_configs`, which now counts passes.
+
+## D: the README (task T93)
+
+### `tests/test_readme_pass12.py`
+
+Six tests that hold `README.md` to the running package, from the brief of the pass
+(the README section did not exist when they were written):
+
+- `test_the_section_is_where_it_belongs`: `## Choosing the models` between
+  `## Overriding a column's role` and `## Validation schemes`.
+- `test_the_section_names_the_contracts_words`: `models`, `--models`, the five family
+  names, `default_family_left_out`, `max_iter`, `--max-iter`, `not_converged`,
+  `input.models`, `input.max_iter`, `full`, `fast`.
+- `test_the_options_table_has_a_row_for_each_option`: one row for `--models` and one
+  for `--max-iter` in the options table of `## Command line`.
+- `test_the_readme_names_nothing_under_verify_or_tests`.
+- `test_every_command_of_the_section_runs_with_exit_0`: as written, on one core, the
+  profile not forced (the network needs `full`).
+- `test_the_worked_example_prints_the_summary_the_readme_shows`: the command with
+  `--profile full --models linear,network` on `examples/customers.csv`, run as written:
+  the summary the README shows after it, line by line with every number read as `N`,
+  the last line only beginning `wrote profile.json and predictions.csv to `;
+  `input.models` is `["linear", "network"]`.
+
+## E: the judge's other tools and the guards (task T94)
+
+### `tests/test_judge_tools_pass12.py`
+
+The strict form, as `tests/test_judge_tools_pass11.py` is: two tests, each asking
+`test_judge_tools.run_tool` for the session's one run of the tool and asserting exit
+code 0. The mutation check and the suite of `.github/workflows/long-proofs.yml` must
+leave this file out as they leave out the five older ones (`verify/mutation_check.py`'s
+`NOT_RUN_HERE_EITHER` names it since D93).
+
+### `tests/test_guard_models.py`
+
+Two guards for each small fault of the pass, each written to fail on exactly that fault
+(contract section 8). The two M102 guards and the second M103 guard were rewritten for
+D93 with the network's tests. Each docstring names the other tests of the pass that also hold
+the fault.
+
+| Fault | Description | Caught by (`tests/test_guard_models.py`) |
+|---|---|---|
+| M99 | the families run in the order passed, not the fixed order | `test_m99_the_families_run_in_the_fixed_order_not_the_order_passed`, `test_m99_the_tie_break_follows_the_fixed_order` |
+| M100 | a name that is no family is dropped in silence | `test_m100_a_name_that_is_no_family_is_an_input_error`, `test_m100_a_name_in_capitals_beside_a_family_under_full_is_an_input_error` |
+| M101 | `max_iter` is written and not handed to the logistic regression | `test_m101_the_cap_is_handed_to_the_logistic_regression`, `test_m101_a_cap_of_1_changes_the_logistic_predictions` |
+| M102 | the network's regression target is standardised with every usable row's statistics | `test_m102_every_network_fit_standardises_on_its_own_rows`, `test_m102_the_final_fit_is_handed_the_training_target_on_its_own_statistics` |
+| M103 | `not_converged` names every configuration of a family that has a cap | `test_m103_only_the_configurations_that_reached_the_cap_are_named`, `test_m103_no_warning_where_no_fit_reached_the_cap` |
+| M104 | `ConvergenceWarning` still reaches the caller's `warnings` | `test_m104_no_convergence_warning_reaches_the_caller`, `test_m104_a_caller_who_turns_the_warning_into_an_error_gets_the_same_run` |
+| M105 | `default_family_left_out` whenever `models` is passed | `test_m105_no_warning_when_every_default_family_is_named`, `test_m105_no_warning_for_a_superset_under_full` |
+| M106 | a bare text is read as a list | `test_m106_a_bare_text_is_refused` (two cases), `test_m106_a_bare_text_is_refused_before_loading` |
+| M107 | `max_iter=True` is accepted as 1 | `test_m107_true_is_not_a_cap`, `test_m107_true_is_refused_before_loading` |
+| M108 | under the seam the caller's `models` filters or replaces the seam's families | `test_m108_under_the_seam_its_families_run_whatever_models_holds`, `test_m108_a_seam_family_named_like_a_built_in_one_does_not_filter_the_others` |
+| M109 (D93) | the network keeps the weights of its last pass, not of its best | `test_m109_the_scored_predictions_are_those_of_the_best_pass` (the final fit replayed), `test_m109_every_fit_scores_with_the_weights_of_its_best_pass` (the weights in place at the first scored prediction) |
+| M110 (D93) | the inner tenth is not held out: every row is handed to each pass | `test_m110_every_pass_is_handed_nine_tenths_of_the_fit`, `test_m110_the_inner_rows_are_never_trained_on` |
+| M111 (D93) | the inner tenth is drawn without regard to class | `test_m111_the_inner_tenth_is_stratified`, `test_m111_three_classes_keep_their_counts_in_the_inner_tenth` |
+| M112 (D93) | `not_converged` is never raised for the network | `test_m112_the_network_reaching_the_cap_is_named`, `test_m112_a_regression_network_at_a_cap_of_3_is_named` |
+
+The failure modes of the pass, each with a test of its own on a table of the test's own
+(the gate's checks are on the datasets of contract section 7):
+
+| Failure mode | Test |
+|---|---|
+| F50 | `test_models_argument.py::test_f50_only_the_families_named_run_linear_alone`, `::test_f50_tree_alone_under_the_fast_profile` |
+| F51 | `test_models_warnings.py::test_f51_the_fast_profile_without_its_tree_says_so` |
+| F52 | `test_models_warnings.py::test_f52_a_fit_stopped_at_the_cap_is_named` |
+| F53 | `test_models_argument.py::test_f53_the_fast_profile_never_drops_a_family_in_silence`, `test_models_cli.py::test_f53_network_under_the_fast_profile_stops_with_exit_3` |
+| F54 | `test_network.py::test_f54_the_network_is_really_fitted` |
+| F55 | `test_network.py::test_f55_the_predictions_are_turned_back_to_the_targets_scale` |
+| F56 | `test_network.py::test_f56_the_same_seed_gives_the_same_files_at_any_n_jobs` |
+| F57 (D93) | `test_network.py::test_f57_a_rare_class_does_not_end_the_fit_at_its_first_pass` |
+
+## What must fail today, and what must pass today
+
+**Nothing of this pass is red.** The tests were written while the application and the
+reference were being built, and reworked when D93 changed the network. The last run,
+against the application as rebuilt for D93, passed every case: the 296 of the five
+files of T90 to T92 and `test_guard_models.py`, the six loosened tests, the 81 of
+`test_roles_argument.py` and all 57 README tests, among them the 6 of
+`tests/test_readme_pass12.py` (438 cases in 344 seconds on two cores). The two tests of
+`tests/test_judge_tools_pass12.py` were collected and not run; they are run with the
+long proofs, and on the owner's machine before the pass is merged.
+
+**A small mutation check was run in the session, after every change above**, on the
+reference with F57 and M109 to M112 in place, in throwaway projects outside the repo
+(the reference copied, never read; `_variant.py` written as `verify/mutation_check.py`
+writes it), on the five files above and the six loosened tests (302 cases). The good
+reference failed none, and each variant failed at least one test, among them every
+guard named for it: M99 8, M100 6, M101 8, M102 11, M103 6, M104 3, M105 17, M106 7,
+M107 4, M108 6, M109 5, M110 27, M111 14, M112 7; F50 60, F51 23, F52 13, F53 18,
+F54 28, F55 3, F56 26, F57 10 (`/home/claude/scratch/cp13_tests/mini_mutation.txt`).
+Since D93, M104 is held by the logistic regression alone: the network's loop raises no
+`ConvergenceWarning` for the variant to let through. **The owner runs the full
+mutation check before the pass is merged.**
+
+## Not tested in the twelfth pass
+
+- Whether an item that is a subclass of `str` (`numpy.str_`, a `str` Enum) or a
+  container that is a subclass of `list` is accepted: the contract says "a `str`" and
+  "a `list`" and does not settle subclasses.
+- A logistic configuration named because the solver gave up below the cap (the lead's
+  reading of 3.2): the tests hold the warning to scikit-learn's own `ConvergenceWarning`
+  and never require such a fit to go unnamed, but no table is built to make one.
+- **A `not_converged` that only the final fit raises.** It was built for the
+  application (a cap at the chosen configuration's longest fold fit, below its final
+  fit's natural stop: on 240 rows the final fit ran to pass 128, the folds to at most 61)
+  and dropped: which rows each fit holds comes from the build's own split, whose seeding
+  is open (spec 3, "Seeds and threads"), and on the reference none of six tables gave a
+  final fit that ran longer than the chosen configuration's folds. A test that holds on
+  one correct build and not on another cannot be written from the contract; the final
+  fit is counted like the folds by `hit_configs` wherever it does reach the cap. Nor the
+  fallback of D38.
+- The wording of either message beyond what the contract says it holds; whether the
+  message of `default_family_left_out` also names the families that ran.
+- Which rows of a classification fit are its inner rows is found from the matrix the
+  build's `stages.Preprocessor` gives; a fit with two rows of equal features cannot be
+  told apart from its twin (the tests' tables have none, but for the XOR table, where
+  only the rows' count and class counts matter).
+- That the same seed gives the same files at `n_jobs` above 2.
+- What the judge's two tools find on a variant of the reference: the lead runs them by
+  hand.

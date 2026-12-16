@@ -1,8 +1,8 @@
 """Reference implementation of spec.md, in the spec's order of operations.
 
-Judge fixture: the gate measures its bands on this code and breaks it in fifty-eight
-named ways; the test suite is proved against those and against ninety-eight smaller
-faults (see _variant.py). One module on purpose, so each step of the
+Judge fixture: the gate measures its bands on this code and breaks it in sixty-six
+named ways; the test suite is proved against those and against one hundred and twelve
+smaller faults (see _variant.py). One module on purpose, so each step of the
 methodology can be read top to bottom in `_run`.
 """
 from __future__ import annotations
@@ -28,8 +28,11 @@ import threadpoolctl
 from pandas.api import types as pt
 from sklearn.ensemble import (HistGradientBoostingClassifier, HistGradientBoostingRegressor,
                               RandomForestClassifier, RandomForestRegressor)
+from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.metrics import log_loss
 from sklearn.model_selection import KFold, StratifiedKFold, train_test_split
+from sklearn.neural_network import MLPClassifier, MLPRegressor
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from . import errors as E
@@ -128,6 +131,14 @@ THIRD = 1.0 / 3.0
 FOREST_LEAF = [1, 5, 20]
 BOOSTING_GRID = [(31, 0.1, 100), (31, 0.05, 300), (7, 0.1, 100), (7, 0.05, 300),
                  (63, 0.1, 100), (63, 0.05, 300)]
+# CP13 (D67, D75, D92): the five built-in families, in the order of the models table and
+# of the tie-break; each profile's default set; the network's grid and fixed settings.
+FAMILY_ORDER = ("linear", "tree", "forest", "boosting", "network")
+DEFAULT_FAMILIES = {"full": ("linear", "forest", "boosting"), "fast": ("linear", "tree")}
+FAST_FAMILIES = ("linear", "tree")
+MAX_ITER = 1000
+NETWORK_GRID = [((100,), 0.0001), ((100,), 0.01), ((32,), 0.0001), ((32,), 0.01),
+                ((64, 32), 0.0001), ((64, 32), 0.01)]
 
 _Y = r"\d{4}"
 _M = r"(?:0?[1-9]|1[0-2])"
@@ -306,7 +317,8 @@ def summary(result):
 # -------------------------------------------------------------- public API --
 
 def profile(data, target, task="auto", time_col=None, gap=0, profile="full", seed=0,
-            out_dir=None, n_jobs=-1, duplicates="error", group_col=None, roles=None):
+            out_dir=None, n_jobs=-1, duplicates="error", group_col=None, roles=None,
+            models=None, max_iter=MAX_ITER):
     """Measure how predictable `target` is from the other columns of one table."""
     started = time.perf_counter()
     if task not in ("auto", "classification", "regression"):
@@ -343,13 +355,16 @@ def profile(data, target, task="auto", time_col=None, gap=0, profile="full", see
     # CP12 section 2: the caller's override of column roles, checked before anything is
     # loaded. Whether each key is a column is known only once the table is (step 1).
     roles = check_roles(roles, target, time_col, group_col)
+    # CP13 section 2: the caller's families and the iteration cap, before anything is loaded
+    models = check_models(models, profile)
+    max_iter = check_max_iter(max_iter)
     if out_dir is not None:
         _check_out_dir(out_dir)             # before anything is loaded (D39)
     threads = (os.cpu_count() or 1) if n_jobs == -1 else int(n_jobs)
     with threadpoolctl.threadpool_limits(limits=1, user_api="blas"), \
             threadpoolctl.threadpool_limits(limits=threads, user_api="openmp"):
         doc, predictions = _run(data, target, task, time_col, int(gap), profile, int(seed), threads,
-                                duplicates, group_col, roles)
+                                duplicates, group_col, roles, models, max_iter)
     doc["meta"]["timing"] = {"seconds": round(time.perf_counter() - started, 3)}
     if BROKEN == "F21":
         doc["meta"]["finished"] = time.time()
@@ -449,6 +464,54 @@ def check_role_columns(roles, columns):
         return {key: role for key, role in roles.items() if key in present}
     return {plain_text(name): roles[name] for name in columns
             if isinstance(name, str) and name in roles}
+
+
+def check_models(models, profile):
+    """CP13 2.1: the families `models` names, as plain text in the fixed order of
+    FAMILY_ORDER (a name given twice is one statement), or None when nothing was passed;
+    else an InputError. M106: a bare text is read as a list of one name. M100: a name
+    that is no family is dropped in silence. F53: under the fast profile a family it
+    does not have is dropped in silence. M99: the families stay in the order passed."""
+    if models is None:
+        return None
+    if BROKEN == "M106" and isinstance(models, str):
+        models = [models]
+    if not isinstance(models, (list, tuple, set, frozenset)):
+        raise E.InputError("models must be None or a list, tuple, set or frozenset of family "
+                           f"names ({', '.join(FAMILY_ORDER)}); not {models!r}")
+    if not models:
+        raise E.InputError("models is empty: name at least one family of "
+                           + ", ".join(FAMILY_ORDER) + ", or pass None for the profile's own")
+    named = []
+    for item in models:
+        if not isinstance(item, str):
+            raise E.InputError(f"models: every item is a family's name, a text; not {item!r}")
+        if item not in FAMILY_ORDER:
+            if BROKEN == "M100":
+                continue
+            raise E.InputError(f"models names {item!r}, which is no family: the families are "
+                               + ", ".join(FAMILY_ORDER) + " (the case counts)")
+        name = FAMILY_ORDER[FAMILY_ORDER.index(item)]
+        if profile == "fast" and name not in FAST_FAMILIES:
+            if BROKEN == "F53":
+                continue
+            raise E.InputError(f"models names {name!r}, which the fast profile does not have: "
+                               "the fast profile is its two small models, linear and tree. Pass "
+                               f"profile='full' (--profile full) to run {name!r}")
+        if name not in named:
+            named.append(name)
+    if not named:
+        raise E.InputError("models names no family the run can use")
+    return named if BROKEN == "M99" else [n for n in FAMILY_ORDER if n in named]
+
+
+def check_max_iter(max_iter):
+    """CP13 2.2: a whole number of at least 1, never a bool; else an InputError. M107:
+    True is accepted as 1."""
+    if (isinstance(max_iter, bool) and BROKEN != "M107") \
+            or not isinstance(max_iter, (int, np.integer)) or max_iter < 1:
+        raise E.InputError(f"max_iter must be a whole number of at least 1, not {max_iter!r}")
+    return int(max_iter)
 
 
 def role_override_error(refused):
@@ -1806,15 +1869,125 @@ class _Prep:
         return out
 
 
-def _families(profile, classification):
-    """D8, D16: families in tie-break order, each with its grid (default first)."""
+class _Network:
+    """CP13 section 4 (D93): the network, trained one pass at a time by the tool's own loop,
+    which stops on the loss of an inner tenth of the fit's rows. Step by step, as the
+    contract gives it:
+
+    1. in a regression, the target is standardised with the mean and the deviation
+       (`numpy.std`, no correction; 0 read as 1) of the rows the fit is handed;
+    2. `train_test_split(X, y, test_size=0.1, random_state=seed, stratify=y)` (no
+       `stratify` in a regression): the inner training rows, then the inner rows;
+    3. the estimator;
+    4. up to `max_iter` passes of `partial_fit` on the inner training rows, each followed
+       by the inner loss (log loss over `classes`, or the mean squared difference from the
+       standardised target); a finite loss lower than the best by more than 0.0001 is the
+       best, its weights are copied and the count of passes without one goes back to 0;
+       otherwise the count goes up, and at 30 the loop ends (patience is asked first);
+    5. the kept weights are put back; no finite loss at all raises;
+    6. predictions: `predict_proba`, or `predict` x the deviation + the mean.
+
+    `stopped_at_cap` is the tool's own count for `not_converged` (3.2): `max_iter` passes,
+    and patience had not ended the loop.
+
+    Broken copies: F55 the predictions are never turned back; F56 the seed is ignored (the
+    estimator and the inner split draw afresh); F57 the rule reads accuracy (a
+    classification only); M102 the mean and deviation of every usable row
+    (`every_target`); M109 the weights of the last pass are kept; M110 every row of the
+    fit is handed to each pass and the tenth is scored after it was trained on; M111 the
+    tenth is drawn without regard to class."""
+
+    def __init__(self, classification, hidden_layer_sizes, alpha, seed, max_iter,
+                 every_target=None):
+        self.classification = classification
+        self.hidden_layer_sizes, self.alpha = tuple(hidden_layer_sizes), alpha
+        self.seed = None if BROKEN == "F56" else seed
+        self.max_iter, self.every_target = max_iter, every_target
+        self.stopped_at_cap = False
+
+    def fit(self, x, y):
+        y = np.asarray(y)
+        self.mean_, self.scale_ = 0.0, 1.0
+        if not self.classification:                                         # step 1
+            source = np.asarray(self.every_target if self.every_target is not None else y,
+                                dtype="float64")
+            self.mean_, self.scale_ = float(np.mean(source)), float(np.std(source))
+            if self.scale_ == 0:
+                self.scale_ = 1.0
+            y = (np.asarray(y, dtype="float64") - self.mean_) / self.scale_
+        stratify = y if self.classification and BROKEN != "M111" else None
+        x_train, x_inner, y_train, y_inner = train_test_split(                # step 2
+            x, y, test_size=0.1, random_state=self.seed, stratify=stratify)
+        if BROKEN == "M110":
+            x_train, y_train = x, y
+        cls = MLPClassifier if self.classification else MLPRegressor          # step 3
+        self.model = cls(hidden_layer_sizes=self.hidden_layer_sizes, alpha=self.alpha,
+                         solver="adam", activation="relu", learning_rate_init=0.01,
+                         random_state=self.seed)
+        classes = np.unique(y) if self.classification else None
+        best, kept, waited, passes, by_patience = None, None, 0, 0, False
+        for _ in range(self.max_iter):                                       # step 4
+            if self.classification:
+                self.model.partial_fit(x_train, y_train, classes=classes)
+            else:
+                self.model.partial_fit(x_train, y_train)
+            passes += 1
+            if self.classification and BROKEN == "F57":
+                # F57: the share of inner rows classed rightly, higher by more than 0.0001
+                score = float(np.mean(self.model.predict(x_inner) == y_inner))
+                better = math.isfinite(score) and (best is None or score - best > 0.0001)
+                loss = score
+            else:
+                if self.classification:
+                    loss = float(log_loss(y_inner, self.model.predict_proba(x_inner),
+                                          labels=classes))
+                else:
+                    loss = float(np.mean((self.model.predict(x_inner) - y_inner) ** 2))
+                better = math.isfinite(loss) and (best is None or best - loss > 0.0001)
+            if better:
+                best, waited = loss, 0
+                kept = ([c.copy() for c in self.model.coefs_],
+                        [b.copy() for b in self.model.intercepts_])
+            else:
+                waited += 1
+                if waited >= 30:
+                    by_patience = True
+                    break
+        if kept is None:                                                     # step 5
+            raise ValueError("no pass of the network had a finite loss on its inner rows")
+        if BROKEN != "M109":
+            self.model.coefs_, self.model.intercepts_ = kept
+        self.stopped_at_cap = passes == self.max_iter and not by_patience
+        # read by nothing in the run: what the fit did, for whoever inspects it
+        self.passes_, self.best_loss_, self.inner_y_ = passes, best, y_inner
+        return self
+
+    def predict_proba(self, x):                                              # step 6
+        return self.model.predict_proba(x)
+
+    def predict(self, x):
+        standard = np.asarray(self.model.predict(x), dtype="float64")
+        return standard if BROKEN == "F55" else standard * self.scale_ + self.mean_
+
+
+def _families(profile, classification, models=None, max_iter=MAX_ITER, every_target=None):
+    """D8, D16, CP13: families in tie-break order, each with its grid (default first).
+
+    `models` is the caller's list of names, already checked and in the fixed order, or
+    None for the profile's default set. Under the seam its families run, whatever
+    `models` holds. F50: `models` is not applied, the default set runs. M108: under the
+    seam the caller's `models` replaces the seam's families. M101: the logistic
+    regression keeps 1000 iterations whatever `max_iter` is. F54: the network's
+    configurations are built as the linear model's. F56: the network ignores the seed.
+    `every_target` is the target of every usable row, read only by M102."""
     custom = extensions.active()["families"]
-    if custom is not None:
+    if custom is not None and not (BROKEN == "M108" and models is not None):
         return [dict(f, custom=True) for f in custom]
+    cap = MAX_ITER if BROKEN == "M101" else max_iter
 
     def linear(task, params, seed, n_jobs):
         if classification:
-            return LogisticRegression(C=params["C"], max_iter=1000)
+            return LogisticRegression(C=params["C"], max_iter=cap)
         return Ridge(alpha=params["alpha"])
 
     def tree(task, params, seed, n_jobs):
@@ -1830,29 +2003,77 @@ def _families(profile, classification):
             else HistGradientBoostingRegressor
         return cls(early_stopping=False, random_state=seed, **params)
 
+    def network(task, params, seed, n_jobs):
+        if BROKEN == "F54":                 # listed, and never really fitted
+            return LogisticRegression(max_iter=cap) if classification else Ridge()
+        return _Network(classification, params["hidden_layer_sizes"], params["alpha"], seed,
+                        max_iter, every_target if BROKEN == "M102" else None)
+
     linear_grid = [{"C": c} for c in LINEAR_C] if classification \
         else [{"alpha": a} for a in LINEAR_ALPHA]
-    if profile == "fast":
-        return [{"name": "linear", "grid": linear_grid[:1], "make": linear},
-                {"name": "tree", "grid": [{}], "make": tree}]
     first, second = ("sqrt", THIRD) if classification else (THIRD, "sqrt")
-    forest_grid = [{"min_samples_leaf": leaf, "max_features": mf}
-                   for leaf in FOREST_LEAF for mf in (first, second)]
-    boosting_grid = [{"max_leaf_nodes": a, "learning_rate": b, "max_iter": c}
-                     for a, b, c in BOOSTING_GRID]
-    return [{"name": "linear", "grid": linear_grid, "make": linear},
-            {"name": "forest", "grid": forest_grid, "make": forest},
-            {"name": "boosting", "grid": boosting_grid, "make": boosting}]
+    grids = {
+        "linear": linear_grid[:1] if profile == "fast" else linear_grid,
+        "tree": [{}],
+        "forest": [{"min_samples_leaf": leaf, "max_features": mf}
+                   for leaf in FOREST_LEAF for mf in (first, second)],
+        "boosting": [{"max_leaf_nodes": a, "learning_rate": b, "max_iter": c}
+                     for a, b, c in BOOSTING_GRID],
+        "network": [{"hidden_layer_sizes": list(h), "alpha": a} for h, a in NETWORK_GRID],
+    }
+    makers = {"linear": linear, "tree": tree, "forest": forest, "boosting": boosting,
+              "network": network}
+    names = DEFAULT_FAMILIES[profile] if models is None or BROKEN == "F50" else models
+    return [{"name": name, "grid": grids[name], "make": makers[name]} for name in names]
 
 
-def _fit_predict(family, model, x_fit, y_fit, x_new, classification, frames=None, n_classes=2):
-    """Fit on one set of rows, predict another. Forests predict on one thread."""
+def _families_of(models):
+    """CP13 section 5: the distinct families of the models table, in table order, as
+    plain text."""
+    names = []
+    for record in models:
+        if record["family"] not in names:
+            names.append(record["family"])
+    return [plain_text(n) if isinstance(n, str) else n for n in names]
+
+
+def _fit_predict(family, model, x_fit, y_fit, x_new, classification, frames=None, n_classes=2,
+                 stopped=None):
+    """Fit on one set of rows, predict another. Forests predict on one thread.
+
+    CP13 3.2: a built-in fit that ends at its iteration cap says so with scikit-learn's
+    `ConvergenceWarning`; it is taken here, and `True` is appended to `stopped`. No
+    `ConvergenceWarning` reaches the caller's Python warnings (M104: it does); every
+    other warning a fit raises goes on as it would have."""
     if family.get("custom"):
         fit_frame, new_frame, y_series = frames
         model.fit(fit_frame, y_series)
         x_new = new_frame
     else:
-        model.fit(x_fit, y_fit)
+        with _pywarnings.catch_warnings(record=True) as caught:
+            _pywarnings.simplefilter("always", ConvergenceWarning)
+            try:
+                model.fit(x_fit, y_fit)
+            finally:
+                passed_on = []
+                for w in caught:
+                    if issubclass(w.category, ConvergenceWarning):
+                        # the network is named by the tool's own count, never by this
+                        # warning (CP13 3.2, D93); M112 reads this warning alone
+                        if stopped is not None and (not isinstance(model, _Network)
+                                                    or BROKEN == "M112"):
+                            stopped.append(True)
+                        if BROKEN != "M104":
+                            continue
+                    passed_on.append(w)
+        for w in passed_on:
+            _pywarnings.warn_explicit(w.message, w.category, w.filename, w.lineno,
+                                      source=w.source)
+        # CP13 3.2, D93: the network's own count, a fit of `max_iter` passes that patience
+        # had not ended. M112: never; only scikit-learn's warning is read.
+        if getattr(model, "stopped_at_cap", False) and stopped is not None \
+                and BROKEN != "M112":
+            stopped.append(True)
         if hasattr(model, "estimators_") and hasattr(model, "n_jobs"):
             model.set_params(n_jobs=1)      # summing trees across threads is not order-stable
     # What the model hands back is read here, inside the caller's `try`: one number
@@ -2872,9 +3093,10 @@ def _missing_cells(series):
 
 
 def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicates="error",
-         group_col=None, roles=None):
+         group_col=None, roles=None, models=None, max_iter=MAX_ITER):
     warnings = []
     roles = roles or {}
+    chosen_families = models            # CP13: the caller's families, or None
     _CORES[0] = n_jobs
     # `time_col=False` is the caller's statement that the rows have no time order,
     # and `group_col=False` that there are no entities (D63). Either way the column
@@ -3693,7 +3915,24 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
 
     # 9. select by five folds inside the training rows, preprocessing refitted in each
     n_classes = len(classes) if classification else 2
-    families = _families(profile, classification)
+    families = _families(profile, classification, chosen_families, max_iter,
+                         y[np.concatenate([train, holdout])])
+    seam = extensions.active()["families"] is not None
+    # CP13 3.1: one warning when the caller's `models` leaves out a family of the profile's
+    # default set, never under the seam. F51: never raised. M105: raised whenever `models`
+    # is passed, also when every default family is named.
+    left_out = [] if chosen_families is None else \
+        [n for n in DEFAULT_FAMILIES[profile] if n not in chosen_families]
+    if chosen_families is not None and not seam and BROKEN != "F51" \
+            and (left_out or BROKEN == "M105"):
+        _warn(warnings, "default_family_left_out",
+              "models names " + ", ".join(chosen_families) + ", and leaves out "
+              + (("the default " + ("family " if len(left_out) == 1 else "families ")
+                  + ", ".join(left_out)) if left_out else "no default family")
+              + f" of the {profile} profile: the headline measures fewer kinds of model than "
+              "the tool's default, and a low score from it says less. Pass models=None "
+              "(leave out --models) for the profile's default set")
+    stopped_at_cap = set()          # CP13 3.2: positions in `models` of a fit that hit the cap
     fold_data = [matrices(f["train"], f["valid"]) if f["scored"] else None
                  for f in split["folds"]]
     models, makers = [], []
@@ -3712,14 +3951,19 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                 # Only what the model does is inside the `try`: it is made, fitted, asked
                 # to predict, and its answer read. A configuration that raises there is
                 # recorded, never dropped.
+                stopped = []
                 try:
                     model = family["make"](task, params, seed, n_jobs)
                     guess = finite(_fit_predict(family, model, mats[0], mats[3],
-                                                mats[1], classification, mats[2], n_classes),
+                                                mats[1], classification, mats[2], n_classes,
+                                                stopped),
                                    len(fold["valid"]))
                 except Exception as exc:
                     failed = f"{type(exc).__name__}: {exc}"
                     break
+                finally:
+                    if stopped:
+                        stopped_at_cap.add(len(models))
                 # The tool's own scoring is outside it: a fault there is the tool's, and
                 # stops the run with its own exception (D57).
                 fold_truth = y[fold["valid"]]
@@ -3802,18 +4046,40 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     chosen = pred = chosen_model = chosen_family = None
     for i in ranked:
         family, params = makers[i]
+        stopped = []
         try:
             model = family["make"](task, params, seed, n_jobs)
             pred = finite(_fit_predict(family, model, x_fit, y_fit, x_holdout,
-                                       classification, frames, n_classes), len(holdout))
+                                       classification, frames, n_classes, stopped),
+                          len(holdout))
         except Exception as exc:            # recorded, never dropped, and never the headline
+            if stopped:
+                stopped_at_cap.add(i)
             models[i].update(status="failed", error=f"{type(exc).__name__}: {exc}")
             _warn(warnings, "model_failed",
                   f"configuration {models[i]['config']} failed after it was chosen: "
                   f"{models[i]['error']}")
             continue
+        if stopped:
+            stopped_at_cap.add(i)
         chosen, chosen_model, chosen_family = models[i], model, family
         break
+    # CP13 3.2: one warning naming every configuration with a fit that ended at the cap,
+    # in the order of the models table: its cross-validation fits, the final fit, or a
+    # fit of the fallback of D38. Never for a family supplied through the seam. F52:
+    # never raised. M103: every configuration of a family that has a cap is named.
+    if BROKEN == "M103" and not seam:
+        stopped_at_cap = {i for i, m in enumerate(models)
+                          if m["family"] == "network" or (m["family"] == "linear"
+                                                          and classification)}
+    if stopped_at_cap and BROKEN != "F52":
+        names = [models[i]["config"] for i in sorted(stopped_at_cap)]
+        _warn(warnings, "not_converged",
+              ("configuration " if len(names) == 1 else "configurations ") + ", ".join(names)
+              + f" did not converge in at least one fit: it stopped at the iteration cap of "
+              f"{max_iter} (max_iter), or, for a logistic regression, earlier where its solver "
+              "gave up. The fit's result is used as it is. A larger max_iter (--max-iter) "
+              "lets it run longer")
     if chosen is None:
         raise all_failed()
     chosen["chosen"] = True
@@ -4163,7 +4429,12 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                   "n_columns": int(df.shape[1]), "duplicate_rows": duplicate_rows,
                   "duplicates": duplicates, "group_col": group_col,
                   # CP12 section 5: the override as passed, keys in file order
-                  "roles": dict(roles)},
+                  "roles": dict(roles),
+                  # CP13 section 5: the families of the models table, in table order (F50:
+                  # the caller's list, whatever ran), and the iteration cap
+                  "models": list(chosen_families) if BROKEN == "F50" and chosen_families
+                  else _families_of(models),
+                  "max_iter": max_iter},
         "rows": [{"item": k, "count": v} for k, v in row_items],
         "columns": records,
         "task": {"type": task, "decided_by": decided_by, "n_distinct": n_distinct,

@@ -12,7 +12,7 @@
 # The runners are Linux with 4 cores; the project's own timings are those of the
 # owner's Windows machine (CLAUDE.md, Environment). The project runs anywhere
 # (D89), so nothing is left out for the machine's sake. The suite leaves out
-# only the four files that run the judge's two other tools through pytest: the
+# only the five files that run the judge's two other tools through pytest: the
 # `battery` and `generated-tables` jobs run those tools directly, once instead
 # of four times. The gate allows a full-profile run 180 seconds; on the first
 # run here the full gate took two minutes in all.
@@ -62,6 +62,7 @@ jobs:
             --deselect tests/test_judge_tools_pass8.py \
             --deselect tests/test_judge_tools_pass9.py \
             --deselect tests/test_judge_tools_pass10.py \
+            --deselect tests/test_judge_tools_pass11.py \
             2>&1 | tee suite.txt
       - name: Summary
         if: always()

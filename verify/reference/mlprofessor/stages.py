@@ -40,11 +40,16 @@ def usable_rows(frame, target, time_col=None):
             "dropped_missing_time": int(no_time.sum())}
 
 
-def column_roles(frame, target, time_col=None, group_col=None):
-    """Step 5. One record per column: the roles that need no target."""
+def column_roles(frame, target, time_col=None, group_col=None, roles=None):
+    """Step 5. One record per column: the roles that need no target, after the
+    caller's override `roles` (CP12 section 6)."""
+    roles = core.check_roles(roles, target, time_col, group_col)
     no_target, no_time, frame, loaded = _usable(frame, target, time_col, group_col)
-    records, _ = core._roles(frame.reset_index(drop=True), ~no_target & ~no_time, target,
-                             time_col, loaded, group_col)
+    roles = core.check_role_columns(roles, list(frame.columns))
+    records, _, override = core._roles(frame.reset_index(drop=True), ~no_target & ~no_time,
+                                       target, time_col, loaded, group_col, roles)
+    if override["refused"]:
+        raise core.role_override_error(override["refused"])
     return pd.DataFrame(records, columns=core.COLUMN_KEYS)
 
 

@@ -14,7 +14,9 @@ values, codes and columns that leak together. Then a review. Then the
 broader repeat screen under D60, or the ruling that replaces it, and every
 remaining weakness here. Pass 10 (CP11, 2026-12-12): multiclass
 classification under D85 and D88, built before the neural network family
-(D75) and the override of column roles (D76), which stay on the roadmap.
+(D75) and the override of column roles (D76), which stay on the roadmap. Pass 11
+(CP12, 2026-12-15): the caller's override of column roles under D90 and D91;
+the neural network family with `max_iter` (D75) stays on the roadmap.
 
 ## After pass 8: the broader repeat screen (D60)
 
@@ -39,9 +41,10 @@ classification under D85 and D88, built before the neural network family
 
 1. Library core: closing. Then, as phase 1's last changes, the
    pip-installable package (D68), multiclass classification (D85; built as
-   the tenth pass, CP11, under D88), a small scikit-learn neural network
-   family together with the caller's `max_iter` (D75), and a caller's
-   override of column roles (D76).
+   the tenth pass, CP11, under D88), a caller's override of column roles
+   (D76; built as the eleventh pass, CP12, under D90 and D91), and a small
+   scikit-learn neural network family together with the caller's `max_iter`
+   (D75).
 2. Feature engineering on one table.
 3. Several datasets and joins, with cross-table aggregate features.
 4. Deep learning with Keras or PyTorch, including sequence models.
@@ -181,7 +184,8 @@ classification under D85 and D88, built before the neural network family
   random value in range is a valid date with probability 0.037, so a column
   of two or three distinct codes can be excluded by chance. It shows in the
   column accounting, but the caller has no override until the deferred
-  role override is built.
+  role override is built. Resolved by D90 (the eleventh pass): `roles`
+  names such a column `"feature"`, and rule 2a is not asked for it.
 - **`duplicates="group"` gives no interval on small tables.** About 120
   feature combinations are needed for 30 holdout units.
 - **One entity above three quarters of the rows** is the whole holdout, and
@@ -377,3 +381,27 @@ full profile, 99 feature columns, 1,264 holdout days).
   The test author's prompt could require that a precondition resting on an
   open choice is computed from the build's own seam, and that it fails with
   a message naming the precondition.
+
+## Found by the review of the eleventh pass (2026-12-15)
+
+The review's verdict on the pass as first built was "fix first"; its two
+main findings are built with the pass (D91) and are not listed here. What
+is left:
+
+- **Fixed with the pass, in the judge:** the reference raised an
+  `infinite_values` warning for any column with infinite cells, whatever its
+  role, where the spec gives it to a numeric column that is or would be a
+  feature. The application was right. No generated table drew an identifier
+  with an infinite cell, so the two had never been compared on one; the
+  eleventh pass's series now draws it.
+- **A kept leak forced in reads as reassurance where the column is a date
+  or a lag.** The `leak_screen_overridden` and near-perfect warnings ask
+  whether the column is known before the outcome. For a date under
+  `time_col=False` the date warning now stands beside them (D91); for other
+  columns the caller's statement is taken. Candidate, with the deferred
+  item above: skill with and without the kept columns.
+- **Every override test but a few runs the random scheme under the fast
+  profile.** The review ran the grouped scheme, time order with entities,
+  the fast cap and the full profile by hand and found both sides right; the
+  pass adds a case of each. A fuller matrix would be a type-matrix file for
+  `roles`, as `tests/test_type_matrix_group.py` is for the entity column.

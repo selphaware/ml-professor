@@ -2,7 +2,7 @@
 
 This file is what the application is built from and what the tests are written
 against. It restates the owner's decisions (`docs/DECISIONS.md`, cited as D1 to
-D89) without changing them, pins every value they leave to this stage, and
+D91) without changing them, pins every value they leave to this stage, and
 defines the interface precisely enough to test without seeing the code.
 
 Words used throughout: **pinned** means part of the contract; **open** means
@@ -74,11 +74,13 @@ is the builder's.
 ```python
 mlprofessor.profile(data, target, task="auto", time_col=None, gap=0,
                     profile="full", seed=0, out_dir=None, n_jobs=-1,
-                    duplicates="error", group_col=None) -> ProfileResult
+                    duplicates="error", group_col=None,
+                    roles=None) -> ProfileResult
 ```
 
-These eleven parameters, in this order and with these defaults, are the whole
-signature (D49, D54, D57). The first ten are as they were before `group_col`.
+These twelve parameters, in this order and with these defaults, are the whole
+signature (D49, D54, D57, D90). The first ten are as they were before
+`group_col`, and the first eleven as they were before `roles`.
 `None`, the default of `time_col` and of `group_col`, means "not said": D63
 changed what a call that leaves it there does, and not the signature.
 
@@ -95,6 +97,7 @@ changed what a call that leaves it there does, and not the signature.
 | `n_jobs` | `-1` for every core (`os.cpu_count()`), or a positive whole number (D17). |
 | `duplicates` | `"error"`, `"keep"` or `"group"` (D49, D57, D60). What happens, when there is no time column, to rows that are copies of one another (step 8a). `"error"`: the run stops once too many holdout rows have a copy among the training rows. `"keep"`: it goes ahead and the output says so. `"group"`: before the split, the rows that agree in every feature column are kept together, on one side of the holdout split and of every fold, whatever their target (step 7; D62). No combination of feature values is then on both sides of the split or in two folds, and the output says how many rows agreed with another. Under the time-ordered scheme it changes nothing. Any other value, a value that is not text among them (`True`, `None`), is an `InputError`. |
 | `group_col` | Name of the entity column, or `False`; `None` is "not said" (D57, D63). An entity is whatever several rows can belong to: a customer, a patient, a device, one series of a panel. A name: with no time column, the rows of one entity stay on one side of the holdout split and of every fold (step 7); with a time column the split is by time as ever, and each entity has its own previous value (step 11). The column is not a feature. `False`: the caller's statement that no rows belong together. `None`, passed or left as the default: nothing is said about entities, and the run stops, whatever the table holds: with `entities_undeclared` when time order was stated, and with `time_order_undeclared`, whose message then asks for both, when it was not (step 5; D63). What was passed is recorded in `input.group_col`. Any other value that is not text (`True`, a number) is an `InputError`, as is a `group_col` that equals `target` or `time_col`. |
+| `roles` | `None`, or a mapping (a `dict`, or any `collections.abc.Mapping`) from a column's name to `"feature"` or `"excluded"` (D76 point 5, D90). The caller's override of what step 5 and the leak screen of step 8 decide for that column. `"excluded"`: a column the rules make a feature is excluded, with the reason `excluded_by_caller`. `"feature"`: three rules of step 5 are not asked for the column (dates written as whole numbers, and the two identifier rules), and the leak screen does not exclude it; where the other rules of step 5 still exclude it the run stops with `role_override_refused` (step 5, "The caller's override"; step 8). `None` and an empty mapping say nothing and are the same call. What was passed is recorded in `input.roles`. An `InputError`: a `roles` that is neither `None` nor a mapping (a list of pairs, a text, a number, `True`); a key that is not a `str`; a value that is not exactly `"feature"` or `"excluded"` (any other text, `"Feature"` among them, or a value that is not text); a key that equals `target`, or that equals `time_col` or `group_col` when that argument names a column: those three roles are said by their own arguments. A key that is no column of the table is `column_not_found`. |
 
 **The four combinations (D63).** `time_col=False` and `group_col=False`: the
 random scheme. `time_col=False` and an entity column: the grouped scheme. A
@@ -124,6 +127,7 @@ python -m mlprofessor profile --data FILE.csv --target COLUMN --out FOLDER
        [--task auto|classification|regression] [--gap N]
        [--profile full|fast] [--seed N] [--n-jobs N]
        [--duplicates error|keep|group]
+       [--role COLUMN=ROLE ...]
 ```
 
 It is a thin wrapper: it calls `profile(...)` with `out_dir=FOLDER` and prints a
@@ -136,6 +140,19 @@ command line is parsed, exit 2, as for `--task` and `--profile` (D49).
 (D58): each takes no value. `--time-col` and `--no-time-order` cannot be given
 together, and nor can `--group-col` and `--no-entities`: either pair is
 refused when the command line is parsed, exit 2, and nothing is written.
+
+**`--role COLUMN=ROLE`, any number of times, is the function's `roles`
+(D90).** The value is cut at its **last** equals sign: what stands before it
+is the column's name, as it is, and what stands after it the role, so `--role
+a=b=feature` names the column `a=b`. Refused when the command line is parsed,
+exit 2, as for `--task`: a value with no equals sign; an empty column name; a
+role that is not `feature` or `excluded`; the same column given twice with
+two different roles. The same column given twice with the same role is one
+statement. Everything else is the function's: `--role x=feature` where `x` is
+the target is the function's `InputError`, and a column that is not in the
+file is `column_not_found`, exit 3. A column whose name starts with a dash is
+written with an equals sign after the option, `--role=-x=excluded`: `--role
+-x=excluded` is two options to the command line, and exits 2 (D91).
 
 **One of each pair is needed (D63, D66).** With neither of a pair, the
 function's `None` is passed, and the run stops as the function does, with its
@@ -258,8 +275,8 @@ command line prints. The message says what was found and what the caller can do.
 
 | Class | `code` | Raised when |
 |---|---|---|
-| `InputError` | `input_error` | An argument has an invalid value, a `seed` outside 0 to 4,294,967,295 among them (D45); `out_dir` cannot be used (2.1); `data` is neither a DataFrame nor a path; the file is missing, empty, not valid UTF-8 or not parseable as CSV; data rows have more fields than the header; `gap` above 0 without a time column; `time_col` equals `target`; `time_col` is `True`; `group_col` is neither a name, `None` nor `False`; `group_col` equals `target` or `time_col`. |
-| `ColumnNotFoundError` | `column_not_found` | `target`, `time_col` or `group_col` is not a column. |
+| `InputError` | `input_error` | An argument has an invalid value, a `seed` outside 0 to 4,294,967,295 among them (D45); `out_dir` cannot be used (2.1); `data` is neither a DataFrame nor a path; the file is missing, empty, not valid UTF-8 or not parseable as CSV; data rows have more fields than the header; `gap` above 0 without a time column; `time_col` equals `target`; `time_col` is `True`; `group_col` is neither a name, `None` nor `False`; `group_col` equals `target` or `time_col`; an invalid `roles` (2.1; D90). |
+| `ColumnNotFoundError` | `column_not_found` | `target`, `time_col` or `group_col` is not a column, or a key of `roles` is not: the message holds every key of `roles` that is no column (D90). When several of them are no column, which the message names is open. |
 | `DuplicateColumnsError` | `duplicate_columns` | Two columns have the same name (D22). A name that holds only white space is a name like any other: two header cells of one space each are two columns of the same name (D42). |
 | `TargetConstantError` | `target_constant` | The target has fewer than two distinct values among the usable rows. |
 | `TaskAmbiguousError` | `task_ambiguous` | `task="auto"` and the rule cannot decide (D4): since D88 a numeric target of 3 to 20 distinct values (step 4; D88 point 1). |
@@ -272,6 +289,7 @@ command line prints. The message says what was found and what the caller can do.
 | `GapError` | `gap_too_large` | The gap leaves fewer than six training timestamps, or no training rows before a validation block. |
 | `FeatureNameCollisionError` | `feature_name_collision` | Two feature columns would give the preprocessed matrix a column of the same name (step 5; D37). The message names every column involved. |
 | `NoFeaturesError` | `no_features` | No column has the role feature after the leak screen. An error returns no column accounting, so the message carries it: the name of every excluded column and, for each, its reason as `columns[].reason` spells it (D39). |
+| `RoleOverrideError` | `role_override_refused` | `roles` names a column `"feature"` and the rules of step 5 that are still asked for it exclude it: every value missing, a date type, text in a date form, numbers with separators, a constant, free text or an unsupported type (step 5, "The caller's override"; D90). The message names every such column, in file order, each as Python's `repr` writes a text, with its reason as `columns[].reason` spells it. Nothing is written. |
 | `HoldoutCopiesError` | `holdout_copies_in_training` | With no time column and `duplicates` other than `"keep"`: more than 1% of the holdout rows, and at least 10 of them, have a copy among the training rows (step 8a; D49, D53). The message gives the count and the share, and says when each answer fits, in the fixed words of 5.4: `duplicates="keep"` first, then `duplicates="group"`, then removing the repeated rows (D62, D66). When a column was excluded as `datetime` (the caller having passed `time_col=False`), the message also names that column and `time_col`. With `duplicates="group"` it is raised only when the leak screen excluded a column after the rows that agree were put together, and then whenever a holdout row agrees with a training row in every feature that is left, whatever their targets and however few such rows there are (step 8a; D69, D72): the message names the excluded column or columns and tells the caller to remove them and run again. |
 | `TimeOrderUndeclaredError` | `time_order_undeclared` | `time_col` is `None`: nothing was said about time order, whatever the table holds and whatever was said about entities (step 5; D63). The message names the two ways on: `time_col` (`--time-col`) with a column's name, or `time_col=False` (`--no-time-order`). It names every column that would be excluded with the reason `datetime`, when there is one. And when `group_col` is `None` too, the same message asks for that statement as well, in the words of the next row: one message tells the caller everything that is missing. |
 | `EntitiesUndeclaredError` | `entities_undeclared` | Time order was stated (`time_col` is a name or `False`) and `group_col` is `None`: nothing was said about entities, whatever the table holds (step 5; D63). The message names the two ways on: `group_col` (`--group-col`) with a column's name, or `group_col=False` (`--no-entities`). Under a time column whose timestamps repeat, it says so. |
@@ -295,7 +313,8 @@ be read, duplicate column names, a target, time or entity column that is no
 column, fewer than 100 usable rows, an empty entity cell, a time column in no
 accepted form, the three errors of the task), which are raised with a
 statement unsaid as with both made; and before every error of a later step:
-`feature_name_collision`, the errors of the row cap and of the split,
+`role_override_refused` (D90), `feature_name_collision`, the errors of the
+row cap and of the split,
 `one_class`, `class_missing`, `no_features`, `non_finite_score`,
 `holdout_copies_in_training`,
 `all_models_failed`. So a table that would stop for copies stops first with
@@ -323,7 +342,7 @@ module only; they are always in the output.
 | `suspected_leak` | the column | One per column excluded by the leak rule (D11). For a column read by its levels (step 8: every categorical column, and a numeric column of few distinct values) and excluded by rule 2, the message also holds the fixed sentence of 5.4 that says to declare the column as `group_col` if it names the entity each row belongs to (D78 point 6). |
 | `strong_single_column` | the column | At most one per column, for a column that the leak screen keeps as a feature and names (step 8; D30, D33). By rule 3: rule 2 did not exclude the column, and its single-column skill with every row scored is at least 0.90 (D74). Or, where that skill has a value and is below 0.90, by the second reading of the same tier, for a numeric column of a regression (D76): the target moves against the column's order in at most 10% of the comparisons between training rows of neighbouring distinct values, rows of equal value never being put in the target's order (D77 point 4), and it does not follow its own previous value as closely. A warning only under any reading: the column stays a feature. With three or more classes there is a third form, the class reading (D88 point 4): the column is not excluded and is not warned about by rule 3, and the better reader tells some class from the rest with a skill of 0.98 or more; the message names the column, that class (the highest such skill, the first in class order among equals), its skill and the skill over all classes (5.4). Never for a column whose single-column skill cannot be computed (D36). |
 | `small_holdout` | `null` | Classification: fewer than 50 holdout rows of the rarer class; with three or more classes, of the rarest class, which the message names, the first in class order among equals (D85 point 3, D88). Regression: fewer than 50 holdout rows (D23). |
-| `date_column_undeclared` | the column | One per column excluded as `datetime` when the caller passed `time_col=False` (D7, D58, D63): a column of a date type, text in a date form, or dates written as whole numbers, with or without a sentinel among them (step 5, rules 2, 2a and 4; D66, D69). It is the tool's doubt about the statement, and changes nothing else. Never under a time column, where every other date column is excluded without a word; and a run with nothing said does not finish. What its message holds is pinned (5.4; D69): the column's name, `time_col=False`, and the caveat of the scheme the run used, so that it never says "random" of a split of whole entities. |
+| `date_column_undeclared` | the column | One per column excluded as `datetime` when the caller passed `time_col=False` (D7, D58, D63): a column of a date type, text in a date form, or dates written as whole numbers, with or without a sentinel among them (step 5, rules 2, 2a and 4; D66, D69). It is the tool's doubt about the statement, and changes nothing else. A column of dates written as whole numbers that the caller's `roles` made a feature is still such a column to this warning: it gets exactly one, beside its `role_overridden` warning, and the message, which holds the same things, does not hold the word `excluded` (step 5, "The caller's override"; D91). Never under a time column, where every other date column is excluded without a word; and a run with nothing said does not finish. What its message holds is pinned (5.4; D69): the column's name, `time_col=False`, and the caveat of the scheme the run used, so that it never says "random" of a split of whole entities. |
 | `autocorrelated_panel_target` | the target | Regression under time order with repeated timestamps, the caller passed `group_col=False`, and the lag-1 autocorrelation of the per-timestamp mean of the target over the training rows is above 0.5 (D10, D23, D63; section 10). It is the tool's doubt about the statement, and changes nothing else: since D63 this condition never stops a run. Its message names the baseline the run used, in the fixed passage of 5.4 (step 11; D74). With an entity column it does not arise. On a short panel it often does not fire (11, "Known limits"). |
 | `no_previous_value` | `null` | Regression under time order with an entity column: exactly one when at least one holdout row belongs to an entity that has no row at least `gap + 1` timestamps earlier (step 11; D57). For those rows the previous-value baseline predicts the training mean; the count is `validation.n_holdout_without_previous`. |
 | `same_features_grouped` | `null` | Exactly one, with `duplicates="group"` and no time column, when at least one row agrees with another in every feature column among the rows split (step 7; D57, D62). It says that the rows which agree were kept together, and what the headline then measures, in the fixed passage of 5.4 (D69); the count is `validation.n_rows_same_features`. Never when no two rows agree. Until D66 the code was `copies_grouped` and the count `n_rows_with_copies`; neither name is written any more, since a copy, at step 8a, agrees in the target too. |
@@ -334,7 +353,7 @@ module only; they are always in the output.
 | `numeric_with_separators` | the column | One per column excluded with the reason `numeric_with_separators` (step 5, rule 4a; D28, D34). It has this one form: a column that is kept never carries it. |
 | `whole_number_regression_target` | the target | `task="auto"` picked regression and every target value is a whole number (D21). Its message ends "declare task='classification' if its values are classes."; until D88 it ended "declare task='classification' only if it has two values" (D88 point 1). |
 | `blank_header` | pandas' name for it | One per CSV column whose header cell is blank, which means empty (D22). A cell that holds white space is a name, and gets no warning (D42). |
-| `infinite_values` | the column | One per numeric feature holding infinite values, or finite values too large for the tree models: a magnitude above 3.4028234663852886e+38 (step 5; D48). Both are read as missing and counted in `n_infinite`. |
+| `infinite_values` | the column | One per numeric feature, and per numeric column the caller excluded that would have been a feature (reason `excluded_by_caller`: D90), holding infinite values, or finite values too large for the tree models: a magnitude above 3.4028234663852886e+38 (step 5; D48). Both are read as missing and counted in `n_infinite`. |
 | `duplicate_rows` | `null` | The loaded table holds exact duplicate rows. They are kept. This warning is about the table as loaded, every column of it; whether the run may go ahead is decided by step 8a, on the split, and has the code below. |
 | `holdout_copies_kept` | `null` | Exactly one, with no time column and `duplicates="keep"`, when the rule of step 8a is met: more than 1% of the holdout rows, and at least 10 of them, have a copy among the training rows (D49, D53). It tells the caller that the headline may be inflated; the count and the share are in `validation`. Never otherwise: not below the rule, where the count is reported in `validation` and nothing more is said, not with `duplicates="error"` or `"group"`, and not under time order. |
 | `unsupported_type` | the column | One per column excluded with the reason `unsupported_type` (step 5, rule 7; D51), a column of whole numbers too large for 64 bits among them (D50). So that no column a caller meant as a feature is left out without a word: the code shows in the console summary like any other. |
@@ -349,6 +368,9 @@ module only; they are always in the output.
 | `shuffled_score_not_computed` | the column | One for each feature whose statement could not be made: the chosen configuration raised, or predicted a value that is not finite, when it scored the holdout with that feature's holdout values shuffled (step 12a; D78 point 7). The three keys of its record are null (5.2) and the run goes on. Never otherwise. |
 | `holdout_far_above_quarter` | `null` | Exactly one, under time order, when the holdout holds half of the rows split or more: the training, gap and holdout rows (step 7; D77 point 6, D78 point 7). Whole timestamps made it far more than a quarter. The message holds the holdout rows and the rows split, and the fixed passage of 5.4. Never under the random or the grouped scheme, where `large_group_is_holdout` says the like of one unit. |
 | `extreme_value` | the column | One for each distinct value that lies far outside all the other values of its column: in a numeric feature that reaches the models, and in the target of a regression (step 11; D74, D76). The value is used as it is: no number is changed, no column is excluded and no row is dropped for it. The message holds the value and the number of rows that hold it, in the form section 11 pins. Never for a categorical column, an excluded column, the time column, the entity column or the target of a classification. |
+| `role_overridden` | the column | Exactly one for each column that `roles` names `"feature"` and that rule 2a, 6a or 8b of step 5 would have excluded had it been asked: the override changed the outcome (step 5, "The caller's override"; D90). The message holds the reason the rule would have given, `datetime` or `id_like`, and the word `roles`. Never for a column the rules make a feature anyway, and never for one named `"excluded"`. |
+| `leak_screen_overridden` | the column | Exactly one for each column that `roles` names `"feature"` and that rule 1 or rule 2 of the leak screen would have excluded (step 8; D90). The column stays a feature and `columns[].leak_rule` holds the rule. The message holds the rule's name, `missing_by_class` or `predicts_target`, and the word `roles`. Such a column gets no `suspected_leak` and no `strong_single_column` warning. |
+| `copies_rule_bypassed` | `null` | Exactly one, when a column the caller forced in against rule 2a, 6a or 8b has hidden copies from the rule of step 8a (step 5, "A column forced in can hide copies"; D91): there is no time column; at least one feature is named by a `role_overridden` warning and at least one is not; the holdout rows that have a copy among the training rows, counted in the target and in every feature that no `role_overridden` warning names, number more than 1% of the holdout rows and at least 10; and the count of step 8a itself does not meet that rule. Under every value of `duplicates`. The message holds that count as a whole number in digits, the name of every such column as `repr` writes it, in file order, and the word `duplicates`. It changes no number and stops nothing: the headline of such a run is in part or in whole recall of rows the model has seen (11). Never otherwise. |
 
 ### 2.6 Seam for tests (D26)
 
@@ -448,7 +470,7 @@ Section 3 defines what each step does; this table defines only the call.
 |---|---|---|
 | `load_table(data)` | `(frame, info)`. `frame` is the loaded table (step 1, section 6) with a default index 0..n−1, the rows' source positions, and string column names. `info` is `{"kind", "source", "warnings"}` as in `input.kind`, `input.source` and a list of warning records (only `blank_header` arises here). | `InputError`, `DuplicateColumnsError` |
 | `usable_rows(frame, target, time_col=None)` | Step 2 as a count: `{"usable", "dropped_missing_target", "dropped_missing_time"}`. `usable` is an array of the positions of the usable rows in increasing order; the two counts and its length add up to the rows of `frame`. A missing target is a missing cell, an infinite number, or a text cell that holds only white space (step 2; D48). A missing time value is a missing cell (or an infinite number); the time column's form is not checked here. | `ColumnNotFoundError` |
-| `column_roles(frame, target, time_col=None, group_col=None)` | A DataFrame with the fourteen columns of `profile.json["columns"]` (5.2), one row per column of `frame` in order, as decided by step 5 alone: `leak_rule`, `shuffled_score`, `shuffled_skill` and `skill_fall` are null and `n_imputed` is 0 throughout, since the leak screen, imputation and the statement of step 12a come later. Usable rows are those with a target and, when `time_col` is given, a time value. `group_col`, when it names a column, gives that column the role `group` (D57). It returns no warnings and never stops for a statement that was not made: the warnings of step 5 (`values_coerced`, `infinite_values`, `numeric_with_separators`, `unsupported_type`) and the errors `time_order_undeclared` and `entities_undeclared` are raised by `profile()` and by the command line, and by no step function (D63). `time_col=None` here means only that no column has the role `time`. | `ColumnNotFoundError` |
+| `column_roles(frame, target, time_col=None, group_col=None, roles=None)` | A DataFrame with the fourteen columns of `profile.json["columns"]` (5.2), one row per column of `frame` in order, as decided by step 5 alone: `leak_rule`, `shuffled_score`, `shuffled_skill` and `skill_fall` are null and `n_imputed` is 0 throughout, since the leak screen, imputation and the statement of step 12a come later. Usable rows are those with a target and, when `time_col` is given, a time value. `group_col`, when it names a column, gives that column the role `group` (D57). It returns no warnings and never stops for a statement that was not made: the warnings of step 5 (`values_coerced`, `infinite_values`, `numeric_with_separators`, `unsupported_type`) and the errors `time_order_undeclared` and `entities_undeclared` are raised by `profile()` and by the command line, and by no step function (D63). `time_col=None` here means only that no column has the role `time`. `roles` is the argument of 2.1 and is applied as step 5 applies it (D90): the records are those after the override, with no `role_overridden` warning returned. | `ColumnNotFoundError`; `InputError` for an invalid `roles`; `RoleOverrideError` for a refused override |
 | `decide_task(values, task="auto")` | `{"type", "decided_by", "n_distinct", "classes", "positive_class", "warnings"}` for the target values given. They are read as step 4 reads them: a text value without the white space round it (D46); missing ones are ignored, a text value of only white space among them (D48). `warnings` is a list of warning codes: `["whole_number_regression_target"]` or `[]`. With three or more classes `type` is `"classification"` and `positive_class` is `None` (D88 point 1). | `TargetConstantError`, `TaskAmbiguousError`, `TaskUnsupportedError`, `InputError` |
 | `read_time(values)` | `(keys, form)`. `keys` is a numpy array, one per value, that sorts in time order: `datetime64[ns]` with `NaT` for a missing value under the `datetime` and `iso8601` forms (in UTC if the values carried a zone), `float64` with NaN for a missing or infinite value under the `numeric` form. One exception under the `numeric` form (D50, D53): for whole numbers held exactly (step 3) of which at least one has a magnitude above 2⁵³, `keys` are exact 64-bit integers, of type `int64`, or `uint64` when the values came in an unsigned type, each equal to its value; as floats two of them could become one key. What `keys` holds for such a column that also has a missing value is open: a caller passes `split_time` the keys of usable rows only. Text of eight digits in which every value reads as a calendar date, `YYYYMMDD` (step 3; D66), gives the form `numeric` and `float64` keys equal to those numbers. A column of such dates, numbers or text, that also holds a value that is no date is not ordered: it raises (step 3; D69). `form` is as in `validation.time_form`. | `TimeColumnError` |
 | `split_random(n_rows, classes=None, seed=0, groups=None)` | `{"training", "holdout", "folds"}`: arrays of positions in 0..`n_rows`−1, each in increasing order; `folds` is a list of five `{"training", "validation"}`. `classes`, when given, is an array of `n_rows` labels with two or more distinct values and makes the split stratified on any number of classes (step 7; D88; until D88 two distinct values); text labels are compared without the white space round them, so `yes` and `yes ` are one label and the split is the one their stripped forms give (D46). `seed` is in the range of 2.1. `groups`, when given, holds one value for each row, none of them empty, read as an entity column is (step 5): the rows of one value stay together, on one side of the holdout and in the validation part of one fold, by the rule of step 7 for whole entities (D57, D64). The split depends on which rows share a value and on nothing else about the values: renaming them changes nothing. With `groups=None` the result is what it was before `groups` existed. | `InputError` for a seed outside 0 to 4,294,967,295 (D45); with `groups`: `GroupColumnError` for an empty value or a number of values other than `n_rows`, `TooFewGroupsError` (step 7) |
@@ -1135,6 +1157,139 @@ it is, so such a cell in a row a tree was fitted on stopped the run with a raw
 A sentinel such as 1.7976931348623157e308 in a feature is therefore a missing
 cell that the output counts, not a crash and not a value.
 
+**The caller's override (D76 point 5, D90).** `roles` (2.1) names columns
+`"feature"` or `"excluded"`. It is applied here, column by column, while the
+roles are assigned. For a column it does not name, nothing in this step
+changes. The target, the time column and the entity column cannot be named:
+that is an `InputError` (2.1).
+
+*`"excluded"`.*
+
+- The rules above give the column the role `feature` (rule 6c or 8c): it
+  gets the role `excluded` and the reason `excluded_by_caller`. Every other
+  part of its record is what it would have been as a feature: `kind`
+  (`numeric` or `categorical`, pinned), `dtype`, `n_missing`, `n_coerced`
+  and `n_infinite`; `n_imputed` is 0 and `leak_rule` and the three keys of
+  step 12a are null, as for any excluded column. The warnings of this step
+  that name it are those it would have had (`values_coerced`,
+  `infinite_values`). It reaches no model, the leak screen does not read it,
+  it is not among the columns in which the copies of step 8a and the sets of
+  `duplicates="group"` are compared (step 7), and its names are not among
+  those the collision rule below compares: in each of those it is an
+  excluded column like any other.
+- The rules exclude the column anyway: its record is unchanged, with the
+  tool's own reason, and so are its warnings. A date column the caller also
+  excludes is still `datetime`, and is still named by
+  `date_column_undeclared` and in the message of `time_order_undeclared`.
+  **An override never silences what the tool says about the caller's own
+  statement,** in either direction (below; D91).
+
+*`"feature"`.* Three rules are not asked for that column: 2a (dates written
+as whole numbers), 6a (text whose distinct values number more than 95% of
+the usable rows) and 8b (the whole-number identifier). They are the rules by
+which the tool reads a column's *meaning* from its values, and can be wrong
+about a column of codes (10.9: a random whole number in range reads
+as a date with probability 0.037) or a measure with every value distinct in
+a sorted table (D31). The first of the other rules that applies decides, in
+the same order:
+
+- the outcome is `feature`: the column is a feature, of the kind the rule
+  gives. A column of dates written `YYYYMMDD` as numbers is numeric by rules
+  3 and 8c; as eight-digit text it is numeric with coercion by rules 5 and
+  8c; a whole-number identifier is numeric by rule 8c;
+- when rule 2a, 6a or 8b would have decided had it been asked, so that the
+  override changed the outcome, exactly one `role_overridden` warning names
+  the column; its message holds the reason the rule would have given,
+  `datetime` or `id_like`, and the word `roles`. When the rules make the
+  column a feature anyway, the override changes nothing at this step and no
+  warning is raised;
+- the outcome is still `excluded` (rules 1, 2, 4, 4a, 6, 6b, 7, 8 and 8a:
+  every value missing, a date type, text in a date form, numbers with
+  separators, a constant, free text, an unsupported type): **the run stops
+  with `role_override_refused`.** The message names every such column, in
+  file order, each in quotes as Python's `repr` writes a text, with its
+  reason as `columns[].reason` spells it. Nothing is written. Such a column
+  holds nothing a model of phase 1 can use, or needs a reading the phase
+  does not have (the parts of a date, the words of a text), and a run that
+  carried on would have left the caller's statement unhonoured in silence.
+
+**The refusal is raised after the two statements are asked for** and before
+the name collisions: with `time_col=None` the error is
+`time_order_undeclared` whatever `roles` holds, and the caller who then
+makes the statements meets the refusal next.
+
+**A text identifier cannot be forced in.** With rule 6a not asked, rule 6b
+decides, and a column in which more than 95% of the usable rows are distinct
+has more than half of its non-missing values distinct: it is refused, with
+the reason `free_text`. Phase 1 has no text features (11).
+
+**A date column forced in is still named as a date (D91).** The tool's doubt
+about the caller's statement follows the tool's own reading, not the roles
+as overridden. Under `time_col=False` a column forced in against rule 2a
+gets its `date_column_undeclared` warning, exactly one, beside its
+`role_overridden` warning; the message holds what 5.4 pins (the column's
+name, `time_col=False`, the caveat of the scheme the run used) and does not
+hold the word `excluded`, since the column is a feature. And the message of
+`time_order_undeclared` names such a column among the date columns, in file
+order with the others. Under a declared time column no
+`date_column_undeclared` warning is raised for any column, as before. As
+first built (D90) the override silenced both: on a random walk of 900 daily
+rows with the day written `YYYYMMDD`, `time_col=False` and the day named
+`"feature"` gave a skill of 0.986 with three warnings that each ask whether
+the column is known before the outcome, which a date is, and none that
+named the cause, a random split of rows ordered in time (10.13, F).
+
+**A column forced in can hide copies: the run goes ahead, and says so (D91,
+the owner's ruling).** Call a feature that a `role_overridden` warning names
+an *overruled column*: the caller made it a feature where rule 2a, 6a or 8b
+would have excluded it. Such a column usually differs from row to row, so a
+row written twice with two identifiers is, to every comparison of rows, two
+different rows. **Nothing is left out of any comparison:** the copies of
+step 8a, the sets of `duplicates="group"` (step 7), the stop under `"group"`
+after the leak screen has excluded a column (D69) and rule 10 of 5.3 compare
+every column with the role `feature`, overruled columns among them. So a
+table that stops for copies can finish once its identifier is forced in, and
+under `"group"` its rows can be split one by one.
+
+**The run says when that has happened.** Exactly one warning,
+`copies_rule_bypassed`, with `column` null, is raised when all of these
+hold:
+
+- there is no time column;
+- at least one feature is an overruled column, and at least one is not;
+- **the second count meets the rule of step 8a.** Counted over the holdout
+  rows and the training rows of the run as it was split, a holdout row has
+  a copy when a training row equals it in the target and in every feature
+  that is not an overruled column, each value compared as step 8a compares
+  it; and those holdout rows number more than 1% of the holdout rows and at
+  least 10;
+- the count of step 8a itself, over every feature, does not meet that rule.
+
+Its message holds the second count as a whole number in digits, the name of
+every overruled column, each in quotes as Python's `repr` writes a text, in
+file order, and the word `duplicates`. It is raised under every value of
+`duplicates`: under `"error"` the run would otherwise have stopped, under
+`"keep"` it would have carried `holdout_copies_kept`, and under `"group"`
+the rows that agree would have been kept together. **It changes nothing
+else:** no number, no row and no stop, and no key is added to the output
+for the second count. It is not raised when no feature is an overruled
+column, when every feature is one (there is nothing else to compare), under
+a time column, or when the count of step 8a meets the rule itself: then the
+stop, or `holdout_copies_kept`, already says it.
+
+Why it is a warning and not a stop (D91). On 600 rows of noise each written
+twice, with a whole-number identifier, the run stops without `roles` (230 of
+300 holdout rows have a copy) and, with the identifier named `"feature"`,
+finishes with a skill of 0.637 and a count of 0 (10.13, F). The identifier
+rules were what kept such a column out of the comparison, and the override
+undoes that. The pass first left such a column out of the comparison, so
+that the run still stopped; the owner chose instead to honour the caller's
+statement about the column and to say what follows from it. **The headline
+of a run that carries this warning is, in part or in whole, the model's
+recall of rows it has seen** (11).
+
+The leak screen's part of the override is in step 8.
+
 **Feature names must be distinct (D37).** The preprocessed matrix names a
 numeric feature by its own name and each level of a categorical feature
 `<column>=<level>` (2.7). If two of those names would be the same, the run
@@ -1149,8 +1304,10 @@ names every column involved.
 Which names are compared is pinned, so that the outcome depends on the table
 and never on the seed, the profile or the rows a fit happens to see:
 
-- the columns are those with the role `feature` after the rules above, before
-  the leak screen: a column the screen would go on to exclude counts;
+- the columns are those with the role `feature` after the rules above and
+  the caller's override (D90), before the leak screen: a column the screen
+  would go on to exclude counts, a column the caller excluded does not, and
+  one the caller forced in does;
 - a categorical column's levels are **every level among the usable rows**, not
   only the 30 most frequent of some fit, and `(missing)` is one of them when a
   usable row has a missing cell. A level is the stripped text, as above: a
@@ -1831,8 +1988,38 @@ near-leak from a very strong real feature (D33). The warning asks a question;
 it does not accuse. With a sharper screen, more columns that honestly predict
 98% or more of the target are excluded (D76): a feature drawn afresh in every
 row that explains 99% of the target's variance was excluded on 30 of 30
-tables of 100 and of 200 rows under time order (10.10). A caller's override
-of a column's role is not built in this pass (D76 point 5).
+tables of 100 and of 200 rows under time order (10.10). That is what the
+caller's override is for.
+
+**A column the caller names `"feature"` is never excluded by the screen (D76
+point 5, D90).** It is read exactly as every feature is: the same rows, the
+same readers, the same baselines. Where rule 1 or rule 2 would exclude it:
+
+- it keeps the role `feature` and a null `reason`, and `columns[].leak_rule`
+  holds the rule that applied, `missing_by_class` or `predicts_target`, the
+  first that applies, as for an excluded column. **The verdict is recorded;
+  the caller overrules it;**
+- exactly one `leak_screen_overridden` warning names it, its message holding
+  the rule's name and the word `roles`. No `suspected_leak` warning names
+  it;
+- none of the readings of the warning tier is asked for it (rule 3, the
+  order reading, the class reading): it gets no `strong_single_column`
+  warning. Those readings are for a column the screen keeps of its own
+  accord;
+- it reaches the models like any feature, and every later step treats it as
+  one: the copies of step 8a, the statement of step 12a, the near-perfect
+  warning, which names it when the headline rests on it;
+- under `duplicates="group"`, the stop of step 8a for a column the screen
+  removes (D69) is for a column it excludes. A column kept by the override
+  is not excluded, and causes no such stop.
+
+Where neither rule applies to it, the column is treated as any feature is:
+a null `leak_rule`, and the warning tier asked as usual. **Every column the
+caller does not name `"feature"` is screened as before:** one override does
+not switch the screen off for another column. A column the caller named
+`"excluded"` is not read by the screen at all (step 5). If the kept column
+is a leak, the headline is the leak's: only this warning and, at 0.98 or
+more, the near-perfect warning say so (11).
 
 Known limits (D31, D76). **A lag in a panel with no entity column.** With
 repeated timestamps and `group_col=False` the previous value is the mean
@@ -1857,6 +2044,15 @@ seen; a holdout row whose exact copy sits among the training rows has been
 seen in all but name, and a model that can recall a row scores on it. On pure
 noise with every row present twice the third review measured skill 0.918,
 p = 0.001, under the full profile, against 0.009 without the copies.
+
+**Which columns are compared (D90, D91).** Every column with the role
+`feature`, as below. A column the caller excluded is not a feature, and is
+not compared. A column the caller forced in against the rule for dates
+written as whole numbers or an identifier rule is a feature, and is
+compared: since it usually differs from row to row, rows written twice then
+stop being copies, and this step finds none. The run goes ahead, and one
+`copies_rule_bypassed` warning says how many holdout rows have a copy once
+such columns are left out (step 5, "A column forced in can hide copies").
 
 **What this step does not see (D56, D60).** A copy is an exact copy. A row
 that differs from another in any feature column at all (one added column of
@@ -2922,6 +3118,7 @@ Top-level keys, all always present:
 | `duplicate_rows` | integer | rows that exactly repeat an earlier row; they are kept. A cell that cannot be hashed (a list, a dictionary, a set) is compared by its text, so rows that repeat are counted on such a table too (D72) |
 | `duplicates` | string | the `duplicates` argument as passed: `"error"`, `"keep"` or `"group"` (D49, D57) |
 | `group_col` | string or `false` | the `group_col` argument as passed: a column's name, or `false` for the caller's statement that no rows belong together. **Never null in a finished run** (D57, D63) |
+| `roles` | object | the `roles` argument as passed (D90): each key a column's name, each value `"feature"` or `"excluded"`, the keys in the order of the table's columns whatever order they were passed in. `{}` when the caller passed `None` or an empty mapping. Always present. Each key and each value is plain text: in the result object as in the file it is of the exact type `str`, whatever subclass of `str` the caller passed (D91) |
 
 **`rows`**: a list of exactly these seven records `{item, count}`, in this
 order: `loaded`, `dropped_missing_target`, `dropped_missing_time`,
@@ -2936,9 +3133,9 @@ order: `loaded`, `dropped_missing_target`, `dropped_missing_time`,
 | `position` | integer | zero-based column position |
 | `dtype` | string | the pandas type as loaded (informative). For an object column that step 1a reads as numbers it is still `object` (D51) |
 | `role` | string | `target`, `time`, `group`, `feature` or `excluded`. `group` is the declared entity column (D57): it is not a feature and no rule of step 5 is applied to it |
-| `kind` | string or null | for a feature, `numeric` or `categorical` (pinned); null for the entity column; for other roles informative |
-| `reason` | string or null | for an excluded column: `constant`, `id_like`, `datetime`, `free_text`, `numeric_with_separators`, `suspected_leak`, `all_missing` or `unsupported_type`; otherwise null |
-| `leak_rule` | string or null | for a suspected leak: `predicts_target` or `missing_by_class`; otherwise null |
+| `kind` | string or null | for a feature, `numeric` or `categorical` (pinned), and the same for a column excluded with the reason `excluded_by_caller`, which keeps the kind it would have had as a feature (D90); null for the entity column; for other roles informative |
+| `reason` | string or null | for an excluded column: `constant`, `id_like`, `datetime`, `free_text`, `numeric_with_separators`, `suspected_leak`, `all_missing`, `unsupported_type` or `excluded_by_caller` (D90); otherwise null |
+| `leak_rule` | string or null | for a suspected leak, and for a feature that the leak screen would have excluded and the caller's `roles` kept (step 8; D90): `predicts_target` or `missing_by_class`; otherwise null |
 | `n_missing` | integer | missing cells among all loaded rows, as loaded. A target cell that holds only white space loaded as text and is not counted here; its row is counted in `rows.dropped_missing_target` (step 2) |
 | `n_coerced` | integer | non-missing text cells that did not parse, among all loaded rows, in a column read as numeric by rule 5 of step 5; otherwise 0 |
 | `n_infinite` | integer | among all loaded rows of a numeric feature column, the infinite cells and the finite cells too large for the tree models, a magnitude above 3.4028234663852886e+38 (step 5; D48). For the target and for the time column, in whatever role they hold a number: their infinite cells, each of which is a missing target or a missing time value (steps 2 and 5; D57); for an object target that is not read as numbers, its infinite floats. Otherwise 0, and always 0 for the entity column |
@@ -3090,7 +3287,8 @@ it is the headline baseline. A score of 0 is reported as it was measured.
 9. `input.time_col` and `input.group_col` are each a column's name or `false`
    (D63).
 10. In a finished run with `duplicates="group"` and no time column, no
-    combination of the values of the columns with the role `feature` is held
+    combination of the values of the columns with the role `feature` (a
+    column the caller forced in among them: D91) is held
     by a row of `predictions.csv` and also by a training row: counted from the
     two files and the source, each value compared as step 8a compares it
     (D69).
@@ -3152,6 +3350,19 @@ it is the headline baseline. A score of 0 is reported as it was measured.
     class values of rule 22, in class order, `headline.baseline_score` is 0.5
     and `headline.skill` 2 × `headline.score` − 1; `task.positive_class` is
     null (D88 points 1 and 2).
+24. `input.roles` is an object whose keys are names of `columns`, in the
+    order of their `position`, each with the value `"feature"` or
+    `"excluded"`; no key is the column with the role `target`, `time` or
+    `group` (D90).
+25. The columns with the role `excluded` and the reason `suspected_leak` are
+    exactly those a `suspected_leak` warning names. The columns with the
+    role `feature` and a `leak_rule` that is not null are exactly those a
+    `leak_screen_overridden` warning names, and each is a key of
+    `input.roles` with the value `"feature"`. Every column with the reason
+    `excluded_by_caller` is a key of `input.roles` with the value
+    `"excluded"`; every column a `role_overridden` warning names has the
+    role `feature`, the kind `numeric`, and is a key of `input.roles` with
+    the value `"feature"` (D90).
 
 ### 5.4 Fixed texts
 
@@ -3901,6 +4112,100 @@ pass: they read `predictions.csv` in either form, a binary or regression run
 keeping exactly `row,y_true,y_pred`, and `headline.class_scores` is a key
 that must be present and may be null.
 
+**The eleventh pass: a caller's override of column roles (D76 point 5, D90,
+D91).** Seven forms, each the plausible half-built form of one part of the
+override, each with a broken copy of the reference and a gate check that
+names it; the seventh came with the review (D91). Five
+datasets are added last, so that no seed and no file of an older one moves;
+each is written to four decimal places from a seed of its own:
+
+- `roles_signal`: 1,200 rows, a regression. `f1` to `f5` are drawn N(0, 1)
+  and `amount` is 2 × `f1` plus N(0, 1): `f1` carries all the signal there is.
+- `roles_signal_dropped`: the same table from the same seed, the same rows
+  and values, without the column `f1`.
+- `roles_leak`: 1,200 rows, a regression. `f1`, `f2` and `f3` are N(0, 1) and
+  `amount` is 1.5 × `f1` plus N(0, 1); `copy_a` is 3 × `amount` + 1 and
+  `copy_b` is −2 × `amount` + 5, each computed from the target as written, so
+  each is the target up to a line, exactly.
+- `roles_codes`: 1,200 rows, a classification of two classes. `f1` and `f2`
+  are N(0, 1) and `outcome` is yes or no from a logistic of 1.6 × `f1`.
+  `batch` is a whole number that reads as a date written `YYYYMMDD`: 400
+  consecutive days, each on three rows, shuffled independently of the
+  target. `row_id` counts 1 to 1,200 in file order. `opened` is a date
+  written as ISO 8601 text. With no `roles`, `batch` is `datetime` by rule
+  2a, `row_id` is `id_like` and `opened` is `datetime` by rule 4.
+- `roles_dup_noise`: 600 rows of noise, three numeric features, `n1`, `n2`
+  and `n3`, drawn N(0, 1)
+  and a yes or no target drawn apart from them, each row written twice, the
+  1,200 rows shuffled, and `row_id`, which counts 1 to 1,200 in file order.
+  With no `roles` it stops for copies, as `dup_noise` does; with `row_id`
+  forced in it finishes, and says why.
+
+Every run is `--profile fast --seed 0 --n-jobs 1 --no-time-order
+--no-entities`, and is among the runs of the per-edit gate.
+
+| Run | Dataset | Arguments beside those |
+|---|---|---|
+| `roles_excluded` | `roles_signal` | `--role f1=excluded` |
+| `roles_dropped` | `roles_signal_dropped` | none |
+| `roles_leak_kept` | `roles_leak` | `--role copy_a=feature` |
+| `roles_codes_in` | `roles_codes` | `--role batch=feature --role row_id=feature` |
+| `roles_refused` | `roles_codes` | `--role opened=feature` |
+| `roles_unknown` | `roles_codes` | `--role f9=excluded` |
+| `roles_dup_forced` | `roles_dup_noise` | `--role row_id=feature` |
+
+| Id | The silent failure | Gate check | Run |
+|---|---|---|---|
+| F43 | `roles` is written to `input.roles` and to the column records, and the column a caller excluded still reaches the models: the output says it was left out and the headline rests on it. | `roles.excluded_reaches_no_model` | `roles_excluded`, `roles_dropped` |
+| F44 | A column kept by the override gets a null `leak_rule` and no warning: the screen's verdict is lost, and nothing says that the headline rests on a column the tool took for a leak. | `roles.leak_kept_and_named` | `roles_leak_kept` |
+| F45 | One `"feature"` override switches the leak screen off for every column: a second leak, which the caller did not name, is a feature. | `roles.screen_reads_the_others` | `roles_leak_kept` |
+| F46 | A `"feature"` override is recorded and not applied at step 5: rules 2a and 8b are still asked, and the column stays excluded with no error. | `roles.codes_forced_in` | `roles_codes_in` |
+| F47 | A `"feature"` override is honoured whatever the other rules say: a date column in text becomes a categorical feature, a constant a numeric one. | `roles.refused_stops` | `roles_refused` |
+| F48 | A key of `roles` that is no column is dropped in silence: a mistyped name, and the override the caller asked for is not made. | `roles.unknown_column_stops` | `roles_unknown` |
+| F49 | A forced-in identifier hides the copies and nothing says so: no `copies_rule_bypassed` warning is ever raised, and a table with every row written twice finishes with recall reported as skill, in silence (D91). | `roles.copies_bypass_named` | `roles_dup_forced` |
+
+What each run must show:
+
+- `roles.excluded_reaches_no_model` (F43): in `roles_excluded`, `f1` has the
+  role `excluded` and the reason `excluded_by_caller`, and `input.roles` is
+  `{"f1": "excluded"}`; and `predictions.csv` is byte for byte that of
+  `roles_dropped`, with the same `headline.score`, `headline.baseline_score`
+  and `headline.model`. A table with a column the caller excluded is, to
+  every row and every fit, the table without it. The step 12a keys are not
+  compared: a column's shuffles depend on its position in the table (11).
+- `roles.leak_kept_and_named` (F44): in `roles_leak_kept`, `copy_a` has the
+  role `feature`, a null reason and `leak_rule` `predicts_target`; exactly
+  one `leak_screen_overridden` warning, and it names `copy_a`; no
+  `suspected_leak` and no `strong_single_column` warning names `copy_a`.
+- `roles.screen_reads_the_others` (F45): in the same run, `copy_b` is
+  `excluded`, `suspected_leak`, `predicts_target`, with its `suspected_leak`
+  warning, and `f1`, `f2` and `f3` are features with a null `leak_rule`.
+- `roles.codes_forced_in` (F46): in `roles_codes_in`, `batch` and `row_id`
+  are features of kind `numeric`, with one `role_overridden` warning each,
+  the one for `batch` holding `datetime` and the one for `row_id` holding
+  `id_like`; exactly one `date_column_undeclared` warning names `batch`,
+  which is still a date to that warning (D91); `opened` is still `excluded`,
+  `datetime`, with its `date_column_undeclared` warning.
+- `roles.refused_stops` (F47): `roles_refused` exits 3 with
+  `role_override_refused` on standard error, the message naming `'opened'`
+  and `datetime`, and no `profile.json`.
+- `roles.unknown_column_stops` (F48): `roles_unknown` exits 3 with
+  `column_not_found`, the message naming `f9`, and no `profile.json`.
+- `roles.copies_bypass_named` (F49): `roles_dup_forced` finishes. `row_id` is
+  a numeric feature with its `role_overridden` warning,
+  `validation.n_holdout_copies` is 0, and exactly one `copies_rule_bypassed`
+  warning holds `'row_id'` and the gate's own second count, made from
+  `predictions.csv` and the source over `n1`, `n2`, `n3` and the target
+  (step 5, "A column forced in can hide copies"). The run's skill is recall
+  and is not asserted. `roles_codes_in` carries no such warning.
+
+None of the seven asserts a band: each is structural, or an exact equality of
+two runs' files. The broken copy F45 fails `roles.leak_kept_and_named` as
+well as its own check, since with the screen off `copy_a` is never read
+either; each of the others fails its own check alone among the seven. The
+check `output.complete` asks for `input.roles` as a key that must be present
+and may be empty (10.13).
+
 
 What each run must show follows from section 3, and the gate holds it by its
 own count wherever a count can be made:
@@ -3956,9 +4261,9 @@ most of the gate's time (section 9; 10.9).
 
 **Every gate check that names a failure mode is seen to fail on that mode's own
 broken copy, in every run of the gate's self-test**, which prints the table
-that proves it and fails if one pair is missing: 67 pairs of a check and the
-mode it names, over 51 broken copies, among 67 checks (58, 44 and 60 before
-the tenth pass; D88). The checks that give
+that proves it and fails if one pair is missing: 74 pairs of a check and the
+mode it names, over 58 broken copies, among 74 checks (67, 51 and 67 before
+the eleventh pass, D90 and D91; 58, 44 and 60 before the tenth, D88). The checks that give
 a written reason in place of a failure mode are listed in the same output,
 with the copies
 they failed on, for information.
@@ -4057,6 +4362,45 @@ one fault (`verify/mutation_check.py`; the switch is in the reference's
 | M79 | The console summary prints no `per class:` line (D88 point 2; 2.2). | `test_multiclass_summary.py::test_m79_the_summary_prints_the_lowest_and_the_highest_class` |
 | M80 | The class reading's warning names the first class in class order, not the class the column tells apart (D88 point 4). | `test_multiclass_screen.py::test_m80_the_class_warning_names_the_class_the_column_tells_apart` |
 | M81 | The multiclass p-value is computed from the first class against the rest alone (D88 point 2; step 12). | `test_multiclass_uncertainty.py::test_m81_the_p_value_reads_every_class` |
+| M82 | `input.roles` holds the keys in the order they were passed, not in the order of the table's columns (D90; 5.2). | `test_guard_roles.py::test_m82_input_roles_is_in_file_order_not_in_the_order_passed`, `::test_m82_a_mapping_passed_out_of_order_is_written_in_file_order` |
+| M83 | A column the rules exclude anyway, named `"excluded"` by the caller, gets the reason `excluded_by_caller`: the tool's own reason is lost (D90; step 5). | `test_guard_roles.py::test_m83_a_date_column_excluded_by_the_caller_keeps_its_own_reason`, `::test_m83_an_identifier_excluded_by_the_caller_keeps_id_like` |
+| M84 | A whole-number identifier forced in gets no `role_overridden` warning (D90; step 5). | `test_guard_roles.py::test_m84_a_whole_number_identifier_forced_in_is_warned_about`, `::test_m84_a_shuffled_identifier_with_gaps_forced_in_is_warned_about` |
+| M85 | For a column named `"feature"`, rule 6b is not asked either: a text identifier becomes a categorical feature, where the run must stop with `role_override_refused` (D90; step 5). | `test_guard_roles.py::test_m85_a_text_identifier_forced_in_stops_the_run`, `::test_m85_the_step_function_refuses_a_text_identifier_too` |
+| M86 | `role_override_refused` is raised before the statements are asked for: with `time_col=None` the error is the refusal, not `time_order_undeclared` (D90; step 5, 2.4). | `test_guard_roles.py::test_m86_the_statement_is_asked_for_before_the_refusal`, `::test_m86_entities_are_asked_for_before_the_refusal` |
+| M87 | A key of `roles` that equals the target is dropped in silence, where it is an `InputError` (D90; 2.1). | `test_guard_roles.py::test_m87_a_key_that_is_the_target_is_an_input_error`, `::test_m87_the_target_beside_a_valid_key_on_the_command_line` |
+| M88 | The command line cuts `--role` at the first equals sign (D90; 2.2). | `test_guard_roles.py::test_m88_the_command_line_cuts_at_the_last_equals_sign`, `::test_m88_a_name_with_two_equals_signs_forced_in` |
+| M89 | A column kept by the override also gets a `suspected_leak` warning (D90; step 8). | `test_guard_roles.py::test_m89_a_kept_leak_gets_no_suspected_leak_warning`, `::test_m89_a_kept_missing_by_class_column_gets_no_suspected_leak_warning` |
+| M90 | Under `duplicates="group"`, a column kept by the override still causes the stop of D69 (D90; steps 8, 8a). | `test_guard_roles.py::test_m90_under_group_a_kept_leak_causes_no_stop`, `::test_m90_under_group_a_kept_numeric_copy_in_a_regression_causes_no_stop` |
+| M91 | The copies of step 8a are still compared in a column the caller excluded: rows that are copies in every feature are not counted when they differ in it (D90; steps 5, 8a). | `test_guard_roles.py::test_m91_step_8a_does_not_compare_a_caller_excluded_column`, `::test_m91_the_copies_rule_stops_the_run` |
+| M92 | A `role_overridden` warning is raised for every column named `"feature"`, whether or not the override changed its role (D90; step 5). | `test_guard_roles.py::test_m92_no_warning_where_the_override_changed_nothing`, `::test_m92_date_numbers_that_rule_2a_does_not_read_as_dates` |
+| M93 | A role is compared without regard to case: `"Feature"` is accepted (D90; 2.1). | `test_guard_roles.py::test_m93_a_role_is_compared_with_regard_to_case`, `::test_m93_the_step_function_refuses_a_role_in_capitals` |
+| M94 | Under `duplicates="group"` the sets are still formed with a column the caller excluded: rows that agree in every feature and differ in it are kept apart (D90, D91; steps 5, 7). | `test_guard_roles.py::test_m94_under_group_the_sets_leave_out_a_caller_excluded_column`, `::test_m94_rule_10_holds_on_the_features_left` |
+| M95 | `copies_rule_bypassed` is raised whenever a feature is an overruled column, whether or not the second count meets the rule: a table with no repeated rows carries it (D91; step 5). | `test_guard_roles.py::test_m95_no_bypass_warning_on_a_table_with_no_repeated_rows`, `::test_m95_no_bypass_warning_when_the_second_count_is_nine` |
+| M96 | A column of date numbers forced in gets no `date_column_undeclared` warning under `time_col=False` (D91; step 5). | `test_guard_roles.py::test_m96_date_numbers_forced_in_keep_their_date_warning`, `::test_m96_eight_digit_text_forced_in_keeps_its_date_warning` |
+| M97 | `input.roles` of the result object holds the caller's own objects: a value that is a `str` subclass stays one (D91; 5.2). | `test_guard_roles.py::test_m97_an_enum_value_is_held_as_plain_text`, `::test_m97_a_numpy_string_value_is_held_as_plain_text` |
+| M98 | The second count, behind `copies_rule_bypassed`, is made without the target: holdout rows that agree with a training row in the features and differ in the target are counted as copies (D91; step 5). | `test_guard_roles.py::test_m98_rows_that_differ_in_the_target_are_not_copies`, `::test_m98_the_warning_counts_only_the_copies_that_share_the_target` |
+
+M82 to M93 were added with the eleventh pass (D90), and M94 to M98 with its
+review (D91): the sets of `"group"` still formed with a column the caller
+excluded (M94); the bypass warning raised too often (M95) or on a count
+that forgets the target (M98), beside the gate form F49, the warning never
+raised, which fails
+`test_roles_copies.py::test_f49_a_column_forced_in_lets_the_run_finish_and_the_bypass_is_named`;
+the date warning silenced (M96); and a record that is not plain text (M97).
+Of M82 to M93: each is the plausible
+half-built form of one part of the override: a record that follows the
+caller's order (M82) or forgets what the tool saw (M83); a warning missing
+(M84) or raised too often (M92); a refusal that is not made (M85), is made
+too early (M86), or an argument that is not refused (M87, M93); the command
+line's cut (M88); and three places where a role is honoured in the record
+and not in the step that reads it (M89, M90, M91). Each has two guard tests,
+by two routes. The first six gate forms each fail tests of the pass's own
+files too: F43 `test_roles_step5.py::test_f43_a_column_the_caller_excluded_reaches_no_model`,
+F44 `test_roles_screen.py::test_f44_a_kept_leak_keeps_the_screens_verdict`,
+F45 `test_roles_screen.py::test_f45_the_screen_reads_the_other_columns`,
+F46 `test_roles_step5.py::test_f46_codes_forced_in_are_numeric_features`,
+F47 `test_roles_step5.py::test_f47_a_date_column_in_text_forced_in_stops`,
+F48 `test_roles_argument.py::test_f48_a_key_that_is_no_column_stops_and_writes_nothing`.
 
 M40 to M51 were added with the eighth pass (D73, D74, D76). Each is the
 plausible half-built form of one new rule: the right timestamp and the wrong
@@ -4354,6 +4698,94 @@ the base recipe by one of 3 to 6 classes with signal, as text, as whole
 numbers declared a classification, and as a category, drawn from streams of
 its own, so that no table below 2,000,000 moves.
 
+**Since the eleventh pass (D90)** both tools know the caller's override.
+
+*The battery.* A gate run's `--role` arguments are carried by every change:
+a change that renames a column gives its role to the new name. Six of the
+pass's runs join with their conclusions, none a band: `roles_excluded` (`f1`
+is `excluded_by_caller`, and `input.roles` says so), `roles_leak_kept`
+(`copy_a` a feature with `leak_rule` `predicts_target` and exactly one
+`leak_screen_overridden` warning, `copy_b` excluded as a suspected leak),
+`roles_codes_in` (`batch` and `row_id` numeric features with one
+`role_overridden` each, `batch` with its `date_column_undeclared` warning,
+whose message does not hold the word `excluded`, and `opened` still
+`datetime`), the two stops `roles_refused` and `roles_unknown`, and
+`roles_dup_forced`, which finishes with its `copies_rule_bypassed` warning
+naming `'row_id'` (D91). On that last run the four changes that add a
+feature drawn afresh in every row are left out, with the reason stated:
+the two writings of a row then differ in a column that is not overruled,
+neither count meets the rule and no warning is due, which is the limit of
+D60, stated already on `dup_noise`. `roles_dropped` is left out, with the
+reason stated in the tool: what it shows is that it equals `roles_excluded`,
+a comparison of two runs that no change to one table bears on. On every
+finished run of every pair the battery also holds the bypass warning to its
+own two counts (D91): none under a time column, none unless some feature is
+overruled and some is not, and otherwise exactly one, with the second count
+and the columns' names in its message, when the conditions of step 5 hold,
+and none when they do not. Three changes are new, and are tried on every
+run:
+
+- `noise_forced_out` adds a column of fresh noise and names it `"excluded"`
+  in `roles`: the column is `excluded`, `excluded_by_caller`, and the run
+  claims what `constant_added` claims, the same headline, row counts, chosen
+  configuration and predictions as the unperturbed run, or the same stop;
+- `feature_named_feature` names `"feature"` the first column that the
+  unperturbed run has as a feature with a null `leak_rule`: `profile.json`
+  is that of the unperturbed run apart from `input.roles`, `input.source`
+  and `meta.timing`, `predictions.csv` is its bytes, and no
+  `role_overridden` or `leak_screen_overridden` warning names the column;
+- `identifier_forced_in` (D91) adds a column that counts 1 to *n* in file
+  order and names it `"feature"`: the column is a numeric feature with
+  exactly one `role_overridden` warning holding `id_like`, and the run
+  claims what `noise_added` claims (its band or its structural conclusion,
+  or the same stop). Where the unperturbed run stops for copies, on
+  `dup_noise` and on `few_valued_leak`, the pair finishes with exactly one
+  `copies_rule_bypassed` warning naming the added column, and is **a stated
+  limit (D91)**: the gate's conclusion for such a table, that recall is not
+  scored, fails there by the owner's ruling, and only that claim may fail;
+  the warning and the feature must still be as stated, or the pair fails
+  the tool.
+
+So the battery holds, on every table it knows, that naming a column does
+nothing where there is nothing to overrule, and that a column the caller
+excluded is to the run a column that is not there, and that an identifier
+forced in hides copies only with the warning beside it. It grows from 1,725
+tool runs to 2,098 (48 runs and 2,050 pairs; 2,126 left out with a reason).
+The stated limits grow from seven pairs to nine, the two of D91; nothing is
+added to the open list.
+
+*The generated tables.* A series of the eleventh pass, numbered from
+3,000,000 (`--eleventh N`, 100 by default), so that no table below
+3,000,000 moves: the base recipe, with columns added from streams of their
+own (dates written `YYYYMMDD` as whole numbers, floats or text, with and
+without a sentinel; a whole-number identifier in file order, shuffled, with
+gaps or with repeats; a text identifier; a constant; dates as ISO text;
+numbers with separators; free text; an empty column; noise; an exact copy of
+the target), and a `roles` of one to three keys drawn from the seed, each
+aimed at one branch of the override: a feature forced out; a column the
+rules exclude anyway named `"excluded"`; a column forced in against rule 2a
+or 8b; a text identifier; another refusal; a leak kept; a feature named
+`"feature"`; a key that is no column; the target, the time column or the
+entity column as a key. A key that stops the run is drawn alone, so that it
+does not hide the others. For D91, about two in five of the series' tables
+without a time column have every row written twice beside one column that
+tells the two writings apart, an identifier that counts in file order or a
+date number drawn for each row, forced in, with `duplicates` drawn from
+`error`, `keep` and `group`; and one column kind is a float identifier that
+holds an infinite and a too-large cell (the reference warned about it
+wrongly until this pass: `docs/BACKLOG.md`). Both sides get the same arguments. `input.roles`
+is compared exactly, key order included; `role_overridden` is decided by the
+table alone and is compared exactly; whether a kept column carries a
+`leak_rule` outside time order depends on which rows the split took, and is
+listed, not compared. Each side is also held, alone, to the reconciliation
+of 5.3, rules 24 and 25, to one `date_column_undeclared` warning on a
+date-number column forced in under `time_col=False`, to the judge's own
+count of step 8a over every feature, and to the bypass warning being there
+exactly when the judge's two counts say the conditions of step 5 hold
+(wherever there is no time column and every usable row is split; under the
+fast profile's cap, only that there is at most one). The default is 1,400 tables: the 1,000, 200 of the
+ninth pass's series, 100 of the tenth's and 100 of the eleventh's.
+
 **Three outcome classes, and a fixed list for two of them (D73).** Each tool
 reports every pair, or table, in one of three outcome classes (not to be
 confused with the classes of a target) and prints the count of each:
@@ -4409,7 +4841,9 @@ For the tenth pass the strict test is `tests/test_judge_tools_pass10.py`,
 owned by the pass's last task. The tenth pass was built in one session, with
 the application finished before its tests were, so no list of failures was
 written for it: the older files are unchanged and still read the ninth
-pass's lists (D88).
+pass's lists (D88). For the eleventh pass it is
+`tests/test_judge_tools_pass11.py`, owned by T89; that pass was built in one
+session as well (D90). All five files ask for the same run of each tool.
 The mutation check leaves all of those files out: its
 throwaway projects have no `verify/`, and the tools judge the application
 against the reference, not a variant of the reference. The lead runs both by
@@ -6122,6 +6556,96 @@ runners, not of the owner's machine.
 
 ---
 
+### 10.13 Measured for the eleventh pass (D90)
+
+The pass asserts no band, so there is no range to derive. What was measured
+is what its structural checks rest on. Session of 2026-12-15, a two-core
+Linux machine with the pinned libraries; reports and scripts in
+`docs/measurements/CP12/`.
+
+**A. A column the caller excluded is, to every fit, a column that is not
+there.** Before the pass was built this was measured on the application as
+it stood, with a column the rules exclude (a whole-number identifier, first
+in the table) in place of one the caller excludes: `predictions.csv`, the
+score and the chosen model were identical with the column and without it,
+under the fast profile. The step 12a values were not: a column's shuffles
+are drawn from a stream that depends on its position in the table, as they
+always were (11). Hence `roles.excluded_reaches_no_model` compares the
+predictions, `headline.score`, `headline.baseline_score` and
+`headline.model`, and nothing of step 12a. As built:
+
+| | `roles_excluded` | `roles_dropped` |
+|---|---|---|
+| reference: score, baseline, model | 5.064981131789334, 5.025625065166457, `linear-0` | the same |
+| application: score, baseline, model | 5.184015884187971, 5.144835531655346, `linear-0` | the same |
+| `predictions.csv` | | byte for byte that of `roles_excluded`, on each side |
+
+The two sides differ from one another, as two correct builds may: they hold
+out different rows from one seed (11). With `f1`, which carries all the
+signal, the same table scores a skill of 0.817 on the reference; without it
+skill is about zero (−0.008 on both sides), so a build that records the
+exclusion and still hands `f1` to the models (F43) differs in 300 of 300
+holdout rows.
+
+**B. What the datasets hold without `roles`, on the reference.** `roles_leak`:
+`copy_a` and `copy_b` are both excluded by `predicts_target`. `roles_codes`:
+`batch` is `datetime` by rule 2a, `row_id` is `id_like` and `opened` is
+`datetime` by rule 4. So each override of the gate overrules a verdict the
+tool really gives. With the overrides: `roles_leak_kept` has a skill of
+0.999995 on the reference and 0.999996 on the application, with the
+near-perfect warning naming `copy_a`; `roles_codes_in` a skill of 0.628 and
+0.665. Neither is asserted.
+
+**C. The invariant.** Every fast run of the gate that existed before the
+pass (49 run folders) was compared before and after, on the application and
+on the reference: `predictions.csv` byte for byte, and `profile.json` after
+`meta.timing` and the new key `input.roles` were taken out. No difference on
+either side, and `input.roles` is `{}` in each. The 47 older dataset files
+are byte for byte what they were.
+
+**D. The broken copies.** Each of F43 to F49 fails the gate check that names
+it, proven by hand with `--only` (the self-test takes hours on two cores);
+F45 also fails `roles.leak_kept_and_named`, and no other broken copy of the
+seven fails another of the seven checks. The twenty-four new variants (F43 to F49, M82 to M98) and the good
+reference were run against the pass's six test files, 274 tests: the good
+reference fails none, and each variant fails between 2 and 37, the tests
+named for it among them (`reports/mini_mutation_new_variants.txt`). The
+whole suite passes on the application, the five judge-tools files left out:
+2,652 tests.
+
+**F. What the independent review measured (D91).** On the pass as first
+built, on the application, full profile, seed 0
+(`docs/reviews/pass11-independent-review.md`):
+
+- 600 rows of noise each written twice, with a distinct whole-number
+  identifier and a distinct date number, `time_col=False`,
+  `group_col=False`. With no `roles` the run stopped for copies (230 of 300
+  holdout rows). With `duplicates="keep"` skill was 0.892, and with
+  `"group"` −0.065. With the identifier named `"feature"` the run finished
+  with a skill of 0.637 (p = 0.001) and a count of 0; with the date number,
+  0.689; under `"group"` with the identifier forced in no two rows agreed
+  and skill was 0.637. The same table without the repeats, identifier
+  forced in: −0.104. The reference gave 0.569 and 0.618. Hence the
+  `copies_rule_bypassed` warning of step 5 (the owner's ruling, D91: the
+  run goes ahead and says so).
+- A random walk of 900 daily rows with the day written `YYYYMMDD` and one
+  noise column, `time_col=False`: skill −0.002 with the date warning; with
+  the day named `"feature"`, 0.986 (p = 0.001) and no date warning. Hence
+  the date warning that stands.
+
+As built, on the gate's `roles_dup_noise` on the reference: without `--role`
+the run stops, 228 of the 300 holdout rows having a copy among the training
+rows; with `--role row_id=feature` it finishes with a count of 0, a skill of
+0.523, which is recall and is not asserted, and one `copies_rule_bypassed`
+warning that holds 228 and `'row_id'`. In the battery, a counting column
+forced in on the gate's `dup_noise` finishes with a skill of 0.629, and on
+`few_valued_leak` with −0.102, each with the warning.
+
+**E. Not measured here,** and left to the long proofs on GitHub's runners
+(D89): the gate's self-test with all 58 broken copies, the whole mutation
+check of 156 variants against the whole suite, the whole battery and the
+whole generated-table test.
+
 ## 11. What is open
 
 The builder decides these, and no test may pin them:
@@ -6241,7 +6765,21 @@ The builder decides these, and no test may pin them:
   the console summary's `per class:` line names the lowest and the highest
   class, each with its class score as a number (2.2). How a class is quoted
   in a message is open; in the `per class:` line it is not: each class is
-  written as `repr` writes its value (2.2);
+  written as `repr` writes its value (2.2). And, since the eleventh pass,
+  four more (D90). The message of `role_override_refused` names every
+  refused column, in file order, each as `repr` writes a text, with its
+  reason as `columns[].reason` spells it (step 5). The message of a
+  `role_overridden` warning holds the reason the rule would have given,
+  `datetime` or `id_like`, and the word `roles` (step 5). The message of a
+  `leak_screen_overridden` warning holds the rule's name, `missing_by_class`
+  or `predicts_target`, and the word `roles` (step 8). The message of
+  `column_not_found` for a key of `roles` holds every key of `roles` that is
+  no column (2.4). And two more with its review (D91): the message of a
+  `date_column_undeclared` warning for a column the caller forced in holds
+  what it holds for any column and does not hold the word `excluded`; and
+  the message of `copies_rule_bypassed` holds the second count as a whole
+  number in digits, the name of every overruled column as `repr` writes
+  it, in file order, and the word `duplicates` (step 5);
 - under the grouped scheme, which units are held out and which fold each is
   in, beyond the properties of step 7; which entities the fast profile's cap
   keeps, beyond the properties of step 6; and the wording of `p_value_reason`
@@ -6557,8 +7095,8 @@ as open, and owned by pass 8, is built (8.2).
   `time_col=False`, `group_col='who'`) the lag `level_prev` measures 0.948
   by the tree, which warned about it, and 0.998 by the line, which excludes
   it, and the headline goes from 0.9956 to 0.9507. The caller's control is
-  to declare the time column. An override of a column's role is built after
-  the hardening passes (D76 point 5).
+  to declare the time column. The caller's override of the column's role is
+  the control for it since the eleventh pass (`roles`; step 8; D90).
 - **What the whole-number identifier rule misses, and what it catches wrongly
   (step 5, rule 8b; D31 limit 1, D74 point 5).** Not seen as an identifier:
   one drawn at random; a consecutive one with a tenth of its rows repeated,
@@ -6622,6 +7160,65 @@ as open, and owned by pass 8, is built (8.2).
 - **A numeric target of 3 to 20 values still needs the caller's declaration
   (D88 point 1).** Under `task="auto"` it stops with `task_ambiguous`, whose
   message names both declarations.
+
+**The caller's override of column roles (D76 point 5, D90, D91).**
+
+- **A column forced in can hide copies, and the run goes ahead (D91, the
+  owner's ruling).** A column forced in against the rule for dates written
+  as whole numbers or an identifier rule is compared like any feature when
+  copies are looked for. It usually differs from row to row, so rows written
+  twice stop being copies: a table that stops with
+  `holdout_copies_in_training` can finish, and under `duplicates="group"`
+  its rows can be split one by one. One `copies_rule_bypassed` warning says
+  so, with the number of holdout rows that have a copy once such columns are
+  left out. **The headline of such a run is in part or in whole the model's
+  recall of rows it has seen:** on noise with every row written twice,
+  skill 0.637 where the truth is 0 (10.13, F). It is the one place where a
+  headline the tool takes to be inflated is printed without the caller
+  having passed `duplicates="keep"`: the caller's `roles` stands in for
+  that statement. The warning is raised only where the copies rule would
+  have been met; fewer hidden copies than that (1% of the holdout, or 10
+  rows) are not named, as fewer copies never were (D49).
+- **A kept leak drives the headline.** A column the caller names `"feature"`
+  against the leak screen reaches the models, and when it is a leak the
+  headline is the leak's. The run says so and changes nothing: the
+  `leak_screen_overridden` warning always, and at a skill of 0.98 or more
+  the near-perfect warning, which names the column when the headline rests
+  on it (with several kept copies that share the signal, each one's fall
+  can stay under the floor of `headline.rests_on`). No number is reported
+  without the column beside the one with it (`docs/BACKLOG.md`, "Skill with
+  and without the warned columns").
+- **A text identifier cannot be a feature.** With rule 6a not asked, rule 6b
+  reads it as free text and the run stops with `role_override_refused`.
+  Phase 1 has no text features.
+- **No override declares a kind, or another role.** `roles` cannot make a
+  numeric column categorical or the reverse, and cannot give the role
+  `target`, `time` or `group`: those have their own arguments. A column of
+  whole-number codes forced in against rule 2a or 8b is a number to the
+  models: a tree can still use it, a linear model reads an order into it.
+- **What can be overruled.** Of the rules of step 5, the rule for dates
+  written as whole numbers (2a) and the whole-number identifier rule (8b);
+  and the leak screen's exclusion. The text identifier rule (6a) is not
+  asked for a column named `"feature"`, and the free-text rule then refuses
+  it, so in effect it cannot be. Every other exclusion is refused: a date type or
+  text in a date form (the parts of a date are phase 2's), numbers written
+  with separators (never parsed: D28), a constant, an empty column, free
+  text, an unsupported type.
+- **A column the tool excludes anyway keeps the tool's reason** when the
+  caller also names it `"excluded"`, and its warnings: `input.roles` shows
+  the caller's statement, and the record shows what the tool saw.
+- **An overruled column forced in on a table with no repeated rows is a
+  feature like any other,** and nothing warns beyond `role_overridden`: a
+  whole-number code is a number to the models, and whether it is known
+  before the outcome is the caller's to say (the fixed limitation on
+  look-ahead).
+- **`--role` and a name that starts with a dash:** `--role=-x=excluded`
+  (2.2). Nothing is built for the other form.
+- **The step 12a statement of a column depends on its position in the
+  table,** as it always did (the shuffles' streams): a table with a column
+  excluded by the caller and the same table without that column give the
+  same rows, model, predictions and score, and may give different
+  `shuffled_score` values within the distribution of a shuffle.
 
 **Nothing is open and owned (D73, D74).** Until the eighth pass a second
 list stood here: the faults that the judge's two tools found on their first
@@ -6727,3 +7324,5 @@ figure on real data is believable.
 | D87 the Dow Jones dashboard is committed with its data inside it | not in this spec: a report file of an experiment |
 | D88 multiclass classification as built: the rulings D85 point 4 asked for (amends D4, D6, D11, D14, D23, D57, D66; completes D85) | (1) the task rule: `task="auto"` makes text of three or more values a classification and still stops a numeric target of 3 to 20 values, with a new message; `task="classification"` for any number of classes; `task.type` unchanged, `positive_class` null: 2.4 (`task_ambiguous`, `task_unsupported`), 2.5 (`whole_number_regression_target`), 2.7 (`decide_task`), 3 (steps 1a, 4), 5.2 (`task`), 5.4, 7, 9, 10.12 (A), 11. (2) the metric and what is written: `roc_auc_ovr`, `headline.class_scores`, `predictions.csv` with `p_0` onwards, the summary's line, the class codes, the seam's (rows, k): 2.2, 2.3, 2.6, 2.7, 3 (steps 4, 9, 11, 12, 12a), 4.2, 5.1, 5.2, 5.3 (rules 3, 4, 17, 22, 23), 5.4, 7, 8 (F36, F37, F42), 8.1 (M77, M78, M79, M81), 10.1, 10.12 (B), 11. (3) a class below the floor stops the run, `class_missing`, folds and resamples that lack a class not scored, the cap a simple sample: 2.4 (`too_few_rows`, `class_missing`), 2.5 (`fold_not_scored`, `small_holdout`), 3 (steps 6, 7, 12), 4.2, 7, 8 (F38, F41), 8.1 (M74, M75, M76), 10.12 (C), 11. (4) the leak screen: rule 1, each reader with a probability per class and the macro skill, the direct reader of as many leaves as classes, the floor of the reading by levels for each class, the class reading: 2.5 (`strong_single_column`), 3 (step 8), 4.2, 4.3, 7, 8 (F39, F40), 8.1 (M72, M73, M80), 10.12 (D), 11. (5) the grouped scheme: the tie rule and the draw for each class: 3 (step 7), 7, 8.1 (M70, M71), 10.12 (E), 11. (6) run time, and no cap: 4.1, 9, 10.12 (F), 11. Consequence: the judge's two other tools, 8.2; the long proofs on the owner's machine, 10.12 |
 | D89 the project runs anywhere | (1), (2) the README's commands and their test: 1 (the package and where it is run from); `tests/test_readme.py`. (3) what `python` stands for: 1, 9 (the stack is the owner's machine's); `CLAUDE.md`. (4) the long proofs on GitHub's runners: not in this spec; `.github/workflows/long-proofs.yml` |
+| D90 a caller's override of column roles (builds D76 point 5; amends D2, D19, D24, D66) | (1) the argument `roles` and `--role`: 2.1, 2.2, 2.4 (`input_error`, `column_not_found`), 2.7 (`column_roles`). (2) what can be forced in, the refusal and `role_overridden`: 3 (step 5, "The caller's override"), 2.4 (`role_override_refused`), 2.5. (3) a suspected leak forced in: 3 (step 8), 2.5 (`leak_screen_overridden`), 5.2 (`leak_rule`). (4) forced out: 3 (steps 5, 7, 8, 8a), 5.2 (`reason`). (5) the invariant and `input.roles`: 5.2, 5.3 (rules 24 and 25). The failure modes F43 to F48 and the faults M82 to M93: 8, 8.1; the judge's other tools: 8.2; what was measured: 10.13; the stated limits: 11 |
+| D91 after the review of the override: copies hidden by a forced-in column are named, not stopped; the date warning stands (amends D90 points 2 and 4; adds to D49, D60, D62, D66) | (1) every feature is compared, and `copies_rule_bypassed` says when a forced-in column has hidden copies: 3 (step 5, "A column forced in can hide copies"; step 8a), 2.5, 5.3 (rule 10), 11 (the stated limit); F49, M94, M95 and M98: 8, 8.1. (2) a date column forced in is still named: 3 (step 5), 2.5 (`date_column_undeclared`), 11; M96: 8.1. (3) `input.roles` is plain text: 5.2; M97: 8.1. The command line and a leading dash: 2.2, 11. What the review measured: 10.13, F |

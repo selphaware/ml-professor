@@ -30,9 +30,12 @@ def test_duplicates_is_the_tenth_parameter_and_defaults_to_error():
     params = inspect.signature(mlprofessor.profile).parameters
     assert list(params)[:10] == ["data", "target", "task", "time_col", "gap", "profile", "seed",
                                  "out_dir", "n_jobs", "duplicates"]
-    assert list(params)[10:] in ([], ["group_col"]), list(params)[10:]
-    if list(params)[10:] == ["group_col"]:
+    # D59, D90: the eleventh pass adds `roles` after `group_col`.
+    assert list(params)[10:] in ([], ["group_col"], ["group_col", "roles"]), list(params)[10:]
+    if list(params)[10:11] == ["group_col"]:
         assert params["group_col"].default is None
+    if list(params)[11:] == ["roles"]:
+        assert params["roles"].default is None
     assert params["duplicates"].default == "error"
     assert params["duplicates"].kind is inspect.Parameter.POSITIONAL_OR_KEYWORD
 

@@ -46,6 +46,17 @@ Every call says two things, and the tool assumes neither: whether the rows are
 ordered in time (`time_col`) and whether rows belong together (`group_col`). A
 call that leaves either out stops with a named error.
 
+The tool decides each column's role from its values, and you can overrule it:
+`roles={"batch": "feature", "age": "excluded"}` (`--role COLUMN=ROLE` on the
+command line). A column you exclude reaches no model. A column you name as a
+feature is kept where the rule for dates written as whole numbers, the
+whole-number identifier rule, or the leak screen would exclude it, with a warning
+that says so; any other exclusion stops the run with `role_override_refused`.
+Such a column usually differs from row to row, so rows written twice no longer
+look like copies and the run goes ahead where it would have stopped; one
+`copies_rule_bypassed` warning then says so, and the headline is in part recall of
+rows the model has seen.
+
 From the command line:
 
 ```

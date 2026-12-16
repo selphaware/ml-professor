@@ -16,9 +16,10 @@ import pandas as pd
 from threadpoolctl import threadpool_limits
 
 from mlprofessor import errors, extensions, leakage, metrics, models, uncertainty
-from mlprofessor.columns import (feature_numbers, numeric_values, parse_numbers,
-                                 read_entities, roles_of_read_columns, stripped_text,
-                                 type_family)
+from mlprofessor.columns import (assign_roles, check_roles, check_roles_found,
+                                 feature_numbers, numeric_values, parse_numbers,
+                                 read_entities, refusal_error, roles_in_column_order,
+                                 stripped_text, type_family)
 from mlprofessor.load import load_table, read_number_columns, usable_rows
 from mlprofessor.preprocess import MISSING_LEVEL, Preprocessor, check_feature_names
 from mlprofessor.result import (GROUPED_CAVEAT, LIMITATIONS, RANDOM_CAVEAT, ROWS_ITEMS,
@@ -54,7 +55,7 @@ def _is_whole(value):
 
 
 def check_arguments(data, target, task, time_col, gap, profile, seed, out_dir, n_jobs,
-                    duplicates="error", group_col=None):
+                    duplicates="error", group_col=None, roles=None):
     """Raise `InputError` for any argument value outside spec 2.1, before loading."""
     if not isinstance(data, (pd.DataFrame, str, os.PathLike)):
         raise errors.InputError(
@@ -95,6 +96,7 @@ def check_arguments(data, target, task, time_col, gap, profile, seed, out_dir, n
     if isinstance(group_col, str) and isinstance(time_col, str) and group_col == time_col:
         raise errors.InputError(
             "group_col and time_col name the same column; name two columns.")
+    check_roles(roles, target, time_col, group_col)
     if out_dir is not None:
         _check_out_dir(os.fspath(out_dir))
 
@@ -124,16 +126,26 @@ ENTITIES_WAYS_ON = (
     "state that no rows belong together.")
 
 
-def _time_order_message(dates, entities_unsaid):
-    """Step 5: what the caller must still say, when time order was not said."""
+def _time_order_message(dates, entities_unsaid, kept_dates=()):
+    """Step 5: what the caller must still say, when time order was not said.
+    `kept_dates` are the date columns among `dates` that roles makes features."""
     message = (
         "Nothing was said about time order. Pass the time column as time_col "
         "(--time-col COLUMN) for a time-ordered split, or pass time_col=False "
         "(--no-time-order) to state that the order of the rows in time does not matter.")
     if dates:
+        others = [name for name in dates if name not in kept_dates]
+        if kept_dates and not others:
+            fate = " (roles names them as features)"
+        elif kept_dates:
+            fate = ("; " + ", ".join(repr(name) for name in others) + " would be excluded, "
+                    "and " + ", ".join(repr(name) for name in kept_dates)
+                    + " are features because roles names them")
+        else:
+            fate = " and would be excluded"
         message += (
-            " The column(s) " + ", ".join(repr(name) for name in dates) + " hold dates "
-            "and would be excluded; a table that holds dates is often ordered in time, "
+            " The column(s) " + ", ".join(repr(name) for name in dates) + " hold dates"
+            + fate + "; a table that holds dates is often ordered in time, "
             "and a random split of it can report as predictable what is not.")
     if entities_unsaid:
         message += " Nothing was said about entities either. " + ENTITIES_WAYS_ON
@@ -205,11 +217,22 @@ def _large_time_holdout_warnings(keys, split):
         "split usually leaves.")]
 
 
-def _column_warnings(roles, time_col):
-    """The warnings of step 5, one per column, in column order."""
+def _column_warnings(roles, time_col, overridden=None):
+    """The warnings of step 5, one per column, in column order. `overridden` maps each
+    column whose role the caller's override changed to the reason the rules gave."""
+    overridden = overridden or {}
     found = []
     for record in roles.to_dict(orient="records"):
         name = record["name"]
+        if name in overridden:
+            found.append(_warning(
+                "role_overridden", name,
+                f"{name!r} would be excluded with the reason {overridden[name]}; it is a "
+                "feature because roles names it one."))
+            if overridden[name] == "datetime" and time_col is None:
+                # The tool's doubt about the statement follows its own reading (CP12 11.2).
+                found.append(_warning(
+                    "date_column_undeclared", name, _kept_date_message(name, None)))
         if record["n_coerced"] > 0:
             found.append(_warning(
                 "values_coerced", name,
@@ -231,13 +254,53 @@ def _column_warnings(roles, time_col):
                 "unsupported_type", name,
                 f"{name!r} is of a type the tool does not read as numbers or categories "
                 f"(dtype {record['dtype']}); the column is excluded."))
-        if record["role"] == "feature" and record["kind"] == "numeric" and record["n_infinite"] > 0:
+        as_feature = record["role"] == "feature" or record["reason"] == "excluded_by_caller"
+        if as_feature and record["kind"] == "numeric" and record["n_infinite"] > 0:
             found.append(_warning(
                 "infinite_values", name,
                 f"{record['n_infinite']} value(s) of {name!r} are infinite or too large for the "
                 "tree models (magnitude above 3.4028234663852886e+38) and were read as "
                 "missing."))
     return found
+
+
+def _kept_date_message(name, caveat):
+    """`date_column_undeclared` for a date column that roles makes a feature."""
+    message = (f"{name!r} looks like a date and is a feature because roles names it one "
+               "(time_col=False); the split does not follow it. Pass it as time_col for a "
+               "time-ordered split.")
+    return message if caveat is None else f"{message} {caveat}"
+
+
+def _meets_copies_rule(n_copies, n_holdout):
+    """Step 8a's rule: more than 1% of the holdout rows, and at least 10 of them."""
+    return n_copies >= COPIES_MIN_ROWS and n_copies / n_holdout > COPIES_MAX_SHARE
+
+
+def bypassed_copies_warning(features, overruled, y_all, training_rows, holdout_rows,
+                            n_copies):
+    """`copies_rule_bypassed` (CP12 11.1), or None: the holdout rows that have a copy
+    once the columns roles forced in against rules 2a, 6a or 8b are left out, when they
+    meet the rule of step 8a and the count over every feature does not."""
+    forced = [name for name in features.columns if name in overruled]
+    others = [name for name in features.columns if name not in overruled]
+    n_holdout = len(holdout_rows)
+    if not forced or not others or _meets_copies_rule(n_copies, n_holdout):
+        return None
+    n_hidden = count_holdout_copies(features[others], y_all, training_rows, holdout_rows)
+    if not _meets_copies_rule(n_hidden, n_holdout):
+        return None
+    names = ", ".join(repr(name) for name in forced)
+    return _warning(
+        "copies_rule_bypassed", None,
+        f"{n_hidden} of the {n_holdout} holdout rows ({100.0 * n_hidden / n_holdout:.1f}%) "
+        "have a copy among the training rows once the column(s) " + names + ", made "
+        "features by roles, are left out: the same value in every other feature and the "
+        "same target. Those columns differ from row to row, so the rule for copies of "
+        "holdout rows (duplicates) did not see these rows as copies, and the run went "
+        "ahead. The headline may in part be the model's recall of rows it has seen. If the "
+        "repeated rows are one case written more than once, do not name "
+        + names + " as feature(s) in roles, or remove the repeats.")
 
 
 def _extreme_value_warnings(features, kinds, y_all, target, task_type, split_rows):
@@ -1125,10 +1188,11 @@ def state_what_the_headline_rests_on(estimator, config, task_type, metric, final
 # ------------------------------------------------------------ the run
 
 def run(data, target, task="auto", time_col=None, gap=0, profile="full", seed=0,
-        out_dir=None, n_jobs=-1, duplicates="error", group_col=None):
+        out_dir=None, n_jobs=-1, duplicates="error", group_col=None, roles=None):
     """`profile()` itself: see spec 2.1 and section 3."""
     check_arguments(data, target, task, time_col, gap, profile, seed, out_dir, n_jobs,
-                    duplicates, group_col)
+                    duplicates, group_col, roles)
+    roles = check_roles(roles, target, time_col, group_col)
     jobs = resolve_n_jobs(n_jobs)
     # `False` states that time order does not matter; past step 5 it reads as `None`.
     time_name = time_col if isinstance(time_col, str) else None
@@ -1139,7 +1203,7 @@ def run(data, target, task="auto", time_col=None, gap=0, profile="full", seed=0,
     with threadpool_limits(limits={"blas": 1, "openmp": jobs}),             np.errstate(over="ignore", invalid="ignore", divide="ignore"):
         document, predictions = _run_profile(data, target, task, time_name, int(gap),
                                              profile, int(seed), jobs, duplicates,
-                                             stated, group_col)
+                                             stated, group_col, roles)
     document["meta"]["n_jobs"] = jobs
     document["meta"]["timing"] = {"seconds": round(time.perf_counter() - started, 3)}
     result = ProfileResult(document, predictions)
@@ -1149,9 +1213,10 @@ def run(data, target, task="auto", time_col=None, gap=0, profile="full", seed=0,
 
 
 def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, duplicates,
-                 time_order_stated, group_arg):
+                 time_order_stated, group_arg, caller_roles):
     """The run. `time_col` is a name or None; `time_order_stated` says whether None
-    came from `time_col=False`. `group_arg` is `group_col` as passed."""
+    came from `time_col=False`. `group_arg` is `group_col` as passed; `caller_roles`
+    the checked `roles` (a dict)."""
     # Step 1: load and count.
     loaded_frame, info = load_table(data)
     # Step 1a: object columns of numbers are read as numbers, once; every later
@@ -1175,6 +1240,7 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
         raise errors.ColumnNotFoundError(
             f"No column named {group_col!r}. The columns are: "
             f"{', '.join(repr(str(c)) for c in frame.columns)}.")
+    check_roles_found(frame, caller_roles)
     if len(usable) < MIN_USABLE_ROWS:
         with_what = "a target" if time_col is None else "a target and a time value"
         raise errors.TooFewRowsError(
@@ -1210,15 +1276,23 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
 
     # Step 5: column roles. Then both statements are asked for, whatever the table
     # holds, before the name collisions, the cap, the split and any fit (D63).
-    roles = roles_of_read_columns(frame, target, time_col, loaded_dtypes, group_col)
-    dates = _date_columns(roles)
+    # The caller's override is applied here; a refused one stops the run once both
+    # statements have been asked for, before the name collisions (CP12).
+    roles, overridden, refused = assign_roles(frame, target, time_col, loaded_dtypes,
+                                              group_col, caller_roles)
+    kept_dates = [name for name, why in overridden.items() if why == "datetime"]
+    excluded_dates = set(_date_columns(roles))
+    dates = [name for name in roles["name"] if name in kept_dates or name in excluded_dates]
     if time_col is None and not time_order_stated:
         raise errors.TimeOrderUndeclaredError(
-            _time_order_message(dates, entities_unsaid=group_arg is None))
+            _time_order_message(dates, entities_unsaid=group_arg is None,
+                                kept_dates=kept_dates))
     if group_arg is None:
         raise errors.EntitiesUndeclaredError(
             _entities_message(time_col, usable_keys if time_ordered else None))
-    warnings.extend(_column_warnings(roles, time_col))
+    if refused:
+        raise refusal_error(refused)
+    warnings.extend(_column_warnings(roles, time_col, overridden))
     features, kinds, feature_missing = build_features(frame, roles)
     if not kinds:
         raise errors.NoFeaturesError(
@@ -1441,13 +1515,21 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
             "every series at once: if the rows are several series, declare group_col, and "
             "each series is measured against its own previous value.")
 
-    # Step 8: the leak screen, on training rows only, over the selection folds.
+    # Step 8: the leak screen, on training rows only, over the selection folds. A column
+    # the caller names as a feature keeps that role where rule 1 or 2 applies (CP12).
     roles = roles.copy()
     for record in leakage.screen(features, kinds, feature_missing, y_all, training_rows,
                                  folds, scored, task_type, seed, n_classes,
                                  previous=previous, previous_by_entity=by_entity):
         name = record["name"]
-        if record["leak_rule"] is not None:
+        if record["leak_rule"] is not None and caller_roles.get(name) == "feature":
+            roles.loc[roles.index[roles["name"] == name], "leak_rule"] = record["leak_rule"]
+            warnings.append(_warning(
+                "leak_screen_overridden", name,
+                f"{name!r} would be excluded as a suspected leak by the rule "
+                f"{record['leak_rule']} on the training rows; it is kept as a feature because "
+                "roles names it one. Check whether it is known before the outcome."))
+        elif record["leak_rule"] is not None:
             at = roles.index[roles["name"] == name]
             roles.loc[at, "role"] = "excluded"
             roles.loc[at, "reason"] = "suspected_leak"
@@ -1516,6 +1598,10 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
                 f"({100.0 * copy_share:.1f}%) have a copy among the training rows; they "
                 "were kept (duplicates='keep'), so the headline may be inflated by rows "
                 "a model can recall."))
+        bypassed = bypassed_copies_warning(features, overridden, y_all, training_rows,
+                                           holdout_rows, n_copies)
+        if bypassed is not None:
+            warnings.append(bypassed)
 
     # Step 9: select by five folds inside the training rows.
     metric = metric_of(task_type, n_classes)
@@ -1729,7 +1815,10 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
         "n_rows_same_features": n_rows_same_features,
     }
     for record in warnings:
-        if record["code"] == "date_column_undeclared" and validation["caveat"]:
+        if (record["code"] == "date_column_undeclared" and validation["caveat"]
+                and record["column"] in overridden):
+            record["message"] = _kept_date_message(record["column"], validation["caveat"])
+        elif record["code"] == "date_column_undeclared" and validation["caveat"]:
             record["message"] = (
                 f"{record['column']!r} looks like a date and is excluded (time_col=False). "
                 f"Pass it as time_col for a time-ordered split. {validation['caveat']}")
@@ -1753,6 +1842,7 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
             "task": task, "gap": gap, "n_rows": n_loaded,
             "n_columns": int(frame.shape[1]), "duplicate_rows": duplicate_rows,
             "duplicates": duplicates, "group_col": group_arg,
+            "roles": roles_in_column_order(frame, caller_roles),
         },
         "rows": rows,
         "columns": _column_records(roles),

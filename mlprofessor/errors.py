@@ -114,3 +114,9 @@ class ClassMissingError(ProfileError):
     """With three or more classes, a side of the split, or every fold, lacks a class."""
 
     code = "class_missing"
+
+
+class RoleOverrideError(ProfileError):
+    """A column the caller names as a feature is excluded by the rules all the same (CP12)."""
+
+    code = "role_override_refused"

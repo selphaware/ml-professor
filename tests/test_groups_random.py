@@ -27,10 +27,16 @@ def test_profile_has_eleven_parameters():
     import mlprofessor
 
     params = inspect.signature(mlprofessor.profile).parameters
-    assert list(params) == ["data", "target", "task", "time_col", "gap", "profile", "seed",
-                            "out_dir", "n_jobs", "duplicates", "group_col"]
+    # D59, D90: the eleventh pass adds `roles`, default None, as the twelfth.
+    assert list(params) in (
+        ["data", "target", "task", "time_col", "gap", "profile", "seed", "out_dir",
+         "n_jobs", "duplicates", "group_col"],
+        ["data", "target", "task", "time_col", "gap", "profile", "seed", "out_dir",
+         "n_jobs", "duplicates", "group_col", "roles"]), list(params)
     assert params["duplicates"].default == "error"
     assert params["group_col"].default is None
+    if "roles" in params:
+        assert params["roles"].default is None
 
 
 @pytest.mark.parametrize("task", TASKS)

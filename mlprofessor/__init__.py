@@ -4,7 +4,7 @@ from mlprofessor.result import ProfileResult
 
 def profile(data, target, task="auto", time_col=None, gap=0,
             profile="full", seed=0, out_dir=None, n_jobs=-1, duplicates="error",
-            group_col=None):
+            group_col=None, roles=None):
     """Measure how predictable `target` is in `data`. Returns a ProfileResult.
 
     Every call says two things: `time_col` (a column's name or False) and
@@ -15,12 +15,15 @@ def profile(data, target, task="auto", time_col=None, gap=0,
     column and no time column it keeps whole entities, always every entity of
     a quarter or more of the usable rows; when it cannot, the run stops with
     `fast_profile_group_too_large` and the full profile is the answer.
+
+    `roles` maps a column's name to `"feature"` or `"excluded"`: the caller's
+    override of the role step 5 and the leak screen would give that column.
     """
     from mlprofessor.pipeline import run
 
     return run(data, target, task=task, time_col=time_col, gap=gap, profile=profile,
                seed=seed, out_dir=out_dir, n_jobs=n_jobs, duplicates=duplicates,
-               group_col=group_col)
+               group_col=group_col, roles=roles)
 
 
 __all__ = ["profile", "ProfileResult"]

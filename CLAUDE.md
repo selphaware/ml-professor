@@ -2,7 +2,7 @@
 
 A Python package, `mlprofessor`, that measures how predictable one target
 column of one table is. The contract is `spec.md`. The decisions behind it are
-`docs/DECISIONS.md` (D1 to D89). The build order is `plan/tasks.json`; what the
+`docs/DECISIONS.md` (D1 to D91). The build order is `plan/tasks.json`; what the
 tests prove is `plan/test-plan.md`. The method and the table of common failures
 are in the skill `mlprofessor-build`.
 
@@ -29,8 +29,8 @@ suite, the full gate, the gate's self-test, the mutation check over every
 variant in eleven shards, the whole battery and the whole generated-table
 test. Run it by hand (Actions > Long proofs > Run workflow, all of them or
 one); it also runs on a pull request that changes the workflow. Its suite
-leaves out only the four `tests/test_judge_tools*.py` files, because it runs
-those two tools directly, once instead of four times. It publishes nothing.
+leaves out only the five `tests/test_judge_tools*.py` files, because it runs
+those two tools directly, once instead of five times. It publishes nothing.
 On 2026-12-12, with the tenth pass and D89 in place, every job passed: the
 suite 2,368 tests; the gate 67 checks; the self-test 51 broken copies and 67
 pairs; the mutation check 132 variants; the battery 1,718 pairs holding, 7
@@ -55,7 +55,9 @@ does `tests/test_judge_tools_pass8.py`; the strict test of the two tools,
 red until the tasks before it are built (D78 point 8). The tenth pass's
 strict test is `tests/test_judge_tools_pass10.py`, owned by T84; that pass
 was built in one session (D88), so no list of failures it owns was written,
-and the three older files are as the ninth pass left them. While working on another task, run that
+and the three older files are as the ninth pass left them. The eleventh
+pass's strict test is `tests/test_judge_tools_pass11.py`, owned by T89; that
+pass too was built in one session (D90). While working on another task, run that
 task's own test files.
 
 ## The methodology in five lines
@@ -301,6 +303,57 @@ all the rest); class scores carry no interval; boosting's time grows
 with *k*; a numeric target of 3 to 20 values needs a declaration. **Do not
 add a rule for a stated limit.**
 
+**The caller can overrule a column's role (D76 point 5, D90).** `roles` maps
+a column's name to `"feature"` or `"excluded"` (`--role COLUMN=ROLE`, any
+number of times, cut at the last equals sign). `None` and `{}` say nothing.
+An invalid `roles` is an `InputError` before anything is loaded: not a
+mapping, a key that is not text, a value that is not exactly one of the two,
+or a key that is the target, the time column or the entity column. A key
+that is no column is `column_not_found`. **`"excluded"`:** a column the
+rules make a feature gets the reason `excluded_by_caller`, keeps its kind,
+counts and step 5 warnings, and reaches no model, the screen, the copies of
+step 8a, the sets of `duplicates="group"` or the collision rule; a column
+the rules exclude anyway keeps the tool's own reason and warnings.
+**`"feature"`:** rules 2a, 6a and 8b of step 5 are not asked for that
+column and the others decide; where one of the three would have decided,
+one `role_overridden` warning holds the reason it would have given; where
+the others still exclude the column the run stops with
+`role_override_refused` (`RoleOverrideError`), after the two statements are
+asked for and before `feature_name_collision`. So a text identifier cannot
+be forced in: rule 6b refuses it. **The leak screen reads a column named
+`"feature"` as it reads every feature and never excludes it:** where rule 1
+or 2 would, it stays a feature, `leak_rule` holds the rule, one
+`leak_screen_overridden` warning names it, and it gets no `suspected_leak`
+and no `strong_single_column` warning. Every other column is screened as
+before. `input.roles` holds the mapping in the table's column order, `{}`
+when nothing was passed, every key and value plain text. **With no `roles`,
+every run is what it was** but for that key. Stated limits (spec 11): a kept
+leak drives the headline; no override declares a kind or gives the role
+target, time or group. **Do not add a rule for a stated limit.**
+
+**A column forced in can hide copies; the run goes ahead and says so (D91,
+the owner's ruling).** A feature that a `role_overridden` warning names is
+an overruled column. Every feature is compared when copies are looked for,
+overruled columns among them: the copies of step 8a, the sets of
+`duplicates="group"`, the stop of D69 and rule 10 of spec 5.3. Such a column
+usually differs from row to row, so noise with every row written twice,
+which stops with `holdout_copies_in_training`, finishes once its identifier
+is forced in (skill 0.637 where the truth is 0). **One `copies_rule_bypassed`
+warning names it,** exactly when: there is no time column; some feature is
+overruled and some is not; the holdout rows with a copy among the training
+rows, counted in the target and in every feature that is not overruled,
+number more than 1% of the holdout and at least 10; and the count of step 8a
+itself does not meet that rule. Its message holds that count, the overruled
+columns' names and the word `duplicates`. It changes no number and stops
+nothing, under every value of `duplicates`, and adds no key to the output.
+The pass first left such a column out of the comparison, so that the run
+still stopped; the owner chose this reading. **It is a stated limit (spec
+11): do not add a stop for it.** **A date column forced in is still named
+as a date:** under `time_col=False` it keeps its one `date_column_undeclared`
+warning beside `role_overridden` (its message does not say `excluded`), and
+the message of `time_order_undeclared` still names it. An override never
+silences what the tool says about the caller's own statement.
+
 **Nothing is open (D73, D74, D76).** The faults that the judge's two other
 tools listed as open are built in the eighth pass. What is left is stated
 limits, each with its decision and its numbers in spec section 11: under time
@@ -311,9 +364,9 @@ about, not excluded (D76); a lag is excluded as a suspected leak under
 not named; an exact copy of the target is named by no rule where a baseline
 of the screen has no error (D36). **Do not add a rule for a stated limit in a
 task that does not own it:** each needs its decision first. Multiclass
-classification (D85) is built, with the tenth pass (D88). `max_iter` (D75)
-and a caller's override of column roles (D76) remain on the roadmap and are
-not built.
+classification (D85) is built, with the tenth pass (D88), and a caller's
+override of column roles (D76 point 5) with the eleventh (D90). `max_iter`
+and the neural network family (D75) remain on the roadmap and are not built.
 
 **No input ends in an error that is not named (D50 to D52).** Whatever type a
 column has and whatever it holds, in any role, the run ends in a result or in
@@ -338,9 +391,9 @@ document that holds a float that is not finite, in any part of it.
 | Part of `profile.json` | Holds | On `ProfileResult` |
 |---|---|---|
 | `meta` | tool, schema version, profile, seed, `n_jobs`, library versions, `timing` | `to_dict()` |
-| `input` | source, kind, target, `time_col` as passed (a name or `false`, never null: D63), task requested, gap, rows, columns, duplicate rows, the `duplicates` argument (D49), `group_col` as passed (a name or `false`, never null: D63) | `to_dict()` |
+| `input` | source, kind, target, `time_col` as passed (a name or `false`, never null: D63), task requested, gap, rows, columns, duplicate rows, the `duplicates` argument (D49), `group_col` as passed (a name or `false`, never null: D63), `roles` as passed, in the table's column order, `{}` when nothing was passed (D90) | `to_dict()` |
 | `rows` | seven counts: loaded, four `dropped_` reasons, training, holdout | `.rows` |
-| `columns` | one record per input column: role (`target`, `time`, `group`, `feature`, `excluded`), kind, reason, leak rule, `shuffled_score`, `shuffled_skill` and `skill_fall` (null for a column that reached no model: D77), four counts (`n_infinite` also counts feature values too large for the tree models, above 3.4028234663852886e+38: D48; and the infinite cells of the target and of the time column: D57). `dtype` is the type as loaded: `object` for an object column read as numbers (D51) | `.columns` |
+| `columns` | one record per input column: role (`target`, `time`, `group`, `feature`, `excluded`), kind, reason (`excluded_by_caller` for a column the caller excluded: D90), leak rule (also set for a feature the caller kept against the screen: D90), `shuffled_score`, `shuffled_skill` and `skill_fall` (null for a column that reached no model: D77), four counts (`n_infinite` also counts feature values too large for the tree models, above 3.4028234663852886e+38: D48; and the infinite cells of the target and of the time column: D57). `dtype` is the type as loaded: `object` for an object column read as numbers (D51) | `.columns` |
 | `task` | type (`classification` for any number of classes: D88), decided by rule or declared, distinct values, classes, positive class (null with three classes or more: D88; a text target is read without the white space round it: D46; a class value is written as a boolean, a number or text: D53) | `to_dict()` |
 | `validation` | scheme (`random`, `grouped`, `time_ordered`), holdout share, folds, gap, time form, last training and first holdout timestamp (an exact whole number for integer keys above 2**53: D50), caveat, and with no time column the holdout rows with a copy among the training rows and their share (D49); the entity column, the entities on each side, the holdout rows with no previous value, and under `duplicates="group"` the rows that agree with another in every feature, `n_rows_same_features` (D62, D66) | `to_dict()` |
 | `headline` | metric (`roc_auc_ovr` with three classes or more: D88), score, model, baseline and its score, skill (null when the baseline's error is zero), the interval on the score and on skill (`bootstrap_rows`, `bootstrap_groups` or `bootstrap_blocks`), the resamples used for each, p-value (random scheme only), reasons; for a regression the share of the squared error that the largest holdout row carries and that row, for the model and for the baseline (`largest_row_share`, `largest_row`, `baseline_largest_row_share`, `baseline_largest_row`: D74), null for classification and where the error is zero; `rests_on`, the columns whose fall is at least `rests_on_floor` (D78, D80); `class_scores`, with three classes or more one record per class in the order of `task.classes` (`class`, `n_holdout`, `score`, `skill`), null otherwise (D88) | `.headline` |
@@ -406,6 +459,13 @@ document that holds a float that is not finite, in any part of it.
 | F40 | the missing-by-class rule compares the first two classes only (D88) | multi.leak_excluded |
 | F41 | a class with no row in the holdout is left out of the average in silence, where the run must stop (D88) | multi.class_missing_stops |
 | F42 | a multiclass run writes `row,y_true,y_pred` with the probability of the second class only: the headline cannot be recomputed (D88) | multi.headline_recomputed |
+| F43 | `roles` is recorded and a column the caller excluded still reaches the models (D90) | roles.excluded_reaches_no_model |
+| F44 | a column kept by the override gets a null `leak_rule` and no warning: the screen's verdict is lost (D90) | roles.leak_kept_and_named |
+| F45 | one `"feature"` override switches the leak screen off for every column (D90) | roles.screen_reads_the_others |
+| F46 | a `"feature"` override is recorded and not applied at step 5: the column stays excluded with no error (D90) | roles.codes_forced_in |
+| F47 | a `"feature"` override is honoured whatever the other rules say: a date column in text becomes a feature (D90) | roles.refused_stops |
+| F48 | a key of `roles` that is no column is dropped in silence (D90) | roles.unknown_column_stops |
+| F49 | a forced-in identifier hides the copies and no `copies_rule_bypassed` warning is ever raised: a table with every row written twice finishes in silence (D91) | roles.copies_bypass_named |
 
 F6b, F6c, F6d, F7b, F7c, F7d, F8b, F12b and F14b are the other forms of F6,
 F7, F8, F12 and F14, each with a broken copy of the reference of its own (D46,
@@ -415,17 +475,44 @@ been seen to fail (D64, D71): each is the fault its own check's message names.
 F29 to F35 are the rules of the ninth pass, each taken out of a broken copy
 (D77, D78, D80). F36 to F42 are the rules of the tenth pass, multiclass
 classification, each taken out or bent in a broken copy (D85, D88); F1 and
-F2 are also named by a check of that pass. F23 to F28 are the faults the judge's two other tools found on their first
+F2 are also named by a check of that pass. F43 to F49 are the parts of the
+eleventh pass, the caller's override of column roles, each half built in a
+broken copy (D90, D91). F23 to F28 are the faults the judge's two other tools found on their first
 run (D73), each with a broken copy, a gate run and a check of its own (D74).
 **Every check in this table is seen to fail on the broken copy of the mode it
 names**, in every run of the gate's self-test (`verify/smoke_test.py
---selftest`: fifty-one broken copies and 67 pairs of a check and its mode,
-among 67 checks; it takes about 26 minutes, measured before the tenth pass), which
+--selftest`: fifty-eight broken copies and 74 pairs of a check and its mode,
+among 74 checks; it takes about 26 minutes, measured before the tenth pass), which
 prints the table that proves it and fails if one pair is missing. The nine
 pairs of the tenth pass were first proven by hand on a two-core machine;
 the self-test then passed with them on GitHub's runners (2026-12-12, D89):
 51 broken copies, 67 of 67 pairs seen failing. On those runners, of 4
-cores, it takes from 1.5 to 3 hours.
+cores, it takes from 1.5 to 3 hours. The seven pairs of the eleventh pass
+were proven by hand in its session, each check failing on the broken copy
+of its mode (`docs/change-prompts/CP12-role-override.md`).
+
+Seven checks came with the eleventh pass, on five datasets added last (D90,
+D91), every run under `--no-time-order --no-entities`; none asserts a band.
+`roles.excluded_reaches_no_model` runs `roles_signal`, whose target is 2 ×
+`f1` plus noise, with `--role f1=excluded`, and `roles_signal_dropped`, the
+same table without `f1`: `f1` is `excluded_by_caller`, and the two runs'
+`predictions.csv`, score, baseline score and model are the same.
+`roles.leak_kept_and_named` and `roles.screen_reads_the_others` run
+`roles_leak` with `--role copy_a=feature`: `copy_a`, 3 × the target + 1,
+stays a feature with `leak_rule` `predicts_target` and one
+`leak_screen_overridden` warning; `copy_b`, −2 × the target + 5, is still
+excluded as a suspected leak. `roles.codes_forced_in` runs `roles_codes`
+with `--role batch=feature --role row_id=feature`: `batch`, whole numbers
+that read as dates, and `row_id` are numeric features, each with a
+`role_overridden` warning, `batch` keeps its `date_column_undeclared`
+warning (D91), and `opened`, dates in text, is still `datetime`.
+`roles.refused_stops` runs it with `--role opened=feature`: exit 3,
+`role_override_refused`, no `profile.json`. `roles.unknown_column_stops`
+runs it with `--role f9=excluded`: exit 3, `column_not_found`.
+`roles.copies_bypass_named` runs `roles_dup_noise`, noise with every row
+written twice and a `row_id`, with `--role row_id=feature`: the run
+finishes, the count of step 8a is 0, and one `copies_rule_bypassed` warning
+holds `'row_id'` and the gate's own count of the copies it hid (D91).
 
 Seven checks came with the ninth pass. `result.rests_on_recomputed` reads
 `random_walk`, which has one feature: moving its holdout values moves the
@@ -585,7 +672,9 @@ python verify/generated_tables.py mlprofessor
   whole-number time column with an empty cell (D55), a distinct whole-number
   measure in a table sorted by it (D31), and under time order a copy of the
   target with noise above 1% of the target's spread (D76), and one pair where
-  the headline skill has no value (D36, D80). The generated tables list none.
+  the headline skill has no value (D36, D80), and two pairs where a counting
+  column forced in hides the copies of a table that stops for them, named by
+  `copies_rule_bypassed` (D91). The generated tables list none.
 - **A carrier of the target (D77 point 9, D78, D80, D81).** Since the ninth
   pass the battery also adds noise with repeated values, the target as a
   code, two columns that give the target only together, copies with five
@@ -612,6 +701,25 @@ python verify/generated_tables.py mlprofessor
   classes with signal, so that no table below 2,000,000 moves: 1,300 tables
   by default, the 1,000, 200 of the ninth pass's series and 100 of the
   tenth's. Nothing is added to the stated limits or to the open list.
+- **The caller's override (D90, D91).** A gate run's `--role` arguments are
+  carried by every change of the battery, also through a renamed column.
+  Six runs of the eleventh pass join it with their conclusions
+  (`roles_dropped` is left out, with its reason), and three changes are new,
+  tried on every run: `noise_forced_out` adds a noise column and excludes it
+  by `roles`, claiming what `constant_added` claims; `feature_named_feature`
+  names a plain feature `"feature"`, claiming the same files but for
+  `input.roles`; `identifier_forced_in` (D91) adds a counting column and
+  forces it in, claiming what `noise_added` claims; where the unperturbed
+  run stops for copies (`dup_noise`, `few_valued_leak`) the pair finishes
+  with the `copies_rule_bypassed` warning and is a stated limit (D91). On
+  every finished run of every pair the battery holds that warning to its own
+  two counts. That is 2,098 tool runs, where it was 1,725, and nine stated
+  limits, where it was seven. The generated
+  tables gain a series of the eleventh pass, numbered from 3,000,000
+  (`--eleventh N`, 100 by default), with a `roles` drawn from the seed that
+  is aimed at each branch of the override, with tables of rows written twice
+  beside a forced-in identifier or date number (D91): 1,400 tables by default. Nothing
+  is added to the open list.
 - **One extreme cell.** The battery's claim for it (D74): skill in the run's
   band; or the result names the row or the value, and the same call on the
   table without the named rows is in the band. The judge makes that second
@@ -625,7 +733,7 @@ python verify/generated_tables.py mlprofessor
   is owned by the pass's last task. Both older files are in the loop's
   ratchet, so neither can be strict while the build is under way. For the
   tenth pass the strict test is `tests/test_judge_tools_pass10.py`, owned by
-  T84. The pass was built in one session (D88), so it has no list of owned
+  T84, and for the eleventh `tests/test_judge_tools_pass11.py`, owned by T89. The tenth pass was built in one session (D88), so it has no list of owned
   failures: the three older files are as the ninth pass left them
   (`tests/test_judge_tools.py` and `tests/test_judge_tools_pass8.py`
   accepting, `tests/test_judge_tools_pass9.py` strict), and all four ask for
@@ -728,6 +836,23 @@ suite, each in the way that can see it:
 | M79 | the console summary prints no `per class:` line (D88) | `test_multiclass_summary.py::test_m79_the_summary_prints_the_lowest_and_the_highest_class` |
 | M80 | the class reading's warning names the first class in class order, not the class the column tells apart (D88) | `test_multiclass_screen.py::test_m80_the_class_warning_names_the_class_the_column_tells_apart` |
 | M81 | the multiclass p-value is computed from the first class against the rest alone (D88) | `test_multiclass_uncertainty.py::test_m81_the_p_value_reads_every_class` |
+| M82 | `input.roles` holds the keys in the order passed, not in the table's column order (D90) | `test_guard_roles.py::test_m82_input_roles_is_in_file_order_not_in_the_order_passed` |
+| M83 | a column the rules exclude anyway, named `"excluded"`, gets `excluded_by_caller`: the tool's own reason is lost (D90) | `test_guard_roles.py::test_m83_a_date_column_excluded_by_the_caller_keeps_its_own_reason` |
+| M84 | a whole-number identifier forced in gets no `role_overridden` warning (D90) | `test_guard_roles.py::test_m84_a_whole_number_identifier_forced_in_is_warned_about` |
+| M85 | for a column named `"feature"` rule 6b is not asked either: a text identifier becomes a categorical feature (D90) | `test_guard_roles.py::test_m85_a_text_identifier_forced_in_stops_the_run` |
+| M86 | `role_override_refused` is raised before the statements are asked for (D90) | `test_guard_roles.py::test_m86_the_statement_is_asked_for_before_the_refusal` |
+| M87 | a key of `roles` that equals the target is dropped in silence (D90) | `test_guard_roles.py::test_m87_a_key_that_is_the_target_is_an_input_error` |
+| M88 | the command line cuts `--role` at the first equals sign (D90) | `test_guard_roles.py::test_m88_the_command_line_cuts_at_the_last_equals_sign` |
+| M89 | a column kept by the override also gets a `suspected_leak` warning (D90) | `test_guard_roles.py::test_m89_a_kept_leak_gets_no_suspected_leak_warning` |
+| M90 | under `duplicates="group"` a column kept by the override still causes the stop of D69 (D90) | `test_guard_roles.py::test_m90_under_group_a_kept_leak_causes_no_stop` |
+| M91 | the copies of step 8a are still compared in a column the caller excluded (D90) | `test_guard_roles.py::test_m91_step_8a_does_not_compare_a_caller_excluded_column` |
+| M92 | a `role_overridden` warning for every column named `"feature"`, whether or not the override changed its role (D90) | `test_guard_roles.py::test_m92_no_warning_where_the_override_changed_nothing` |
+| M93 | a role is compared without regard to case: `"Feature"` is accepted (D90) | `test_guard_roles.py::test_m93_a_role_is_compared_with_regard_to_case` |
+| M94 | under `duplicates="group"` the sets are still formed with a column the caller excluded (D90, D91) | `test_guard_roles.py::test_m94_under_group_the_sets_leave_out_a_caller_excluded_column` |
+| M95 | `copies_rule_bypassed` is raised whenever a feature is an overruled column, whether or not copies were hidden (D91) | `test_guard_roles.py::test_m95_no_bypass_warning_on_a_table_with_no_repeated_rows` |
+| M96 | date numbers forced in get no `date_column_undeclared` warning under `time_col=False` (D91) | `test_guard_roles.py::test_m96_date_numbers_forced_in_keep_their_date_warning` |
+| M97 | `input.roles` of the result object holds the caller's own objects, not plain text (D91) | `test_guard_roles.py::test_m97_an_enum_value_is_held_as_plain_text` |
+| M98 | the count behind `copies_rule_bypassed` is made without the target: rows that agree in the features and differ in the target count as copies (D91) | `test_guard_roles.py::test_m98_rows_that_differ_in_the_target_are_not_copies` |
 
 A guard that fails means the application is wrong, not the test. Three more
 tests of that kind hold what was decided and the application already does:
@@ -738,16 +863,21 @@ is never skipped, before a header of two columns as before one of three
 (`test_guard_header_lines.py`, which fails on F6d).
 
 The mutation check runs the whole suite against the reference and against
-each of one hundred and thirty-two variants of it: the fifty-one of the table
-above and M1 to M81. The good reference must fail nothing, and every variant
+each of one hundred and fifty-six variants of it: the fifty-eight of the table
+above and M1 to M98. The good reference must fail nothing, and every variant
 at least one test. It leaves out `tests/test_judge_tools.py` and each pass's
-own file of that kind (`_pass8`, `_pass9`, `_pass10`), which run the judge's two other
+own file of that kind (`_pass8`, `_pass9`, `_pass10`, `_pass11`), which run the judge's two other
 tools on the application. `--only` runs some cases alone. In the session of
 the tenth pass it was run on the good reference and the 19 new variants
 (none of 2,327 tests fails on the good one; each variant fails at least
 one); the whole check then passed on GitHub's runners (2026-12-12, D89),
 in eleven shards of twelve variants: each of the 132 variants fails at least
-one test, and the good reference none of 2,327.
+one test, and the good reference none of 2,327. In the session of the
+eleventh pass the twenty-four new variants and the good reference were run
+against the pass's own six test files (274 tests): the good reference
+fails none, and each variant fails the tests named for it
+(`docs/measurements/CP12/reports/mini_mutation_new_variants.txt`); the whole
+check, of 156 variants, is for GitHub's runners.
 
 Eleven of these faults were each held by one test until the seventh pass (M1,
 M5, M6, M8, M10, M11, M12, M17, M21, M23, M28). Each has a second, by another
@@ -783,7 +913,10 @@ classification of more than two classes; and one helper (D65),
 of three classes or more in the type matrix. The test plan gives each
 change exactly. After that pass one more (D59, D89): `tests/test_readme.py`
 asked for the owner's interpreter to exist at its path; it now asks that no
-command of the README names a folder or an interpreter of one machine.
+command of the README names a folder or an interpreter of one machine. The
+eleventh pass loosens four (D59, D90), those that pinned the signature of
+eleven parameters: each accepts it as built for its pass or with `roles`
+after `group_col`, and `tests/test_roles_argument.py` pins the twelve.
 
 **The type matrix (D52).** `tests/test_type_matrix.py` runs `profile()` on
 about 800 small tables: every kind of pandas column (each integer and float
@@ -897,8 +1030,8 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
   `tests/`, `loop/`, `.claude/`. If a check, a test or the spec looks wrong,
   stop and say so plainly, with the evidence. Never widen a band.
 - `verify/reference/` is the judge's own fixture, with one hundred and
-  thirty-two deliberate faults wired into it (fifty-one the gate catches,
-  eighty-one only the tests are relied on for). It is not a starting point: do not copy from it.
+  fifty-six deliberate faults wired into it (fifty-eight the gate catches,
+  ninety-eight only the tests are relied on for). It is not a starting point: do not copy from it.
 - `verify/battery.py` and `verify/generated_tables.py` are the judge's too.
   Run them; never edit them, and never add a pair or a finding to their lists.
 - Application code never mentions the gate, the tests or the loop.

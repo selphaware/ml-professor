@@ -3,9 +3,9 @@
 A fixture builder overwrites this file in its own copy with one value; every
 other line of the package stays the same.
 
-One hundred and thirty-two faults in all: fifty-one the gate's self-test proves a
-check catches (F1 to F42, with the forms F6b, F6c, F6d, F7b, F7c, F7d, F8b, F12b and
-F14b), and eighty-one that only the test suite is relied on for (M1 to M81).
+One hundred and fifty-six faults in all: fifty-eight the gate's self-test proves a
+check catches (F1 to F49, with the forms F6b, F6c, F6d, F7b, F7c, F7d, F8b, F12b and
+F14b), and ninety-eight that only the test suite is relied on for (M1 to M98).
 
 "F1" .. "F10" the gate's failure modes (spec.md section 8). The gate's
               self-test proves a check catches each.
@@ -134,6 +134,24 @@ F14b), and eighty-one that only the test suite is relied on for (M1 to M81).
          out of the average, and of `class_scores`, in silence
     F42  a multiclass run writes `row,y_true,y_pred` with the probability of
          the second class only, so the headline cannot be recomputed
+"F43" .. "F48" the failure modes of the eleventh pass (CP12, D90): a caller's
+              override of column roles, each with a gate run and a check that names it.
+    F43  `roles` is written to `input.roles` and to the column records, and the
+         column a caller excluded still reaches the models
+    F44  a column kept by the override gets a null `leak_rule` and no warning:
+         the screen's verdict is lost
+    F45  one `"feature"` override switches the leak screen off for every column
+    F46  a `"feature"` override is recorded and not applied at step 5: rules 2a
+         and 8b are still asked, and a column they exclude stays excluded with no
+         error
+    F47  a `"feature"` override is honoured whatever the other rules say: a date
+         column in text becomes a categorical feature (a numeric column the
+         rules exclude, a numeric feature)
+    F48  a key of `roles` that is no column is dropped in silence
+"F49"        the failure mode of the review of the eleventh pass (CP12 section 11, D91)
+    F49  a forced-in identifier hides the copies and nothing says so: no
+         `copies_rule_bypassed` warning is ever raised, and a table with every row
+         written twice finishes with recall reported as skill, in silence
 "M1" .. "M51" small faults that no gate check is relied on to catch (D39, D46,
               D52, D57, D62 to D66, D69 to D76). They exist for the test
               suite: verify/mutation_check.py proves a test fails on each.
@@ -306,5 +324,44 @@ F14b), and eighty-one that only the test suite is relied on for (M1 to M81).
         the class the column tells apart
     M81 the multiclass p-value is computed from the first class against the
         rest alone
+"M82" .. "M93" small faults of the eleventh pass (CP12, D90): the override of
+              column roles.
+    M82 `input.roles` holds the keys in the order they were passed, not in the
+        order of the table's columns
+    M83 a column the rules exclude anyway, named `"excluded"` by the caller, gets
+        the reason `excluded_by_caller`: the tool's own reason is lost
+    M84 a whole-number identifier forced in gets no `role_overridden` warning
+    M85 for a column named `"feature"`, rule 6b is not asked either: a text
+        identifier becomes a categorical feature, where the run must stop with
+        `role_override_refused`
+    M86 `role_override_refused` is raised before the statements are asked for:
+        with `time_col=None` the error is `role_override_refused`, not
+        `time_order_undeclared`
+    M87 a key of `roles` that equals the target is dropped in silence, where it
+        is an `InputError`
+    M88 the command line cuts `--role` at the first equals sign
+    M89 a column kept by the override also gets a `suspected_leak` warning
+    M90 under `duplicates="group"`, a column kept by the override still causes
+        the stop of D69
+    M91 the copies of step 8a are still compared in a column the caller
+        excluded: rows that are copies in every feature are not counted when
+        they differ in it
+    M92 a `role_overridden` warning is raised for every column named
+        `"feature"`, whether or not the override changed its role
+    M93 a role is compared without regard to case: `"Feature"` is accepted
+"M94" .. "M98" small faults of the review of the eleventh pass (CP12 section 11, D91).
+    M94 under `duplicates="group"` the sets are still formed with a column the
+        caller excluded: rows that agree in every feature and differ in it are
+        kept apart
+    M95 `copies_rule_bypassed` is raised whenever a feature is an overruled
+        column, whether or not the second count meets the rule: a table with no
+        repeated rows carries it
+    M96 a column of date numbers forced in gets no `date_column_undeclared`
+        warning under `time_col=False`
+    M97 `input.roles` of the result object (`to_dict()`) holds the caller's own
+        objects: a value that is a `str` subclass stays one
+    M98 the second count of `copies_rule_bypassed` is made without the target:
+        holdout rows that agree with a training row in the features and differ
+        in the target are counted as copies
 """
 BROKEN = None

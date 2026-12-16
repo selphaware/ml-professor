@@ -95,7 +95,23 @@ own, a target `region` of three or four classes written as text:
       where the run must stop
   F42 a multiclass run writes `row,y_true,y_pred` with the probability of the second
       class only: the headline cannot be recomputed
-That makes 67 checks, 51 broken copies and 67 pairs of a check and a mode it names.
+
+The eleventh pass added six (CP12, D90): a caller's override of column roles, `roles`
+and `--role COLUMN=ROLE`. Four datasets and six runs of their own, none with a band:
+  F43 the column a caller excluded is recorded as excluded and still reaches the models
+  F44 a column kept by the override gets a null leak_rule and no warning: the screen's
+      verdict is lost
+  F45 one feature override switches the leak screen off for every column
+  F46 a feature override is recorded and not applied at step 5: rules 2a and 8b are
+      still asked, and the column stays excluded with no error
+  F47 a feature override is honoured whatever the other rules say: a date column in
+      text becomes a categorical feature
+  F48 a key of roles that is no column is dropped in silence
+The review of that pass added one (CP12 section 11, D91), with a dataset, a run and a
+check of its own:
+  F49 a forced-in identifier hides the copies and nothing says so: no copies_rule_bypassed
+      warning is ever raised, and a table with every row written twice finishes in silence
+That makes 74 checks, 58 broken copies and 74 pairs of a check and a mode it names.
 
 The self-test proves more than gatekit asks. gatekit accepts a failure mode as
 soon as one check that names it fails on its fixture. Here every check that
@@ -293,6 +309,12 @@ PARALLEL = 16                # tool runs side by side, each single-threaded (D72
 # seconds on each edit against 13.7, and 20.7 in full against 17.8. Every other round
 # was taken with the judge at work on the machine (15 to 66 seconds for either gate)
 # and says nothing of the gate (docs/measurements/CP9).
+# The ninth and tenth passes added six and five fast runs: 49 of the 54 runs were started
+# on each edit. The eleventh pass (CP12) adds six more, each a run of 1,200 rows under the
+# fast profile: 55 of the 60 runs are started on each edit, and the five full-profile runs
+# are left for the end. The review of that pass (CP12 section 11) adds one more: 56 of 61. Not timed on the owner's machine; on the two-core machine of the
+# session, with other work on it, the per-edit gate on the reference took 58 seconds before
+# the six runs were added.
 START_SPACING = 0.25
 FAST_CAP = 2000              # spec.md: the fast profile's row cap
 SEED = 1115                  # base seed of every dataset the gate uses
@@ -1227,6 +1249,90 @@ def make_late_class(seed, days=LATE_DAYS):
     return ["date"] + MULTI_HEADER + ["region"], rows, ()
 
 
+# --------------------------------------------- the eleventh pass (CP12, D90) --
+# A caller's override of column roles: `roles` / `--role COLUMN=ROLE`. Four datasets of
+# 1,200 rows each, added last so that no seed of an older dataset moves.
+ROLES_ROWS = 1200
+ROLES_BATCH_DAYS = 400          # distinct days of `batch`, each on three rows
+ROLES_BATCH_START = datetime.date(2021, 3, 1)
+
+
+def make_roles_signal(seed, n=ROLES_ROWS, drop=None):
+    """A regression: `amount` = 2 x `f1` + N(0, 1); `f2` to `f5` are N(0, 1) noise and
+    `f1` is N(0, 1). `f1` alone explains four fifths of the variance, below the
+    screen's cut-offs, so nothing is excluded by the screen.
+
+    With `drop` the column of that name is left out and nothing else changes: the
+    same rows, the same values, drawn from the same seed (`roles_signal_dropped`)."""
+    rng = random.Random(seed)
+    header = ["f1", "f2", "f3", "f4", "f5", "amount"]
+    rows = []
+    for _ in range(n):
+        f = [rng.gauss(0, 1) for _ in range(5)]
+        rows.append([_f(v) for v in f] + [_f(2.0 * f[0] + rng.gauss(0, 1))])
+    if drop is not None:
+        at_ = header.index(drop)
+        header = header[:at_] + header[at_ + 1:]
+        rows = [row[:at_] + row[at_ + 1:] for row in rows]
+    return header, rows, ()
+
+
+def make_roles_leak(seed, n=ROLES_ROWS):
+    """A regression: `amount` = 1.5 x `f1` + N(0, 1), with `f1`, `f2` and `f3` N(0, 1)
+    (`f2` and `f3` noise). `copy_a` = 3 x amount + 1 and `copy_b` = -2 x amount + 5,
+    each computed from the target as written, so each is an exact copy of it up to a
+    straight line: the screen's rule 2 excludes both unless the caller keeps one."""
+    rng = random.Random(seed)
+    rows = []
+    for _ in range(n):
+        f = [rng.gauss(0, 1) for _ in range(3)]
+        amount = _f(1.5 * f[0] + rng.gauss(0, 1))
+        y = float(amount)
+        rows.append([_f(v) for v in f] + [_f(3 * y + 1), _f(-2 * y + 5), amount])
+    return ["f1", "f2", "f3", "copy_a", "copy_b", "amount"], rows, ()
+
+
+def make_roles_codes(seed, n=ROLES_ROWS):
+    """A classification of two classes, `outcome` yes or no, drawn from a logistic of
+    1.6 x `f1`; `f2` is noise. Three columns the rules of step 5 exclude:
+
+    - `batch`, whole numbers that read as dates written YYYYMMDD: 400 consecutive days
+      from 2021-03-01, each on exactly three rows, the rows shuffled apart from the
+      target (rule 2a; not rule 8b: a third of the values are distinct);
+    - `row_id`, 1 to 1,200 in file order (rule 8b);
+    - `opened`, a date written as ISO 8601 text, drawn for each row from two years
+      (rule 4), which no override can bring in.
+    """
+    rng = random.Random(seed)
+    days = [int((ROLES_BATCH_START + datetime.timedelta(days=d)).strftime("%Y%m%d"))
+            for d in range(ROLES_BATCH_DAYS)]
+    batch = [days[i // 3] for i in range(n)]
+    rng.shuffle(batch)
+    rows = []
+    for i in range(n):
+        f1, f2 = rng.gauss(0, 1), rng.gauss(0, 1)
+        y = "yes" if rng.random() < 1 / (1 + math.exp(-1.6 * f1)) else "no"
+        opened = datetime.date(2019, 1, 1) + datetime.timedelta(days=rng.randrange(730))
+        rows.append([_f(f1), _f(f2), str(batch[i]), str(i + 1), opened.isoformat(), y])
+    return ["f1", "f2", "batch", "row_id", "opened", "outcome"], rows, ()
+
+
+def make_roles_dup_noise(seed, n=600):
+    """CP12 11.5 (D91): 600 rows of noise, `n1` to `n3` N(0, 1) and `outcome` yes or no
+    drawn apart from them, each written twice: 1,200 rows in shuffled order, and
+    `row_id`, which counts 1 to 1,200 in file order. With `row_id` excluded (no --role)
+    the copies rule stops the run. Forced in, `row_id` tells the two writings of a row
+    apart, the count of step 8a is 0 and the run finishes: one copies_rule_bypassed
+    warning must say so (11.1, the owner's ruling)."""
+    rng = random.Random(seed)
+    base = [[_f(rng.gauss(0, 1)) for _ in range(3)] + ["yes" if rng.random() < 0.5 else "no"]
+            for _ in range(n)]
+    rows = [list(row) for row in base for _ in range(2)]
+    rng.shuffle(rows)
+    return ["n1", "n2", "n3", "row_id", "outcome"], \
+        [row[:3] + [str(i + 1)] + row[3:] for i, row in enumerate(rows)], ()
+
+
 # name -> (builder, target column). Seeds are SEED + position.
 DATASETS = {
     "signal_clf": (lambda s: make_signal_clf(s), "outcome"),
@@ -1285,6 +1391,15 @@ DATASETS = {
     "rare_class": (lambda s: make_signal_multi(s, n=600, west_rows=RARE_CLASS_ROWS), "region"),
     "leak_multi": (lambda s: make_signal_multi(s, leak=True), "region"),
     "late_class": (lambda s: make_late_class(s), "region"),
+    # Added with the eleventh pass (CP12, D90), last, so no seed above moves.
+    "roles_signal": (lambda s: make_roles_signal(s), "amount"),
+    # The same table without `f1`: drawn from the seed of `roles_signal`, the entry just
+    # above, so its rows and values are those of `roles_signal` exactly.
+    "roles_signal_dropped": (lambda s: make_roles_signal(s - 1, drop="f1"), "amount"),
+    "roles_leak": (lambda s: make_roles_leak(s), "amount"),
+    "roles_codes": (lambda s: make_roles_codes(s), "outcome"),
+    # Added with the review of the eleventh pass (CP12 section 11, D91), last.
+    "roles_dup_noise": (lambda s: make_roles_dup_noise(s), "outcome"),
 }
 
 
@@ -1543,6 +1658,16 @@ RUNS = {
     "rare_class": ("rare_class", NEITHER, "fast", 1),
     "leak_multi": ("leak_multi", NEITHER, "fast", 1),
     "late_class": ("late_class", ["--time-col", "date"] + NO_ENTITIES, "fast", 1),
+    # Added with the eleventh pass (CP12, D90), last, so the order above stays.
+    "roles_excluded": ("roles_signal", ["--role", "f1=excluded"] + NEITHER, "fast", 1),
+    "roles_dropped": ("roles_signal_dropped", NEITHER, "fast", 1),
+    "roles_leak_kept": ("roles_leak", ["--role", "copy_a=feature"] + NEITHER, "fast", 1),
+    "roles_codes_in": ("roles_codes", ["--role", "batch=feature", "--role", "row_id=feature"]
+                       + NEITHER, "fast", 1),
+    "roles_refused": ("roles_codes", ["--role", "opened=feature"] + NEITHER, "fast", 1),
+    "roles_unknown": ("roles_codes", ["--role", "f9=excluded"] + NEITHER, "fast", 1),
+    # Added with the review of the eleventh pass (CP12 section 11, D91), last.
+    "roles_dup_forced": ("roles_dup_noise", ["--role", "row_id=feature"] + NEITHER, "fast", 1),
 }
 # Time limits per run. Measured on the reference: a fast run 3 to 6 seconds, a full
 # run 9 to 17 alone and about 20 when eight run side by side. Two waves of hung fast
@@ -1619,6 +1744,13 @@ CHECK_RUNS = {
     "multi.leak_excluded": ["leak_multi"],
     "multi.class_leak_warned": ["leak_multi"],
     "multi.class_missing_stops": ["late_class"],
+    "roles.excluded_reaches_no_model": ["roles_excluded", "roles_dropped"],
+    "roles.leak_kept_and_named": ["roles_leak_kept"],
+    "roles.screen_reads_the_others": ["roles_leak_kept"],
+    "roles.codes_forced_in": ["roles_codes_in"],
+    "roles.refused_stops": ["roles_refused"],
+    "roles.unknown_column_stops": ["roles_unknown"],
+    "roles.copies_bypass_named": ["roles_dup_forced"],
 }
 SLOW_CHECKS = {"model.selection_full", "output.same_at_any_n_jobs"}
 
@@ -1923,7 +2055,7 @@ def _runs_dir(ctx):
 
     A gate run on a build writes to verify/artifacts/runs, the folder a failure
     message and CLAUDE.md send the builder to. The self-test runs the reference
-    and fifty-one broken copies of it through the same checks; it writes to a folder
+    and fifty-eight broken copies of it through the same checks; it writes to a folder
     per fixture under verify/artifacts/selftest_runs, so that after it `runs/`
     still holds the last gate run on the build and not a broken fixture's output
     (D46; second review, finding 6).
@@ -3883,7 +4015,7 @@ def result_matches_json(ctx):
 REQUIRED = {
     "meta": ["tool", "schema_version", "profile", "seed", "n_jobs", "versions", "timing"],
     "input": ["source", "kind", "target", "time_col", "task", "gap", "n_rows", "n_columns",
-              "duplicate_rows", "group_col"],
+              "duplicate_rows", "group_col", "roles"],
     "task": ["type", "decided_by", "n_distinct", "target_dtype", "classes", "positive_class"],
     "validation": ["scheme", "holdout_share", "n_folds", "stratified", "gap", "time_col",
                    "time_form", "train_end", "holdout_start", "holdout_end",
@@ -3910,7 +4042,8 @@ RECORD_KEYS = {
 # `input.time_col` and `input.group_col` are never null in a finished run: each is the
 # caller's statement, a name or `false` (D63). `headline.class_scores` is present in every
 # run and null in every run but one of three classes or more (D85, D88): output.complete
-# requires it null on signal_clf.
+# requires it null on signal_clf. `input.roles` is present in every finished run, an object,
+# `{}` when no --role was given (CP12 section 5): output.complete requires `{}` on signal_clf.
 MAY_BE_NULL = {"validation.time_col", "validation.time_form",
                "validation.train_end", "validation.holdout_start", "validation.holdout_end",
                "validation.n_train_timestamps", "validation.n_holdout_timestamps",
@@ -3945,6 +4078,11 @@ def output_complete(ctx):
                 "on `signal_clf`, a classification of two classes: it is null for two classes "
                 "and for a regression, and a list of one record per class only for three or "
                 "more (D88; contract 4.3). A binary run changes in nothing else")
+    ctx.require(doc["input"]["roles"] == {} and isinstance(doc["input"]["roles"], dict),
+                f"`input.roles` in profile.json is {doc['input']['roles']!r} on `signal_clf`, a "
+                "run given no --role: it is an object, always present, holding the caller's "
+                "override of column roles, and {} when nothing was passed (CP12 sections 1 "
+                "and 5). A run with no override changes in nothing else")
     for section, keys in RECORD_KEYS.items():
         items = records(result, section, keys)
         ctx.require(items or section == "warnings", f"`{section}` in profile.json is empty")
@@ -4489,6 +4627,275 @@ def multi_class_missing_stops(ctx):
                 f"class `west`: {what}. stderr was: {_tail(result['stderr'], 400)}")
 
 
+# The six checks of the eleventh pass (CP12, D90): a caller's override of column roles,
+# `--role COLUMN=ROLE`. Every run passes `--no-time-order --no-entities` under the fast
+# profile, and no check asserts a band. `roles.screen_reads_the_others` reads the run of
+# `roles.leak_kept_and_named`; `roles.excluded_reaches_no_model` reads two runs.
+
+ROLES_HINT = "This run passes `--no-time-order --no-entities` (spec.md 2.1; D63)."
+
+
+def _column_records(result):
+    return {c["name"]: c for c in records(result, "columns",
+                                          ["name", "role", "kind", "reason", "leak_rule"])}
+
+
+def _role_of(record):
+    return f"{record.get('role')}/{record.get('kind')}/{record.get('reason')}/" \
+           f"{record.get('leak_rule')}"
+
+
+@gate.check("roles.excluded_reaches_no_model", catches=["F43"],
+            doc="a column the caller excludes is recorded as excluded_by_caller and reaches no "
+                "model: the predictions and the headline equal those of the table without it")
+def roles_excluded_reaches_no_model(ctx):
+    excluded, dropped = outputs(ctx, "roles_excluded"), outputs(ctx, "roles_dropped")
+    f1 = _column_records(excluded).get("f1", {})
+    ctx.record("roles_excluded f1", _role_of(f1))
+    ctx.require((f1.get("role"), f1.get("reason")) == ("excluded", "excluded_by_caller"),
+                f"`f1` on `roles_signal` under `--role f1=excluded` has role {f1.get('role')!r} "
+                f"and reason {f1.get('reason')!r}. The rules of step 5 make it a numeric feature, "
+                "so the caller's override gives it the role excluded and the reason "
+                "excluded_by_caller (CP12 section 3). " + ROLES_HINT)
+    given = at(excluded, "input.roles")
+    ctx.record("roles_excluded input.roles", given)
+    ctx.require(given == {"f1": "excluded"},
+                f"input.roles on `roles_signal` under `--role f1=excluded` is {given!r}; it is "
+                "the override as passed, {\"f1\": \"excluded\"} (CP12 section 5)")
+    same_file = excluded["predictions_bytes"] == dropped["predictions_bytes"]
+    ctx.record("roles_excluded predictions.csv equals roles_dropped", same_file)
+    if not same_file:
+        mine = {p: g for p, _, g in excluded["predictions"]}
+        theirs = {p: g for p, _, g in dropped["predictions"]}
+        differ = [p for p in sorted(set(mine) | set(theirs)) if mine.get(p) != theirs.get(p)]
+        shown = ", ".join(f"row {p}: {mine.get(p)!r} against {theirs.get(p)!r}"
+                          for p in differ[:3])
+        ctx.require(False,
+                    f"predictions.csv of `roles_excluded` (`roles_signal`, `--role f1=excluded`) "
+                    f"is not byte for byte that of `roles_dropped` (`roles_signal_dropped`, the "
+                    f"same rows and values without `f1`): {len(differ)} holdout row(s) differ "
+                    f"({shown or 'the rows are the same; the text differs'}). The target is "
+                    "2 x f1 plus noise, so a model that is handed f1 predicts far better: a "
+                    "column the caller excluded is recorded as excluded and still reaches the "
+                    "models, or it changes which rows are split or how (CP12 section 3: it "
+                    "reaches no model, and in every step it is an excluded column like any "
+                    "other)")
+    for path in ("headline.score", "headline.baseline_score", "headline.model"):
+        mine, theirs = at(excluded, path), at(dropped, path)
+        ctx.record(f"roles_excluded {path}", mine)
+        ctx.require(mine == theirs,
+                    f"{path} is {mine!r} on `roles_excluded` and {theirs!r} on `roles_dropped`, "
+                    "the same table without `f1`. Excluding a column by the override must give "
+                    "exactly the run of the table without it: f1 reached a model, or its "
+                    "presence moved the split, the folds or the choice (CP12 section 3)")
+
+
+@gate.check("roles.leak_kept_and_named", catches=["F44"],
+            doc="a copy of the target the caller keeps as a feature stays one, with its "
+                "leak_rule and one leak_screen_overridden warning")
+def roles_leak_kept_and_named(ctx):
+    result = outputs(ctx, "roles_leak_kept")
+    copy_a = _column_records(result).get("copy_a", {})
+    ctx.record("roles_leak_kept copy_a", _role_of(copy_a))
+    ctx.require((copy_a.get("role"), copy_a.get("reason"), copy_a.get("leak_rule")) ==
+                ("feature", None, "predicts_target"),
+                f"`copy_a` on `roles_leak` under `--role copy_a=feature` has role "
+                f"{copy_a.get('role')!r}, reason {copy_a.get('reason')!r} and leak_rule "
+                f"{copy_a.get('leak_rule')!r}. It is 3 x amount + 1, an exact copy of the target "
+                "up to a line, so rule 2 of the screen applies to it; the caller's override "
+                "keeps it a feature, with reason null, and leak_rule says which rule applied, "
+                "predicts_target (CP12 section 4). A null leak_rule loses the screen's verdict. "
+                + ROLES_HINT)
+    told = warnings_of(result, "leak_screen_overridden")
+    ctx.record("roles_leak_kept leak_screen_overridden", [w["column"] for w in told])
+    ctx.require(len(told) == 1 and told[0]["column"] == "copy_a",
+                f"the `leak_screen_overridden` warnings on `roles_leak` under `--role "
+                f"copy_a=feature` name {[w['column'] for w in told]}; exactly one is raised, "
+                "naming `copy_a`, the column the override kept where the screen would exclude "
+                "it (CP12 section 4)")
+    for code in ("suspected_leak", "strong_single_column"):
+        named = [w["message"] for w in warnings_of(result, code) if w["column"] == "copy_a"]
+        ctx.require(not named,
+                    f"a `{code}` warning names `copy_a` on `roles_leak` under `--role "
+                    f"copy_a=feature`: {named}. A column the override keeps is not a suspected "
+                    "leak (it is not excluded), and the readings of the warning tier are not "
+                    "asked for it: its one warning is `leak_screen_overridden` (CP12 section 4)")
+
+
+@gate.check("roles.screen_reads_the_others", catches=["F45"],
+            doc="one feature override does not switch the leak screen off: a second copy of the "
+                "target is still excluded, and the honest columns stay quiet features")
+def roles_screen_reads_the_others(ctx):
+    result = outputs(ctx, "roles_leak_kept")
+    columns = _column_records(result)
+    copy_b = columns.get("copy_b", {})
+    ctx.record("roles_leak_kept copy_b", _role_of(copy_b))
+    ctx.require((copy_b.get("role"), copy_b.get("reason"), copy_b.get("leak_rule")) ==
+                ("excluded", "suspected_leak", "predicts_target"),
+                f"`copy_b` on `roles_leak` under `--role copy_a=feature` has role "
+                f"{copy_b.get('role')!r}, reason {copy_b.get('reason')!r} and leak_rule "
+                f"{copy_b.get('leak_rule')!r}. It is -2 x amount + 5, an exact copy of the "
+                "target up to a line, and roles does not name it: the screen reads it as "
+                "before and excludes it by predicts_target. An override of one column does not "
+                "switch the screen off for another (CP12 section 4)")
+    ctx.require(any(w["column"] == "copy_b" for w in warnings_of(result, "suspected_leak")),
+                "no warning with code `suspected_leak` names `copy_b` on `roles_leak` under "
+                "`--role copy_a=feature`; the column the screen excludes has one (spec.md 5.3)")
+    for name in ("f1", "f2", "f3"):
+        got = columns.get(name, {})
+        ctx.record(f"roles_leak_kept {name}", _role_of(got))
+        ctx.require(got.get("role") == "feature" and got.get("leak_rule") is None,
+                    f"`{name}` on `roles_leak` under `--role copy_a=feature` has role "
+                    f"{got.get('role')!r}, reason {got.get('reason')!r} and leak_rule "
+                    f"{got.get('leak_rule')!r}. It is an honest column (f1 carries signal at "
+                    "an R squared of about 0.7, f2 and f3 are noise): a feature, and no rule "
+                    "of the screen applies to it, so its leak_rule is null")
+
+
+@gate.check("roles.codes_forced_in", catches=["F46"],
+            doc="dates written as whole numbers and a whole-number identifier, named feature by "
+                "the caller, are numeric features with one role_overridden warning each, and "
+                "the dates still have their date_column_undeclared warning")
+def roles_codes_forced_in(ctx):
+    result = outputs(ctx, "roles_codes_in")
+    columns = _column_records(result)
+    told = warnings_of(result, "role_overridden")
+    ctx.record("roles_codes_in role_overridden", [w["column"] for w in told])
+    for name, why, rule in (("batch", "datetime", "rule 2a: whole numbers that read as dates "
+                                                  "written YYYYMMDD, 400 distinct days"),
+                            ("row_id", "id_like", "rule 8b: 1 to 1,200 in file order")):
+        got = columns.get(name, {})
+        ctx.record(f"roles_codes_in {name}", _role_of(got))
+        ctx.require((got.get("role"), got.get("kind")) == ("feature", "numeric"),
+                    f"`{name}` on `roles_codes` under `--role batch=feature --role "
+                    f"row_id=feature` has role {got.get('role')!r}, kind {got.get('kind')!r} and "
+                    f"reason {got.get('reason')!r}. Without the override {rule} excludes it as "
+                    f"{why}; named feature, rules 2a, 6a and 8b are not asked for it, and rules "
+                    "3 and 8c make it a numeric feature (CP12 section 3). An override that is "
+                    "recorded and not applied leaves it excluded. " + ROLES_HINT)
+        mine = [w["message"] for w in told if w["column"] == name]
+        ctx.require(len(mine) == 1 and why in mine[0],
+                    f"the `role_overridden` warnings that name `{name}` on `roles_codes` are "
+                    f"{mine}; exactly one is raised, holding the reason the rule would have "
+                    f"given, {why!r} (CP12 section 3)")
+    others = [w["column"] for w in told if w["column"] not in ("batch", "row_id")]
+    ctx.require(not others,
+                f"`role_overridden` warnings on `roles_codes` name {others}, which roles does "
+                "not name: the warning is for a column the override brought in")
+    named = [w["message"] for w in warnings_of(result, "date_column_undeclared")
+             if w["column"] == "batch"]
+    ctx.require(len(named) == 1,
+                f"the `date_column_undeclared` warnings that name `batch` on `roles_codes` are "
+                f"{named}; exactly one is raised. Forced in, `batch` is a numeric feature, and "
+                "the tool still reads it as dates written YYYYMMDD: under `--no-time-order` its "
+                "doubt about the caller's statement is said, beside the role_overridden "
+                "warning (CP12 11.2; it replaces section 3's paragraph on the statements)")
+    bypass = warnings_of(result, "copies_rule_bypassed")
+    ctx.require(not bypass,
+                f"`roles_codes` under `--role batch=feature --role row_id=feature` carries "
+                f"{len(bypass)} `copies_rule_bypassed` warning(s): {[w['message'] for w in bypass]}. "
+                "No row of that table is written twice, so the count over the other features "
+                "and the target does not meet the rule of step 8a, and nothing was hidden "
+                "(CP12 11.1)")
+    opened = columns.get("opened", {})
+    ctx.record("roles_codes_in opened", _role_of(opened))
+    warned = [w for w in warnings_of(result, "date_column_undeclared")
+              if w["column"] == "opened"]
+    ctx.require((opened.get("role"), opened.get("reason")) == ("excluded", "datetime")
+                and len(warned) == 1,
+                f"`opened` on `roles_codes` has role {opened.get('role')!r} and reason "
+                f"{opened.get('reason')!r}, with {len(warned)} `date_column_undeclared` "
+                "warning(s). It holds ISO 8601 dates and roles does not name it: it is excluded "
+                "as datetime, as before, and under `--no-time-order` one warning names it")
+
+
+@gate.check("roles.refused_stops", catches=["F47"],
+            doc="a date column in text named feature by the caller stops the run with "
+                "role_override_refused, naming it")
+def roles_refused_stops(ctx):
+    what = ("`opened` holds ISO 8601 dates written as text, excluded by rule 4 of step 5, a "
+            "rule the override does not set aside, so `--role opened=feature` cannot be "
+            "honoured and nothing may be written (CP12 section 3). " + ROLES_HINT)
+    stopped(ctx, "roles_refused", "role_override_refused", what)
+    result = run(ctx, "roles_refused")
+    ctx.require(result["rc"] == 3,
+                f"the tool exited {result['rc']} on `roles_codes` under `--role opened=feature`; "
+                "role_override_refused is a named error of the function, exit code 3 (CP12 "
+                "section 7)")
+    ctx.require("'opened'" in result["stderr"] and "datetime" in result["stderr"],
+                f"the tool stopped on `roles_codes` with `role_override_refused` but the message "
+                f"does not name `'opened'` (as Python's repr writes it) with its reason "
+                f"`datetime`: {what}. stderr was: {_tail(result['stderr'], 400)}")
+
+
+@gate.check("roles.unknown_column_stops", catches=["F48"],
+            doc="a column named by --role that the table does not hold stops the run with "
+                "column_not_found, naming it")
+def roles_unknown_column_stops(ctx):
+    what = ("`--role f9=excluded` names a column `roles_codes` does not hold; a key of roles "
+            "that is no column is column_not_found, never dropped in silence (CP12 section 2). "
+            + ROLES_HINT)
+    stopped(ctx, "roles_unknown", "column_not_found", what)
+    result = run(ctx, "roles_unknown")
+    ctx.require(result["rc"] == 3,
+                f"the tool exited {result['rc']} on `roles_codes` under `--role f9=excluded`; "
+                "column_not_found is a named error of the function, exit code 3 (CP12 "
+                "section 2)")
+    ctx.require("f9" in result["stderr"],
+                f"the tool stopped on `roles_codes` with `column_not_found` but did not name "
+                f"`f9`: {what}. stderr was: {_tail(result['stderr'], 400)}")
+
+
+@gate.check("roles.copies_bypass_named", catches=["F49"],
+            doc="a table with every row written twice finishes once its identifier is forced "
+                "in, and one copies_rule_bypassed warning says so, with the gate's own count")
+def roles_copies_bypass_named(ctx):
+    result = outputs(ctx, "roles_dup_forced")
+    label = "`roles_dup_noise` under `--role row_id=feature`"
+    row_id = _column_records(result).get("row_id", {})
+    ctx.record("roles_dup_forced row_id", _role_of(row_id))
+    told = [w for w in warnings_of(result, "role_overridden") if w["column"] == "row_id"]
+    ctx.require((row_id.get("role"), row_id.get("kind")) == ("feature", "numeric")
+                and len(told) == 1,
+                f"`row_id` on {label} has role {row_id.get('role')!r}, kind "
+                f"{row_id.get('kind')!r}, with {len(told)} `role_overridden` warning(s). It "
+                "counts 1 to 1,200 in file order, so rule 8b would exclude it; forced in, it is "
+                "a numeric feature named by one role_overridden warning (CP12 section 3). "
+                + ROLES_HINT)
+    copies = at(result, "validation.n_holdout_copies")
+    ctx.record("roles_dup_forced n_holdout_copies", copies)
+    ctx.require(copies == 0,
+                f"validation.n_holdout_copies on {label} is {copies!r}. The count of step 8a "
+                "compares every feature, `row_id` among them (CP12 11.1 as the owner ruled "
+                "it, D91), and `row_id` differs between the two writings of each row, so the "
+                "count is 0")
+    # the gate's own second count: holdout rows (predictions.csv) with a training row (every
+    # other source row: none is dropped, none capped) equal in n1, n2, n3 and the target
+    header, source = result["header"], result["source"]
+    keep = [header.index(name) for name in ("n1", "n2", "n3", result["target"])]
+    held = {position for position, _, _ in result["predictions"]}
+    key = lambda row: tuple(row[i].strip() for i in keep)  # noqa: E731
+    training = {key(row) for i, row in enumerate(source) if i not in held}
+    second = sum(1 for i in held if key(source[i]) in training)
+    ctx.record("roles_dup_forced the gate's second count", second)
+    bypass = warnings_of(result, "copies_rule_bypassed")
+    ctx.require(len(bypass) == 1 and bypass[0]["column"] is None,
+                f"{len(bypass)} `copies_rule_bypassed` warning(s) on {label} "
+                f"({[w['message'] for w in bypass]}). The gate counts {second} of the "
+                f"{len(held)} holdout rows with a training row equal in n1, n2, n3 and the "
+                "target: the second count meets the rule of step 8a and the count over every "
+                "feature does not, so exactly one warning, column null, says the forced-in "
+                "column hid the copies (CP12 11.1). With none, recall is reported as skill in "
+                "silence")
+    message = bypass[0]["message"]
+    numbers = [int(n) for n in re.findall(r"(?<![\d.])\d+(?![\d.])", message)]
+    ctx.require("'row_id'" in message and second in numbers,
+                f"the `copies_rule_bypassed` message on {label} is {message!r}: it must hold "
+                f"`'row_id'`, as Python's repr writes it, and the second count as a whole "
+                f"number, {second} by the gate's own count from predictions.csv and the source "
+                "(CP12 11.1)")
+
+
 # ---------------------------------------------------------------- fixtures --
 
 def _fixture(tmp, broken):
@@ -4830,6 +5237,52 @@ def broken_missing_class_averaged(tmp):
                           "the second class only: the headline cannot be recomputed")
 def broken_one_probability_written(tmp):
     return _fixture(tmp, "F42")
+
+
+# The six of the eleventh pass (CP12, D90): a caller's override of column roles, each
+# with a rule of the override taken out or bent.
+
+@gate.failure_mode("F43", "the column a caller excluded is recorded as excluded and still "
+                          "reaches the models")
+def broken_excluded_still_used(tmp):
+    return _fixture(tmp, "F43")
+
+
+@gate.failure_mode("F44", "a column kept by the override gets a null leak_rule and no warning: "
+                          "the screen's verdict is lost")
+def broken_kept_leak_unnamed(tmp):
+    return _fixture(tmp, "F44")
+
+
+@gate.failure_mode("F45", "one feature override switches the leak screen off for every column")
+def broken_screen_switched_off(tmp):
+    return _fixture(tmp, "F45")
+
+
+@gate.failure_mode("F46", "a feature override is recorded and not applied at step 5: rules 2a "
+                          "and 8b are still asked and the column stays excluded with no error")
+def broken_override_not_applied(tmp):
+    return _fixture(tmp, "F46")
+
+
+@gate.failure_mode("F47", "a feature override is honoured whatever the other rules say: a date "
+                          "column in text becomes a categorical feature")
+def broken_override_always_honoured(tmp):
+    return _fixture(tmp, "F47")
+
+
+@gate.failure_mode("F48", "a key of roles that is no column is dropped in silence")
+def broken_unknown_role_dropped(tmp):
+    return _fixture(tmp, "F48")
+
+
+# The one of the review of the eleventh pass (CP12 section 11, D91).
+
+@gate.failure_mode("F49", "a forced-in identifier hides the copies and nothing says so: no "
+                          "copies_rule_bypassed warning is ever raised")
+def broken_copies_in_overruled_column(tmp):
+    return _fixture(tmp, "F49")
+
 
 if __name__ == "__main__":
     gate.main()

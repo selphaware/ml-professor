@@ -1,0 +1,20 @@
+STATED LIMIT (D91): dup_noise:identifier_forced_in [bypass]
+     the change: a column `counter_forced` counting 1 to n in file order is added, and the call gives `--role counter_forced=feature`
+     must hold: the run finishes with exactly one `copies_rule_bypassed` naming `counter_forced`, a numeric feature with one role_overridden holding id_like; its headline is recall of the copies, the stated limit of D91
+     recall_not_scored: the run finished (skill 0.7599498946649206): the copies among the training rows, hidden by the forced-in identifier, are scored as skill; copies_rule_bypassed says so (CP12 11.1, D91)
+     seen: rc=0, error=None, skill=0.7599, scheme=random, baseline=chance, model=tree-0, holdout=375, copies=0, cap=0, share=None, base_share=None, folds=None, roles={'counter_forced': 'feature/None'}
+     table: /home/claude/scratch/battery_app4/data/dup_noise__identifier_forced_in.csv
+     output: /home/claude/scratch/battery_app4/runs/build/dup_noise__identifier_forced_in
+     again: python verify/battery.py mlprofessor --only dup_noise:identifier_forced_in
+STATED LIMIT (D91): few_valued_leak:identifier_forced_in [bypass]
+     the change: a column `counter_forced` counting 1 to n in file order is added, and the call gives `--role counter_forced=feature`
+     must hold: the run finishes with exactly one `copies_rule_bypassed` naming `counter_forced`, a numeric feature with one role_overridden holding id_like; its headline is recall of the copies, the stated limit of D91
+     recall_not_scored: the run finished (skill -0.1265064102564103): the copies among the training rows, hidden by the forced-in identifier, are scored as skill; copies_rule_bypassed says so (CP12 11.1, D91)
+     seen: rc=0, error=None, skill=-0.1265, scheme=random, baseline=chance, model=linear-0, holdout=500, copies=0, cap=0, share=None, base_share=None, folds=None, roles={'status': 'excluded/suspected_leak', 'counter_forced': 'feature/None'}
+     table: /home/claude/scratch/battery_app4/data/few_valued_leak__identifier_forced_in.csv
+     output: /home/claude/scratch/battery_app4/runs/build/few_valued_leak__identifier_forced_in
+     again: python verify/battery.py mlprofessor --only few_valued_leak:identifier_forced_in
+331 tool runs, and 4 second calls by the judge, in 205 s at 3 side by side (585 s of tool time): 48 gate runs as they are and 283 pairs; 281 pairs left out (--list says why)
+holds 329; stated limit 2 of 9 listed; open 0 of 0 listed; on neither list and failing 0
+pairs that plant a carrier of the target: 21. Excluded: 18; warned about by name: 0; named by the `near_perfect_headline` warning: 3; named in `headline.rests_on`: 0; the headline within the unperturbed run's floor of it: 0; the headline lowered by more than that floor: 0; none of these: 0
+BATTERY: PASS (holds 329, stated limit 2, open 0)

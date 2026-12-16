@@ -2,8 +2,29 @@
 import argparse
 import sys
 
-from .core import profile, summary
+from ._variant import BROKEN
+from .core import profile, role_value, summary
 from .errors import ProfileError
+
+
+def _roles_given(parser, given):
+    """CP12 section 2: `--role COLUMN=ROLE`, cut at the last equals sign, as a dict.
+    Refused here, exit 2: no equals sign, an empty name, a role that is not feature or
+    excluded, one column given two roles. M88: cut at the first equals sign."""
+    roles = {}
+    for value in given or []:
+        if "=" not in value:
+            parser.error(f"--role {value!r}: expected COLUMN=ROLE, with ROLE feature or excluded")
+        name, _, role = value.partition("=") if BROKEN == "M88" else value.rpartition("=")
+        if not name:
+            parser.error(f"--role {value!r}: the column's name is empty")
+        if role_value(role) is None:
+            parser.error(f"--role {value!r}: the role is {role!r}; it must be feature or excluded")
+        role = role_value(role)
+        if roles.get(name, role) != role:
+            parser.error(f"--role gives column {name!r} two roles, {roles[name]} and {role}")
+        roles[name] = role
+    return roles
 
 
 def main(argv=None):
@@ -40,13 +61,18 @@ def main(argv=None):
                           "--no-entities is needed")
     who.add_argument("--no-entities", action="store_true",
                      help="state that no rows belong together (group_col=False)")
+    p.add_argument("--role", action="append", default=None, metavar="COLUMN=ROLE",
+                   help="override the role step 5 gives a column: feature or excluded. Any "
+                        "number of times")
     args = parser.parse_args(argv)
+    roles = _roles_given(p, args.role)
     try:
         result = profile(args.data, args.target, task=args.task,
                          time_col=False if args.no_time_order else args.time_col,
                          gap=args.gap, profile=args.profile, seed=args.seed,
                          out_dir=args.out, n_jobs=args.n_jobs, duplicates=args.duplicates,
-                         group_col=False if args.no_entities else args.group_col)
+                         group_col=False if args.no_entities else args.group_col,
+                         roles=roles)
     except ProfileError as exc:
         print(f"error: {exc.code}: {exc}", file=sys.stderr)
         return 3

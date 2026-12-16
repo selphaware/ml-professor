@@ -6626,3 +6626,485 @@ The suite of `.github/workflows/long-proofs.yml` therefore leaves out only
 the four files that run the judge's two other tools, which that workflow
 runs directly.
 
+
+---
+
+# Eleventh pass (CP12): a caller's override of column roles
+
+D90 is the decision this pass builds; it builds D76 point 5. D91 amends it
+after the independent review. Read both in `docs/DECISIONS.md`, and
+`docs/change-prompts/CP12-role-override.md`, the contract of the pass,
+sections 1 to 9 and the addendum, section 11, which stands where it differs
+from sections 3, 4 or 8. Section 11.1 was first written one way (an overruled
+column left out of the copies rule, so that the run still stopped) and then,
+on the owner's ruling, the other: every feature is compared, the run goes
+ahead, and `copies_rule_bypassed` says so. The tests follow the ruling. The pass was built in one session from
+that contract, fixed in advance: the application, the reference and these
+tests were written apart from one another, and the names of every guard below
+(M82 to M98, F43 to F49) were fixed by the contract before any of them.
+
+## Ground rules of the eleventh pass
+
+1. **The invariant (contract section 1).** A call that passes no `roles`
+   (`roles=None`, `roles={}`, no `--role`) produces what it produced before
+   the pass, in every file and every number, but for one new key,
+   `input.roles`, an empty object. `meta.schema_version` stays 1 and the nine
+   limitation sentences are unchanged. The tests hold it directly
+   (`test_roles_argument.py::test_none_and_an_empty_mapping_are_the_same_call`,
+   `::test_input_gains_one_key_and_nothing_else`), and the whole suite holds
+   it for every older test: no older test passes `roles`.
+
+2. **The tests come from the contract and D90, not from either
+   implementation.** The author read neither `mlprofessor/` nor
+   `verify/reference/`; only the unchanged public surface was called. Where
+   the contract leaves a thing open, no test pins it ("Not tested in the
+   eleventh pass", below). Message wording is open except for what the
+   contract says a message holds: a column named as Python's `repr` writes
+   it, a reason as `columns[].reason` spells it, the words `roles`,
+   `datetime`, `id_like` and a rule's name.
+
+3. **No band.** No test of this pass asserts a score. Where a test needs a
+   column the screen must exclude, it builds an exact one: an exact linear copy
+   of the target, the class written as a number, a number filled in for one
+   class only.
+
+4. **The precondition rule about the split** (`docs/BACKLOG.md`, "Found in the
+   T71 escalation"). A test that needs a property of the split that the
+   contract leaves open (that some holdout row has its copy, or a row that
+   agrees with it, among the training rows) computes it from the build's own
+   split, `stages.split_random` or the holdout rows of the run itself, and
+   fails with a message that names the precondition. These do:
+   `test_roles_screen.py::test_under_group_an_excluded_leak_still_stops`,
+   `::test_step_8a_compares_a_kept_leak_like_any_feature`, both M91 guards
+   in `test_guard_roles.py`, and in `test_roles_copies.py` every test that
+   reads a count of copies. `test_roles_copies.planted` builds its tables on
+   the build's own `split_random`, so that a count is exactly what the test
+   planted (9, 10, 11 or 12 holdout rows), and each test asserts that the
+   run's holdout is that split's. Where a test
+   compares two runs' splits (a table with and without a column), it rests on
+   spec 2.7: the split depends on the number of rows, the classes, the seed
+   and which rows share a set, and on nothing else.
+
+5. **The rules of the earlier passes still hold**: the documented surface
+   only; recompute, do not trust; no skipped or expected-to-fail test; nothing
+   written outside `tmp_path`; the application imported inside test
+   functions; small tables (at most 600 rows, but for one of 2,400 under the
+   fast cap and two of 4,000 for the 1% boundary), the fast profile and one core;
+   both statements on every call, through `cp12_helpers.run`, `raised` and
+   `run_cli`, which add nothing to a call (D63).
+
+6. **The first ten passes are final.** No earlier test file and no earlier
+   helper was edited, but for the four loosenings of rule 7, which D59 allows.
+   New shared helpers are in one new file, `tests/cp12_helpers.py`.
+
+7. **THE LOOSENINGS (D59, D90). Four tests in four files.** Each pinned the
+   signature of `profile()` as its pass had it; D90 adds a twelfth parameter,
+   `roles`, default `None`. Each now accepts the signature as it was built for
+   its pass or as D90 decides it (the same list followed by `roles` with
+   default `None`), keeps its name, changes nothing else, and carries a
+   comment naming D59 and D90. The exact twelve-parameter signature is pinned
+   by `test_roles_argument.py::test_the_signature_is_exactly_the_twelve_parameters`.
+
+   | File and test | The old assertion | The new assertion |
+   |---|---|---|
+   | (a) `test_duplicates.py::test_duplicates_is_the_tenth_parameter_and_defaults_to_error` | the parameters after the tenth are `[]` or `["group_col"]` | they are `[]`, `["group_col"]` or `["group_col", "roles"]`; with `roles` its default is `None` |
+   | (b) `test_groups_random.py::test_profile_has_eleven_parameters` | the parameters are exactly the eleven | they are the eleven, or the eleven and `roles`; with `roles` its default is `None` |
+   | (c) `test_skeleton.py::test_profile_signature_and_defaults` | the parameters after `n_jobs` are `[]`, `["duplicates"]` or `["duplicates", "group_col"]` | or `["duplicates", "group_col", "roles"]`; with `roles` its default is `None` |
+   | (d) `test_statements.py::test_the_signature_keeps_its_eleven_parameters_and_their_defaults` | the parameters are exactly the eleven | they are the eleven, or the eleven and `roles`; with `roles` its default is `None` |
+
+## Files of the eleventh pass
+
+| File | Task | About | Tests |
+|---|---|---|---|
+| `tests/test_roles_argument.py` | T85 | contract section 2: every `InputError`, refused before loading, `None` and `{}` one call, any `Mapping`, `column_not_found`, the signature; F48; section 11.3, plain text | 81 |
+| `tests/test_roles_cli.py` | T85 | `--role`: repeated, cut at the last equals sign, the exit-2 refusals, the function's errors at exit 3, the summary, `--help` | 22 |
+| `tests/test_roles_step5.py` | T86 | contract sections 3 and 6: forced out, forced in, `role_overridden`, every refusal, the order of errors, the statements' messages, the collision rule, `stages.column_roles`; section 11.2, the date warning; the full profile and the fast cap; F43, F46, F47 | 66 |
+| `tests/test_roles_screen.py` | T87 | contract sections 4 and 5: a leak kept in eight cases, the other leak screened, the warning tier for a column that is not flagged, `duplicates="group"`, step 8a, the reconciliation, `input.roles`, `no_features`; F44, F45 | 49 |
+| `tests/test_roles_copies.py` | T87 | contract section 11.1 as the owner ruled it: every feature compared, the run goes ahead, `copies_rule_bypassed` exactly when due; F49 | 22 |
+| `tests/test_readme_pass11.py` | T88 | the README's section on the override against the running package | 10 |
+| `tests/test_judge_tools_pass11.py` | T89 | both tools exit 0, strictly | 2 |
+| `tests/test_guard_roles.py` | T89 | the small faults M82 to M98, two routes each | 34 |
+| `tests/cp12_helpers.py` | none | shared helpers; holds no test | |
+| the files of rule 7 | (as before) | as rule 7 says; nothing else | |
+
+The counts are of collected cases (`--collect-only`): 274 in the five roles
+files and `test_guard_roles.py`, 10 in the README file, 2 in the judge-tools
+file. `test_roles_copies.py` is owned by T87 here, beside the screen and the
+reconciliation, since step 8a and the sets of `duplicates="group"` come after
+the screen; the coordinator's task list was written before section 11 and
+names no task for it.
+
+### `tests/cp12_helpers.py`
+
+Builds on `mlp_helpers`, `cp3_helpers`, `cp5_helpers`, `cp7_helpers` and
+`cp8_helpers`; nothing imports `mlprofessor` at module level, and nothing
+adds a statement or `roles` to a call.
+
+- **Pinned names** of contract section 7, and the signature of section 2.
+- **Run wrappers**: `run`, `raised`, `raised_any` (any exception, for the step
+  function), `run_cli` (fast, one core, seed 0, the output under `tmp_path`),
+  `error_line` (the one line of standard error, as code and message).
+- **Readers**: a column's record, the warnings that name a column, those of
+  one code, `input.roles`; `assert_same_run` (every part of two results and
+  their predictions equal but for `meta.timing` and the keys named);
+  `reaches_models` (from the recording fakes of `mlprofessor.extensions`);
+  `assert_files_match` (the result object is `profile.json`, spec 5.3 rule
+  5); `assert_reconciles` (the rules of contract section 5, and spec 5.3 rule
+  20).
+- **Table makers**: `signal_reg`, `leak_reg` (two exact copies of the target),
+  `codes_clf` (date numbers, a whole-number identifier, a date in ISO text),
+  `mixed` (features of every kind step 5 gives, with coerced, infinite and
+  missing cells), `few_valued_with_copy`, `unique_copy`.
+
+## A: the argument and the command line (task T85)
+
+### `tests/test_roles_argument.py`
+
+- `test_an_invalid_roles_is_an_input_error`, 39 cases: not a mapping (a list
+  or tuple of pairs, a text, numbers, `True`, `False`, a set); a key that is
+  not text; a value other than exactly `"feature"` or `"excluded"` (case,
+  `"target"`, `"time"`, `"group"`, `""`, white space, `None`, numbers, a list,
+  bytes); a key equal to the target; one bad entry beside good ones. Nothing
+  written.
+- `test_an_invalid_roles_is_refused_before_anything_is_loaded`, the same 39
+  cases on a table with duplicate column names: `InputError`, not
+  `duplicate_columns`.
+- `test_before_loading_means_before_every_error_of_steps_1_to_5`: a missing
+  path, a target that is no column, both statements unsaid, a key equal to a
+  target that is no column.
+- `test_a_key_that_is_the_time_column_or_the_entity_column_is_an_input_error`,
+  `[feature]`, `[excluded]`; `test_a_key_that_names_a_column_beside_false_statements_is_no_error`.
+- `test_none_and_an_empty_mapping_are_the_same_call`,
+  `test_input_gains_one_key_and_nothing_else` (contract section 1).
+- `test_a_mapping_that_is_not_a_dict_is_accepted`, three kinds.
+- `test_a_key_that_is_no_column_is_column_not_found`,
+  `test_the_message_holds_every_key_that_is_no_column`,
+  `test_a_key_is_a_column_name_exactly`,
+  `test_column_not_found_comes_with_a_statement_unsaid_as_with_both_made`,
+  three cases.
+- `test_f48_a_key_that_is_no_column_stops_and_writes_nothing` (F48).
+- `test_the_signature_is_exactly_the_twelve_parameters`.
+- Section 11.3: `test_an_enum_value_is_written_as_plain_text`,
+  `test_a_numpy_string_key_and_value_are_written_as_plain_text`: every key
+  and value of `input.roles` is of the exact type `str`, in `to_dict()` and
+  in `profile.json`.
+
+### `tests/test_roles_cli.py`
+
+- `test_role_may_be_given_any_number_of_times` (in reverse file order:
+  `input.roles` in file order), `test_no_role_writes_an_empty_object`.
+- `test_the_value_is_cut_at_its_last_equals_sign`: `--role a=b=excluded`
+  beside a column `a`.
+- `test_each_refusal_of_the_parser_is_exit_2_and_writes_nothing`, nine cases;
+  `test_the_parser_refuses_before_the_file_is_read`.
+- `test_the_same_column_twice_with_the_same_role_is_one_statement`.
+- Exit 3, the one line `error: <code>: <message>`, nothing written:
+  `test_a_role_for_the_target_is_the_functions_input_error` (two cases),
+  `test_a_role_for_the_time_column_is_the_functions_input_error`,
+  `test_a_column_that_is_not_in_the_file_is_column_not_found`,
+  `test_a_refused_override_is_exit_3` (F47 by the command line).
+- `test_the_command_line_and_the_function_agree`,
+  `test_the_summary_has_a_line_for_each_new_warning` (contract section 5),
+  `test_help_exits_0_and_names_role`.
+
+## B: step 5 and the step function (task T86)
+
+### `tests/test_roles_step5.py`
+
+- `test_the_table_is_what_the_tests_take_it_to_be`: the precondition of the
+  refusal table, under the rules as they were.
+- Forced out: `test_f43_a_column_the_caller_excluded_reaches_no_model` (F43:
+  the run equals the run of the table without the column; the three keys of
+  step 12a and `headline.rests_on` are left out of the comparison, since how
+  each column's shuffles are drawn is open, spec 3 and 11);
+  `test_a_caller_excluded_column_is_handed_to_no_model_and_no_step` (the
+  recording fakes); `test_the_record_and_warnings_are_what_they_would_have_been_as_a_feature`,
+  five cases; `test_the_counts_of_the_warnings_of_step_5_are_kept`;
+  `test_the_screen_does_not_read_a_column_the_caller_excluded`.
+- Excluded anyway (ruling (a)): `test_a_column_the_rules_exclude_anyway_is_unchanged`,
+  13 cases, one for each way step 5 excludes a column, the whole output equal
+  but for `input.roles`; `test_a_date_column_the_caller_also_excludes_is_still_named`.
+- Forced in: `test_f46_codes_forced_in_are_numeric_features` (F46),
+  `test_eight_digit_text_forced_in_is_numeric_with_coercion`,
+  `test_a_shuffled_identifier_forced_in_is_a_numeric_feature`,
+  `test_role_overridden_exactly_where_the_override_changed_the_outcome`,
+  `test_a_text_identifier_cannot_be_forced_in` (ruling (b)).
+- The refusal: `test_the_error_class_and_its_code`,
+  `test_every_reason_of_a_refusal`, 11 cases (`all_missing` twice, `datetime`
+  as a type and as text, `numeric_with_separators`, `constant` as a number,
+  as text and with a quote in the name, `free_text` as free text and as a
+  text identifier, `unsupported_type`), `test_f47_a_date_column_in_text_forced_in_stops`
+  (F47), `test_several_refused_columns_are_named_in_file_order`.
+- The order of errors: `test_the_statements_are_asked_for_before_the_refusal`,
+  three cases; `test_the_errors_of_steps_1_to_4_come_before_the_refusal`
+  (`column_not_found` twice, `too_few_rows`, `duplicate_columns`);
+  `test_the_refusal_comes_before_feature_name_collision`;
+  `test_the_refusal_comes_before_the_errors_of_later_steps`
+  (`holdout_copies_in_training`, `no_features`).
+- `test_the_message_of_time_order_undeclared_still_names_a_date_column_forced_in`
+  (section 11.2; renamed from `..._follows_the_overrides`, see "Changed by
+  section 11" below).
+- Section 11.2: `test_a_date_column_forced_in_keeps_its_date_warning`,
+  `[random]` and `[grouped]` (one `date_column_undeclared` beside one
+  `role_overridden`; the message holds the name as `repr`, `time_col=False`
+  and the caveat of the scheme used, not the other scheme's, and not the word
+  `excluded`, as `test_review6_small.py` checks that warning);
+  `test_under_a_declared_time_column_no_date_warning_is_raised`.
+- The profiles: `test_a_column_forced_out_and_one_forced_in_under_the_full_profile`
+  (120 rows, 18 configurations, through a recording step) and
+  `test_a_column_forced_out_and_one_forced_in_under_the_fast_cap_with_entities`
+  (2,400 rows in entities of five, the cap leaving rows out).
+- The collision rule: `test_a_caller_excluded_column_is_not_compared_for_collisions`,
+  two cases; `test_a_column_forced_in_is_compared_for_collisions`.
+- The step function (contract section 6): `test_profile_and_the_step_function_agree`,
+  `test_the_step_function_without_roles_is_as_before`,
+  `test_the_step_function_refuses_an_invalid_roles` (four cases),
+  `test_the_step_function_refuses_a_key_that_is_its_time_or_entity_column`,
+  `test_the_step_function_raises_column_not_found_and_the_refusal`.
+
+## C: the leak screen and the output (task T87)
+
+### `tests/test_roles_screen.py`
+
+- Five tests on one fixture of eight cases (regression, the grouped scheme
+  with `group_col` named, time order, time order with an entity column, two
+  classes by `predicts_target` and by `missing_by_class`, three classes by
+  each): `test_the_two_columns_are_leaks_without_roles` (the precondition),
+  `test_a_leak_forced_in_stays_a_feature_and_keeps_its_verdict`,
+  `test_a_leak_forced_in_reaches_the_models_and_the_statement`,
+  `test_the_other_leak_is_screened_as_before`,
+  `test_the_run_reconciles_and_the_file_is_the_result`.
+- `test_f44_a_kept_leak_keeps_the_screens_verdict` (F44),
+  `test_f45_the_screen_reads_the_other_columns` (F45).
+- `test_a_column_named_feature_that_the_screen_does_not_flag_is_as_before`:
+  the class reading still warns about `west_flag`; the output is otherwise
+  that of the call without `roles`.
+- `test_under_group_a_kept_leak_causes_no_stop` (no combination of the
+  features on both sides), `test_under_group_an_excluded_leak_still_stops`,
+  `test_step_8a_compares_a_kept_leak_like_any_feature` (its kept column is
+  not an overruled column: no `role_overridden` names it, section 11.1).
+
+### `tests/test_roles_copies.py`
+
+Contract section 11.1 as the owner ruled it (D91). An overruled column is a
+feature that a `role_overridden` warning names. Every feature is compared
+when copies are looked for, overruled columns among them; one
+`copies_rule_bypassed` warning, `column` null, is raised when there is no
+time column, some feature is overruled and some is not, the second count
+(holdout rows with a training row equal in the target and in every feature
+that is not overruled) meets the rule of step 8a, and the count of step 8a
+itself does not. The second count is the test's own, from the run's holdout
+rows and the source. The tables are noise with every row written twice,
+beside a whole-number identifier (rule 8b) or dates written `YYYYMMDD` drawn
+row by row (rule 2a); and tables of `planted`, which gives exactly *k*
+holdout rows a hidden copy on the build's own split.
+
+- `test_without_roles_the_copies_stop_the_run`, `[identifier]`,
+  `[date_numbers]`: the precondition.
+- `test_f49_a_column_forced_in_lets_the_run_finish_and_the_bypass_is_named`
+  (F49), two cases: the run finishes, `n_holdout_copies` 0, and one
+  `copies_rule_bypassed` warning, `column` null, whose message holds the
+  test's own second count as a whole number, `'code'` and `duplicates`.
+- `test_two_overruled_columns_are_named_in_file_order`.
+- `test_under_keep_the_run_finishes_with_the_bypass_warning` (no
+  `holdout_copies_kept`); `test_under_group_the_rows_are_split_one_by_one_and_the_bypass_is_named`
+  (the random scheme, `n_rows_same_features` 0, no `same_features_grouped`).
+- `test_no_key_is_added_for_the_second_count`.
+- `test_the_second_count_must_meet_the_rule_of_step_8a`, four cases: 9 of 150
+  (not raised), 10 of 150 (raised), 10 of 1,000, exactly 1% (not raised), 11
+  of 1,000 (raised); the 4,000-row tables under the full profile, with one
+  flat seam family, so that no cap applies.
+- `test_copies_that_differ_in_the_target_are_not_counted`.
+- Not raised: `test_not_raised_without_repeated_rows`,
+  `test_not_raised_when_every_feature_is_an_overruled_column`,
+  `test_not_raised_under_a_time_column`,
+  `test_not_raised_with_a_roles_that_raises_no_role_overridden` (three cases:
+  the run stops as without `roles`, and under `"keep"` carries
+  `holdout_copies_kept` with the count of no `roles`),
+  `test_not_raised_when_the_count_over_every_feature_meets_the_rule_itself`
+  (repeats that share the identifier's value: the stop, or
+  `holdout_copies_kept`, and no bypass warning).
+- `test_a_kept_leak_that_is_not_overruled_is_compared_and_names_no_bypass`.
+- `test_the_stop_of_d69_compares_an_overruled_column_too`: under `"group"`,
+  with `echo` excluded by the screen, the run stops without `roles`; with an
+  identifier forced in no holdout row agrees with a training row in every
+  feature left, the identifier among them, so the run finishes, and the
+  bypass warning names the identifier.
+
+## D: the README (task T88)
+
+### `tests/test_readme_pass11.py`
+
+Ten tests that hold `README.md` to the running package, the README read as
+`test_readme_examples` reads it and every command run from the repo root
+with `--out` in `tmp_path`. What they assert comes from the contract, not
+from the README's wording:
+
+- `test_the_section_is_where_it_belongs`: the section
+  `## Overriding a column's role` lies between `## Three or more classes`
+  and `## Validation schemes`.
+- `test_the_section_names_the_contracts_words`: `roles`, `--role`,
+  `"feature"` and `"excluded"` (in either quotes), `excluded_by_caller`,
+  `role_overridden`, `leak_screen_overridden`, `role_override_refused`,
+  `input.roles`, `leak_rule`, `column_not_found`, `input_error`, and each
+  refusal reason.
+- `test_the_section_does_not_say_a_text_column_can_be_forced_in` (ruling
+  (b)): every sentence of the prose that speaks of forcing in or overruling a
+  text column or text identifier holds a negation.
+- `test_the_section_names_the_copies_warning_and_the_date_warning`
+  (sections 11.1 and 11.2): `copies_rule_bypassed`, `duplicates`,
+  `date_column_undeclared`.
+- `test_the_section_does_not_say_the_copies_still_stop_the_run` (section 11.1
+  as the owner ruled it): no sentence of the prose says the run "still
+  stops".
+- `test_the_options_table_has_a_row_for_role`: one row of the options table
+  of `## Command line`.
+- `test_the_readme_names_nothing_under_verify_or_tests`.
+- `test_every_command_of_the_section_runs_with_the_exit_code_it_states`: 0,
+  or 3 for a fenced command with `--role signup_date=feature`.
+- `test_the_first_worked_example_prints_the_summary_the_readme_shows`:
+  `--role age=excluded` on `examples/customers.csv`, run as written: the
+  summary the README shows, line by line with every number read as `N`, as
+  the tenth pass compares its summary, the last line only beginning
+  `wrote profile.json and predictions.csv to `; `age` excluded with
+  `excluded_by_caller`; `input.roles` `{"age": "excluded"}`.
+- `test_the_refusal_example_stops_as_the_contract_says`: the README gives the
+  refusal in words, as the example's command with `--role signup_date=feature`
+  in place of `--role age=excluded` (a fenced command with that role is used
+  if there is one): exit 3, one line `error: role_override_refused: ...`
+  naming `'signup_date'` and `datetime`, nothing written, and the line the
+  README quotes is the line printed.
+
+## E: the judge's other tools and the guards (task T89)
+
+### `tests/test_judge_tools_pass11.py`
+
+The strict form, as `tests/test_judge_tools_pass10.py` is:
+`import test_judge_tools as j`, and two tests,
+`test_the_perturbation_battery_exits_0` and
+`test_the_generated_tables_exit_0`, each asking `j.run_tool` for the session's
+one run of the tool and asserting exit code 0. The five files of that kind ask
+for the same run. The battery holds the runs of this pass; the generated
+tables hold its series, numbered from 3,000,000 (`--eleventh N`, 100 by
+default; 1,400 tables in all). The mutation check and the suite of
+`.github/workflows/long-proofs.yml` must leave this file out as they leave
+out the four older ones.
+
+### `tests/test_guard_roles.py`
+
+Two guards for each small fault of the pass, each written to fail on exactly
+that fault (contract sections 9 and 11.5). Each docstring names the other tests of the
+pass that also hold the fault.
+
+| Fault | Description | Caught by (`tests/test_guard_roles.py`) |
+|---|---|---|
+| M82 | `input.roles` holds the keys in the order passed, not in file order | `test_m82_input_roles_is_in_file_order_not_in_the_order_passed`, `test_m82_a_mapping_passed_out_of_order_is_written_in_file_order` |
+| M83 | a column the rules exclude anyway, named `"excluded"`, gets `excluded_by_caller` | `test_m83_a_date_column_excluded_by_the_caller_keeps_its_own_reason`, `test_m83_an_identifier_excluded_by_the_caller_keeps_id_like` |
+| M84 | a whole-number identifier forced in gets no `role_overridden` warning | `test_m84_a_whole_number_identifier_forced_in_is_warned_about`, `test_m84_a_shuffled_identifier_with_gaps_forced_in_is_warned_about` |
+| M85 | for a column named `"feature"` rule 6b is not asked: a text identifier becomes categorical | `test_m85_a_text_identifier_forced_in_stops_the_run`, `test_m85_the_step_function_refuses_a_text_identifier_too` |
+| M86 | `role_override_refused` is raised before the statements are asked for | `test_m86_the_statement_is_asked_for_before_the_refusal`, `test_m86_entities_are_asked_for_before_the_refusal` |
+| M87 | a key equal to the target is dropped in silence | `test_m87_a_key_that_is_the_target_is_an_input_error`, `test_m87_the_target_beside_a_valid_key_on_the_command_line` |
+| M88 | the command line cuts `--role` at the first equals sign | `test_m88_the_command_line_cuts_at_the_last_equals_sign`, `test_m88_a_name_with_two_equals_signs_forced_in` |
+| M89 | a column kept by the override also gets a `suspected_leak` warning | `test_m89_a_kept_leak_gets_no_suspected_leak_warning`, `test_m89_a_kept_missing_by_class_column_gets_no_suspected_leak_warning` |
+| M90 | under `duplicates="group"` a kept column still causes the stop of D69 | `test_m90_under_group_a_kept_leak_causes_no_stop`, `test_m90_under_group_a_kept_numeric_copy_in_a_regression_causes_no_stop` |
+| M91 | step 8a still compares a column the caller excluded | `test_m91_step_8a_does_not_compare_a_caller_excluded_column`, `test_m91_the_copies_rule_stops_the_run` |
+| M92 | `role_overridden` for every column named `"feature"` | `test_m92_no_warning_where_the_override_changed_nothing`, `test_m92_date_numbers_that_rule_2a_does_not_read_as_dates` |
+| M93 | a role is compared without regard to case | `test_m93_a_role_is_compared_with_regard_to_case`, `test_m93_the_step_function_refuses_a_role_in_capitals` |
+| M94 | under `duplicates="group"` the sets are still formed with a column the caller excluded (D91) | `test_m94_under_group_the_sets_leave_out_a_caller_excluded_column`, `test_m94_rule_10_holds_on_the_features_left` |
+| M95 | `copies_rule_bypassed` is raised whenever a feature is an overruled column, whether or not the second count meets the rule (D91) | `test_m95_no_bypass_warning_on_a_table_with_no_repeated_rows`, `test_m95_no_bypass_warning_when_the_second_count_is_nine` |
+| M96 | a column of date numbers forced in gets no `date_column_undeclared` warning under `time_col=False` (D91) | `test_m96_date_numbers_forced_in_keep_their_date_warning`, `test_m96_eight_digit_text_forced_in_keeps_its_date_warning` |
+| M97 | `input.roles` of the result object holds the caller's own objects (D91) | `test_m97_an_enum_value_is_held_as_plain_text`, `test_m97_a_numpy_string_value_is_held_as_plain_text` |
+| M98 | the second count is made without the target (D91) | `test_m98_rows_that_differ_in_the_target_are_not_copies`, `test_m98_the_warning_counts_only_the_copies_that_share_the_target` |
+
+The failure modes of the pass, each with a test of its own on a table of the
+test's own (the gate's checks are on the four datasets of contract section 8):
+
+| Failure mode | Test |
+|---|---|
+| F43 | `test_roles_step5.py::test_f43_a_column_the_caller_excluded_reaches_no_model` |
+| F44 | `test_roles_screen.py::test_f44_a_kept_leak_keeps_the_screens_verdict` |
+| F45 | `test_roles_screen.py::test_f45_the_screen_reads_the_other_columns` |
+| F46 | `test_roles_step5.py::test_f46_codes_forced_in_are_numeric_features` |
+| F47 | `test_roles_step5.py::test_f47_a_date_column_in_text_forced_in_stops`, `test_roles_cli.py::test_a_refused_override_is_exit_3` |
+| F48 | `test_roles_argument.py::test_f48_a_key_that_is_no_column_stops_and_writes_nothing` |
+| F49 | `test_roles_copies.py::test_f49_a_column_forced_in_lets_the_run_finish_and_the_bypass_is_named` (F49 is now the warning never raised) |
+
+No guard of this pass has yet been seen failing on its variant: the
+application had the change before the tests were first run, and the author
+did not run the mutation check. **The owner runs the full mutation check,
+with M82 to M98 and F43 to F49, before the pass is merged.**
+
+### Changed by section 11 (D91)
+
+Section 11 withdrew or reversed three things that tests of this pass had
+pinned. The files had not been merged, so they were edited directly (no D59
+loosening):
+
+- `test_roles_step5.py::test_f46_codes_forced_in_are_numeric_features`: was
+  `r.naming(result, "batch", DATE_UNDECLARED) == []`; now exactly one such
+  warning names `batch`, and none names `row_id`.
+- `test_roles_step5.py::test_eight_digit_text_forced_in_is_numeric_with_coercion`:
+  was no `date_column_undeclared` for `dtext`; now exactly one.
+- `test_roles_step5.py::test_the_message_of_time_order_undeclared_follows_the_overrides`,
+  renamed `test_the_message_of_time_order_undeclared_still_names_a_date_column_forced_in`:
+  was `'batch'` absent from the message; now `'batch'` and `'opened'` are both
+  named, in file order.
+- `test_roles_screen.py::test_step_8a_compares_a_kept_leak_like_any_feature`:
+  its kept column is not an overruled column, so its assertion stands;
+  added that no `role_overridden` warning names it.
+
+Then the owner ruled section 11.1 the other way. `test_roles_copies.py` was
+rewritten whole: its first form held that an overruled column was left out
+of the copies rule (the run still stopped, `n_rows_same_features` was that of
+the table without the column, a kept leak that was also overruled was not
+compared); the second holds that every feature is compared and the run goes
+ahead with `copies_rule_bypassed`. The two M95 guards of the first form
+(`test_m95_under_group_the_sets_leave_out_an_overruled_column`,
+`test_m95_the_split_is_that_of_the_table_without_the_column`) were replaced
+by the two of the redefined M95, and M98 was added.
+`test_roles_step5.py::test_f46_codes_forced_in_are_numeric_features`,
+`::test_role_overridden_exactly_where_the_override_changed_the_outcome` and
+the two tests of the profiles gained an assertion that no
+`copies_rule_bypassed` is raised, since none of their tables repeats a row.
+`test_readme_pass11.py::test_the_section_names_duplicates_and_the_date_warning`
+became `test_the_section_names_the_copies_warning_and_the_date_warning`, and
+`test_the_section_does_not_say_the_copies_still_stop_the_run` was added.
+
+## What must fail today, and what must pass today
+
+**Nothing of this pass is red.** As in the tenth pass, the application was
+built in the same session as the tests, and every test of this section passes
+against it: the 274 cases of the five roles files and `test_guard_roles.py`,
+in about a minute on the two-core machine of the session, the 10 of
+`tests/test_readme_pass11.py`, and the four loosened tests. The two tests of `tests/test_judge_tools_pass11.py`
+were not run in the session; they are run with the long proofs, and on the
+owner's machine before the pass is merged.
+
+## Not tested in the eleventh pass
+
+- Whether a key equal to a `time_col` or `group_col` that is a name but no
+  column of the table is an `InputError` or `column_not_found` (contract
+  section 2, "when that argument names a column"): only names that are
+  columns are tested.
+- Which of the target, the time column, the entity column or a key the
+  `column_not_found` message names when more than one is no column (open,
+  contract section 2).
+- The wording of the `InputError` for an invalid `roles`: the missing-path
+  case asserts only `InputError`, which a missing file also is.
+- How the refusal message pairs each column with its reason: every `repr`
+  and every reason is asserted present, and the names in file order.
+- That the `role_overridden` message of a column that rules 2a and 8b would
+  both exclude names only `datetime`, the reason of the rule that decides.
+- Whether a caller-excluded column leaves the step 12a shuffles of the other
+  features unchanged: the seeding of those shuffles is open (spec 3, 11),
+  and F43 leaves those keys out.
+- On the command line, two `--role` for names that differ only in white space.
+- `--role -x=excluded` exits 2 and `--role=-x=excluded` names `-x` (contract
+  11.4): nothing is built for it, and no test holds it.
+- Whether a column of date numbers forced in under the grouped scheme of
+  `duplicates="group"` (not of an entity column) carries the grouped caveat:
+  the caveat is tested under the random scheme and under an entity column.
+- The README's sentences other than ruling (b) are not read for meaning: only
+  the names the contract fixes are asked for.
+- What the judge's two tools find on a variant of the reference: the lead
+  runs them by hand.

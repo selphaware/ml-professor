@@ -117,6 +117,14 @@ class ClassMissingError(ProfileError):
     code = "class_missing"
 
 
+class RoleOverrideError(ProfileError):
+    """A column `roles` names as "feature" is excluded by a rule of step 5 that the
+    override does not set aside: all missing, a date, numbers with separators,
+    constant, free text or an unsupported type (CP12, D90)."""
+
+    code = "role_override_refused"
+
+
 class AllModelsFailedError(ProfileError):
     code = "all_models_failed"
 

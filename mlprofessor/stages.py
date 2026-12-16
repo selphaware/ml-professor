@@ -16,10 +16,12 @@ from mlprofessor.task import decide_task
 _STATEMENT_KEYS = ("shuffled_score", "shuffled_skill", "skill_fall")
 
 
-def column_roles(frame, target, time_col=None, group_col=None):
+def column_roles(frame, target, time_col=None, group_col=None, roles=None):
     """Step 5's roles of every column of `frame` (spec 2.7): the fourteen columns of
-    `profile.json["columns"]`, the statement of step 12a null throughout."""
-    roles = _columns.column_roles(frame, target, time_col=time_col, group_col=group_col)
+    `profile.json["columns"]`, the statement of step 12a null throughout. `roles` is
+    the caller's override of `profile()`."""
+    roles = _columns.column_roles(frame, target, time_col=time_col, group_col=group_col,
+                                  roles=roles)
     for key in _STATEMENT_KEYS:
         roles[key] = pd.Series([None] * len(roles), index=roles.index, dtype=object)
     return roles

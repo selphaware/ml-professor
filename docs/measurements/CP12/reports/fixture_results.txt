@@ -1,0 +1,48 @@
+##### F43
+FAIL roles.excluded_reaches_no_model: predictions.csv of `roles_excluded` (`roles_signal`, `--role f1=excluded`) is not byte for byte that of `roles_dropped` (`roles_signal_dropped`, the same rows and values without `f1`): 300 holdout row(s) differ (row 1: -1.6988697633298726 against -0.06070077793944695, row 5: 2.6921567315489314 against 0.020478349913921348, row 8: 2.1899951127807586 against 0.1707705038612019). The target is 2 x f1 plus noise, so a model that is handed f1 predicts far better: a column the caller excluded is recorded as excluded and still reaches the models, or it changes which rows are split or how (CP12 section 3: it reaches no model, and in every step it is an excluded column like any other)
+PASS roles.leak_kept_and_named
+PASS roles.screen_reads_the_others
+PASS roles.codes_forced_in
+PASS roles.refused_stops
+PASS roles.unknown_column_stops
+GATE: FAIL (1 of 6 checks failed)
+##### F44
+PASS roles.excluded_reaches_no_model
+FAIL roles.leak_kept_and_named: `copy_a` on `roles_leak` under `--role copy_a=feature` has role 'feature', reason None and leak_rule None. It is 3 x amount + 1, an exact copy of the target up to a line, so rule 2 of the screen applies to it; the caller's override keeps it a feature, with reason null, and leak_rule says which rule applied, predicts_target (CP12 section 4). A null leak_rule loses the screen's verdict. This run passes `--no-time-order --no-entities` (spec.md 2.1; D63).
+PASS roles.screen_reads_the_others
+PASS roles.codes_forced_in
+PASS roles.refused_stops
+PASS roles.unknown_column_stops
+GATE: FAIL (1 of 6 checks failed)
+##### F45
+PASS roles.excluded_reaches_no_model
+FAIL roles.leak_kept_and_named: `copy_a` on `roles_leak` under `--role copy_a=feature` has role 'feature', reason None and leak_rule None. It is 3 x amount + 1, an exact copy of the target up to a line, so rule 2 of the screen applies to it; the caller's override keeps it a feature, with reason null, and leak_rule says which rule applied, predicts_target (CP12 section 4). A null leak_rule loses the screen's verdict. This run passes `--no-time-order --no-entities` (spec.md 2.1; D63).
+FAIL roles.screen_reads_the_others: `copy_b` on `roles_leak` under `--role copy_a=feature` has role 'feature', reason None and leak_rule None. It is -2 x amount + 5, an exact copy of the target up to a line, and roles does not name it: the screen reads it as before and excludes it by predicts_target. An override of one column does not switch the screen off for another (CP12 section 4)
+PASS roles.codes_forced_in
+PASS roles.refused_stops
+PASS roles.unknown_column_stops
+GATE: FAIL (2 of 6 checks failed)
+##### F46
+PASS roles.excluded_reaches_no_model
+PASS roles.leak_kept_and_named
+PASS roles.screen_reads_the_others
+FAIL roles.codes_forced_in: `batch` on `roles_codes` under `--role batch=feature --role row_id=feature` has role 'excluded', kind 'datetime' and reason 'datetime'. Without the override rule 2a: whole numbers that read as dates written YYYYMMDD, 400 distinct days excludes it as datetime; named feature, rules 2a, 6a and 8b are not asked for it, and rules 3 and 8c make it a numeric feature (CP12 section 3). An override that is recorded and not applied leaves it excluded. This run passes `--no-time-order --no-entities` (spec.md 2.1; D63).
+PASS roles.refused_stops
+PASS roles.unknown_column_stops
+GATE: FAIL (1 of 6 checks failed)
+##### F47
+PASS roles.excluded_reaches_no_model
+PASS roles.leak_kept_and_named
+PASS roles.screen_reads_the_others
+PASS roles.codes_forced_in
+FAIL roles.refused_stops: the tool exited 0 on `roles_codes`; it must stop with the named error `role_override_refused` (`opened` holds ISO 8601 dates written as text, excluded by rule 4 of step 5, a rule the override does not set aside, so `--role opened=feature` cannot be honoured and nothing may be written (CP12 section 3). This run passes `--no-time-order --no-entities` (spec.md 2.1; D63).)
+PASS roles.unknown_column_stops
+GATE: FAIL (1 of 6 checks failed)
+##### F48
+PASS roles.excluded_reaches_no_model
+PASS roles.leak_kept_and_named
+PASS roles.screen_reads_the_others
+PASS roles.codes_forced_in
+PASS roles.refused_stops
+FAIL roles.unknown_column_stops: the tool exited 0 on `roles_codes`; it must stop with the named error `column_not_found` (`--role f9=excluded` names a column `roles_codes` does not hold; a key of roles that is no column is column_not_found, never dropped in silence (CP12 section 2). This run passes `--no-time-order --no-entities` (spec.md 2.1; D63).)
+GATE: FAIL (1 of 6 checks failed)

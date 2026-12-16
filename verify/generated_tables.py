@@ -1,5 +1,5 @@
 """Generated tables: the application against the reference implementation (D56, D71,
-D73, D74, D85, D88).
+D73, D74, D85, D88, D90).
 
 The gate judges the tool on a few tables whose right conclusion is known, and the
 suite on tables made for one rule each. Neither looks at a table nobody thought
@@ -10,18 +10,19 @@ agree. Agreement proves neither side right. A disagreement is a finding: one
 side departs from the spec, or the spec does not say.
 
     python verify/generated_tables.py <package folder> [--reference FOLDER] [--tables N]
-           [--ninth N] [--tenth N] [--seed S] [--only i,j] [--jobs N] [--json FILE] [--keep]
-           [--describe]
+           [--ninth N] [--tenth N] [--eleventh N] [--seed S] [--only i,j] [--jobs N]
+           [--json FILE] [--keep] [--describe]
 
 `<package folder>` is the folder `mlprofessor` to judge. The reference defaults to
 verify/reference/mlprofessor. Without options: tables 0 to 999 of seed 20261122,
 the first 200 of the ninth pass's series, tables 1,000,000 to 1,000,199, and the
-first 100 of the tenth pass's series, tables 2,000,000 to 2,000,099: 1,300 tables.
+first 100 of the tenth pass's series, tables 2,000,000 to 2,000,099, and the first 100
+of the eleventh pass's series, tables 3,000,000 to 3,000,099: 1,400 tables.
 The first 1,200 took about 110 seconds at 24 workers on this machine (2026-11-26,
-idle); the tenth pass's series adds 100 tables (`--tenth N` adds N), and how long
-the whole default run takes is to be measured on the owner's machine. Before a
-review the lead runs more, by hand: `--tables 10000 --ninth 2000 --tenth 2000`, or
-other seeds.
+idle); the tenth and eleventh passes' series add 100 tables each (`--tenth N`,
+`--eleventh N`), and how long the whole default run takes is to be measured on the
+owner's machine. Before a review the lead runs more, by hand: `--tables 10000
+--ninth 2000 --tenth 2000 --eleventh 2000`, or other seeds.
 
 `--json FILE` writes the counts, the class of every table by its number
 (`classes`) and, for every table that has a finding, the table and its findings
@@ -75,6 +76,55 @@ of 20, 40 or 60 levels each of which holds one class; `class_flag`, 1 for one cl
 `after`, a number filled in for one class only. Their roles are compared between the
 sides under time order, as every column's is; elsewhere which rows the screen's folds
 held is open, and a difference is listed, not compared.
+
+The eleventh pass's series (CP12, D90), numbered from 3,000,000 up, is the base recipe
+(both tasks, every scheme and statement, every size) with columns of its own added at
+the end of the table once its rows are in their final order, from streams of their own
+(`generated-tables:eleventh:...` and a generator seeded with 1111), so that no table
+below 3,000,000 moves: dates written YYYYMMDD as whole numbers, floats or text, with no
+value that is no date, one, or one in a third of the rows; a whole-number identifier in
+file order, shuffled, with gaps, or shuffled with a few values repeated; a text
+identifier; a constant; ISO dates in text; numbers with thousands separators; free text;
+an empty column; noise; and `y_twin`, an exact copy of the target (3 x y + 1, or the
+classes as whole-number codes). Each table is run with a `roles` argument of one to three
+keys drawn from its own stream (`generated-tables:eleventh:roles:...`), each aimed at one
+branch of the contract: a feature forced out; a column the rules exclude forced out;
+dates written as numbers or a whole-number identifier forced in (rules 2a, 8b); a text
+identifier forced in (refused as free text); a column of another rule forced in
+(refused); a copy of the target kept; a feature named feature; a key that is no column;
+the target, or the time or entity column, named. `--describe` shows the roles.
+Compared since the eleventh pass: `input.roles` exactly, the order of its keys too;
+`role_overridden` as a warning the table alone decides; each column's role, reason and
+leak_rule as before, a leak_rule of a kept column that differs only by the screen's folds
+listed, not compared, outside time order. Held on each side alone (CP12 sections 2 to
+5): `input.roles` is the call's override in file order; a key that names the target, the
+time or the entity column is `input_error`; a key that is no column never finishes; every
+key named "excluded" is excluded, `excluded_by_caller` only for such a key; every key
+named "feature" is a feature; a feature carries a leak_rule exactly when the caller kept
+it, with one `leak_screen_overridden` warning and no `suspected_leak`; a
+`role_overridden` warning names a key named "feature", and dates written as numbers or a
+whole-number identifier brought in carry exactly one, holding `datetime` or `id_like`; an
+exact copy of the target (`y_copy`, `y_twin`) is excluded unless the caller keeps it.
+Since the review of that pass (CP12 section 11, D91): about two tables in five of the
+series without a time column have every row written twice, beside one column that tells
+the two writings apart (an identifier counting the rows in file order, or dates written
+YYYYMMDD drawn for each row), forced in by `roles`, under `duplicates` error, keep or
+group drawn from the seed; and a float identifier with an infinite and a too-large cell,
+`id_inf`, is among the columns. As the owner ruled 11.1 (D91), every feature is
+compared, overruled columns among them, so such a table finishes where it would have
+stopped. Held on each side: in this series its count of step 8a equals the judge's own
+over every feature and the target; and on every table one `copies_rule_bypassed`, column
+null, holding the second count, exactly when some feature is an overruled column (named
+by `role_overridden`) and some is not, the judge's count over the other features and
+the target meets the rule of step 8a and its count over every feature does not; none
+under a time column, none with no overruled feature. The counts need the training rows,
+so the full check is made with no time column where every usable row is split (random or
+grouped scheme, any `duplicates`); under the fast cap only "at most one" is held. The
+warning's presence is compared between the sides where warnings that depend on the split
+are compared today (under time order, where it never appears; elsewhere a difference is
+listed, not compared). Dates written as numbers forced in carry exactly one
+`date_column_undeclared` under `time_col=False`, whose message does not say the column
+is excluded (11.2).
 
 What the headline rests on is a property of each side alone (5.2, step 12; D77,
 D78, D80): every column record holds `shuffled_score`, `shuffled_skill` and
@@ -189,6 +239,7 @@ import json
 import math
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -211,6 +262,12 @@ NINTH_FROM, DEFAULT_NINTH = 1_000_000, 200
 # 6 classes in place of the base recipe's. Every table below is as it was; the ninth
 # pass's columns are not added to them (they would copy the replaced target).
 TENTH_FROM, DEFAULT_TENTH = 2_000_000, 100
+# The eleventh pass's series (CP12, D90): tables numbered from here on are the base recipe
+# with columns of their own, added after the rows are put in their order, and a `roles`
+# argument drawn from the seed. Every table below is as it was.
+ELEVENTH_FROM, DEFAULT_ELEVENTH = 3_000_000, 100
+# A key of `roles` that the generator makes sure is no column of the table.
+ABSENT_KEY = "zz_absent"
 # The class floor (step 6; D88 point 3): at least this many usable rows of every class.
 CLASS_FLOOR = 10
 # The words a text target of the tenth series is written in.
@@ -663,7 +720,7 @@ def make_table(seed, number):
                                             * width, 6))
             notes.append(f"f1 put into {q} bands of equal width")
     tenth = None
-    if number >= TENTH_FROM:
+    if TENTH_FROM <= number < ELEVENTH_FROM:
         target, tenth, task_kind = _tenth_target(seed, number, n, f1, f2, effect, t, cols, few_valued,
                                                  kind, y_missing, text_series, notes)
 
@@ -751,6 +808,13 @@ def make_table(seed, number):
         extra = g.choice(n, size=r.randint(1, 5), replace=False)
     elif repeats == "heavy":
         extra = np.arange(n) if r.random() < 0.5 else g.choice(n, size=int(0.4 * n), replace=False)
+    # CP12 11.1 (D91): in the eleventh series, under the random scheme, some tables have
+    # every row written twice, beside an identifier or date numbers added afterwards that
+    # tell the two writings apart and that the call forces in
+    twice = number >= ELEVENTH_FROM and statement in ("none", "entity") and random.Random(
+        f"generated-tables:eleventh:twice:{seed}:{number}").random() < 0.4
+    if twice:
+        repeats, extra = "every row twice", np.arange(n)
     if repeats != "none":
         notes.append(f"repeated rows: {repeats} ({len(extra)})")
     rows = np.concatenate([np.arange(n), extra])
@@ -767,6 +831,9 @@ def make_table(seed, number):
         if len(twice) == 2:
             frame = frame.rename(columns={twice[1]: twice[0]})
             notes.append(f"two columns named {twice[0]}")
+
+    if number >= ELEVENTH_FROM and not few_valued:
+        _eleventh_columns(seed, number, frame, target_name, notes, twice)
 
     # ---- the arguments
     args = {"target": target_name, "n_jobs": 1}
@@ -801,6 +868,8 @@ def make_table(seed, number):
                   declares_entity=declares_entity, natural=natural)
     if tenth is not None:
         oracle["tenth"] = tenth
+    if number >= ELEVENTH_FROM:
+        args["roles"] = _eleventh_roles(seed, number, frame, args, notes, twice)
     return {"number": number, "kind": kind, "frame": frame, "args": args, "oracle": oracle,
             "notes": notes, "blank_lines": blank_lines}
 
@@ -958,6 +1027,203 @@ def _tenth_appearance(frame, position, tenth, notes):
                  "its order of appearance")
 
 
+# The eleventh pass's columns (CP12): name -> what the rules of step 5 make of it, and so
+# which branches of the override it serves.
+ELEVENTH_FEATURES = ("f1", "f2", "seg", "count", "flag", "strong", "noise11", "level_prev",
+                     "dec", "optint", "c1", "c2", "c3", "tied", "f1_again", "spend")
+ELEVENTH_EXCLUDED = ("id_inf", "konst", "const", "opened", "signup", "remark", "notes", "blank",
+                     "empty", "amount_sep", "revenue", "odd", "huge", "code", "id_seq",
+                     "row_id", "ymd", "daynum")
+ELEVENTH_REFUSED = ("konst", "const", "opened", "signup", "remark", "notes", "blank", "empty",
+                    "amount_sep", "revenue", "odd", "huge")
+ELEVENTH_LEAKS = ("y_twin", "y_copy", "y_near", "after", "strong")
+
+
+def _eleventh_columns(seed, number, frame, target_name, notes, twice=False):
+    """The eleventh pass's columns (CP12, D90), from streams of their own, added at the end
+    of the table once its rows are in their final order, so that "in file order" is the
+    order of the file. Each is a kind the rules of step 5 decide, for the override to act
+    on: dates written YYYYMMDD (with and without values that are no dates), whole-number
+    identifiers in and out of order, a text identifier, a constant, ISO dates in text,
+    numbers with separators, free text, an empty column, noise, and an exact copy of the
+    target (as a line, or the classes as whole-number codes)."""
+    import numpy as np
+    import pandas as pd
+    r11 = random.Random(f"generated-tables:eleventh:{seed}:{number}")
+    g11 = np.random.default_rng([int(seed), int(number), 1111])
+    n = len(frame)
+    added = []
+    if twice:
+        # every row is written twice: one column that tells the two writings apart, an
+        # identifier counting the rows in file order or dates drawn for each row
+        if r11.random() < 0.5:
+            frame["id_seq"] = pd.Series(range(1, n + 1), dtype="int64")
+            added.append("id_seq (in_order), beside every row written twice")
+        else:
+            days = [datetime.date(2016, 1, 1) + datetime.timedelta(days=int(d))
+                    for d in g11.integers(0, 2500, size=n)]
+            frame["ymd"] = pd.Series([int(d.strftime("%Y%m%d")) for d in days], dtype="int64")
+            added.append("ymd (int), beside every row written twice")
+        notes.append("eleventh: added " + "; ".join(added))
+        return
+
+    def text(values):
+        return pd.Series(list(values), dtype=object if r11.random() < 0.5 else "str")
+
+    if r11.random() < 0.6:
+        days = [datetime.date(2016, 1, 1) + datetime.timedelta(days=int(d))
+                for d in g11.integers(0, 2500, size=n)]
+        values = [int(d.strftime("%Y%m%d")) for d in days]
+        sentinel = _pick(r11, [(None, 60), ("one", 25), ("third", 15)])
+        if sentinel == "one":
+            values[int(g11.integers(n))] = r11.choice([99991231, 0])
+        elif sentinel == "third":
+            fill = r11.choice([99991231, 0])
+            for j in np.flatnonzero(g11.random(n) < 0.3):
+                values[int(j)] = fill
+        form = r11.choice(["int", "int", "text", "float"])
+        frame["ymd"] = pd.Series(values, dtype="int64") if form == "int" else (
+            text(f"{v:08d}" for v in values) if form == "text" else pd.Series(
+                [np.nan if g11.random() < 0.04 else float(v) for v in values]))
+        added.append(f"ymd ({form}" + (f", sentinel {sentinel}" if sentinel else "") + ")")
+    if r11.random() < 0.55:
+        form = r11.choice(["in_order", "shuffled", "gappy", "shuffled_repeated"])
+        if form == "in_order":
+            values = list(range(1, n + 1))
+        elif form == "shuffled":
+            values = [int(v) for v in 500 + g11.permutation(n)]
+        elif form == "gappy":
+            values = [int(v) for v in np.cumsum(g11.integers(1, 9, size=n))]
+        else:
+            values = [int(v) for v in 500 + g11.permutation(n)]
+            for j in g11.choice(n, size=max(1, n // 50), replace=False):
+                values[int(j)] = values[(int(j) + 1) % n]
+        frame["id_seq"] = pd.Series(values, dtype="int64")
+        added.append(f"id_seq ({form})")
+    if r11.random() < 0.4:
+        frame["code"] = text(f"K{int(v):06d}" for v in g11.permutation(n))
+        added.append("code (a text identifier)")
+    if r11.random() < 0.2:
+        frame["konst"] = pd.Series([3] * n) if r11.random() < 0.5 else text(["UK"] * n)
+        added.append("konst")
+    if r11.random() < 0.3:
+        frame["opened"] = text((datetime.date(2018, 1, 1) + datetime.timedelta(days=int(d)))
+                               .isoformat() for d in g11.integers(0, 1200, size=n))
+        added.append("opened (ISO dates)")
+    if r11.random() < 0.15:
+        frame["amount_sep"] = text(f"{a:,.2f}" for a in g11.lognormal(8.0, 1.0, size=n))
+        added.append("amount_sep (thousands separators)")
+    if r11.random() < 0.15:
+        frame["remark"] = text(f"{r11.choice(OPENERS)} {r11.choice(CLOSERS)} {r11.randint(1, 900)}"
+                               for _ in range(n))
+        added.append("remark (free text)")
+    if r11.random() < 0.1:
+        frame["blank"] = pd.Series([np.nan] * n)
+        added.append("blank (all missing)")
+    if r11.random() < 0.25:
+        # an identifier of floats holding an infinite and a too-large cell: id_like, and
+        # no infinite_values warning for it (spec 2.5, step 5: a column that would be a
+        # feature); forced in, a feature, and warned about
+        values = [float(v) for v in 700 + g11.permutation(n)]
+        values[int(g11.integers(n))] = math.inf
+        values[(int(g11.integers(n)) + 1) % n] = 1e39
+        frame["id_inf"] = pd.Series(values, dtype="float64")
+        added.append("id_inf (a float identifier with an infinite and a too-large cell)")
+    if r11.random() < 0.5:
+        frame["noise11"] = pd.Series(np.round(g11.normal(size=n), 4))
+        added.append("noise11")
+    if r11.random() < 0.5 and target_name in frame.columns:
+        cells = list(frame[target_name])
+        textual = any(isinstance(v, (str, bool, np.bool_)) for v in cells)
+        if not textual:
+            twin = []
+            for v in cells:
+                try:
+                    x = None if v is None else float(v)
+                except (TypeError, ValueError):
+                    x = None
+                with np.errstate(over="ignore"):
+                    ok = x is not None and math.isfinite(x) and math.isfinite(3 * x + 1)
+                twin.append(3 * x + 1 if ok else np.nan)
+            frame["y_twin"] = pd.Series(twin, dtype="float64")
+        else:
+            seen = sorted({str(v).strip() for v in cells if not _empty(v)})
+            code = {c: i + 1 for i, c in enumerate(seen)}
+            frame["y_twin"] = pd.Series([np.nan if _empty(v) or not str(v).strip()
+                                         else float(code[str(v).strip()])
+                                         for v in cells], dtype="float64")
+        added.append("y_twin (an exact copy of the target)")
+    if added:
+        notes.append("eleventh: added " + "; ".join(added))
+
+
+def _eleventh_roles(seed, number, frame, args, notes, twice=False):
+    """The eleventh pass's `roles` (CP12 sections 2 to 4): one to three keys, each drawn to
+    exercise one branch of the override, so that across the series each is met many
+    times: a feature forced out; a column the rules exclude, forced out; a date number or a
+    whole-number identifier forced in (rules 2a, 8b); a text identifier forced in (refused
+    as free text); a column of another rule forced in (refused); a copy of the target kept
+    (the screen overridden); a feature named feature (nothing changes); a key that is no
+    column; the target, or the time or entity column, named (an InputError)."""
+    r11 = random.Random(f"generated-tables:eleventh:roles:{seed}:{number}")
+    names = [str(c) for c in frame.columns]
+    once = [c for c in names if names.count(c) == 1 and c]
+    special = {args["target"], "when", "who"}
+    branches = [("out_feature", 14), ("out_excluded", 12), ("in_dates", 14), ("in_id", 14),
+                ("in_text_id", 8), ("refuse", 7), ("leak_in", 14), ("feature_feature", 10),
+                ("no_column", 3), ("target", 2), ("time_or_entity", 2)]
+    roles, used = {}, []
+
+    def draw():
+        """One key: a branch the table can serve, after up to eight tries."""
+        for _ in range(8):
+            branch = _pick(r11, branches)
+            pool = {"out_feature": [c for c in once if c in ELEVENTH_FEATURES],
+                    "out_excluded": [c for c in once if c in ELEVENTH_EXCLUDED],
+                    "in_dates": [c for c in once if c in ("ymd", "daynum")],
+                    "in_id": [c for c in once if c in ("id_seq", "row_id", "id_inf")],
+                    "in_text_id": [c for c in once if c == "code"],
+                    "refuse": [c for c in once if c in ELEVENTH_REFUSED],
+                    "leak_in": [c for c in once if c in ELEVENTH_LEAKS],
+                    "feature_feature": [c for c in once if c in ELEVENTH_FEATURES],
+                    "no_column": [ABSENT_KEY],
+                    "target": [args["target"]],
+                    "time_or_entity": [c for c in ("when", "who") if c in once]}[branch]
+            pool = [c for c in pool if c not in roles
+                    and (branch in ("target", "time_or_entity") or c not in special)]
+            if not pool:
+                continue
+            key = r11.choice(sorted(pool))
+            role = {"out_feature": "excluded", "out_excluded": "excluded",
+                    "no_column": r11.choice(["feature", "excluded"]),
+                    "target": r11.choice(["feature", "excluded"]),
+                    "time_or_entity": r11.choice(["feature", "excluded"])}.get(branch, "feature")
+            roles[key] = role
+            used.append(f"{branch}: {key}={role}")
+            return
+
+    if twice:
+        # 11.1: the column that tells the two writings apart, forced in, under each
+        # value of `duplicates`
+        told = "id_seq" if "id_seq" in once else "ymd"
+        if told in once:
+            roles[told] = "feature"
+            used.append(f"twice: {told}=feature")
+        args["duplicates"] = r11.choice(["error", "keep", "group"])
+        notes.append(f"eleventh: duplicates={args['duplicates']!r}")
+    for _ in range(0 if twice else _pick(r11, [(1, 45), (2, 35), (3, 20)])):
+        draw()
+    stopping = ("refuse: ", "in_text_id: ", "no_column: ", "target: ", "time_or_entity: ")
+    if len(roles) > 1 and any(u.startswith(stopping) for u in used):
+        # a key that stops the run hides every other key: it is drawn alone, so that the
+        # other branches are met on runs that finish
+        keep = next(u for u in used if u.startswith(stopping))
+        key = keep.split(": ", 1)[1].rsplit("=", 1)[0]
+        roles, used = {key: roles[key]}, [keep]
+    notes.append("eleventh: roles " + ("; ".join(used) if used else "none drawn (empty)"))
+    return roles
+
+
 def write_csv(case, path):
     """The table as a CSV file: pandas' own writing, with blank lines put in after the
     data rows the generator chose (a blank line is not a row: spec section 6)."""
@@ -983,6 +1249,8 @@ def broken_rules(case):
                                  if isinstance(args[k], str)]
     if any(name not in names for name in wanted):
         earned.add("column_not_found")
+    if any(key not in names for key in (args.get("roles") or {})):
+        earned.add("column_not_found")         # CP12 section 2: among steps 1 to 4
     usable = ~o["y_missing"] & (~o["t_missing"] if o["declares_time"] else True)
     if int(np.sum(usable)) < 100:
         earned.add("too_few_rows")
@@ -1015,6 +1283,8 @@ def describe(case):
     a = case["args"]
     said = ", ".join(f"{k}={a[k]!r}" for k in ("task", "time_col", "group_col", "gap", "profile",
                                                  "seed", "duplicates"))
+    if "roles" in a:
+        said += f", roles={a['roles']!r}"
     return (f"table {case['number']}: {case['kind']}, {len(case['frame'])} rows x "
             f"{case['frame'].shape[1]} columns {list(map(str, case['frame'].columns))}; {said}; "
             + "; ".join(case["notes"]))
@@ -1270,7 +1540,7 @@ def source_cells(case, data_dir, name):
     return list(case["frame"][name])
 
 
-def feature_keys(frame, doc, reached_models=False):
+def feature_keys(frame, doc, reached_models=False, leave_out=()):
     """One key per row: equal for two rows that agree in every feature column of step 5
     (a column that is a feature, or was one until the leak screen excluded it), compared
     as spec step 8a compares values. With `reached_models`, the columns that are
@@ -1279,9 +1549,13 @@ def feature_keys(frame, doc, reached_models=False):
     import numpy as np
     import pandas as pd
     parts = []
+    # every feature is compared, overruled columns among them (CP12 11.1 as the owner ruled
+    # it, D91); `leave_out` is for the judge's second count of copies_rule_bypassed
     for rec in doc["columns"]:
         if not (rec["role"] == "feature"
                 or (rec.get("reason") == "suspected_leak" and not reached_models)):
+            continue
+        if rec["name"] in leave_out:
             continue
         series = frame.iloc[:, rec["position"]]
         if isinstance(series.dtype, pd.CategoricalDtype):
@@ -1453,6 +1727,129 @@ def _clusters(labels_a, labels_b):
     return [find(i) for i in range(len(parent))]
 
 
+def _whole_number_id(cells):
+    """Rule 8b of step 5 on the present cells of a whole-number column (D19, D74), or None
+    when the column holds something else."""
+    present = [v for v in cells if not _empty(v)]
+    if not present or any(isinstance(v, (str, bool)) for v in present):
+        return None
+    # infinite and too-large values are read as missing (D48)
+    present = [v for v in present if math.isfinite(float(v)) and abs(float(v)) <= TOO_LARGE]
+    if not present:
+        return False
+    try:
+        whole = [int(v) for v in present]
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if any(float(v) != w for v, w in zip(present, whole)):
+        return False
+    distinct = set(whole)
+    if len(distinct) < 2:
+        return False
+    span = max(distinct) - min(distinct) + 1
+    ordered = len(distinct) == len(whole) and (
+        all(b > a for a, b in zip(whole, whole[1:])) or all(b < a for a, b in zip(whole, whole[1:]))
+        or span == len(whole))
+    dense = len(distinct) > ID_DISTINCT_SHARE * len(whole) and len(distinct) >= ID_RANGE_SHARE * span
+    return ordered or dense
+
+
+def _target_key(value):
+    """A target cell as step 8a compares it: text without the white space round it, a
+    number as a float."""
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, (bool,)) or type(value).__name__ == "bool_":
+        return str(bool(value))
+    try:
+        return repr(float(value) + 0.0)
+    except (TypeError, ValueError):
+        return str(value)
+
+
+def _roles_side(case, doc, frame, usable, given):
+    """What CP12 pins about one side's finished run, from the call's `roles` alone
+    (sections 3 to 5): `input.roles` is the override, keys in file order; every key named
+    "excluded" is excluded, `excluded_by_caller` exactly where the rules would have made
+    it a feature; every key named "feature" is a feature; a `role_overridden` warning only
+    for a key named "feature", one where the generator's date numbers or whole-number
+    identifier were brought in against rule 2a or 8b; a feature with a leak_rule exactly
+    when one `leak_screen_overridden` warning names it, and it is a key named "feature";
+    no `suspected_leak` warning names a feature. Yields (property, what was found)."""
+    names = [str(c) for c in frame.columns]
+    want = {name: given[name] for name in names if name in given}
+    got = at(doc, "input.roles")
+    if not isinstance(got, dict) or got != want or list(got) != list(want):
+        yield ("input.roles is the override as passed, keys in the order of the table's "
+               "columns, {} when nothing was passed (CP12 section 5)", f"{got!r}; the call gave "
+                                                                       f"{want!r}")
+    warned = {}
+    for w in doc.get("warnings", []):
+        warned.setdefault(w.get("code"), []).append(w)
+    if isinstance(case["args"]["time_col"], str) and warned.get("copies_rule_bypassed"):
+        yield ("no copies_rule_bypassed under a time column (CP12 11.1)",
+               f"{len(warned['copies_rule_bypassed'])} record(s)")
+    by = {c.get("name"): c for c in doc.get("columns", [])}
+    for rec in doc.get("columns", []):
+        name = rec.get("name")
+        if rec.get("reason") == "excluded_by_caller" and given.get(name) != "excluded":
+            yield ("the reason excluded_by_caller only for a key of roles named 'excluded' "
+                   "(CP12 section 5)", f"`{name}`; roles {given!r}")
+        if rec.get("role") == "feature" and rec.get("leak_rule") is not None:
+            told = [w for w in warned.get("leak_screen_overridden", []) if w.get("column") == name]
+            if given.get(name) != "feature" or len(told) != 1:
+                yield ("a feature carries a leak_rule exactly when the caller kept it, with one "
+                       "leak_screen_overridden warning (CP12 sections 4 and 5)",
+                       f"`{name}` leak_rule {rec.get('leak_rule')!r}, {len(told)} warning(s), "
+                       f"roles {given.get(name)!r}")
+        if rec.get("role") == "feature" and any(w.get("column") == name
+                                                for w in warned.get("suspected_leak", [])):
+            yield ("no suspected_leak warning names a feature (CP12 section 4; 5.3)", f"`{name}`")
+    for w in warned.get("leak_screen_overridden", []):
+        rec = by.get(w.get("column"), {})
+        if rec.get("role") != "feature" or rec.get("leak_rule") is None:
+            yield ("a leak_screen_overridden warning names a feature with a leak_rule (CP12 "
+                   "section 4)", f"it names `{w.get('column')}`, {rec.get('role')!r} "
+                                 f"{rec.get('leak_rule')!r}")
+    for w in warned.get("role_overridden", []):
+        if given.get(w.get("column")) != "feature":
+            yield ("a role_overridden warning names a key of roles named 'feature' (CP12 "
+                   "section 3)", f"it names `{w.get('column')}`")
+    for key, role in want.items():
+        if names.count(key) != 1:
+            continue
+        rec = by.get(key, {})
+        if rec.get("role") != ("feature" if role == "feature" else "excluded"):
+            yield (f"a column named {role!r} by roles has that role in a finished run (CP12 "
+                   "section 3)", f"`{key}` has role {rec.get('role')!r}, reason "
+                                 f"{rec.get('reason')!r}")
+            continue
+        if role != "feature":
+            continue
+        cells = [v for v, ok in zip(frame.iloc[:, rec["position"]], usable) if ok]
+        told = [w.get("message", "") for w in warned.get("role_overridden", [])
+                if w.get("column") == key]
+        why = None
+        if key in ("ymd", "daynum") and is_date_column(cells):
+            why = "datetime"
+        elif key in ("id_seq", "row_id") and _whole_number_id(cells):
+            why = "id_like"
+        if why and (rec.get("kind") != "numeric" or len(told) != 1 or why not in told[0]):
+            yield ("dates written as whole numbers, or a whole-number identifier, named "
+                   "'feature' are a numeric feature with one role_overridden warning holding "
+                   "the reason the rule would have given (CP12 section 3)",
+                   f"`{key}` kind {rec.get('kind')!r}, warnings {told}; expected {why!r}")
+        if why == "datetime":
+            dated = [w.get("message", "") for w in warned.get("date_column_undeclared", [])
+                     if w.get("column") == key]
+            want_dated = 1 if case["args"]["time_col"] is False else 0
+            if len(dated) != want_dated or any("excluded" in m for m in dated):
+                yield ("dates written as whole numbers forced in keep their "
+                       "date_column_undeclared warning under time_col=False, exactly one, "
+                       "which does not say the column is excluded; none under a time column "
+                       "(CP12 11.2)", f"`{key}`: {dated}")
+
+
 def check_side(case, out, data_dir):
     """What the spec pins about one implementation's outcome on its own. Returns a list
     of (property, what was found)."""
@@ -1463,10 +1860,23 @@ def check_side(case, out, data_dir):
     def bad(name, text):
         wrong.append((name, text))
 
+    given = args.get("roles") or {}
+    said_columns = {args["target"]} | {args[k] for k in ("time_col", "group_col")
+                                       if isinstance(args[k], str)}
     if out["kind"] == "error":
         if out.get("written"):
             bad("nothing is written when an error is raised (2.1)", f"wrote {out['written']}")
+        if set(given) & said_columns and out.get("code") != "input_error":
+            bad("a key of roles that names the target, the time column or the entity column "
+                "is an InputError, before anything is loaded (CP12 section 2)",
+                f"the error is {out.get('code')!r}")
         return wrong
+    if set(given) & said_columns:
+        bad("a key of roles that names the target, the time column or the entity column is an "
+            "InputError (CP12 section 2)", "it returned a result")
+    if any(key not in map(str, case["frame"].columns) for key in given):
+        bad("a key of roles that is no column is column_not_found (CP12 section 2)",
+            "it returned a result")
     doc, preds = out["doc"], out["predictions"]
     if out.get("bad_numbers"):
         bad("no NaN or infinity in profile.json (5.2)", str(sorted(set(out["bad_numbers"]))))
@@ -1492,6 +1902,8 @@ def check_side(case, out, data_dir):
     scheme = at(doc, "validation.scheme")
     timed = scheme == "time_ordered"
     usable = ~o["y_missing"] & (~o["t_missing"] if o["declares_time"] else True)
+    for name, text in _roles_side(case, doc, frame, usable, given):
+        bad(name, text)
     # ---- what the headline rests on (D77 points 1 and 2, D78 points 1, 3 and 7)
     skill9 = at(doc, "headline.skill")
     base9 = at(doc, "headline.baseline_score")
@@ -1580,6 +1992,8 @@ def check_side(case, out, data_dir):
         if rec.get("name") not in ("daynum", "when") or rec.get("role") in ("time", "group",
                                                                            "target"):
             continue
+        if given.get(rec["name"]) == "feature":
+            continue                        # forced in: `_roles_side` holds it (CP12)
         if rec["name"] == "when" and o["time_form"] not in ("yyyymmdd_int", "yyyymmdd_text"):
             continue
         held_cells = [v for v, ok in zip(frame.iloc[:, rec["position"]], usable) if ok]
@@ -1595,6 +2009,8 @@ def check_side(case, out, data_dir):
     for rec in doc["columns"]:
         if rec.get("name") != "row_id" or rec.get("role") in ("time", "group", "target"):
             continue
+        if given.get(rec["name"]) == "feature":
+            continue                        # forced in: `_roles_side` holds it (CP12)
         present = [v for v, ok in zip(frame.iloc[:, rec["position"]], usable)
                    if ok and not _empty(v)]
         if not present or any(isinstance(v, str) for v in present):
@@ -2002,6 +2418,49 @@ def check_side(case, out, data_dir):
                 bad("copies above the rule under 'keep' carry holdout_copies_kept (2.5)", "absent")
         elif "holdout_copies_kept" in codes:
             bad("holdout_copies_kept only when the rule is met (2.5)", f"{copies} copies")
+        bypass = [w for w in doc.get("warnings", []) if w.get("code") == "copies_rule_bypassed"]
+        features = {c.get("name") for c in doc.get("columns", []) if c.get("role") == "feature"}
+        overruled = [w.get("column") for w in doc.get("warnings", [])
+                     if w.get("code") == "role_overridden" and w.get("column") in features]
+        if not overruled or set(overruled) >= features:
+            if bypass:
+                bad("copies_rule_bypassed only when some feature is an overruled column and "
+                    "some is not (CP12 11.1)", f"{len(bypass)} record(s); overruled {overruled}")
+        elif not capped and isinstance(copies, int):
+            # the judge's own counts, the training rows being the usable rows not held out
+            # (random or grouped scheme, every usable row split): step 8a over every
+            # feature, and the second count over the features that are not overruled
+            t_at = [str(c) for c in frame.columns].index(args["target"])
+            target_cells = list(frame.iloc[:, t_at])
+            in_holdout = set(held)
+
+            def count(keys):
+                keyed = [keys[i] + (_target_key(target_cells[i]),) for i in range(len(frame))]
+                training = {keyed[i] for i in np.flatnonzero(usable) if int(i) not in in_holdout}
+                return sum(1 for i in in_holdout if keyed[i] in training)
+
+            every = count(feature_keys(frame, doc, reached_models=True))
+            second = count(feature_keys(frame, doc, reached_models=True,
+                                        leave_out=set(overruled)))
+            holdout_n = max(1, rows["holdout"])
+            meets = lambda n: n >= 10 and n / holdout_n > 0.01  # noqa: E731
+            if case["number"] >= ELEVENTH_FROM and every != copies:
+                bad("the count of step 8a is of the holdout rows with a training row equal in "
+                    "every feature and the target (step 8a; CP12 11.1)",
+                    f"{copies} reported; the judge counts {every}")
+            want = meets(second) and not meets(every)
+            if len(bypass) != (1 if want else 0) or (bypass and (
+                    bypass[0].get("column") is not None
+                    or second not in [int(x) for x in re.findall(
+                        r"(?<![\d.])\d+(?![\d.])", bypass[0].get("message", ""))])):
+                bad("one copies_rule_bypassed, column null, holding the second count, exactly "
+                    "when the count over the features that are not overruled columns and the "
+                    "target meets the rule of step 8a and the count over every feature does "
+                    "not (CP12 11.1)",
+                    f"{len(bypass)} record(s); the judge counts {second} and {every} of "
+                    f"{rows['holdout']} holdout rows; overruled {overruled}")
+        elif len(bypass) > 1:
+            bad("at most one copies_rule_bypassed (CP12 11.1)", f"{len(bypass)} records")
         folds = at(doc, "validation.folds")
         if isinstance(folds, list) and len(folds) == 5:
             valid = [f.get("validation_rows") for f in folds]
@@ -2112,11 +2571,12 @@ EXACT = ["meta.tool", "meta.schema_version", "meta.profile", "meta.seed", "meta.
          "validation.timestamps_unique", "validation.n_holdout_without_previous",
          "headline.metric", "headline.baseline", "headline.interval_level", "headline.n_resamples",
          "headline.block_length", "cv.metric", "cv.greater_is_better", "cv.n_folds",
-         "cv.n_configurations", "limitations"]
+         "cv.n_configurations", "limitations", "input.roles"]
 # Warnings the table and the arguments alone decide, whatever rows a split picks.
 TABLE_CODES = {"date_column_undeclared", "values_coerced", "numeric_with_separators",
                "whole_number_regression_target", "blank_header", "infinite_values",
-               "duplicate_rows", "unsupported_type", "interval_approximate", "no_previous_value"}
+               "duplicate_rows", "unsupported_type", "interval_approximate", "no_previous_value",
+               "role_overridden"}
 # `class_missing` (contract 2.5, 2.6; D88 point 3) is the multiclass `one_class`: whether
 # the holdout or the training rows lack a class depends on which rows the split took.
 SPLIT_ERRORS = {"holdout_copies_in_training", "one_class", "too_few_groups",
@@ -2138,6 +2598,10 @@ FAILS = ("raw", "outcome", "exact", "fit", "property")      # each of these fail
 # The column the generator makes as an exact copy of the target. A column that
 # reproduces the target is always excluded (D73 point 2, D74 point 2).
 TARGET_COPY = "y_copy"
+# And the eleventh series' own (CP12): the target as a line, or its classes as codes. A
+# caller may keep either as a feature (`roles`); then it carries the screen's leak_rule
+# and one `leak_screen_overridden` warning (CP12 section 4), and is no finding.
+TARGET_COPIES = (TARGET_COPY, "y_twin")
 
 
 def brief(out):
@@ -2189,12 +2653,30 @@ def compare(case, app, ref, data_dir):
         # An exact copy of the target that the leak screen leaves a feature: a property
         # of one side, under every scheme, and it fails the tool (D73 point 2).
         if out["kind"] == "result":
-            kept = [c for c in out["doc"].get("columns", [])
-                    if c.get("name") == TARGET_COPY and c.get("role") == "feature"]
-            if kept:
-                text = (f"`{TARGET_COPY}` is a feature; skill "
+            given = case["args"].get("roles") or {}
+            for copy_name in TARGET_COPIES:
+                kept = [c for c in out["doc"].get("columns", [])
+                        if c.get("name") == copy_name and c.get("role") == "feature"]
+                if not kept:
+                    continue
+                told = [w for w in out["doc"].get("warnings", [])
+                        if w.get("code") == "leak_screen_overridden"
+                        and w.get("column") == copy_name]
+                if given.get(copy_name) == "feature":
+                    if kept[0].get("leak_rule") is None or len(told) != 1:
+                        text = (f"`{copy_name}` kept by roles has leak_rule "
+                                f"{kept[0].get('leak_rule')!r} and {len(told)} "
+                                "leak_screen_overridden warning(s)")
+                        add("property", f"{side}: an exact copy of the target that the caller "
+                                        "keeps carries the screen's leak_rule and one "
+                                        "leak_screen_overridden warning (CP12 section 4; D73 "
+                                        "point 2)",
+                            text if side == "application" else "",
+                            text if side == "reference" else "")
+                    continue
+                text = (f"`{copy_name}` is a feature; skill "
                         f"{at(out['doc'], 'headline.skill')!r}, warned: "
-                        f"{any(k[1] == TARGET_COPY for k in warning_counts(out['doc']))}")
+                        f"{any(k[1] == copy_name for k in warning_counts(out['doc']))}")
                 add("property", f"{side}: an exact copy of the target is excluded by the leak "
                                 "screen (step 8; D73 point 2, D74 point 2)",
                     text if side == "application" else "", text if side == "reference" else "")
@@ -2235,6 +2717,10 @@ def compare(case, app, ref, data_dir):
 
     for path in EXACT:
         exact(path)
+    # CP12 section 5: the keys of input.roles in the order of the table's columns
+    order_a, order_b = list(at(a, "input.roles") or {}), list(at(b, "input.roles") or {})
+    if order_a != order_b:
+        add("exact", "input.roles (the order of its keys)", order_a, order_b)
     scheme_a, scheme_b = at(a, "validation.scheme"), at(b, "validation.scheme")
     if scheme_a != scheme_b:
         return found
@@ -2262,7 +2748,10 @@ def compare(case, app, ref, data_dir):
         role_a = (x.get("role"), x.get("reason"), x.get("leak_rule"))
         role_b = (y.get("role"), y.get("reason"), y.get("leak_rule"))
         if role_a != role_b:
-            leak = "suspected_leak" in (x.get("reason"), y.get("reason"))
+            # the screen's verdict, also on a column the caller keeps (CP12 section 4)
+            leak = "suspected_leak" in (x.get("reason"), y.get("reason")) or (
+                x.get("role") == y.get("role") == "feature"
+                and (x.get("leak_rule") is not None or y.get("leak_rule") is not None))
             if leak and not timed:
                 aside("rows", f"columns[{name}] role, reason, leak rule", role_a, role_b,
                       "the leak screen ran on different folds")
@@ -2482,6 +2971,9 @@ def main(argv=None):
     parser.add_argument("--tenth", type=int, default=DEFAULT_TENTH,
                         help="tables of the tenth pass's series, from 2,000,000: a target of 3 to "
                              f"6 classes (default {DEFAULT_TENTH})")
+    parser.add_argument("--eleventh", type=int, default=DEFAULT_ELEVENTH,
+                        help="tables of the eleventh pass's series, from 3,000,000: a roles "
+                             f"argument drawn from the seed (default {DEFAULT_ELEVENTH})")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED,
                         help=f"the generator's seed (default {DEFAULT_SEED})")
     parser.add_argument("--only", default=None, help="table numbers, comma-separated")
@@ -2499,7 +2991,8 @@ def main(argv=None):
         args = parser.parse_args(argv)
         numbers = [int(x) for x in args.only.split(",") if x.strip()] if args.only \
             else list(range(args.tables)) + [NINTH_FROM + i for i in range(args.ninth)] \
-            + [TENTH_FROM + i for i in range(args.tenth)]
+            + [TENTH_FROM + i for i in range(args.tenth)] \
+            + [ELEVENTH_FROM + i for i in range(args.eleventh)]
     except SystemExit as exc:
         if exc.code in (0, None):
             return EXIT_OK
@@ -2550,9 +3043,11 @@ def main(argv=None):
     jobs = [(package.parent, "application", c) for c in chunks] \
         + [(reference.parent, "reference", c) for c in chunks]
     ninth = sum(1 for k in numbers if NINTH_FROM <= k < TENTH_FROM)
-    tenth = sum(1 for k in numbers if k >= TENTH_FROM)
+    tenth = sum(1 for k in numbers if TENTH_FROM <= k < ELEVENTH_FROM)
+    eleventh = sum(1 for k in numbers if k >= ELEVENTH_FROM)
     print(f"generated tables: {len(numbers)} table(s) from seed {args.seed} ({ninth} of the "
-          f"ninth pass's series, {tenth} of the tenth's), {len(jobs)} worker run(s), "
+          f"ninth pass's series, {tenth} of the tenth's, {eleventh} of the eleventh's), "
+          f"{len(jobs)} worker run(s), "
           f"{args.jobs} at a time, under {work}")
     print(f"  package:   {package}\n  reference: {reference}")
     problems = []

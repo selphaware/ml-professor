@@ -1,13 +1,14 @@
 """Reference implementation of spec.md, in the spec's order of operations.
 
-Judge fixture: the gate measures its bands on this code and breaks it in fifty-one
-named ways; the test suite is proved against those and against eighty-one smaller
+Judge fixture: the gate measures its bands on this code and breaks it in fifty-eight
+named ways; the test suite is proved against those and against ninety-eight smaller
 faults (see _variant.py). One module on purpose, so each step of the
 methodology can be read top to bottom in `_run`.
 """
 from __future__ import annotations
 
 import codecs
+import collections.abc
 import csv
 import decimal
 import json
@@ -236,7 +237,10 @@ class ProfileResult:
         self.predictions = predictions
 
     def to_dict(self):
-        return json.loads(json.dumps(self._doc, allow_nan=False))
+        doc = json.loads(json.dumps(self._doc, allow_nan=False))
+        if BROKEN == "M97":                 # M97: the caller's own objects in input.roles
+            doc["input"]["roles"] = dict(self._doc["input"]["roles"])
+        return doc
 
     def to_json(self, path):
         text = json.dumps(self._doc, indent=2, allow_nan=False)
@@ -302,7 +306,7 @@ def summary(result):
 # -------------------------------------------------------------- public API --
 
 def profile(data, target, task="auto", time_col=None, gap=0, profile="full", seed=0,
-            out_dir=None, n_jobs=-1, duplicates="error", group_col=None):
+            out_dir=None, n_jobs=-1, duplicates="error", group_col=None, roles=None):
     """Measure how predictable `target` is from the other columns of one table."""
     started = time.perf_counter()
     if task not in ("auto", "classification", "regression"):
@@ -336,13 +340,16 @@ def profile(data, target, task="auto", time_col=None, gap=0, profile="full", see
     if isinstance(group_col, str) and time_col is not None and time_col is not False \
             and group_col == time_col:
         raise E.InputError("group_col and time_col are the same column")
+    # CP12 section 2: the caller's override of column roles, checked before anything is
+    # loaded. Whether each key is a column is known only once the table is (step 1).
+    roles = check_roles(roles, target, time_col, group_col)
     if out_dir is not None:
         _check_out_dir(out_dir)             # before anything is loaded (D39)
     threads = (os.cpu_count() or 1) if n_jobs == -1 else int(n_jobs)
     with threadpoolctl.threadpool_limits(limits=1, user_api="blas"), \
             threadpoolctl.threadpool_limits(limits=threads, user_api="openmp"):
         doc, predictions = _run(data, target, task, time_col, int(gap), profile, int(seed), threads,
-                                duplicates, group_col)
+                                duplicates, group_col, roles)
     doc["meta"]["timing"] = {"seconds": round(time.perf_counter() - started, 3)}
     if BROKEN == "F21":
         doc["meta"]["finished"] = time.time()
@@ -368,6 +375,94 @@ def _check_seed(seed):
             or not 0 <= seed <= MAX_SEED:
         raise E.InputError(f"seed must be a whole number from 0 to {MAX_SEED} (2**32 - 1), "
                            f"not {seed!r}")
+
+
+ROLE_VALUES = ("feature", "excluded")
+
+
+def plain_text(text):
+    """CP12 11.3: a text as the exact type `str`, whatever subclass of `str` it is (an
+    `Enum` that is also a `str`, a numpy string): its characters, not its `str()`."""
+    return text.encode("utf-8", "surrogatepass").decode("utf-8", "surrogatepass")
+
+
+def role_value(value):
+    """The role a value of `roles` (or of `--role`) names, as the plain text of
+    ROLE_VALUES, or None when it names none. Exactly "feature" or "excluded". M93:
+    compared without regard to case. M97: the caller's own object is kept."""
+    if not isinstance(value, str):
+        return None
+    if BROKEN == "M93":
+        value = value.lower()
+    if value not in ROLE_VALUES:
+        return None
+    return value if BROKEN == "M97" else ROLE_VALUES[ROLE_VALUES.index(value)]
+
+
+def check_roles(roles, target, time_col=None, group_col=None):
+    """CP12 section 2: `roles` as a plain dict of column name -> role, or an InputError.
+
+    None and an empty mapping say nothing. A key is a text; a value is exactly
+    "feature" or "excluded"; no key names the target, nor the time or entity column
+    when that argument names a column. Whether a key is a column is not asked here.
+    M87: a key that equals the target is dropped in silence.
+    """
+    if roles is None:
+        return {}
+    if not isinstance(roles, collections.abc.Mapping):
+        raise E.InputError("roles must be None or a mapping from a column's name to 'feature' "
+                           f"or 'excluded', not {roles!r}")
+    checked = {}
+    for key, value in roles.items():
+        if not isinstance(key, str):
+            raise E.InputError(f"roles: every key is a column's name, a text; not {key!r}")
+        role = role_value(value)
+        if role is None:
+            raise E.InputError(f"roles: the role of column {key!r} is {value!r}; a role is "
+                               "'feature' or 'excluded'. The target, the time column and the "
+                               "entity column are said by their own arguments")
+        if key == target:
+            if BROKEN == "M87":
+                continue
+            raise E.InputError(f"roles names the target {key!r}: the target's role is said by "
+                               "the argument target, and roles cannot change it")
+        for argument, name in (("time_col", time_col), ("group_col", group_col)):
+            if isinstance(name, str) and key == name:
+                raise E.InputError(f"roles names {key!r}, which is the column of {argument}: "
+                                   f"its role is said by {argument}, and roles cannot change it")
+        checked[plain_text(key)] = role         # CP12 11.3: plain text
+    return checked
+
+
+def check_role_columns(roles, columns):
+    """CP12 section 2: a key of `roles` that is no column of the table is
+    `column_not_found`, the message holding every such key. Returns `roles` with its
+    keys in the order of the table's columns (`input.roles`). F48: such a key is
+    dropped in silence. M82: the keys stay in the order they were passed."""
+    present = set(columns)
+    unknown = [key for key in roles if key not in present]
+    if unknown and BROKEN != "F48":
+        raise E.ColumnNotFoundError(
+            "roles names " + ("a column" if len(unknown) == 1 else "columns")
+            + " the table does not hold: " + ", ".join(repr(k) for k in unknown))
+    if BROKEN == "M82":
+        return {key: role for key, role in roles.items() if key in present}
+    return {plain_text(name): roles[name] for name in columns
+            if isinstance(name, str) and name in roles}
+
+
+def role_override_error(refused):
+    """CP12 section 3: the named error for the columns `roles` cannot bring in, each
+    with the reason the rules of step 5 give it, in file order."""
+    return E.RoleOverrideError(
+        "roles names as 'feature' "
+        + ("a column" if len(refused) == 1 else "columns")
+        + " that the rules of step 5 exclude whatever roles says: "
+        + ", ".join(f"{name!r} ({reason})" for name, reason in refused)
+        + ". roles can bring in only a column excluded as a date written as whole numbers "
+          "(rule 2a) or as an identifier (rules 6a and 8b); a text column with more than half "
+          "of its values distinct is free text, and phase 1 has no text features. Remove "
+          "the override or change the column. Nothing was written")
 
 
 def _not_finite(what, value, cause):
@@ -1038,15 +1133,22 @@ def _separated(text):
     return SEPARATED_RE.fullmatch(text) is not None
 
 
-def _roles(df, usable, target, time_col, loaded=None, group_col=None):
+def _roles(df, usable, target, time_col, loaded=None, group_col=None, roles=None):
     """Step 5 (D19, D20, D28, D34): roles that need no target, judged on the usable rows.
 
-    Returns the column records and, for each feature, its prepared values over
-    every loaded row: float64 for numeric, object for categorical. `df` is the
-    table after `_numbers_from_objects`; `loaded` gives each column's type as it
-    was loaded, which is the type reported (D51).
+    Returns the column records, for each feature its prepared values over every
+    loaded row (float64 for numeric, object for categorical), and what the caller's
+    override did (CP12 section 3): `refused`, the columns named "feature" that the
+    rules exclude all the same, [(name, reason)] in file order; `overridden`, the
+    columns brought in where rule 2a, 6a or 8b would have excluded them, [(name, the
+    reason that rule gives)]; `set_aside`, the prepared values of each column the
+    caller excluded that the rules make a feature. `df` is the table after
+    `_numbers_from_objects`; `loaded` gives each column's type as it was loaded, which
+    is the type reported (D51).
     """
+    roles = roles or {}
     records, prepared = [], {}
+    refused, overridden, set_aside, overruled = [], [], {}, []
     n_rows = int(usable.sum())
     named = {target: "target"}
     if isinstance(time_col, str):
@@ -1073,6 +1175,13 @@ def _roles(df, usable, target, time_col, loaded=None, group_col=None):
             elif rec["role"] == "target" and series.dtype == object and BROKEN != "M20":
                 rec["n_infinite"] = int(_infinite_floats(series).sum())
             continue
+        # CP12 section 3: a column named "feature" is not asked rules 2a, 6a and 8b. F46:
+        # rules 2a and 8b are still asked, and a column they exclude stays excluded with
+        # no error. `would` is the reason one of the three would have given.
+        forced = roles.get(name) == "feature"
+        skip_2a = skip_8b = forced and BROKEN != "F46"
+        skip_6a = forced
+        would, decided, by_8b = None, None, False
         dtype, numbers, levels = series.dtype, None, None
         if isinstance(dtype, pd.CategoricalDtype):      # treated as text, by string form
             series = pd.Series([v if pd.isna(v) else str(v) for v in series],
@@ -1083,10 +1192,11 @@ def _roles(df, usable, target, time_col, loaded=None, group_col=None):
             rec.update(role="excluded", reason="all_missing")
         elif pt.is_datetime64_any_dtype(dtype):
             rec.update(role="excluded", reason="datetime", kind="datetime")
-        elif BROKEN not in ("F14", "M29") and _date_numbers(series, usable)[0]:
+        elif BROKEN not in ("F14", "M29") and not skip_2a and _date_numbers(series, usable)[0]:
             # D66: dates written as whole numbers are dates, before any rule that would
             # read them as a measure or as an identifier. F14: they are a feature.
             rec.update(role="excluded", reason="datetime", kind="datetime")
+            decided = "2a"
         elif pt.is_bool_dtype(dtype) or (pt.is_numeric_dtype(dtype)
                                          and not pt.is_complex_dtype(dtype)):
             numbers = pd.to_numeric(series, errors="coerce").to_numpy(dtype="float64",
@@ -1111,11 +1221,14 @@ def _roles(df, usable, target, time_col, loaded=None, group_col=None):
             else:
                 if distinct == 1:
                     rec.update(role="excluded", reason="constant", kind="categorical")
-                elif distinct > ID_TEXT_SHARE * n_rows:
+                elif distinct > ID_TEXT_SHARE * n_rows and not skip_6a:
                     rec.update(role="excluded", reason="id_like", kind="text")
-                elif distinct > FREE_TEXT_SHARE * len(present):
+                elif distinct > FREE_TEXT_SHARE * len(present) and not (forced and BROKEN == "M85"):
+                    # M85: rule 6b is not asked either for a column named "feature"
                     rec.update(role="excluded", reason="free_text", kind="text")
                 else:
+                    if skip_6a and distinct > ID_TEXT_SHARE * n_rows:
+                        would = "id_like"
                     # A level is the cell's text without the white space round it (D42):
                     # here, so that the screen, the steps and the matrix all see it so.
                     levels = series.str.strip().astype(object) \
@@ -1143,19 +1256,58 @@ def _roles(df, usable, target, time_col, loaded=None, group_col=None):
                 rec.update(role="excluded", reason="all_missing")
             elif distinct == 1:
                 rec.update(role="excluded", reason="constant")
-            elif _whole_number_id(seen):
+            elif not skip_8b and _whole_number_id(seen):
                 rec.update(role="excluded", reason="id_like")
+                decided = "8b"
             elif BROKEN == "M29" and _date_numbers(series, usable)[0]:
                 # M29: the id-like rule is asked first, so one row a day in date order
                 # is an identifier and nothing says that the table holds dates
                 rec.update(role="excluded", reason="datetime", kind="datetime")
             else:
+                if skip_2a and _date_numbers(series, usable)[0]:
+                    would = "datetime"
+                elif skip_8b and _whole_number_id(seen):
+                    would, by_8b = "id_like", True
                 prepared[name] = numbers
         elif levels is not None:
             prepared[name] = levels
+        if forced and rec["role"] == "excluded":
+            if BROKEN == "F46" and decided in ("2a", "8b"):
+                pass                        # F46: recorded, not applied, and no error
+            elif BROKEN == "F47" and rec["reason"] not in ("all_missing", "unsupported_type"):
+                # F47: honoured whatever the other rules say
+                if numbers is not None:
+                    prepared[name] = numbers
+                    rec.update(role="feature", reason=None, kind="numeric")
+                elif pt.is_string_dtype(dtype) or dtype == object:
+                    prepared[name] = series.astype(object).map(
+                        lambda v: v.strip() if isinstance(v, str) else v) \
+                        .where(series.notna(), MISSING_LEVEL).to_numpy()
+                    rec.update(role="feature", reason=None, kind="categorical")
+            else:
+                refused.append((name, rec["reason"]))
+        elif forced and (would is not None or BROKEN == "M92"):
+            # CP12 11.1: an overruled column, read as an identifier or a date, is not
+            # compared when copies are looked for. M84: a whole-number identifier
+            # forced in is not named. M92: a warning for every column named "feature"
+            if would is not None:
+                overruled.append((name, would))
+            if not (BROKEN == "M84" and by_8b):
+                overridden.append((name, would))
+        elif roles.get(name) == "excluded":
+            if rec["role"] == "feature":
+                # CP12 section 3: every other part of the record is the feature's. F43:
+                # recorded, and the column still reaches the models
+                set_aside[name] = prepared[name]
+                if BROKEN != "F43":
+                    del prepared[name]
+                rec.update(role="excluded", reason="excluded_by_caller")
+            elif BROKEN == "M83":           # M83: the tool's own reason is lost
+                rec["reason"] = "excluded_by_caller"
     if BROKEN == "F6b":                     # a constant column vanishes from the accounting
         records = [r for r in records if r["reason"] != "constant"]
-    return records, prepared
+    return records, prepared, dict(refused=refused, overridden=overridden, set_aside=set_aside,
+                                   overruled=dict(overruled))
 
 
 def _split_time(keys, gap):
@@ -1275,6 +1427,39 @@ def _holdout_copies(columns, y, train, holdout):
     what `duplicates="group"` keeps together, and not what a copy is. M30: it did."""
     code = _row_keys(columns, None if BROKEN == "M30" else y, np.concatenate([train, holdout]))
     return int(np.isin(code[len(train):], code[:len(train)]).sum())
+
+
+def _copies_rule_bypassed(warnings, prepared, overruled, y, train, holdout, rows, n_copies):
+    """CP12 11.1 (the owner's ruling, D91): with no time column, when some feature is an
+    overruled column and some is not, the second count, over the features that are not
+    overruled columns and the target, meets the rule of step 8a, and the count over every
+    feature does not: exactly one `copies_rule_bypassed` warning, `column` null. It changes
+    no number, no row and no stop. F49: never raised. M95: raised whenever a feature is an
+    overruled column. M98: the second count is made without the target."""
+    if BROKEN == "F49":
+        return
+    forced = [name for name in prepared if name in overruled]
+    others = [values[rows] for name, values in prepared.items() if name not in overruled]
+    if not forced or not others:
+        return
+    if n_copies >= COPY_ROWS and n_copies / len(holdout) > COPY_SHARE:
+        return                              # the stop or holdout_copies_kept says it
+    code = _row_keys(others, None if BROKEN == "M98" else y, np.concatenate([train, holdout]))
+    second = int(np.isin(code[len(train):], code[:len(train)]).sum())
+    meets = second >= COPY_ROWS and second / len(holdout) > COPY_SHARE
+    if not meets and BROKEN != "M95":
+        return
+    _warn(warnings, "copies_rule_bypassed",
+          f"{second} of the {len(holdout)} holdout rows have a copy among the training rows "
+          "in the target and every feature but the column(s) "
+          + ", ".join(repr(name) for name in forced)
+          + ", which roles made features where the rules of step 5 read them as an "
+          "identifier or a date. Those columns tell the copies apart, so the copies rule of "
+          "step 8a found none and did not apply: with the duplicates argument as passed the "
+          "run would otherwise have stopped, or warned that copies were kept, or kept the "
+          "rows that agree together. The headline may be, in part or in whole, the model's "
+          "recall of rows it has seen. Pass duplicates='keep' if the repeated rows are "
+          "separate observations, or remove the override")
 
 
 def _clusters(keys):
@@ -2687,8 +2872,9 @@ def _missing_cells(series):
 
 
 def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicates="error",
-         group_col=None):
+         group_col=None, roles=None):
     warnings = []
+    roles = roles or {}
     _CORES[0] = n_jobs
     # `time_col=False` is the caller's statement that the rows have no time order,
     # and `group_col=False` that there are no entities (D63). Either way the column
@@ -2702,6 +2888,9 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     for name in (target, time_col, group_name):
         if name is not None and name not in df.columns:
             raise E.ColumnNotFoundError(f"no column named {name!r}")
+    # CP12 section 2: a key of `roles` that is no column, where a target that is no
+    # column is found; `input.roles` holds the keys in the order of the table's columns
+    roles = check_role_columns(roles, list(df.columns))
     n_loaded = len(df)
     duplicate_rows = _repeated_rows(df) if n_loaded else 0
     if duplicate_rows:
@@ -2786,9 +2975,19 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                   target)
 
     # 5. column roles that need no target
-    records, prepared = _roles(df, usable, target, time_col, loaded, group_name)
+    records, prepared, override = _roles(df, usable, target, time_col, loaded, group_name, roles)
+
+    def compared_columns(also_set_aside=False, leave_out=()):
+        """The columns two rows are compared in when copies are looked for: every feature,
+        overruled columns among them (CP12 11.1 as the owner ruled it, D91), as prepared
+        over every loaded row."""
+        held = [values for name, values in prepared.items() if name not in leave_out]
+        return held + (list(override["set_aside"].values()) if also_set_aside else [])
     by_name = {r["name"]: r for r in records}
     undeclared = []
+    if override["refused"] and BROKEN == "M86":
+        # M86: the refusal comes before the statements are asked for
+        raise role_override_error(override["refused"])
     for rec in records:
         if rec["reason"] == "unsupported_type":
             # never excluded in silence (D51): the caller may have meant it as a feature
@@ -2813,16 +3012,30 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                   "because the same text means 1.2 in some locales, and a column used without "
                   "those cells would be missing its largest values: parse the column and pass "
                   "a DataFrame", rec["name"])
-        if rec["n_infinite"] and rec["role"] not in ("target", "time"):
+        # A numeric column that would be a feature (a feature, or one the caller
+        # excluded), never an identifier or another excluded column (spec 2.5, step 5)
+        if rec["n_infinite"] and (rec["role"] == "feature"
+                                  or rec["reason"] == "excluded_by_caller"):
             _warn(warnings, "infinite_values",
                   f"{rec['n_infinite']} value(s) in {rec['name']!r} are infinite, or too large "
                   f"for the tree models (a magnitude above {TOO_LARGE!r}, the largest 32-bit "
                   "float), and are treated as missing", rec["name"])
-        if rec["reason"] == "datetime" and time_col is None:
+        # CP12 11.2: a column forced in against rule 2a is still named as a date. M96: no
+        # warning for it
+        forced_date = override["overruled"].get(rec["name"]) == "datetime"
+        if (rec["reason"] == "datetime" or forced_date) and time_col is None:
             undeclared.append(rec["name"])
             # its text ends with the caveat of the scheme, which step 7 decides (D69)
-            if BROKEN != "F18":
+            if BROKEN != "F18" and not (BROKEN == "M96" and forced_date):
                 _warn(warnings, "date_column_undeclared", "", rec["name"])
+    for name, would in override["overridden"]:
+        # CP12 section 3: one warning for each column the override brought in
+        _warn(warnings, "role_overridden",
+              f"column {name!r} is a feature because roles names it 'feature'"
+              + (f"; without the override the rules of step 5 would exclude it as {would!r}"
+                 + (" (dates written as whole numbers, rule 2a)" if would == "datetime"
+                    else " (an identifier, rule 6a or 8b)")
+                 if would else ""), name)
     # D58: a column of dates and no word from the caller about time order. The tool
     # does not go ahead under a random split on its own say: on the VIX level that
     # gave skill 0.939, against 0.023 with the time column declared. F7d: it does.
@@ -2852,6 +3065,9 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                 seen = (f" The timestamps repeat: {int(usable.sum())} rows on {stamps} "
                         "timestamps, which is what several series in one table look like.")
         raise E.EntitiesUndeclaredError(entities + "." + seen + " Nothing was written")
+    if override["refused"]:
+        # CP12 section 3: after the two statements, before the collision rule
+        raise role_override_error(override["refused"])
     # Two features may not give the matrix one name (D37). Judged here, on every
     # level of the usable rows, so the answer does not depend on the cap, the
     # seed or the rows a fit happens to see.
@@ -2995,14 +3211,15 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
             if duplicates == "group":
                 # D62: rows that agree in every feature column of step 5. The target
                 # plays no part. F12: it does, as built in the fifth pass.
-                copy_of = _row_keys(list(prepared.values()),
-                                    y_work_all if BROKEN == "F12" else None, part)
+                # in every feature. M94: and in a column the caller excluded
+                columns = compared_columns(BROKEN == "M94")
+                copy_of = _row_keys(columns, y_work_all if BROKEN == "F12" else None, part)
                 same_features = int((np.bincount(copy_of)[copy_of] > 1).sum())
                 if same_features and BROKEN != "M22":     # M22: found, counted, and not used
                     found = copy_of if found is None else _clusters([copy_of, found])
                 if BROKEN == "M25":
                     # M25: the sets are right, and the count still reads the target
-                    counted = _row_keys(list(prepared.values()), y_work_all, part)
+                    counted = _row_keys(columns, y_work_all, part)
                     same_features = int((np.bincount(counted)[counted] > 1).sum())
             return found, same_features
 
@@ -3209,8 +3426,10 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                   "with no earlier row, so they have no previous value; for them the "
                   "previous-value baseline predicts the training mean")
 
-    # 8. from here on every fitted step sees training rows only: the leak screen first
-    if BROKEN != "F2":
+    # 8. from here on every fitted step sees training rows only: the leak screen first.
+    # F45: one "feature" override switches the screen off for every column
+    kept_by_caller = []                     # CP12 section 4: kept where rule 1 or 2 applies
+    if BROKEN != "F2" and not (BROKEN == "F45" and "feature" in roles.values()):
         # M3: the screen looks at rows it must not see
         judged = np.arange(len(rows)) if BROKEN == "M3" else train
         # M9, and M16 for a panel: the screen forgets the previous-value baseline
@@ -3293,7 +3512,25 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                               "rows: the column follows the target almost without exception. "
                               "It is kept as a feature: check that it is known before the "
                               "outcome", name)
-            if rule:
+            if rule and roles.get(name) == "feature":
+                # CP12 section 4: the caller's override keeps the column a feature, and the
+                # screen's verdict is said. F44: it is lost. M89: a suspected_leak
+                # warning names it as well
+                kept_by_caller.append(name)
+                if BROKEN != "F44":
+                    by_name[name]["leak_rule"] = rule
+                    _warn(warnings, "leak_screen_overridden",
+                          f"column {name!r} is kept as a feature because roles names it "
+                          f"'feature', although the leak screen's rule {rule} applies to it ("
+                          + ("it is filled in for one class and empty for another"
+                             if rule == "missing_by_class"
+                             else "on its own it predicts the target almost perfectly")
+                          + "). The headline may rest on it: check that it is known before the "
+                            "outcome", name)
+                if BROKEN == "M89":
+                    _warn(warnings, "suspected_leak",
+                          f"column {name!r} is a suspected leak", name)
+            elif rule:
                 by_name[name].update(role="excluded", reason="suspected_leak", leak_rule=rule,
                                      n_imputed=0)
                 del prepared[name]
@@ -3336,14 +3573,17 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     # left, before any model is fitted, so a run that stops has cost nothing.
     n_copies = copy_share = None
     leaks = [r["name"] for r in records if r["reason"] == "suspected_leak"]
+    # M90: a column kept by the override causes the stop of D69 as if it were excluded
+    gone_m90 = kept_by_caller if BROKEN == "M90" else []
+    leaks += gone_m90
     if time_col is None and duplicates == "group" and leaks and BROKEN != "F12b":
         # D69: the units were formed on the features of step 5. With a column excluded
         # by the screen, rows that differed only in it agree in every feature that is
         # left, whatever their targets, and may be on both sides: a held-out
         # combination then has rows among the training rows after all. F12b: only
         # the rows that are copies, target and all, are counted, as built.
-        code = _row_keys([values[rows] for values in prepared.values()], None,
-                         np.concatenate([train, holdout]))
+        left = [values[rows] for values in compared_columns(leave_out=gone_m90)]
+        code = _row_keys(left, None, np.concatenate([train, holdout]))
         both = np.isin(code[len(train):], code[:len(train)])
         # M33: the stop keeps the threshold of the copies rule, 1% and ten rows
         enough = both.any() if BROKEN != "M33" else \
@@ -3367,9 +3607,12 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                     "ordered in time, declare time_col: under time order this rule does not "
                     "apply." if dates else ""))
     if time_col is None:
-        n_copies = _holdout_copies([values[rows] for values in prepared.values()], y,
-                                   train, holdout)
+        # every feature and the target. M91: also a column the caller excluded
+        compared = compared_columns(BROKEN == "M91")
+        n_copies = _holdout_copies([values[rows] for values in compared], y, train, holdout)
         copy_share = n_copies / len(holdout)
+        _copies_rule_bypassed(warnings, prepared, override["overruled"], y, train, holdout,
+                              rows, n_copies)
         if n_copies >= COPY_ROWS and copy_share > COPY_SHARE:
             found = (f"{n_copies} of the {len(holdout)} holdout rows ({100 * copy_share:.1f}%) "
                      "have a copy among the training rows: the same value in every feature "
@@ -3918,7 +4161,9 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
         "input": {"source": source_label, "kind": source_kind, "target": target,
                   "time_col": stated_time, "task": requested, "gap": gap, "n_rows": n_loaded,
                   "n_columns": int(df.shape[1]), "duplicate_rows": duplicate_rows,
-                  "duplicates": duplicates, "group_col": group_col},
+                  "duplicates": duplicates, "group_col": group_col,
+                  # CP12 section 5: the override as passed, keys in file order
+                  "roles": dict(roles)},
         "rows": [{"item": k, "count": v} for k, v in row_items],
         "columns": records,
         "task": {"type": task, "decided_by": decided_by, "n_distinct": n_distinct,

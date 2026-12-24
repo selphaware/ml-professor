@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from itertools import chain
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -95,16 +96,19 @@ def build(folder, fault):
     return root
 
 
-def judge(folder, fault):
+def judge(folder, fault, leave_out=()):
+    """The tests that fail on one copy. `leave_out`: those that fail on the good one, which
+    would seem to catch every fault and prove nothing."""
     root = build(folder, fault)
     files = sorted(str(p.relative_to(root)) for p in (root / "tests").glob("test_forecast_*.py"))
     done = subprocess.run(
         [sys.executable, "-m", "pytest", "-c", "tests/pytest.ini", "--rootdir", ".", "--confcutdir",
-         "tests", "-p", "no:cacheprovider", "-q", *([] if fault == "good" else ["-x"]), *files],
+         "tests", "-p", "no:cacheprovider", "-q", *([] if fault == "good" else ["-x"]),
+         *(f"--deselect={name}" for name in leave_out), *files],
         cwd=root, capture_output=True, text=True)
     if done.returncode not in (0, 1):
         raise HarnessError(f"{fault}: the tests did not run:\n{done.stdout[-1500:]}{done.stderr[-500:]}")
-    failed = [line[7:150] for line in done.stdout.splitlines() if line.startswith("FAILED ")]
+    failed = [line[7:] for line in done.stdout.splitlines() if line.startswith("FAILED ")]
     shutil.rmtree(root, ignore_errors=True)
     return fault, failed, done.stdout.strip().splitlines()[-1]
 
@@ -120,11 +124,16 @@ def main():
     wrong = 0
     with tempfile.TemporaryDirectory(prefix="forecast-mutations-") as folder, \
             ThreadPoolExecutor(args.jobs) as pool:
-        for fault, failed, last in pool.map(lambda f: judge(folder, f), cases):
+        first = [judge(folder, "good")] if "good" in cases else []
+        broken = [name.split(" - ")[0] for _, failed, _ in first for name in failed]
+        rest = pool.map(lambda f: judge(folder, f, broken), [f for f in cases if f != "good"])
+        for fault, failed, last in chain(first, rest):
             right = not failed if fault == "good" else bool(failed)
             wrong += not right
             print(f"{'ok    ' if right else 'WRONG '} {fault:5s} {faults.get(fault, 'the package')}"
-                  f"\n         {failed[0] if failed else last}", flush=True)
+                  f"\n         {failed[0][:143] if failed else last}", flush=True)
+            for name in failed[1:] if fault == "good" else []:
+                print(f"         {name[:143]}", flush=True)
     print(f"{len(cases)} cases, {wrong} wrong")
     return 1 if wrong else 0
 

@@ -7550,6 +7550,7 @@ reference of `profile()`, which has no `forecast()`, all of it is skipped.
 | `test_forecast_split.py` | The split for every length from 40 to 139 and some to 3,000, every number of steps it allows and four seasons: ten origins, five in each fold, no fold past the cut. The simple guesses by hand. Ties |
 | `test_forecast_sarima.py` | At three origins and six settings, the same numbers as statsmodels' own `forecast()`; units do not matter; a cap and a failure are named; nothing reaches Python's `warnings` |
 | `test_forecast_columns.py` | A column 1, 2 or 5 rows ahead, scaled or with noise, is excluded; at 30 steps leads of 7, 23 and 29 are; four honest columns on six seeds are not; the caller's `roles` |
+| `test_forecast_threads.py` | In a new process whose libraries would take four threads, the first call is held to one and gives every number of the second |
 | `test_forecast_arguments.py` | Each argument's edges; the command against the function; exit codes |
 | `test_forecast_series.py` | Each of three series, shuffled together, is what it is alone; five and six; repeated timestamps |
 | `test_forecast_result.py` | Every number again from `backtest.csv`; the interval, the verdict, the range; the same at any `n_jobs` |

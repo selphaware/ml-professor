@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from threadpoolctl import threadpool_limits
 
-from mlprofessor import errors, leakage, models, pipeline
+from mlprofessor import errors, leakage, models, pipeline, sarima
 from mlprofessor import series as engine
 from mlprofessor.columns import assign_roles, check_roles, check_roles_found, refusal_error
 from mlprofessor.columns import roles_in_column_order
@@ -497,18 +497,29 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
     return document, pd.concat(backtests, ignore_index=True)
 
 
+def _load_libraries(families):
+    """Load what the run computes with. A limit on threads reaches only the libraries that are
+    loaded when it is set, so without this the first call of a process has no limit (D97)."""
+    import sklearn.ensemble  # noqa: F401  (and scipy's linear algebra with it)
+
+    if "sarima" in families:
+        sarima.load()
+
+
 def run(data, target, time_col, steps=1, season=None, group_col=None, roles=None,
         models_arg=None, max_iter=models.DEFAULT_MAX_ITER, seed=0, out_dir=None, n_jobs=-1):
     """`forecast()` itself: see spec 13."""
     check_arguments(data, target, time_col, steps, season, group_col, roles, models_arg,
                     max_iter, seed, out_dir, n_jobs)
     caller_roles = check_roles(roles, target, time_col, group_col)
+    families = check_models(models_arg)
     jobs = pipeline.resolve_n_jobs(n_jobs)
     started = time.perf_counter()
+    _load_libraries(families)
     with threadpool_limits(limits={"blas": 1, "openmp": jobs}), \
             np.errstate(over="ignore", invalid="ignore", divide="ignore"):
         document, backtest = _run(data, target, time_col, int(steps), season, group_col,
-                                  caller_roles, check_models(models_arg),
+                                  caller_roles, families,
                                   models_arg is not None, int(max_iter), int(seed), jobs)
     document["meta"]["n_jobs"] = jobs
     document["meta"]["timing"] = {"seconds": round(time.perf_counter() - started, 3)}

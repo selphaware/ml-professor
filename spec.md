@@ -8059,7 +8059,9 @@ With an output folder, `forecast.json`, `forecast.csv` and `backtest.csv`.
 
 Every number follows from `backtest.csv`. No number is not finite (D44); on one
 machine the same call gives the same files at any `n_jobs`, apart from
-`meta.timing`. Across machines a SARIMA's last digits can differ (13.9).
+`meta.timing`, whether it is the first call of its process or a later one: the
+libraries a run computes with are loaded before their threads are limited
+(D97). Across machines a SARIMA's last digits can differ (13.9).
 
 Warnings of `forecast()` alone: `rows_without_target`, `uneven_spacing`,
 `season_not_used`, `older_rows_left_out`, `simple_guess_used`,
@@ -8079,11 +8081,12 @@ Exit codes as in 2.2.
 
 ### 13.8 The judge
 
-`verify/forecast_check.py` holds the fourteen checks and the nineteen broken
-copies (P1 to P19) that prove them; `--list` and `--matrix` print both. Its four
+`verify/forecast_check.py` holds the fourteen checks and the twenty broken
+copies (P1 to P20) that prove them; `--list` and `--matrix` print both. Its four
 bands were measured over 30 seeds (`docs/measurements/CP14/bands.txt`).
 `verify/forecast_mutations.py` runs the forecast tests on those copies and on
-twenty more (Q1 to Q20).
+twenty more (Q1 to Q20). A test that fails on the good copy is left out of the
+others, where it would seem to catch every fault.
 
 ### 13.9 Stated limits
 
@@ -8100,8 +8103,11 @@ twenty more (Q1 to Q20).
   to 88% of the values that came, where 80% is meant).
 - Five simple guesses are compared on the holdout and the best is the
   baseline: the skill leans low, more so on a short holdout.
-- A SARIMA's fit ends at slightly different parameters on another processor, so
-  its forecasts can differ in their last digits (seen: 182.193 and 182.192),
-  and a fit can be named by `not_converged` on one machine and not on another.
+- A SARIMA's fit can end at slightly different parameters on another processor.
+  On the README's example, under five of OpenBLAS's kernels: the forecasts agree
+  to about three parts in a million (182.193 and 182.192), and one setting that was
+  not chosen has a fold skill of 0.092 under one and 0.108 under another. So a fit
+  can be named by `not_converged` on one machine and not on another, and where two
+  settings are nearly equal the folds could choose another one there.
 - Columns known in advance (a holiday, a planned price) are read only on the
   starting row.

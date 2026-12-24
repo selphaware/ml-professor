@@ -91,8 +91,8 @@ def test_a_fit_at_its_cap_is_named_and_nothing_reaches_python_warnings():
               if m["family"] == "sarima" and m["status"] == "fitted"}
     names, message = named(capped)
     assert names == fitted and "max_iter=1 " in message
-    # With room to end, they are not all named. One may be: whether an optimiser says that it
-    # converged is the machine's (spec 13.9).
+    # With room to end, they are not all named. One may be, on some processors: sarima-6 with
+    # OpenBLAS's Sandybridge kernel, sarima-2 with its SkylakeX, none with Haswell (spec 13.9).
     assert len(named(free)[0]) < len(fitted)
 
 

@@ -94,9 +94,9 @@ two), so series under 2,000 rows are fitted on one; the result is the same.
 ## Proofs run before the pull request (2026-12-24, two cores)
 
 - `verify/forecast_check.py`: 14 checks pass (`reports/forecast_gate.txt`); each of
-  the nineteen broken copies fails the check that names it
+  the twenty broken copies fails the check that names it
   (`reports/forecast_gate_broken_copies.txt`).
-- `verify/forecast_mutations.py`: forty copies, the good one failing no test and
+- `verify/forecast_mutations.py`: forty-one copies, the good one failing no test and
   each broken one at least one (`reports/forecast_mutations.txt`).
 - `verify/smoke_test.py`, slow checks among them: 82 checks pass
   (`reports/profile_gate.txt`). `profile()` is unchanged.
@@ -105,14 +105,47 @@ two), so series under 2,000 rows are fitted on one; the result is the same.
 
 **What GitHub's runners found on the first push, and what was done:**
 
-- Two tests asked a SARIMA for more than it can promise on another processor: a
-  forecast of 182.192 where this machine gave 182.193, and a fit named by
-  `not_converged` there and not here. The limit is now stated (spec 13.9, D97) and
-  the two tests ask for what holds everywhere.
+- Two tests failed there and not here: a forecast of 182.192 where this machine
+  gave 182.193, and a fit named by `not_converged` there and not here. The lead put
+  both down to the processor and loosened the tests. Shown since, at one thread, by
+  naming OpenBLAS's kernel (`OPENBLAS_CORETYPE`):
+
+  | Kernel | README's step 1 | Named by `not_converged` in the test's run |
+  |---|---|---|
+  | Haswell (this machine's) | 182.19252 | none |
+  | Sandybridge | 182.19238 | `sarima-6` |
+  | SkylakeX | 182.19237 | `sarima-2` |
+  | Nehalem | 182.19268 | none |
+  | Prescott | 182.19293 | none |
+
+  The chosen model's numbers agree to about two parts in a hundred thousand. One
+  setting that was not chosen has a fold skill of 0.092 to 0.108. Spec 13.9 says so.
 - The mutation check over `profile()` runs the suite on the judge's reference,
   which has no `forecast()`, and counts a skipped test as failing. It now leaves
   the forecast tests out: the good reference fails 0 of 2,897.
 - The full gate, the battery and the generated tables passed.
+
+**What they found on the second push: a fault of `forecast()`**
+
+- `test_the_command_writes_what_the_function_returns` failed on the unbroken
+  package, in the step that runs the tests on the broken copies. The first call of
+  a process and a later one had given different fold skills.
+- Cause: `threadpool_limits` reaches only the libraries that are loaded when it is
+  set. `import mlprofessor` loads NumPy's linear algebra and not SciPy's, which
+  SARIMA uses. So the first call fitted SARIMA on every core and the next on one.
+  On the test's table, 5 of 360 numbers differed, all of them fold skills of one
+  configuration that was not chosen, by up to 2.7%.
+- Why nothing here had seen it: this machine starts every process with one thread,
+  and so did every run of the forecast gate. Every number published in this folder
+  was computed on one thread, which is what the package now does everywhere.
+- Repair: a run loads what it computes with first (`ahead._load_libraries`). At two
+  and four threads no number differs between the first, second and third call, for
+  SARIMA, linear, forest, boosting and the network.
+- What holds it now: the second of the gate's two equal runs starts with four
+  threads, and the check compares every number of `forecast.json`; broken copy P20;
+  `tests/test_forecast_threads.py`, which fails on the package as it was.
+- The harness of the broken copies had a fault of its own: a test that fails on the
+  good copy seemed to catch most of the others. It is now left out of them.
 
 Left to GitHub's runners: the gate's self-test, the mutation check over
 `profile()`, the battery and the generated tables. Not done by anyone: an

@@ -487,9 +487,13 @@ choice, scores), `sarima`, `spacing` (the calendar), `forecast_result`.
 6. One series unless `group_col` names the column; five at most; each as if alone.
 7. SARIMA is statsmodels' (a fifth pinned library), imported only by a run that
    has it. `profile()` refuses the name.
+8. A run loads what it computes with **before** it limits the threads
+   (`ahead._load_libraries`): a limit reaches only the libraries already loaded,
+   and the first call of a process would compute otherwise than the next. Try a
+   claim about equal numbers with the thread variables unset, not only at 1.
 
-The judge is `verify/forecast_check.py`: fourteen checks, nineteen broken copies
-(P1 to P19), its own `--selftest`. `verify/forecast_mutations.py` runs
+The judge is `verify/forecast_check.py`: fourteen checks, twenty broken copies
+(P1 to P20), its own `--selftest`. `verify/forecast_mutations.py` runs
 `tests/test_forecast_*.py` against those copies and twenty more (Q1 to Q20). Both
 hold the broken line as text: **when a line they name changes, they stop with a
 harness error, and the fault is brought up to date in the same change.** There is

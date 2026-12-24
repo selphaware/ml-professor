@@ -1934,17 +1934,22 @@ it. (2) Eight settings with a season, six without; the folds choose. (3) A
 constant only where nothing is differenced (measured on the 29 series: a
 typical error of 0.61 against 0.67 with one at one difference). (4)
 statsmodels is imported only by a run that has `sarima`; `profile()` never
-loads it.
+loads it. (5) A run loads the libraries it computes with before it limits
+their threads. A limit reaches only what is loaded when it is set.
 Alternatives considered: the lead's own estimator by conditional least
 squares on scipy, tried beside it (about 100 times faster and within about
 13% in error on most of eleven series; the owner chose the library anyone
 can check against).
 Consequence: D8's "scikit-learn only" holds for `profile()`. A run on weekly
 or half-hourly data takes a minute or two. Its optimiser ends at slightly
-different parameters on another processor: seen on GitHub's runners on the same
-day, a forecast of 182.192 where the lead's machine gave 182.193, and one fit
-named by `not_converged` there and not here. A stated limit (spec 13.9); the
-tests hold the numbers to 0.1%, and no rule is added.
+different parameters on another processor: a forecast of 182.192 on GitHub's
+runners and 182.193 on the lead's machine, both had again there by naming
+OpenBLAS's kernel. A stated limit (spec 13.9); the tests hold the README's
+numbers to 0.1%, and no rule is added. **Point 5 was added the same day, after
+the second push:** without it SciPy's linear algebra was loaded inside the
+first call of a process and ran on every core, and on one from the second call
+on, so that two equal calls on one machine could differ. P20 and
+`tests/test_forecast_threads.py` hold it.
 
 ## D98 — 2026-12-24 — How a forecast is judged
 Decision: The lead's, under the owner's instruction to choose the best
@@ -1963,7 +1968,7 @@ and the high** are the forecast plus the tenth and the ninetieth percentile of
 the holdout's own errors at that step. (6) **The judge:**
 `verify/forecast_check.py`, fourteen checks on made series with a known
 answer, each seen to fail on a copy of the package with one line broken (P1
-to P19), and `verify/forecast_mutations.py`, which does the same for the
+to P20), and `verify/forecast_mutations.py`, which does the same for the
 tests with twenty smaller faults (Q1 to Q20).
 Alternatives considered: the last value as the only baseline (it flatters
 every model on a seasonal or growing series); a second implementation as for

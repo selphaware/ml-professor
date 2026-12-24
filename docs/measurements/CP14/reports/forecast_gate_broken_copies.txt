@@ -1,20 +1,21 @@
-Each broken copy of verify/forecast_check.py, the check that names it, and whether it failed (2026-12-24):
-CAUGHT P1 ['forecast.exact_line']
-CAUGHT P2 ['forecast.exact_line']
-CAUGHT P3 ['forecast.split_by_time']
-CAUGHT P4 ['forecast.skill_recomputed']
-CAUGHT P5 ['forecast.skill_recomputed']
-CAUGHT P6 ['forecast.season_learned']
-CAUGHT P7 ['forecast.no_skill_on_a_walk']
-CAUGHT P8 ['forecast.columns_as_known']
-CAUGHT P9 ['forecast.columns_used']
-CAUGHT P10 ['forecast.columns_used']
-CAUGHT P11 ['forecast.look_ahead_excluded']
-CAUGHT P12 ['forecast.chosen_by_folds']
-CAUGHT P13 ['forecast.sarima_is_statsmodels']
-CAUGHT P14 ['forecast.series_kept_apart']
-CAUGHT P15 ['forecast.series_kept_apart']
-CAUGHT P16 ['forecast.series_kept_apart']
-CAUGHT P17 ['forecast.range_of_errors']
-CAUGHT P18 ['forecast.too_far_stops']
-CAUGHT P19 ['forecast.same_again'] (its fault was renewed: the first no longer did anything once short series ran on one thread)
+verify/forecast_check.py mlprofessor --selftest: each broken copy and the check that caught it (2026-12-24, after D97's point 5):
+ok  [temp dir] P1 caught by forecast.exact_line
+ok  [temp dir] P2 caught by forecast.exact_line
+ok  [temp dir] P3 caught by forecast.split_by_time
+ok  [temp dir] P4 caught by forecast.skill_recomputed
+ok  [temp dir] P5 caught by forecast.skill_recomputed
+ok  [temp dir] P6 caught by forecast.season_learned
+ok  [temp dir] P7 caught by forecast.no_skill_on_a_walk
+ok  [temp dir] P8 caught by forecast.columns_as_known
+ok  [temp dir] P9 caught by forecast.columns_used
+ok  [temp dir] P10 caught by forecast.columns_used
+ok  [temp dir] P11 caught by forecast.look_ahead_excluded
+ok  [temp dir] P12 caught by forecast.chosen_by_folds
+ok  [temp dir] P13 caught by forecast.sarima_is_statsmodels
+ok  [temp dir] P14 caught by forecast.series_kept_apart
+ok  [temp dir] P15 caught by forecast.series_kept_apart
+ok  [temp dir] P16 caught by forecast.series_kept_apart
+ok  [temp dir] P17 caught by forecast.range_of_errors
+ok  [temp dir] P18 caught by forecast.too_far_stops
+ok  [temp dir] P19 caught by forecast.same_again
+ok  [temp dir] P20 caught by forecast.same_again

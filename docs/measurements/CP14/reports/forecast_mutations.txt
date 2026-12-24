@@ -1,5 +1,5 @@
 ok     good  the package
-         145 passed in 108.24s (0:01:48)
+         147 passed in 174.73s (0:02:54)
 ok     P1    the forecast starts from the last training row, not from the last row
          tests/test_forecast_edges.py::test_a_straight_line_has_no_skill_to_speak_of[0.1]
 ok     P2    a model of step h is fitted on targets h + 1 rows later
@@ -36,8 +36,10 @@ ok     P17   the range is half as wide as the errors
          tests/test_forecast_result.py::test_the_range_holds_four_errors_in_five
 ok     P18   a series too short for the steps asked is judged on what is left
          tests/test_forecast_split.py::test_every_plan_a_series_allows_holds_together
-ok     P19   the result depends on the number of threads
-         tests/test_forecast_sarima.py::test_a_fit_at_its_cap_is_named_and_nothing_reaches_python_warnings
+ok     P19   the result depends on the number of threads asked for
+         tests/test_forecast_result.py::test_the_numbers_follow_from_the_backtest
+ok     P20   the libraries are loaded after their threads are limited: the first call of a process computes on every core
+         tests/test_forecast_threads.py::test_the_first_call_of_a_process_is_like_the_next[sarima]
 ok     Q1    the forecast is of the fit on the training rows
          tests/test_forecast_no_peek.py::test_the_forecast_itself_is_fitted_on_every_row
 ok     Q2    the levels and medians of the columns are learned from every row
@@ -78,7 +80,4 @@ ok     Q19   the SARIMA parameters are estimated on the holdout as well
          tests/test_forecast_no_peek.py::test_a_changed_holdout_leaves_the_folds_alone_with_a_season[sarima]
 ok     Q20   the errors' range is of the training rows' mean, not centred on the forecast
          tests/test_forecast_result.py::test_the_range_holds_four_errors_in_five
-40 cases, 0 wrong
-
-Q7 and Q18 were caught by no test at first; the two tests that catch them were added and
-those two and the package as it is were run again.
+41 cases, 0 wrong

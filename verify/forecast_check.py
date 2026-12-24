@@ -171,8 +171,11 @@ def write_dataset(name, folder, base=SEED):
 def launch(package, name, data, out):
     """One run of the command line. Returns the finished process."""
     dataset_name, target, time_col, options = RUNS[name]
+    # One thread, but for the second of the two equal runs: the libraries it starts with would
+    # take four, and the package itself must hold them to what it was asked for (D17, D97).
+    threads = "4" if name == "seasonal_again" else "1"
     env = {**os.environ, "PYTHONPATH": str(Path(package).parent), "PYTHONDONTWRITEBYTECODE": "1",
-           "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
+           "OMP_NUM_THREADS": threads, "OPENBLAS_NUM_THREADS": threads, "MKL_NUM_THREADS": threads}
     jobs = [] if "--n-jobs" in options else ["--n-jobs", "1"]
     return subprocess.run(
         [sys.executable, "-m", "mlprofessor", "forecast", "--data", str(data), "--target", target,
@@ -485,14 +488,24 @@ def too_far_stops(ctx):
     ctx.require(" 6" in said, f"60 rows allow 6 steps; the message is {said[-300:]}")
 
 
-@check("forecast.same_again", ["seasonal", "seasonal_again"], catches=["P19"],
-       doc="the same call, with the models in another order and two threads, gives the same files")
+@check("forecast.same_again", ["seasonal", "seasonal_again"], catches=["P19", "P20"],
+       doc="the same call, with the models in another order, two threads asked for and libraries that "
+           "start with four, gives the same files")
 def same_again(ctx):
     first, second = (ctx.state["work"] / n for n in ("seasonal", "seasonal_again"))
     Result(ctx, "seasonal"), Result(ctx, "seasonal_again")
     for file in ("forecast.csv", "backtest.csv"):
         ctx.require((first / file).read_bytes() == (second / file).read_bytes(),
                     f"{file} differs between two identical calls")
+    # Every number of every configuration, not only those of the chosen one.
+    documents = [json.loads((folder / "forecast.json").read_text(encoding="utf-8"))
+                 for folder in (first, second)]
+    for document in documents:
+        document["meta"].pop("timing"), document["meta"].pop("n_jobs")
+    for part in documents[0]:
+        ctx.require(documents[0][part] == documents[1][part],
+                    f"{part} of forecast.json differs between two identical calls; were the "
+                    "numerical libraries loaded before their threads were limited?")
 
 
 # ------------------------------------------------------------ the broken copies
@@ -549,6 +562,10 @@ FAULTS = {
     "P19": ("the result depends on the number of threads asked for", "ahead.py",
             '                part["name"], part["y"], part["rows"],',
             '                part["name"], part["y"] * (1 + 1e-9 * n_jobs), part["rows"],'),
+    "P20": ("the libraries are loaded after their threads are limited: the first call of a "
+            "process computes on every core", "ahead.py",
+            "    started = time.perf_counter()\n    _load_libraries(families)\n",
+            "    started = time.perf_counter()\n"),
 }
 
 

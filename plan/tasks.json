@@ -1045,7 +1045,7 @@
       "writes": ["mlprofessor/__init__.py", "mlprofessor/__main__.py", "mlprofessor/ahead.py", "mlprofessor/cli.py", "mlprofessor/columns.py", "mlprofessor/errors.py", "mlprofessor/extensions.py", "mlprofessor/forecast_result.py", "mlprofessor/leakage.py", "mlprofessor/load.py", "mlprofessor/metrics.py", "mlprofessor/models.py", "mlprofessor/pipeline.py", "mlprofessor/preprocess.py", "mlprofessor/result.py", "mlprofessor/sarima.py", "mlprofessor/series.py", "mlprofessor/spacing.py", "mlprofessor/split.py", "mlprofessor/stages.py", "mlprofessor/task.py", "mlprofessor/uncertainty.py"],
       "brief": "D94 to D98; spec 13.2 to 13.5. Built in one session with its judge (CP14). NOTHING AFTER AN ORIGIN REACHES A FORECAST FROM IT; the holdout decides nothing. profile() stays what it is, file for file.",
       "gate_checks": [],
-      "tests": ["tests/test_forecast_no_peek.py", "tests/test_forecast_split.py", "tests/test_forecast_sarima.py", "tests/test_forecast_columns.py"]
+      "tests": ["tests/test_forecast_no_peek.py", "tests/test_forecast_split.py", "tests/test_forecast_sarima.py", "tests/test_forecast_threads.py", "tests/test_forecast_columns.py"]
     },
     {
       "id": "T96",

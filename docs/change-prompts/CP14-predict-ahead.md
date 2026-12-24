@@ -27,7 +27,7 @@ not import statsmodels.
 1. The question measured on 29 public series (`docs/measurements/CP14/`).
 2. The package's five modules, the command, the README, `PYPI.md`, the example
    table `examples/shop_sales.csv` and its generator.
-3. `verify/forecast_check.py`, the judge: fourteen checks, nineteen broken copies.
+3. `verify/forecast_check.py`, the judge: fourteen checks, twenty broken copies.
 4. `tests/test_forecast_*.py` and `tests/cp14_helpers.py`.
 5. `verify/forecast_mutations.py`: the tests against those copies and twenty more.
 
@@ -48,7 +48,7 @@ not import statsmodels.
 | What | Result |
 |---|---|
 | The forecast judge on the build | see `docs/measurements/CP14/reports/` |
-| Each of P1 to P19 caught by the check that names it | the same |
-| The forecast tests; each of P1 to P19 and Q1 to Q20 caught by a test | the same |
+| Each of P1 to P20 caught by the check that names it | the same |
+| The forecast tests; each of P1 to P20 and Q1 to Q20 caught by a test | the same |
 | The gate of `profile()`, 82 checks, and the older suite | the same |
 | The long proofs on GitHub | run by the pull request: it changes their workflow |

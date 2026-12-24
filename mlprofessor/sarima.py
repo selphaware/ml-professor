@@ -31,6 +31,12 @@ def _quiet():
         yield
 
 
+def load():
+    """Import statsmodels, and with it the libraries it computes with."""
+    with _quiet():
+        pass
+
+
 def grid(season):
     """The configurations' settings as the models table writes them. `season` of 1: none."""
     rows = SEASONAL_GRID if season > 1 else GRID
@@ -112,4 +118,4 @@ class Sarima:
         return out * self.scale_ + self.mean_
 
 
-__all__ = ["Sarima", "grid", "MAX_FIT_ROWS"]
+__all__ = ["Sarima", "grid", "load", "MAX_FIT_ROWS"]

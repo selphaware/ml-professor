@@ -1858,3 +1858,123 @@ Section 4 and section 10 of
 `docs/change-prompts/CP13-models-and-network.md` hold the rule step by
 step and the numbers.
 
+
+## D94 — 2026-12-24 — The tool predicts ahead: `forecast()`, beside `profile()` (amends D2 and D67)
+Decision: The owner asked on 2026-12-24 which regression models predict ahead
+best and, if that depends on the dataset, for SARIMA as a further model and an
+option to predict a chosen number of steps ahead; he left the design to the
+lead, but for three rulings (D95, D96, D97). **Measured first:** on 29 public
+series no family was best throughout (SARIMA on 11, a linear model on past
+values on 10, the network on 6, the forest on 2), and on 3 nothing beat a
+simple guess (`docs/measurements/CP14/README.md`). So it is built. (1) **A
+second public function,** `mlprofessor.forecast()`, a second command,
+`mlprofessor forecast`, and `ForecastResult`. `profile()` is not changed in
+any number or file. (2) **`steps`**, 1 to 60, is how many rows ahead to
+predict. A step is the next row of the series, not a unit of the calendar.
+(3) **What it gives:** the predicted values after the last row, a low and a
+high for each, and the skill such predictions had on the latest quarter of
+the series, at each step and as the mean of the steps. (4) **The rules of
+`profile()` hold:** the holdout is scored once and decides nothing, every
+fitted step sees only its own training rows, every row and column is
+accounted for, and a claim is made against a baseline.
+Alternatives considered: an argument `steps` on `profile()` (its headline
+measures rows against columns of the same row, its predictions are one for
+each holdout row, and it stops on a table of a date and a value alone: each
+would have had to bend, and with it 82 checks that hold them); shifting the
+target and calling `profile()` as it is (the shifted target of the first
+holdout rows is seen in training, and SARIMA has no place in it).
+Consequence: spec section 13. The judge of `forecast()` is a file of its own
+(D98). `sarima` is a family of `forecast()` only; `profile()` refuses the name.
+
+## D95 — 2026-12-24 — One series by default, up to five when a column tells them apart
+Decision: The owner's ruling: one series in a run by default, with the option
+of up to five. (1) With nothing said the table is one series, one row for
+each timestamp; a repeated timestamp stops the run with
+`repeated_timestamps`, whose message names `group_col`. (2) `group_col` names
+the column that tells the series apart; more than five stops the run with
+`too_many_series`. (3) Each series is predicted on its own, exactly as if it
+were alone in the table: its own split, choice, skill and forecast. (4) The
+headline skill of the run is the mean of the series'.
+Alternatives considered: one model over all series at once (what M5's best
+entries did with thousands of series; with five it adds little, and one
+series' errors would move another's forecast); asking for both statements in
+every call as `profile()` does (D63: there a wrong silence inflates the
+headline; here the silence "one series" is checked against the timestamps).
+Consequence: five errors that name the series they are about.
+
+## D96 — 2026-12-24 — The other columns are used as they stand on the starting row
+Decision: The owner's ruling: past values of the target and the other columns
+both feed the models that can read them. (1) A forecast from row t uses the
+columns of row t, never of a later row. SARIMA reads the target's past alone.
+(2) Every such family runs its settings twice, on the past values alone and
+with the columns, and the folds choose: a column that says nothing cannot
+harm in silence, and the models table shows whether the columns helped. (3)
+**The leak screen is asked at every distance:** a column that on its own row
+already tells a later value of the target with skill 0.98 is excluded as a
+suspected leak, and one of 0.90 is warned about, with the caller's `roles`
+as in D90. (4) The past is given as the latest value and the change to it
+from each earlier one, and the models predict the change from the latest
+value.
+Alternatives considered: past values alone (offered; the owner chose both);
+raw past values (measured: the typical error of the forest against a simple
+guess was 107% with raw values and 65% with changes, of boosting 117% and
+74%, because a tree cannot predict beyond the values it was fitted on);
+columns known in advance, such as a holiday (they need rows after the last
+one; not in this version).
+Consequence: a column corrected after its date still flatters the skill: a
+stated limit, and one of the seven sentences of every result.
+
+## D97 — 2026-12-24 — SARIMA is statsmodels' (amends D8 and D16: a fifth library)
+Decision: The owner's ruling, on the lead's recommendation: SARIMA comes from
+statsmodels, pinned at 0.15.0 (`requirements.txt`) with the range
+`>=0.15.0,<0.16` in the published package. (1) The parameters are estimated
+once on the rows of a fit, at most the latest 1,000 (with a season above 24,
+the latest twelve seasons), and read at every origin with the values up to
+it. (2) Eight settings with a season, six without; the folds choose. (3) A
+constant only where nothing is differenced (measured on the 29 series: a
+typical error of 0.61 against 0.67 with one at one difference). (4)
+statsmodels is imported only by a run that has `sarima`; `profile()` never
+loads it. (5) A run loads the libraries it computes with before it limits
+their threads. A limit reaches only what is loaded when it is set.
+Alternatives considered: the lead's own estimator by conditional least
+squares on scipy, tried beside it (about 100 times faster and within about
+13% in error on most of eleven series; the owner chose the library anyone
+can check against).
+Consequence: D8's "scikit-learn only" holds for `profile()`. A run on weekly
+or half-hourly data takes a minute or two. Its optimiser ends at slightly
+different parameters on another processor: a forecast of 182.192 on GitHub's
+runners and 182.193 on the lead's machine, both had again there by naming
+OpenBLAS's kernel. A stated limit (spec 13.9); the tests hold the README's
+numbers to 0.1%, and no rule is added. **Point 5 was added the same day, after
+the second push:** without it SciPy's linear algebra was loaded inside the
+first call of a process and ran on every core, and on one from the second call
+on, so that two equal calls on one machine could differ. P20 and
+`tests/test_forecast_threads.py` hold it.
+
+## D98 — 2026-12-24 — How a forecast is judged
+Decision: The lead's, under the owner's instruction to choose the best
+approach. (1) **Skill is against the best of the simple guesses at each
+step:** the last value, a straight line on, the training mean, and with a
+season the same time last season, alone and with the trend added. The best is
+picked on the holdout itself, which favours the guess over the model. (2)
+**The simple guesses are candidates.** Where no model beats them in the folds
+the forecast is a simple guess and the result says so. (3) **Three folds**
+that expand over the training rows, each scored on every origin after it up
+to the holdout, by the mean over the steps of skill. (4) **The verdict:**
+`yes` when the 95% interval of the skill lies above 0, `no` when the skill is
+not above 0 or a simple guess was used, `unclear` otherwise. The interval
+resamples blocks of origins at least as long as the forecast. (5) **The low
+and the high** are the forecast plus the tenth and the ninetieth percentile of
+the holdout's own errors at that step. (6) **The judge:**
+`verify/forecast_check.py`, fourteen checks on made series with a known
+answer, each seen to fail on a copy of the package with one line broken (P1
+to P20), and `verify/forecast_mutations.py`, which does the same for the
+tests with twenty smaller faults (Q1 to Q20).
+Alternatives considered: the last value as the only baseline (it flatters
+every model on a seasonal or growing series); a second implementation as for
+`profile()` (the right answers here are countable from the files, and SARIMA
+is checked against statsmodels itself; it would be the next step if a fault
+gets past these); averaging the two best models (2% better on the 29 series:
+in the backlog).
+Consequence: low numbers on honest data. On the 29 series the default
+families beat the best simple guess on 21; without SARIMA they did on 12.

@@ -19,6 +19,10 @@ more; see "Three or more classes") and regression, and a random, grouped or
 time-ordered validation scheme. It is a measuring
 tool, not a model-building tool: it does not produce a model you should deploy.
 
+It can also **predict one column ahead in time**, a number of steps you choose,
+with SARIMA among its models, and say how good such predictions have been: see
+"Predicting ahead".
+
 ## Experiments
 
 Runs of the tool on real and synthetic tables are kept under `experiments/`,
@@ -1115,6 +1119,97 @@ print(result.warnings)                        # among them default_family_left_o
   `--models linear` alone. A full-profile run of the network alone took about 25
   seconds on 1,500 rows by 20 columns, and about 90 seconds on 20,000 rows by 20
   columns there.
+
+## Predicting ahead
+
+`forecast` predicts the next values of a column of numbers, as many rows ahead
+as you ask for, 1 to 60, and measures how good such predictions were on the
+latest quarter of the series.
+
+```powershell
+python -m mlprofessor forecast --data examples/shop_sales.csv --target sales --time-col month --steps 6 --out runs/shop
+```
+
+```
+120 rows, monthly, season 12; 30 held out
+  skill 0.504601 with sarima-5: not clearly better than the best simple guess
+  step 1 2026-01-01: 182.193 (174.129 to 188.028)
+  step 2 2026-02-01: 185.804 (178.629 to 190.434)
+  ...
+```
+
+The same call gives the same numbers on one machine. On another processor the last
+digit of a SARIMA forecast can differ.
+
+From Python:
+
+```python
+from mlprofessor import forecast
+
+result = forecast("examples/shop_sales.csv", "sales", "month", steps=6)
+result.forecast     # one row per step: time, forecast, low, high
+result.steps        # the skill and the typical error at each step
+result.backtest     # every prediction made on the held-out quarter, and what happened
+result.models       # every configuration tried, with its score on the folds
+result.warnings
+```
+
+**No one model predicts ahead best.** On 29 public series SARIMA was best on 12,
+a linear model on 4, the forest and the network on 2 each and boosting on 1, and
+on 8 none beat a simple guess. So the tool tries several on your series and
+chooses by how they did inside the training rows. By
+default it runs `linear`, `forest`, `boosting` and `sarima`; `--models` names
+others, `tree` and `network` among them. `sarima` is
+[statsmodels'](https://www.statsmodels.org) and is a model of `forecast` only.
+
+**Skill is measured against the best simple guess,** step by step: the last
+value, a straight line on, the average, the same time last season, or that plus
+the trend. 0 is no better than the best of them, 1 is perfect. Many real series,
+prices above all, cannot be predicted better than by their last value. Then the
+result says `no`, with a warning, and the forecast is not to be relied on.
+
+| `beats_simple_guess` | Means |
+|---|---|
+| `yes` | the 95% interval of the skill lies above 0 |
+| `unclear` | the skill is above 0, but the holdout is too short or too varied to be sure |
+| `no` | no model did better than a simple guess |
+
+**`low` and `high`** hold four in five of the errors made on the held-out
+quarter at that step. They are a guide, not a guarantee: on made-up series whose
+next values were kept back they held 74% to 88% of them, least on short ones.
+
+### What it needs
+
+- **A time column** (`--time-col`) with one row for each timestamp, and at least
+  40 rows. A step is one row. The more steps, the more rows: 60 rows allow 6
+  steps, 144 allow 27. It uses the latest 3,000 rows.
+- **A season**, if there is one, is worked out from the dates: 12 for months, 4
+  for quarters, 7 for days, 5 for business days, 52 for weeks, 24 for hours.
+  `--season 12` says it yourself, `--no-season` says there is none.
+- **Up to five series.** A table is one series unless `--group-col` names the
+  column that tells them apart (a share, a shop). Each is predicted on its own,
+  as if it were alone. More than five stop the run.
+
+### The other columns
+
+Every model but SARIMA is tried twice, on the past values alone and with the
+table's other columns, so the models table shows whether they helped. A column
+is read only as it stands on the row a forecast starts from: in the example,
+this month's `adverts` may tell next month's sales, and next month's `adverts`
+are never used.
+
+A column that already holds a later value of the target (tomorrow's price beside
+today's) is excluded as a suspected leak and named. The tool cannot see that a
+column was filled in or corrected after its date: leave such a column out with
+`--role COLUMN=excluded`.
+
+### The files
+
+| File | Holds |
+|---|---|
+| `forecast.csv` | the forecast: series, step, time, forecast, low, high |
+| `backtest.csv` | every prediction made on the holdout, what happened, and the best simple guess |
+| `forecast.json` | the whole result: skill and errors at each step, the models, the columns, the warnings |
 
 ## Validation schemes
 

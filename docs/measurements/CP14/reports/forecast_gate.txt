@@ -1,0 +1,15 @@
+PASS forecast.exact_line
+PASS forecast.split_by_time
+PASS forecast.skill_recomputed
+PASS forecast.season_learned
+PASS forecast.no_skill_on_a_walk
+PASS forecast.columns_as_known
+PASS forecast.columns_used
+PASS forecast.look_ahead_excluded
+PASS forecast.chosen_by_folds
+PASS forecast.sarima_is_statsmodels
+PASS forecast.series_kept_apart
+PASS forecast.range_of_errors
+PASS forecast.too_far_stops
+PASS forecast.same_again
+GATE: PASS (14 checks)

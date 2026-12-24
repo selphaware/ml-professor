@@ -16,13 +16,18 @@ declare `task="classification"` or `task="regression"`. With three or more
 classes the headline is the mean of each class's ROC AUC against the rest
 (`roc_auc_ovr`), and each class's own score is reported beside it.
 
+It also **predicts a column of numbers ahead in time**, a number of steps you
+choose, with SARIMA among its models, and says whether such predictions have
+been any better than a simple guess.
+
 ## Install
 
 ```
 pip install mlprofessor
 ```
 
-Python 3.12. It depends on pandas, numpy, scikit-learn and threadpoolctl.
+Python 3.12. It depends on pandas, numpy, scikit-learn, statsmodels and
+threadpoolctl.
 Nothing needs the network at run time.
 
 ## Use
@@ -90,6 +95,41 @@ From the command line:
 mlprofessor profile --data customers.csv --target churned --out runs/customers --no-time-order --no-entities
 ```
 
+## Predict ahead
+
+```python
+from mlprofessor import forecast
+
+result = forecast(
+    "sales.csv",          # one row for each month, day, hour ...
+    "sales",              # the column to predict
+    "month",              # the column that orders the rows
+    steps=6,              # how many rows ahead: 1 to 60
+)
+
+print(result.forecast)     # step, time, forecast, low, high
+print(result.headline)     # skill against the best simple guess
+print(result.steps)        # skill and typical error at each step
+```
+
+```
+mlprofessor forecast --data sales.csv --target sales --time-col month --steps 6 --out runs/sales
+```
+
+No one model predicts ahead best, so several are tried on your series and
+chosen inside the training rows: `linear`, `forest`, `boosting` and `sarima` by
+default, `tree` and `network` when named in `models`. The latest quarter of the
+series is held out and predicted from every row in it. Skill is against the best
+of the simple guesses (the last value, a straight line on, the average, the same
+time last season, and that plus the trend): 0 is no better, 1 is perfect. Where
+no model beats them the result says so; many series, prices above all, are like
+that.
+
+The season is worked out from the dates, or given as `season`. The other columns
+of the table are used as they stand on the row a forecast starts from, and one
+that already holds a later value of the target is excluded and named. A table is
+one series unless `group_col` names the column that tells up to five apart.
+
 ## What it measures, and what it does not
 
 It measures how well these model families did on this table, under this
@@ -99,7 +139,7 @@ cause.
 
 Identical results are promised only on the library versions the project is
 tested on (pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, threadpoolctl
-3.8.0). Every result records the versions that produced it.
+3.8.0, statsmodels 0.15.0). Every result records the versions that produced it.
 
 ## Documentation
 

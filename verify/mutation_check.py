@@ -56,6 +56,9 @@ Four things to know.
   have, and they judge the application against the reference, not a variant
   of the reference. To see what those tools make of a variant, run each on a
   copy of it by hand.
+- The tests of forecast() are not run here either (tests/test_forecast_*.py and
+  tests/test_readme_pass13.py: D94): the reference is of profile() alone.
+  verify/forecast_mutations.py runs them, on broken copies of the application.
 
 Run it one at a time. It writes nothing inside the repo. Standard library only.
 """
@@ -101,7 +104,11 @@ NOT_RUN_HERE = "tests/test_judge_tools.py"
 # (D88), the eleventh pass's (CP12, D90) and the twelfth pass's (CP13, D92), each strict.
 NOT_RUN_HERE_EITHER = ("tests/test_judge_tools_pass8.py", "tests/test_judge_tools_pass9.py",
                        "tests/test_judge_tools_pass10.py", "tests/test_judge_tools_pass11.py",
-                       "tests/test_judge_tools_pass12.py")
+                       "tests/test_judge_tools_pass12.py",
+                       # Of forecast(), which the reference does not have (D94): they are judged on
+                       # broken copies of their own, by verify/forecast_mutations.py.
+                       *sorted(f"tests/{path.name}" for path in (REPO / "tests").glob("test_forecast_*.py")),
+                       "tests/test_readme_pass13.py")
 README_TESTS = re.compile(r"^test_readme\w*\.py::")
 RUN_SECONDS = 1800
 EXIT_OK, EXIT_FAIL, EXIT_HARNESS = 0, 1, 3

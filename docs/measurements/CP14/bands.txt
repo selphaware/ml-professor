@@ -1,0 +1,11 @@
+band            copy   lowest   median  highest   runs  verdicts
+seasonal        good    -0.152    0.616    0.763     30  yes=26 unclear=3 no=1
+seasonal        P6       0.901    0.942    0.962     30  yes=30 unclear=0 no=0
+walk            good    -0.207   -0.000    0.039     30  yes=0 unclear=1 no=29
+walk            P7       0.202    0.402    0.495     30  yes=30 unclear=0 no=0
+same_day        good    -0.041    0.000    0.031     30  yes=0 unclear=1 no=29
+same_day        P8      -0.254    0.000    0.272     30  yes=3 unclear=2 no=25
+driver_step_1   good     0.414    0.514    0.590     30  yes=25 unclear=5 no=0
+driver_step_1   P9       0.000    0.000    0.000     30  yes=0 unclear=0 no=30
+driver_step_1   P10      0.742    0.930    0.946     30  yes=30 unclear=0 no=0
+driver_step_3   good    -0.178   -0.084    0.038     30  yes=25 unclear=5 no=0

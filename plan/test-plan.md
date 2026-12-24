@@ -7538,3 +7538,31 @@ mutation check before the pass is merged.**
 - That the same seed gives the same files at `n_jobs` above 2.
 - What the judge's two tools find on a variant of the reference: the lead runs them by
   hand.
+
+## The thirteenth pass: `forecast()` (D94 to D98; spec 13)
+
+Built in one session (CP14). Helpers in `tests/cp14_helpers.py`. On the judge's
+reference of `profile()`, which has no `forecast()`, all of it is skipped.
+
+| File | What it proves |
+|---|---|
+| `test_forecast_no_peek.py` | With every value after a row drawn again, for each of the six families: no fold score, no choice and no prediction from an earlier origin moves by a bit. A column is read on the origin's row alone. A fit's last target is the last row before its end |
+| `test_forecast_split.py` | The split for every length from 40 to 139 and some to 3,000, every number of steps it allows and four seasons: ten origins, five in each fold, no fold past the cut. The simple guesses by hand. Ties |
+| `test_forecast_sarima.py` | At three origins and six settings, the same numbers as statsmodels' own `forecast()`; units do not matter; a cap and a failure are named; nothing reaches Python's `warnings` |
+| `test_forecast_columns.py` | A column 1, 2 or 5 rows ahead, scaled or with noise, is excluded; at 30 steps leads of 7, 23 and 29 are; four honest columns on six seeds are not; the caller's `roles` |
+| `test_forecast_threads.py` | In a new process whose libraries would take four threads, the first call is held to one and gives every number of the second |
+| `test_forecast_arguments.py` | Each argument's edges; the command against the function; exit codes |
+| `test_forecast_series.py` | Each of three series, shuffled together, is what it is alone; five and six; repeated timestamps |
+| `test_forecast_result.py` | Every number again from `backtest.csv`; the interval, the verdict, the range; the same at any `n_jobs` |
+| `test_forecast_edges.py` | Ten calendars; gaps; file order; season; twelve odd tables that must give a result and five that must stop by name |
+
+`test_readme_pass13.py` runs the README's forecast command and holds its text to
+what is printed. One older test is loosened (D59):
+`test_readme.py::test_every_command_names_things_that_exist` held every command of
+the README to the options of `profile`; each is now held to its own command's.
+
+**Not tested:** what `forecast()` makes of every pandas type in every role (the
+type matrix is of `profile()`; the loading, the time reader and the roles are the
+same code); the fallback when the refit on every row fails (`refit_failed`). The coverage
+of `low` and `high` on new values is measured, not asserted
+(`docs/measurements/CP14/coverage.txt`).

@@ -120,3 +120,21 @@ class RoleOverrideError(ProfileError):
     """A column the caller names as a feature is excluded by the rules all the same (CP12)."""
 
     code = "role_override_refused"
+
+
+class RepeatedTimestampsError(ProfileError):
+    """`forecast()`: a series has more than one row at one timestamp (D95)."""
+
+    code = "repeated_timestamps"
+
+
+class TooManySeriesError(ProfileError):
+    """`forecast()`: the table holds more series than one run takes (D95)."""
+
+    code = "too_many_series"
+
+
+class StepsTooLargeError(ProfileError):
+    """`forecast()`: a series is too short to be judged that many steps ahead (D95)."""
+
+    code = "steps_too_large"

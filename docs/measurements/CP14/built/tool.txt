@@ -1,0 +1,71 @@
+                  name     n  season  steps     skill        low          model    beats   secs                                                                                                                            failed
+0            pm_taylor  3000      48     24  0.933228   0.861562       forest-0      yes  212.2                                                                                                                                []
+7        pm_msft_close  3000       1     12  0.015957  -0.007219       sarima-5  unclear   24.8                                                                                                                                []
+14      vg_temp_hourly  3000      24     24  0.609175   0.366292       sarima-5      yes   38.2                                                                                                                                []
+21       pm_sunspots_m  2820       1     12  0.253463   0.180216       forest-1      yes   38.2                                                                                                                                []
+28         vg_temp_max  1461       1     12  0.297419   0.224115       linear-2      yes   13.5                                                                                                                                []
+35             vg_wind  1461       1     12  0.019515   0.007491       sarima-3      yes   13.6                                                                                                                                []
+42           sm_elnino   732      12     12  0.411487   0.177149       sarima-7      yes   15.6                                                                                                                                []
+49              sm_co2   526      12     12  0.485047   0.218050       sarima-0      yes   10.6                                                                                                                                []
+56       sm_sunspots_y   309      11     11  0.097968  -0.320149       linear-0  unclear    4.9                                                                                                                                []
+63            sk_solar   289      48     24 -2.873285  -5.563423       forest-0       no   28.2  [(sarima-5, ValueError: 108 rows are too few for this SARIMA; ), (sarima-6, ValueError: 108 rows are too few for this SARIMA; )]
+70       sm_elec_equip   257      12     12  0.287956  -0.204445       linear-0  unclear    7.7                                                                                                                                []
+77          pm_ausbeer   211       4      8  0.166328  -0.000415       sarima-6  unclear    6.6                                                                                                                                []
+84              sk_pbs   204      12     12 -6.187836 -67.465340       sarima-1       no    6.2                                                                                                                                []
+91          sm_realgdp   203       1     12  0.435706   0.080804       sarima-5      yes    6.6                                                                                                                                []
+98            sm_unemp   203       1     12  0.064443  -0.774242       sarima-0  unclear    4.4                                                                                                                                []
+105            sm_infl   203       1     12  0.273255   0.202750       sarima-0      yes    3.1                                                                                                                                []
+112        sm_tbilrate   203       1     12  0.028333  -0.268345       sarima-3  unclear    6.9                                                                                                                                []
+119         sm_realinv   203       1     12  0.153947   0.007321       forest-1      yes    6.1                                                                                                                                []
+126    sk_seatbelt_ksi   192      12     12  0.311458  -0.239399       sarima-5  unclear    5.0                                                                                                                                []
+133  sk_us_Consumption   187       4      8 -0.042833  -0.466523       sarima-1       no    4.4                                                                                                                                []
+140       sk_us_Income   187       4      8 -0.170285  -0.327170       sarima-1       no    5.6                                                                                                                                []
+147         pm_wineind   176      12     12  0.000000   0.000000    last_season       no    5.8                                                                                                                                []
+154       pm_heartrate   150       1     12 -2.901530        NaN  training_mean       no    5.0                                                                                                                                []
+161   pm_airpassengers   144      12     12  0.167535        NaN       sarima-5  unclear    5.7                                                                                                                                []
+168      vg_emp_retail   120      12     12  0.253268        NaN       sarima-7  unclear    6.0                                                                                                                                []
+175        pm_woolyrnq   119       4      8  0.054227        NaN       sarima-4  unclear    3.8                                                                                                                                []
+182            pm_lynx   114      10     10 -0.338280        NaN    last_season       no    3.5                                                                                                                                []
+189            sm_nile   100       1     12 -0.188650        NaN       sarima-2       no    2.7                                                                                                                                []
+196         pm_austres    89       4      8  0.426623        NaN       sarima-5  unclear    5.3                                                                                                                                []
+models             boosting  default  forest  linear  linear+forest+boosting  network  sarima
+name                                                                                         
+pm_airpassengers       0.00     0.17    0.00    0.40                    0.40     0.00    0.17
+pm_ausbeer             0.00     0.17    0.00    0.00                    0.00     0.00    0.17
+pm_austres             0.00     0.43    0.00    0.00                    0.00     0.00    0.43
+pm_heartrate          -2.90    -2.90   -2.90   -2.90                   -2.90    -2.90   -2.90
+pm_lynx               -0.34    -0.34   -0.34   -0.34                   -0.34    -0.34   -0.34
+pm_msft_close         -0.01     0.02   -0.01   -0.01                   -0.01    -0.01    0.02
+pm_sunspots_m          0.22     0.25    0.25    0.22                    0.25     0.26    0.07
+pm_taylor              0.94     0.93    0.93    0.65                    0.93     0.93    0.62
+pm_wineind             0.00     0.00    0.00    0.00                    0.00     0.00    0.00
+pm_woolyrnq           -0.17     0.05   -0.17   -0.17                   -0.17    -0.17    0.05
+sk_pbs                -7.43    -6.19   -7.43   -7.43                   -7.43    -7.43   -6.19
+sk_seatbelt_ksi       -0.04     0.31   -0.04   -0.04                   -0.04    -0.04    0.31
+sk_solar              -2.06    -2.87   -2.87   -0.42                   -2.87    -4.22   -0.46
+sk_us_Consumption     -0.38    -0.04   -0.38   -0.38                   -0.38    -0.38   -0.04
+sk_us_Income           0.00    -0.17    0.00    0.00                    0.00     0.00   -0.17
+sm_co2                 0.32     0.49    0.34    0.20                    0.32     0.29    0.49
+sm_elec_equip         -1.70     0.29   -0.78    0.29                    0.29    -0.24    0.29
+sm_elnino              0.45     0.41    0.43    0.52                    0.52     0.53    0.41
+sm_infl               -0.17     0.27   -0.17   -0.17                   -0.17    -0.17    0.27
+sm_nile               -0.74    -0.19   -0.57   -0.65                   -0.57    -0.74   -0.19
+sm_realgdp             0.00     0.44    0.00    0.00                    0.00     0.00    0.44
+sm_realinv             0.00     0.15    0.15    0.00                    0.15     0.00    0.00
+sm_sunspots_y         -0.05     0.10   -0.10    0.10                    0.10    -0.05   -0.05
+sm_tbilrate            0.00     0.03    0.00    0.00                    0.00     0.00    0.03
+sm_unemp              -0.25     0.06    0.24    0.16                    0.16    -0.04    0.06
+vg_emp_retail          0.00     0.25    0.00    0.00                    0.00     0.00    0.25
+vg_temp_hourly         0.00     0.61    0.00    0.06                    0.06     0.00    0.61
+vg_temp_max            0.25     0.30    0.28    0.30                    0.30     0.27    0.29
+vg_wind                0.00     0.02    0.01    0.04                    0.04     0.00    0.02
+typical error against the best simple guess (geometric mean of 1-skill), median, series with skill above 0
+                        gmean  median  above0  worst   secs
+models                                                     
+boosting                1.112   1.000       5  8.425   77.9
+default                 0.889   0.846      21  7.188  500.2
+forest                  1.079   1.000       8  8.425  289.6
+linear                  1.053   1.000      11  8.425    4.4
+linear+forest+boosting  1.015   1.000      12  8.425  331.7
+network                 1.093   1.000       5  8.425  200.8
+sarima                  0.930   0.936      19  7.188  206.4

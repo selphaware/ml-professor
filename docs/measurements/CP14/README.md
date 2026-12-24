@@ -103,6 +103,17 @@ two), so series under 2,000 rows are fitted on one; the result is the same.
 - The suite without the judge-tool files: 2,953 passed and one failed, the README
   test that knew one command only; loosened (D59) and passing since.
 
+**What GitHub's runners found on the first push, and what was done:**
+
+- Two tests asked a SARIMA for more than it can promise on another processor: a
+  forecast of 182.192 where this machine gave 182.193, and a fit named by
+  `not_converged` there and not here. The limit is now stated (spec 13.9, D97) and
+  the two tests ask for what holds everywhere.
+- The mutation check over `profile()` runs the suite on the judge's reference,
+  which has no `forecast()`, and counts a skipped test as failing. It now leaves
+  the forecast tests out: the good reference fails 0 of 2,897.
+- The full gate, the battery and the generated tables passed.
+
 Left to GitHub's runners: the gate's self-test, the mutation check over
 `profile()`, the battery and the generated tables. Not done by anyone: an
 independent review, and a second implementation of `forecast()`.

@@ -35,8 +35,8 @@ not import statsmodels.
 
 - **There is no second implementation.** The reference under `verify/` has no
   `forecast()`, so neither the battery nor the generated-table test reaches it,
-  and its tests are skipped where the mutation check of `profile()` runs them on
-  that reference. What stands in its place: the judge counts every number from
+  and the mutation check of `profile()`, which runs the suite on that reference,
+  leaves its tests out. What stands in its place: the judge counts every number from
   the files, asks statsmodels itself for the SARIMA forecast, and continues a
   series that has one possible future.
 - **The builder of the package, the judge and the tests was one session.** No

@@ -2,6 +2,8 @@
 import re
 import shlex
 
+import pytest
+
 import cp14_helpers as c
 import mlp_helpers as h
 
@@ -21,8 +23,14 @@ def test_the_command_prints_what_the_readme_shows(tmp_path):
     done = h.run_cli(arguments, as_given=True)
     assert done.returncode == 0, done.stderr
     shown = re.search(r"```\n(120 rows.*?)```", section, re.S).group(1).splitlines()
-    printed = done.stdout.splitlines()
-    assert [line for line in shown if line.strip() != "..."] == printed[:4]
+    shown = [line for line in shown if line.strip() != "..."]
+    printed = done.stdout.splitlines()[:4]
+    # The words exactly; the numbers to 0.1%, as a SARIMA's last digits are the machine's (spec 13.9).
+    decimal = r"-?\d+\.\d+"
+    assert [re.sub(decimal, "#", line) for line in printed] == [re.sub(decimal, "#", line)
+                                                                for line in shown]
+    numbers = [[float(x) for x in re.findall(decimal, "\n".join(lines))] for lines in (printed, shown)]
+    assert len(numbers[0]) == 7 and numbers[0] == pytest.approx(numbers[1], rel=1e-3)
 
 
 def test_the_attributes_and_the_files_exist(tmp_path):

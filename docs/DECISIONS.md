@@ -1940,7 +1940,11 @@ squares on scipy, tried beside it (about 100 times faster and within about
 13% in error on most of eleven series; the owner chose the library anyone
 can check against).
 Consequence: D8's "scikit-learn only" holds for `profile()`. A run on weekly
-or half-hourly data takes a minute or two.
+or half-hourly data takes a minute or two. Its optimiser ends at slightly
+different parameters on another processor: seen on GitHub's runners on the same
+day, a forecast of 182.192 where the lead's machine gave 182.193, and one fit
+named by `not_converged` there and not here. A stated limit (spec 13.9); the
+tests hold the numbers to 0.1%, and no rule is added.
 
 ## D98 — 2026-12-24 — How a forecast is judged
 Decision: The lead's, under the owner's instruction to choose the best

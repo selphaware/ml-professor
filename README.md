@@ -1138,6 +1138,9 @@ python -m mlprofessor forecast --data examples/shop_sales.csv --target sales --t
   ...
 ```
 
+The same call gives the same numbers on one machine. On another processor the last
+digit of a SARIMA forecast can differ.
+
 From Python:
 
 ```python

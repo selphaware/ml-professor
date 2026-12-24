@@ -8057,8 +8057,9 @@ With an output folder, `forecast.json`, `forecast.csv` and `backtest.csv`.
   `steps` (skill, `rmse`, `mae`, the best simple guess and every guess's
   error), `forecast`, `cv` and `models`.
 
-Every number follows from `backtest.csv`. No number is not finite (D44); the
-same call gives the same files at any `n_jobs`, apart from `meta.timing`.
+Every number follows from `backtest.csv`. No number is not finite (D44); on one
+machine the same call gives the same files at any `n_jobs`, apart from
+`meta.timing`. Across machines a SARIMA's last digits can differ (13.9).
 
 Warnings of `forecast()` alone: `rows_without_target`, `uneven_spacing`,
 `season_not_used`, `older_rows_left_out`, `simple_guess_used`,
@@ -8099,5 +8100,8 @@ twenty more (Q1 to Q20).
   to 88% of the values that came, where 80% is meant).
 - Five simple guesses are compared on the holdout and the best is the
   baseline: the skill leans low, more so on a short holdout.
+- A SARIMA's fit ends at slightly different parameters on another processor, so
+  its forecasts can differ in their last digits (seen: 182.193 and 182.192),
+  and a fit can be named by `not_converged` on one machine and not on another.
 - Columns known in advance (a holiday, a planned price) are read only on the
   starting row.

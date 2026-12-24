@@ -1,4 +1,5 @@
 """The SARIMA family is statsmodels', read at every origin (spec 13.5)."""
+import re
 import warnings
 
 import numpy as np
@@ -81,9 +82,18 @@ def test_a_fit_at_its_cap_is_named_and_nothing_reaches_python_warnings():
         capped = c.forecast(c.seasonal(), "month", steps=2, models=["sarima"], max_iter=1)
         free = c.forecast(c.seasonal(), "month", steps=2, models=["sarima"])
     assert not heard, [str(w.message) for w in heard]
-    assert "not_converged" in c.codes(capped) and "not_converged" not in c.codes(free)
-    message = capped.warnings.set_index("code").loc["not_converged", "message"]
-    assert "sarima-0" in message and "max_iter=1 " in message
+
+    def named(result):
+        said = [w["message"] for w in result.to_dict()["warnings"] if w["code"] == "not_converged"]
+        return set(re.findall(r"sarima-\d+", " ".join(said))), " ".join(said)
+
+    fitted = {m["config"] for m in c.one(capped)["models"]
+              if m["family"] == "sarima" and m["status"] == "fitted"}
+    names, message = named(capped)
+    assert names == fitted and "max_iter=1 " in message
+    # With room to end, they are not all named. One may be: whether an optimiser says that it
+    # converged is the machine's (spec 13.9).
+    assert len(named(free)[0]) < len(fitted)
 
 
 @pytest.mark.parametrize("scale, shift", [(1e9, 0.0), (1e-9, 0.0), (1.0, 1e7), (-3.0, 5.0)])

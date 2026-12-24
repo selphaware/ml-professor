@@ -494,8 +494,8 @@ The judge is `verify/forecast_check.py`: fourteen checks, nineteen broken copies
 hold the broken line as text: **when a line they name changes, they stop with a
 harness error, and the fault is brought up to date in the same change.** There is
 no second implementation of `forecast()`: the battery, the generated tables and
-`verify/mutation_check.py` are about `profile()` alone, and the forecast tests are
-skipped on the reference.
+`verify/mutation_check.py` are about `profile()` alone, and that check leaves the
+forecast tests out.
 
 ## Output
 

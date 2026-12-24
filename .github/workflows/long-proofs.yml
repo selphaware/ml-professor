@@ -273,6 +273,7 @@ jobs:
           set -o pipefail
           python verify/forecast_check.py --selftest 2>&1 | tee -a forecast.txt
       - name: Each fault seen by the tests
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           python verify/forecast_mutations.py --jobs 4 2>&1 | tee -a forecast.txt

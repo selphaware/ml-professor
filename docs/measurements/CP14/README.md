@@ -142,8 +142,11 @@ two), so series under 2,000 rows are fitted on one; the result is the same.
   and four threads no number differs between the first, second and third call, for
   SARIMA, linear, forest, boosting and the network.
 - What holds it now: the second of the gate's two equal runs starts with four
-  threads, and the check compares every number of `forecast.json`; broken copy P20;
-  `tests/test_forecast_threads.py`, which fails on the package as it was.
+  threads, and the check compares every number of `forecast.json` and reads how many
+  threads each library had; broken copy P20; `tests/test_forecast_threads.py`, which
+  fails on the package as it was. The numbers alone are not enough: on the runner of
+  the third push the gate's table gave the same ones with one thread as with four,
+  and P20 passed. The check of the threads was added then.
 - The harness of the broken copies had a fault of its own: a test that fails on the
   good copy seemed to catch most of the others. It is now left out of them.
 

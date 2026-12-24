@@ -168,17 +168,38 @@ def write_dataset(name, folder, base=SEED):
     return path
 
 
+# The command line, and beside it the threads each library of linear algebra has when the
+# package's own limit on them ends: by then the run has loaded all that it computes with.
+WATCHED = """
+import json, os, runpy, threadpoolctl
+leave = threadpoolctl.threadpool_limits.__exit__
+
+def look_and_leave(self, *error):
+    seen = [[i["filepath"], i["num_threads"]] for i in threadpoolctl.threadpool_info()
+            if i["user_api"] == "blas"]
+    with open(os.environ["FORECAST_CHECK_THREADS"], "w", encoding="utf-8") as handle:
+        json.dump(seen, handle)
+    return leave(self, *error)
+
+threadpoolctl.threadpool_limits.__exit__ = look_and_leave
+runpy.run_module("mlprofessor", run_name="__main__", alter_sys=True)
+"""
+
+
 def launch(package, name, data, out):
     """One run of the command line. Returns the finished process."""
     dataset_name, target, time_col, options = RUNS[name]
     # One thread, but for the second of the two equal runs: the libraries it starts with would
     # take four, and the package itself must hold them to what it was asked for (D17, D97).
-    threads = "4" if name == "seasonal_again" else "1"
+    watched = name == "seasonal_again"
+    threads = "4" if watched else "1"
+    how = ["-c", WATCHED] if watched else ["-m", "mlprofessor"]
     env = {**os.environ, "PYTHONPATH": str(Path(package).parent), "PYTHONDONTWRITEBYTECODE": "1",
-           "OMP_NUM_THREADS": threads, "OPENBLAS_NUM_THREADS": threads, "MKL_NUM_THREADS": threads}
+           "OMP_NUM_THREADS": threads, "OPENBLAS_NUM_THREADS": threads, "MKL_NUM_THREADS": threads,
+           "FORECAST_CHECK_THREADS": str(Path(out).parent / "threads.json")}
     jobs = [] if "--n-jobs" in options else ["--n-jobs", "1"]
     return subprocess.run(
-        [sys.executable, "-m", "mlprofessor", "forecast", "--data", str(data), "--target", target,
+        [sys.executable, *how, "forecast", "--data", str(data), "--target", target,
          "--time-col", time_col, *options, *jobs, "--out", str(out)],
         cwd=str(Path(package).parent), env=env, capture_output=True, text=True, timeout=600)
 
@@ -504,8 +525,12 @@ def same_again(ctx):
         document["meta"].pop("timing"), document["meta"].pop("n_jobs")
     for part in documents[0]:
         ctx.require(documents[0][part] == documents[1][part],
-                    f"{part} of forecast.json differs between two identical calls; were the "
-                    "numerical libraries loaded before their threads were limited?")
+                    f"{part} of forecast.json differs between two identical calls")
+    # The threads themselves: on some processors four give the numbers of one.
+    seen = json.loads((ctx.state["work"] / "threads.json").read_text(encoding="utf-8"))
+    ctx.require(len(seen) > 0 and all(count == 1 for _, count in seen),
+                f"the libraries of linear algebra ran on {[count for _, count in seen]} threads, "
+                "where each must have one; a limit reaches only what is loaded when it is set")
 
 
 # ------------------------------------------------------------ the broken copies

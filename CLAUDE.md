@@ -489,8 +489,9 @@ choice, scores), `sarima`, `spacing` (the calendar), `forecast_result`.
    has it. `profile()` refuses the name.
 8. A run loads what it computes with **before** it limits the threads
    (`ahead._load_libraries`): a limit reaches only the libraries already loaded,
-   and the first call of a process would compute otherwise than the next. Try a
-   claim about equal numbers with the thread variables unset, not only at 1.
+   and the first call of a process would compute otherwise than the next. Check
+   the threads, not only the numbers: on some processors four threads give the
+   numbers of one.
 
 The judge is `verify/forecast_check.py`: fourteen checks, twenty broken copies
 (P1 to P20), its own `--selftest`. `verify/forecast_mutations.py` runs

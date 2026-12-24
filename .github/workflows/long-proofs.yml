@@ -25,7 +25,7 @@ on:
         description: Which proofs to run
         type: choice
         default: all
-        options: [all, suite, gate, selftest, mutation, battery, tables]
+        options: [all, suite, gate, selftest, mutation, battery, tables, forecast]
   pull_request:
     paths:
       - .github/workflows/long-proofs.yml
@@ -251,3 +251,37 @@ jobs:
           path: |
             tables.txt
             tables.json
+
+  forecast:
+    name: Forecast gate, its self-test, and its faults against the tests
+    if: github.event_name != 'workflow_dispatch' || inputs.proofs == 'all' || inputs.proofs == 'forecast'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: The pinned libraries
+        run: python -m pip install -r requirements.txt pytest==9.2.0
+      - name: The gate on the package
+        run: |
+          set -o pipefail
+          python verify/forecast_check.py mlprofessor 2>&1 | tee forecast.txt
+      - name: Each check seen to fail on its broken copy
+        run: |
+          set -o pipefail
+          python verify/forecast_check.py --selftest 2>&1 | tee -a forecast.txt
+      - name: Each fault seen by the tests
+        run: |
+          set -o pipefail
+          python verify/forecast_mutations.py --jobs 4 2>&1 | tee -a forecast.txt
+      - name: Summary
+        if: always()
+        run: |
+          { echo "### Forecast"; echo '```'; tail -n 120 forecast.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: forecast
+          path: forecast.txt

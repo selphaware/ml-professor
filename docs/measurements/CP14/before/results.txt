@@ -1,0 +1,102 @@
+29 series
+                           gmean_rel  median  beats_naive     worst  h1_gmean  hH_gmean  secs_total
+model                                                                                              
+avg:best2                      0.599   0.832           22     3.740     0.490     0.704         NaN
+pick:one of 4                  0.612   0.799           23     6.843     0.497     0.714         NaN
+sarima                         0.633   0.871           23     6.843     0.490     0.752       3.728
+linear/recursive/change        0.689   0.890           20     1.829     0.510     0.794       0.506
+linear/recursive/level         0.689   0.890           22     2.696     0.539     0.787       0.507
+linear/direct/change           0.699   0.850           20     2.364     0.522     0.847       1.012
+avg:best3                      0.728   0.861           21     7.960     0.536     0.720         NaN
+linear/direct/level            0.731   0.852           21     3.523     0.579     0.866       1.059
+avg:all4                       0.818   0.902           18    19.491     0.582     0.756         NaN
+network/recursive/change       0.924   0.932           16     9.071     0.612     1.119       4.919
+forest/direct/change           1.098   1.148           13    70.695     0.779     0.847      71.653
+forest/recursive/change        1.141   1.260           12    80.953     0.789     1.474      19.116
+boosting/direct/change         1.192   1.159           12    87.501     0.871     0.893      37.892
+boosting/recursive/change      1.257   1.204           11   123.379     0.868     1.367       9.836
+b:seasonal_naive               1.569   1.126            0    21.547     2.173     1.060         NaN
+b:last_value                   2.312   1.682            0   331.937     1.547     1.205         NaN
+forest/recursive/level         2.697   1.238            8   167.560     3.264     2.025      17.888
+forest/direct/level            3.021   1.657            9   173.898     3.279     2.398      64.752
+boosting/recursive/level       3.377   1.736            7   213.780     3.682     2.643       9.693
+boosting/direct/level          3.392   2.162            6   214.176     3.682     2.658      36.545
+b:train_mean                  12.387   6.345            0  3565.655    19.587     5.754         NaN
+
+best single family, count of series:
+sarima                      11
+linear/direct/change        10
+network/recursive/change     6
+forest/direct/change         2
+
+none beats the naive baseline on: ['pm_heartrate', 'sk_us_Consumption', 'sk_us_Income']
+model              linear/direct/change  forest/direct/change  boosting/direct/change  network/recursive/change  sarima  pick:one of 4  avg:best2  avg:all4  b:last_value
+series                                                                                                                                                                   
+pm_airpassengers                   0.22                  2.68                    3.75                      0.30    0.23           0.23       0.18      0.90          3.93
+pm_ausbeer                         0.91                  2.40                    3.33                      3.68    0.72           0.72       0.78      1.30         16.22
+pm_austres                         0.04                  0.03                    0.04                      0.04    0.03           0.03       0.02      0.03          1.00
+pm_heartrate                       1.13                  1.28                    1.33                      2.24    1.13           1.13       1.10      1.14          1.00
+pm_lynx                            1.03                  0.67                    0.85                      0.81    0.67           0.67       0.60      0.48          2.20
+pm_msft_close                      0.96                  1.32                    1.13                      2.44    0.98           0.98       0.97      1.03          1.00
+pm_sunspots_m                      0.81                  0.82                    0.83                      0.86    0.89           0.81       0.84      0.80          1.00
+pm_taylor                          0.28                  0.13                    0.14                      0.13    0.31           0.13       0.13      0.14          2.81
+pm_wineind                         0.92                  1.12                    1.16                      1.71    0.79           0.79       0.83      0.85          6.17
+pm_woolyrnq                        0.89                  1.19                    1.72                      1.09    0.87           0.87       0.86      0.93          2.77
+sk_pbs                             1.85                  2.27                    2.59                      0.93    6.84           6.84       3.74      2.80          1.00
+sk_seatbelt_ksi                    0.84                  0.79                    0.70                      0.93    0.67           0.67       0.72      0.64          1.58
+sk_solar                           2.36                  2.57                    2.16                      4.59    0.96           0.96       1.48      1.65         14.31
+sk_us_Consumption                  1.03                  1.21                    1.99                      2.58    1.26           1.26       1.11      1.25          1.12
+sk_us_Income                       1.09                  1.38                    1.38                      1.43    1.01           1.01       1.02      1.08          1.98
+sm_co2                             0.16                  2.57                    2.80                      0.14    0.11           0.11       0.12      0.70          2.78
+sm_elec_equip                      0.54                  2.29                    1.94                      0.84    0.55           0.54       0.44      0.88          5.15
+sm_elnino                          0.39                  0.44                    0.46                      0.41    0.31           0.31       0.33      0.35          2.36
+sm_infl                            0.85                  0.85                    0.88                      0.64    0.69           0.69       0.72      0.77          1.00
+sm_nile                            1.50                  1.15                    1.37                      1.93    0.93           0.93       0.99      1.09          1.75
+sm_realgdp                         0.20                  0.19                    0.21                      0.32    0.24           0.20       0.20      0.18          1.00
+sm_realinv                         0.80                  0.91                    0.84                      1.95    0.95           0.80       0.81      0.82          1.00
+sm_sunspots_y                      0.83                  0.98                    0.95                      0.96    1.10           0.83       0.92      0.90          3.04
+sm_tbilrate                        1.11                  1.85                    2.82                      0.90    1.07           1.07       1.09      1.51          1.00
+sm_unemp                           0.82                  1.61                    1.69                      1.60    0.91           0.82       0.85      1.05          1.07
+vg_emp_retail                      2.07                  0.92                    0.61                      0.53    0.96           2.07       1.41      0.88          1.00
+vg_temp_hourly                     0.53                 70.70                   87.50                      9.07    0.21           0.21       0.28     19.49        331.94
+vg_temp_max                        0.73                  0.80                    0.79                      0.73    0.74           0.73       0.73      0.74          1.00
+vg_wind                            0.95                  1.00                    1.01                      1.02    0.96           0.96       0.95      0.95          1.68
+                          seasonal(18)  not(11)
+model                                          
+linear/direct/change             0.634    0.820
+forest/direct/change             1.201    0.949
+boosting/direct/change           1.326    1.001
+network/recursive/change         0.817    1.131
+sarima                           0.543    0.813
+pick:one of 4                    0.532    0.770
+avg:best2                        0.509    0.781
+avg:all4                         0.810    0.830
+{'pm_taylor': [[2, 0, 1], [0, 1, 1]], 'pm_msft_close': [[0, 2, 2], [0, 0, 0]], 'vg_temp_hourly': [[1, 1, 1], [1, 0, 1]], 'pm_sunspots_m': [[2, 0, 1], [0, 0, 0]], 'vg_temp_max': [[2, 1, 2], [0, 0, 0]], 'vg_wind': [[2, 0, 1], [0, 0, 0]], 'sm_elnino': [[2, 0, 1], [0, 1, 1]], 'sm_co2': [[0, 1, 1], [0, 1, 1]], 'sm_sunspots_y': [[1, 0, 1], [1, 0, 1]], 'sk_solar': [[2, 0, 1], [0, 1, 1]], 'sm_elec_equip': [[1, 0, 0], [0, 1, 1]], 'pm_ausbeer': [[1, 0, 1], [1, 0, 1]], 'sk_pbs': [[1, 0, 0], [0, 0, 0]], 'sm_realgdp': [[2, 1, 2], [0, 0, 0]], 'sm_unemp': [[2, 0, 1], [0, 0, 0]], 'sm_infl': [[0, 1, 1], [0, 0, 0]], 'sm_tbilrate': [[2, 0, 1], [0, 0, 0]], 'sm_realinv': [[0, 2, 2], [0, 0, 0]], 'sk_seatbelt_ksi': [[1, 0, 1], [1, 0, 1]], 'sk_us_Consumption': [[1, 0, 1], [1, 0, 1]], 'sk_us_Income': [[2, 0, 1], [0, 1, 1]], 'pm_wineind': [[1, 0, 1], [1, 0, 1]], 'pm_heartrate': [[2, 0, 1], [0, 0, 0]], 'pm_airpassengers': [[1, 1, 1], [1, 0, 1]], 'vg_emp_retail': [[1, 0, 1], [1, 0, 1]], 'pm_woolyrnq': [[1, 0, 1], [1, 0, 1]], 'pm_lynx': [[2, 0, 1], [0, 1, 1]], 'sm_nile': [[2, 0, 1], [0, 0, 0]], 'pm_austres': [[1, 1, 1], [0, 1, 1]]}
+
+without the hourly temperature and PBS series:
+model
+linear/direct/change        0.681
+forest/direct/change        0.916
+boosting/direct/change      0.988
+network/recursive/change    0.849
+sarima                      0.604
+pick:one of 4               0.583
+avg:best2                   0.576
+avg:all4                    0.695
+model
+linear/direct/change        19
+forest/direct/change        13
+boosting/direct/change      12
+network/recursive/change    15
+sarima                      22
+pick:one of 4               22
+avg:best2                   21
+avg:all4                    18
+sarima within 5% of best family on 17 linear 13
+worst regret of always using one family (rel / best family):
+model
+linear/direct/change          3.89
+forest/direct/change        343.14
+boosting/direct/change      424.71
+network/recursive/change     44.03
+sarima                        7.35

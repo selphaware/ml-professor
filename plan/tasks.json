@@ -1035,6 +1035,28 @@
       "brief": "D92; spec 8, 8.1, 8.2, 11. NO NEW BEHAVIOUR IS BUILT HERE. (1) `tests/test_judge_tools_pass12.py` asserts that each of the judge's two other tools exits 0 on the application, from the repo root: `<interpreter> verify/battery.py mlprofessor` (the runs of the twelfth pass among its runs, and its new changes; `--only run:change` runs one pair again; `--list` shows every pair) and `<interpreter> verify/generated_tables.py mlprofessor` (the series of the twelfth pass, numbered from 4,000,000, among its tables; `--only i` makes table i again). The five older files of that kind ask for the same run. NOTHING IS OPEN, AND NOTHING IS ADDED TO THE STATED LIMITS. DO NOT TRY TO FIX a stated limit, and never add a pair or a table to a list. FOR THE GENERATED TABLES A DISAGREEMENT IS A FINDING, NOT A VERDICT: read spec.md to see which side it says is right, and fix the application only where the spec says it is wrong; if the spec does not settle it, stop and say so. What must agree is what the tool compares: the same named error, or the same families, configurations, roles and warnings; the numbers of a fit are compared only where spec 11 does not leave the rows open. (2) `tests/test_guard_models.py` holds a guard for each small fault M99 to M112. WITH NEITHER ARGUMENT PASSED EVERY RUN STAYS WHAT IT IS: the same split row for row, the same fits, numbers, warnings and messages, the same `predictions.csv` bytes; the only difference allowed in `profile.json` is the two new keys, `input.models` (the profile's default set) and `input.max_iter` (1000) (D92; CP13 section 1).",
       "gate_checks": [],
       "tests": ["tests/test_judge_tools_pass12.py", "tests/test_guard_models.py"]
+    },
+    {
+      "id": "T95",
+      "title": "forecast(): the split, the inputs, the simple guesses, SARIMA and the choice between them",
+      "tier": "complex",
+      "why_tier": "It decides which rows a number is computed on and what a model may know at an origin.",
+      "depends_on": ["T94"],
+      "writes": ["mlprofessor/__init__.py", "mlprofessor/__main__.py", "mlprofessor/ahead.py", "mlprofessor/cli.py", "mlprofessor/columns.py", "mlprofessor/errors.py", "mlprofessor/extensions.py", "mlprofessor/forecast_result.py", "mlprofessor/leakage.py", "mlprofessor/load.py", "mlprofessor/metrics.py", "mlprofessor/models.py", "mlprofessor/pipeline.py", "mlprofessor/preprocess.py", "mlprofessor/result.py", "mlprofessor/sarima.py", "mlprofessor/series.py", "mlprofessor/spacing.py", "mlprofessor/split.py", "mlprofessor/stages.py", "mlprofessor/task.py", "mlprofessor/uncertainty.py"],
+      "brief": "D94 to D98; spec 13.2 to 13.5. Built in one session with its judge (CP14). NOTHING AFTER AN ORIGIN REACHES A FORECAST FROM IT; the holdout decides nothing. profile() stays what it is, file for file.",
+      "gate_checks": [],
+      "tests": ["tests/test_forecast_no_peek.py", "tests/test_forecast_split.py", "tests/test_forecast_sarima.py", "tests/test_forecast_columns.py"]
+    },
+    {
+      "id": "T96",
+      "title": "forecast(): its arguments, its command, up to five series, its result and its files",
+      "tier": "routine",
+      "why_tier": "The numbers are T95's; this is what is taken, refused and written.",
+      "depends_on": ["T95"],
+      "writes": ["mlprofessor/__init__.py", "mlprofessor/__main__.py", "mlprofessor/ahead.py", "mlprofessor/cli.py", "mlprofessor/columns.py", "mlprofessor/errors.py", "mlprofessor/extensions.py", "mlprofessor/forecast_result.py", "mlprofessor/leakage.py", "mlprofessor/load.py", "mlprofessor/metrics.py", "mlprofessor/models.py", "mlprofessor/pipeline.py", "mlprofessor/preprocess.py", "mlprofessor/result.py", "mlprofessor/sarima.py", "mlprofessor/series.py", "mlprofessor/spacing.py", "mlprofessor/split.py", "mlprofessor/stages.py", "mlprofessor/task.py", "mlprofessor/uncertainty.py"],
+      "brief": "D94, D95; spec 13.1, 13.2, 13.6, 13.7. Every odd table ends in a result or a named error.",
+      "gate_checks": [],
+      "tests": ["tests/test_forecast_arguments.py", "tests/test_forecast_series.py", "tests/test_forecast_result.py", "tests/test_forecast_edges.py"]
     }
   ]
 }

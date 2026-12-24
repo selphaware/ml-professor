@@ -1,17 +1,19 @@
 # ML Professor (phase 1)
 
 A Python package, `mlprofessor`, that measures how predictable one target
-column of one table is. The contract is `spec.md`. The decisions behind it are
-`docs/DECISIONS.md` (D1 to D93). The build order is `plan/tasks.json`; what the
+column of one table is, and predicts one column of numbers ahead in time
+(`forecast()`, "Predicting ahead", below). The contract is `spec.md`. The decisions behind it are
+`docs/DECISIONS.md` (D1 to D98). The build order is `plan/tasks.json`; what the
 tests prove is `plan/test-plan.md`. The method and the table of common failures
 are in the skill `mlprofessor-build`.
 
 ## Definition of done
 
-Both of these exit 0, run from the repo root:
+All of these exit 0, run from the repo root:
 
 ```
 python verify/smoke_test.py mlprofessor
+python verify/forecast_check.py mlprofessor
 python -m pytest -c tests/pytest.ini --rootdir . --confcutdir tests -p no:cacheprovider tests
 ```
 
@@ -459,6 +461,41 @@ an odd cell in a row that is dropped for another column's empty cell gives
 the same named error as in a usable row; an infinite float in an object
 target is a missing target; and no `ProfileResult` can be made from a
 document that holds a float that is not finite, in any part of it.
+
+## Predicting ahead (D94 to D98; spec 13)
+
+`mlprofessor.forecast(data, target, time_col, steps=1, ...)` predicts the next
+`steps` rows of a column of numbers and measures how good such predictions were
+on the latest quarter of the series. It is beside `profile()` and changes
+nothing in it. Modules: `ahead` (the run), `series` (one series: split, inputs,
+choice, scores), `sarima`, `spacing` (the calendar), `forecast_result`.
+
+1. **An origin is the row a forecast starts from.** Everything up to it is known,
+   nothing after it is: not in the past a model reads, not in the other columns
+   (read on the origin's own row), not in SARIMA's state.
+2. **The holdout is the latest quarter and decides nothing.** Three expanding
+   folds before it choose; the chosen configuration is fitted on the training
+   rows, scored once from every origin, then fitted again on every row for the
+   forecast itself.
+3. **Skill is against the best of five simple guesses at each step,** picked on
+   the holdout. The simple guesses are candidates too: where no model beats them
+   in the folds, one of them is the forecast, and the result says so.
+4. **`beats_simple_guess` is `yes` only where the interval of the skill lies above
+   0.** Never soften it.
+5. **The leak screen is asked at every distance:** a column that holds a later
+   value of the target is excluded and named.
+6. One series unless `group_col` names the column; five at most; each as if alone.
+7. SARIMA is statsmodels' (a fifth pinned library), imported only by a run that
+   has it. `profile()` refuses the name.
+
+The judge is `verify/forecast_check.py`: fourteen checks, nineteen broken copies
+(P1 to P19), its own `--selftest`. `verify/forecast_mutations.py` runs
+`tests/test_forecast_*.py` against those copies and twenty more (Q1 to Q20). Both
+hold the broken line as text: **when a line they name changes, they stop with a
+harness error, and the fault is brought up to date in the same change.** There is
+no second implementation of `forecast()`: the battery, the generated tables and
+`verify/mutation_check.py` are about `profile()` alone, and the forecast tests are
+skipped on the reference.
 
 ## Output
 
@@ -1088,7 +1125,8 @@ pinned the signature, each now accepting it as built for its pass or with
 `input`; and the helper that runs the README's commands under the fast
 profile, which leaves a command that names `forest`, `boosting` or
 `network` to run as written. `tests/test_models_argument.py` pins the
-fourteen.
+fourteen. The thirteenth pass loosens one (D59, D94): the README test that held
+every command to the options of `profile` holds each to its own command's.
 
 **The type matrix (D52).** `tests/test_type_matrix.py` runs `profile()` on
 about 800 small tables: every kind of pandas column (each integer and float
@@ -1119,7 +1157,8 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
   Microsoft Store stub and does not run. Never create another environment
   on it.
 - Libraries, pinned in `requirements.txt`: pandas 3.1.1, numpy 2.5.4,
-  scikit-learn 1.9.1, threadpoolctl 3.8.0 (with scipy 1.18.1, joblib 1.6.0;
+  scikit-learn 1.9.1, threadpoolctl 3.8.0, statsmodels 0.15.0 for `forecast()`
+  alone (D97) (with scipy 1.18.1, joblib 1.6.0, patsy 1.0.3;
   pytest 9.2.0 for the suite). No other modelling library. A score that moves
   after an upgrade is traced through `meta.versions`.
 - pandas 3: text columns have the type `str`, not `object`; copy-on-write is
@@ -1190,7 +1229,8 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
 
 - Modular code: one concern per module (`load`, `columns`, `task`, `split`,
   `metrics`, `preprocess`, `models`, `leakage`, `uncertainty`, `pipeline`,
-  `result`, `cli`), with `stages.py` and `extensions.py` as thin facades.
+  `result`, `cli`; for `forecast()` `ahead`, `series`, `sarima`, `spacing`,
+  `forecast_result`), with `stages.py` and `extensions.py` as thin facades.
 - PEP 8. Short docstrings rather than long ones. Names that say which rows a
   thing holds (`train_rows`, `holdout_rows`), never just `data`.
 - Dependencies pinned in `requirements.txt`.
@@ -1213,8 +1253,8 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
   (and `make_regions.py`, which writes `regions.csv`);
   the README names no file under `verify/` or `tests/`.
 - No network at run time.
-- A new dependency must be pinned in `requirements.txt`; phase 1 needs none
-  beyond the four above.
+- A new dependency must be pinned in `requirements.txt`, and needs its
+  decision; there are five.
 - The package is never installed into the interpreter. It runs from the repo
   root: `python -m mlprofessor ...`.
 

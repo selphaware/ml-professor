@@ -2,7 +2,7 @@
 
 This file is what the application is built from and what the tests are written
 against. It restates the owner's decisions (`docs/DECISIONS.md`, cited as D1 to
-D93) without changing them, pins every value they leave to this stage, and
+D98) without changing them, pins every value they leave to this stage, and
 defines the interface precisely enough to test without seeing the code.
 
 Words used throughout: **pinned** means part of the contract; **open** means
@@ -10,7 +10,8 @@ the builder may choose and no test may depend on it (section 11).
 
 Contents: 1 scope, 2 interface, 3 methodology in order, 4 pinned values,
 5 output, 6 loading and types, 7 edges, 8 failure modes, 9 facts from Phase 0,
-10 measured values, 11 what is open, 12 decision index.
+10 measured values, 11 what is open, 12 decision index, 13 predicting ahead
+(`forecast()`; sections 1 to 11 are about `profile()`).
 
 ---
 
@@ -7903,3 +7904,200 @@ figure on real data is believable.
 | D91 after the review of the override: copies hidden by a forced-in column are named, not stopped; the date warning stands (amends D90 points 2 and 4; adds to D49, D60, D62, D66) | (1) every feature is compared, and `copies_rule_bypassed` says when a forced-in column has hidden copies: 3 (step 5, "A column forced in can hide copies"; step 8a), 2.5, 5.3 (rule 10), 11 (the stated limit); F49, M94, M95 and M98: 8, 8.1. (2) a date column forced in is still named: 3 (step 5), 2.5 (`date_column_undeclared`), 11; M96: 8.1. (3) `input.roles` is plain text: 5.2; M97: 8.1. The command line and a leading dash: 2.2, 11. What the review measured: 10.13, F |
 | D92 the caller chooses the model families; the network is one of them and no default (amends D8, D25 and D67; builds D75) | (1) `models` and `--models`, the five names and their fixed order, the default sets: 2.1, 2.2, 2.4, 2.6, 4.1, 5.2 (`input.models`), 5.3 (rule 26). (2) the network is not a default: 4.1. (3) `default_family_left_out`: 2.5. (4) `max_iter`, `--max-iter` and `not_converged`: 2.1, 2.2, 2.5, 3 (step 9, which names both), 4.1, 5.2 (`input.max_iter`), 5.3 (rule 27). (5) the `network` family and (6) its stopping rule: 4.1, 11. The failure modes F50 to F56 and the faults M99 to M108: 8, 8.1; the judge's other tools: 8.2; what was measured: 10.14; the stated limits: 11 |
 | D93 after the review of the network: it stops on the loss of its inner rows, in a loop of the tool's own (amends D92 points 5 and 6) | the loop, step by step, the inner tenth and why the rule reads the loss: 4.1; `not_converged` for the network by the tool's own count: 2.5, 4.1; `--models` given once: 2.2; the failure mode F57, its dataset and check: 8; M109 to M112: 8.1; what was measured: 10.1, 10.14; the stated limits (comparing runs, the inner tenth, small folds): 11 |
+| D94 to D98 predicting ahead: `forecast()`, up to five series, the other columns, SARIMA, how a forecast is judged | 13 |
+
+## 13. Predicting ahead: `forecast()` (D94 to D98)
+
+### 13.1 The function
+
+```python
+mlprofessor.forecast(data, target, time_col, steps=1, season=None, group_col=None,
+                     roles=None, models=None, max_iter=1000, seed=0, out_dir=None,
+                     n_jobs=-1)
+```
+
+It returns a `ForecastResult`. `data`, `target`, `roles`, `max_iter`, `seed`,
+`out_dir` and `n_jobs` are as in `profile()` (2.1).
+
+| Argument | Takes | Means |
+|---|---|---|
+| `time_col` | a column's name | the column that orders the rows, in a form of step 3 |
+| `steps` | a whole number, 1 to 60 | how many rows after the last one to predict |
+| `season` | `None`, `False`, or a whole number 1 to 60 | rows in one season; `False` or 1 is none; `None` takes the season usual for the spacing (13.3) |
+| `group_col` | `None`, `False` or a column's name | `None` and `False`: the table is one series. A name: the column that tells up to five apart |
+| `models` | `None` or a list, tuple or set of names | of `linear`, `tree`, `forest`, `boosting`, `network`, `sarima`, run in that order whatever the order passed; `None` is `linear`, `forest`, `boosting`, `sarima` |
+
+Any other value is an `InputError` before anything is loaded.
+
+### 13.2 The table
+
+1. Load, read numbers and dates, and leave out the rows with no target or no
+   time as steps 1 to 3 do. The target must be numeric (`task_unsupported`).
+2. The roles of the other columns are those of step 5, with the caller's
+   `roles`. A table with no other column is allowed.
+3. Each series is its rows in time order. A repeated timestamp in a series
+   stops the run (`repeated_timestamps`), and so do more than five series
+   (`too_many_series`) and an empty cell of `group_col` in a usable row
+   (`group_column_invalid`).
+4. Each series keeps its latest 3,000 rows (`older_rows_left_out`), and needs
+   40 (`too_few_rows`) and two distinct values (`target_constant`).
+
+The errors of a table of several series name the series.
+
+### 13.3 Spacing, season and split
+
+**Spacing** is read from the timestamps: monthly, quarterly, half-yearly or
+yearly (one row a month at most, on one day of it, or always in its first or
+its last week), business days, half-hourly, hourly, daily, weekly, or another
+fixed gap; at least 90% of the gaps must be one unit long. Dates written
+`YYYYMMDD` are read as dates. The usual season is 12, 4, 2, none, 5, 48, 24,
+7, 52 and none in that order. A series spaced otherwise is irregular: it has
+no season and its forecast no dates (`uneven_spacing`); a regular one with
+some longer gaps gets the same warning with their number.
+
+A season is used only where two of them and two rows lie before the last
+fold's first origin; otherwise `season_not_used`, and the run goes on with
+none.
+
+**The split** of *n* rows: the latest quarter, rounded up, is the holdout; the
+rows before it, `cut` of them, are the training rows. An **origin** is the row
+a forecast starts from. The holdout's origins are every row from `cut - 1` to
+`n - 1 - steps`, so that each sees all its steps; at least ten are needed, and
+more steps than allow it stop the run with `steps_too_large`, which names the
+most.
+
+**The folds:** up to three, ending at the same distances between the first and
+the last. The last ends at 80% of the training rows, or earlier so that five
+origins lie after it; the first at half of them, or later where two seasons
+need it. A fold is fitted on the rows before its end and scored on every
+origin from its last row on whose steps all lie before the holdout, at up to
+six steps spread evenly from 1 to `steps`.
+
+### 13.4 Skill
+
+At each step, 1 minus the model's mean squared error over that of the best
+**simple guess** on the same rows: `last_value`; `drift`, the last value plus
+the training rows' mean change for each step; `training_mean`; and with a
+season `last_season`, the latest value a whole number of seasons before the
+row predicted, and `last_season_and_trend`, that plus the mean change over
+those seasons. The first among equals. Where the best is exact, its error under
+a billionth of the training rows' standard deviation, the step has no skill
+(null). A fold's score, and the headline, are the mean over the steps
+that have one. The best configuration by the mean of its folds (`cv_skill`) is
+used, the earlier in the models table among equals; where a simple guess is
+exact on every fold and none has a skill, the one with the smallest error
+(`cv_rmse`); where it cannot be fitted on the training rows, the next. Then:
+
+- it is fitted on the training rows and scored on the holdout, once;
+- it is fitted again on every row, and predicts from the last one
+  (`refit_failed` when that cannot be done: the training fit predicts).
+
+**The interval** is the middle 95% of 1,000 resamples of the holdout's
+origins in blocks as long as the forecast or the cube root of their number,
+the longer; none under 30 origins or two blocks (`no_interval`). **The
+verdict** `beats_simple_guess` is `yes` when the interval lies above 0, `no`
+when a simple guess was used, or the skill is not above 0 or has no value,
+else `unclear`.
+**`low` and `high`** are the forecast plus the errors (actual minus predicted)
+ranked `floor(0.1 (m + 1))` and `ceil(0.9 (m + 1))` of the *m* origins' at
+that step.
+
+### 13.5 The configurations
+
+In the order of the models table: the simple guesses; then each family named,
+its settings on the past values, then, where the table has a feature, the same
+settings with the columns (`linear-0`, ..., `linear-0-columns`, ...).
+
+| Family | Settings |
+|---|---|
+| `linear` | `alpha` 1, 0.01, 100 |
+| `tree` | scikit-learn's own |
+| `forest` | `min_samples_leaf` 1, 5, a third of the inputs at each split |
+| `boosting` | `max_leaf_nodes` 31, 7, learning rate 0.1, 100 trees |
+| `network` | (32), `alpha` 0.01; (100), `alpha` 0.0001, trained as in 4.1 |
+| `sarima` | with a season *m*: (0,1,1)(0,1,1), (2,0,1), (0,1,1), (1,1,1), (1,0,0)(0,1,1), (1,1,1)(0,1,1), (2,0,1)(0,1,1), (1,0,1)(1,0,1); without: (2,0,1), (0,1,1), (1,1,1), (1,0,0), (2,1,2), (0,2,2) |
+
+**A family that reads the past as a table** has one model for each step. Its
+rows are the origins whose step lies before the end of the fit; its inputs the
+latest value and the change to it from each of the values before it, 12 in
+all, or the season and one more, or fewer where the first fold is short; its
+target the change from the origin to the step. With the columns, their values
+on the origin's row are prepared as in step 9, on the rows of the fit.
+
+**`sarima`** is statsmodels' `SARIMAX`, with a constant only where nothing is
+differenced, on the target standardised over the rows of the fit. A fit reads
+the latest 1,000 of its rows, or twelve seasons where the season is above 24,
+and fails its configuration on fewer than its lags need. Its warnings do not
+reach the caller.
+
+**The leak screen** of step 8 reads each feature against the target of a later
+row, over the training rows and the folds, beside the better of the last value
+and the same time last season. It is asked at every step up to twelve; beyond
+that at twelve spread evenly, and for each numeric column at the step whose
+changes its own follow most closely. A column that rule 2 would exclude at any
+step, in any series, is excluded from all (`suspected_leak`), or kept and
+named where `roles` says so (`leak_screen_overridden`); one that rule 3 or the
+order reading names is warned about (`strong_single_column`).
+
+### 13.6 Output
+
+With an output folder, `forecast.json`, `forecast.csv` and `backtest.csv`.
+
+- **`forecast.csv`**: `series,step,time,forecast,low,high`.
+- **`backtest.csv`**: `series,origin_row,step,row,time,y_true,y_pred,y_simple`,
+  one line for each origin and step of the holdout; the rows are zero-based
+  positions in the table, `y_simple` the best simple guess at that step.
+- **`forecast.json`**: `meta` (with `kind` `forecast`), `input`, `rows` (the
+  six counts add up to `loaded`), `columns`, `headline` (`metric`
+  `skill_over_simple_guess`; `skill`, the mean of the series'; `n_series`;
+  `n_beats_simple_guess`), `series`, `warnings` (as in 5.2, and the series),
+  `limitations` (seven sentences). Each record of `series` holds its name (null
+  for one series), counts, first and last times, spacing, season and how it
+  was decided, `headline` (skill, interval, model, its inputs, the verdict),
+  `steps` (skill, `rmse`, `mae`, the best simple guess and every guess's
+  error), `forecast`, `cv` and `models`.
+
+Every number follows from `backtest.csv`. No number is not finite (D44); the
+same call gives the same files at any `n_jobs`, apart from `meta.timing`.
+
+Warnings of `forecast()` alone: `rows_without_target`, `uneven_spacing`,
+`season_not_used`, `older_rows_left_out`, `simple_guess_used`,
+`no_better_than_simple`, `refit_failed`. `near_perfect_headline` is raised at a
+skill of 0.98.
+
+### 13.7 The command line
+
+```
+mlprofessor forecast --data FILE.csv --target COLUMN --time-col COLUMN --out FOLDER
+       [--steps N] [--season N | --no-season] [--group-col COLUMN]
+       [--role COLUMN=ROLE]... [--models NAME[,NAME...]] [--max-iter N]
+       [--seed N] [--n-jobs N]
+```
+
+Exit codes as in 2.2.
+
+### 13.8 The judge
+
+`verify/forecast_check.py` holds the fourteen checks and the nineteen broken
+copies (P1 to P19) that prove them; `--list` and `--matrix` print both. Its four
+bands were measured over 30 seeds (`docs/measurements/CP14/bands.txt`).
+`verify/forecast_mutations.py` runs the forecast tests on those copies and on
+twenty more (Q1 to Q20).
+
+### 13.9 Stated limits
+
+- The holdout is scored with parameters fitted once, before it. A forecaster
+  who fits again every month would do somewhat better.
+- A column corrected or filled in after its date cannot be told from one that
+  was known: the skill is then too high.
+- A column that holds a value of the target more than `steps` rows ahead is
+  screened only at the steps asked for.
+- Missing dates are not filled in: the rows on either side are neighbours.
+- One season. A series with a daily and a weekly one has the one it is given.
+- The low and the high come from one stretch of the past, with errors of
+  neighbouring origins alike: on a short holdout they are rough (measured: 74%
+  to 88% of the values that came, where 80% is meant).
+- Five simple guesses are compared on the holdout and the best is the
+  baseline: the skill leans low, more so on a short holdout.
+- Columns known in advance (a holiday, a planned price) are read only on the
+  starting row.

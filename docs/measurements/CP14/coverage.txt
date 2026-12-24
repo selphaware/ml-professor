@@ -1,0 +1,5 @@
+series                   all steps   step 1 ... step 6   (60 series each)
+seasonal, 120 rows            78%     78%   80%   83%   73%   77%   77%
+seasonal, 300 rows            79%     85%   83%   78%   82%   77%   70%
+random walk, 120 rows         74%     87%   78%   73%   67%   68%   72%
+random walk, 600 rows         88%     95%   87%   88%   85%   87%   85%

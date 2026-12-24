@@ -1,0 +1,586 @@
+"""The gate of `forecast()` (spec 13; D94 to D98).
+
+It judges a package folder by its command line and its output files alone, on made series
+whose right answer is known by construction. The gate of `profile()` (`smoke_test.py`) is
+untouched by it, and neither reads the other.
+
+    python verify/forecast_check.py mlprofessor            every check
+    python verify/forecast_check.py mlprofessor --only forecast.exact_line
+    python verify/forecast_check.py --list | --matrix
+    python verify/forecast_check.py --selftest             each check seen to fail
+
+There is no second implementation of `forecast()` here. Each broken copy is the package
+beside this folder with one line of it changed (`FAULTS`); a line that is no longer there
+is a harness error, never a pass. What a check compares against is counted by this file
+from the made series and the two CSV files, or asked of statsmodels directly.
+
+The bands were measured over 30 seeds (`docs/measurements/CP14/bands.txt`).
+"""
+import csv
+import datetime
+import json
+import math
+import os
+import random
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.dont_write_bytecode = True
+
+from gatekit import Gate, HarnessError  # noqa: E402
+
+APPLICATION = HERE.parent / "mlprofessor"
+SEED = 1224
+BANDS = {                       # measured over 30 seeds; good and broken ranges beside them
+    "seasonal": (0.15, 0.81),           # good -0.15 to 0.76 (one seed of 30 below 0.15); P6 0.90 to 0.96
+    "walk": (-0.25, 0.12),              # good -0.21 to 0.04; P7 0.20 to 0.50
+    "same_day": (-0.10, 0.12),          # good -0.04 to 0.03; P8 far above
+    "driver_step_1": (0.30, 0.66),      # good 0.41 to 0.59; P9 0; P10 0.74 to 0.95
+}
+
+gate = Gate("mlprofessor-forecast")
+
+
+# ------------------------------------------------------------ the made series
+
+def _days(n, first=datetime.date(2020, 1, 1)):
+    return [(first + datetime.timedelta(days=i)).isoformat() for i in range(n)]
+
+
+def _months(n, year=2000):
+    return [f"{year + i // 12:04d}-{i % 12 + 1:02d}-01" for i in range(n)]
+
+
+def make_exact_line(rng, n=120):
+    """A straight line plus twelve fixed monthly amounts: every later value is known."""
+    amounts = [0, 3, 8, 5, -4, -9, -2, 6, 11, 7, -6, -3]
+    return ["month", "sales"], [[m, 100 + 2 * i + 4 * amounts[i % 12]]
+                                for i, m in enumerate(_months(n))]
+
+
+def make_seasonal(rng, n=300):
+    """A slow trend, a yearly wave and noise that carries over from month to month."""
+    rows, carry = [], 0.0
+    for i, month in enumerate(_months(n)):
+        carry = 0.9 * carry + rng.gauss(0, 1)
+        rows.append([month, round(50 + 0.1 * i + 8 * math.sin(2 * math.pi * i / 12) + carry, 6)])
+    return ["month", "demand"], rows
+
+
+def make_walk(rng, n=600):
+    """A random walk beside a column that is today's step: nothing says where it goes."""
+    rows, level = [], 100.0
+    for day in _days(n):
+        step = rng.gauss(0, 1)
+        level += step
+        rows.append([day, round(level, 6), round(step, 6)])
+    return ["day", "price", "step"], rows
+
+
+def make_same_day(rng, n=500):
+    """The target is twice the same day's `size`, which is noise: no later day is known."""
+    rows = []
+    for day in _days(n):
+        size = rng.gauss(0, 1)
+        rows.append([day, round(2 * size + rng.gauss(0, 0.5), 6), round(size, 6)])
+    return ["day", "cost", "size"], rows
+
+
+def make_driver(rng, n=500):
+    """The target is moved by the day before's `orders`: known one step ahead, not three."""
+    rows, before = [], 0.0
+    for day in _days(n):
+        orders = rng.gauss(0, 1)
+        rows.append([day, round(1.5 * before + rng.gauss(0, 1), 6), round(orders, 6)])
+        before = orders
+    return ["day", "sent", "orders"], rows
+
+
+def make_look_ahead(rng, n=400):
+    """A random walk, a column that is the value three rows later, and honest noise."""
+    header, rows = make_walk(rng, n + 3)
+    out = [[day, price, round(1.8 * rows[i + 3][1] + 32, 6), round(rng.gauss(0, 1), 6)]
+           for i, (day, price, _) in enumerate(rows[:n])]
+    return ["day", "price", "settled", "noise"], out
+
+
+def make_two(rng, n=200):
+    """Two series in one table, their rows interleaved, a thousand apart in level."""
+    first = make_seasonal(rng, n)[1]
+    second = make_seasonal(rng, n)[1]
+    rows = []
+    for (month, a), (_, b) in zip(first, second):
+        rows += [[month, "north", a], [month, "south", round(1000 + 5 * b, 6)]]
+    return ["month", "shop", "demand"], rows
+
+
+def make_six(rng, n=60):
+    return ["day", "shop", "demand"], [[day, f"s{k}", round(rng.gauss(0, 1), 6)]
+                                       for day in _days(n) for k in range(6)]
+
+
+def make_short(rng, n=60):
+    return ["day", "level"], [[day, round(rng.gauss(0, 1), 6)] for day in _days(n)]
+
+
+DATASETS = {"exact_line": make_exact_line, "seasonal": make_seasonal, "walk": make_walk,
+            "same_day": make_same_day, "driver": make_driver, "look_ahead": make_look_ahead,
+            "two": make_two, "six": make_six, "short": make_short}
+
+
+def dataset(name, base=SEED):
+    return DATASETS[name](random.Random(f"{base}-{name}"))
+
+
+# ------------------------------------------------------------ the runs
+
+RUNS = {
+    "exact_line": ("exact_line", "sales", "month", ["--steps", "14", "--models", "linear,sarima"]),
+    "exact_line_linear": ("exact_line", "sales", "month", ["--steps", "14", "--models", "linear"]),
+    "seasonal": ("seasonal", "demand", "month", ["--steps", "6", "--models", "linear,sarima"]),
+    "seasonal_again": ("seasonal", "demand", "month",
+                       ["--steps", "6", "--models", "sarima,linear", "--n-jobs", "2"]),
+    "sarima_alone": ("seasonal", "demand", "month", ["--steps", "6", "--models", "sarima"]),
+    "walk": ("walk", "price", "day", ["--steps", "5", "--models", "linear,forest"]),
+    "same_day": ("same_day", "cost", "day", ["--steps", "3", "--models", "linear"]),
+    "driver": ("driver", "sent", "day", ["--steps", "3", "--models", "forest"]),
+    "look_ahead": ("look_ahead", "price", "day", ["--steps", "5", "--models", "linear"]),
+    "look_ahead_kept": ("look_ahead", "price", "day", ["--steps", "5", "--models", "linear",
+                                                       "--role", "settled=feature"]),
+    "two": ("two", "demand", "month", ["--steps", "3", "--models", "linear,sarima",
+                                       "--group-col", "shop"]),
+    "two_unsaid": ("two", "demand", "month", ["--steps", "3", "--models", "linear"]),
+    "six": ("six", "demand", "day", ["--group-col", "shop", "--models", "linear"]),
+    "short": ("short", "level", "day", ["--steps", "7", "--models", "linear"]),
+}
+
+
+def write_dataset(name, folder, base=SEED):
+    path = Path(folder) / f"{name}.csv"
+    header, rows = dataset(name, base)
+    with open(path, "w", newline="", encoding="utf-8") as handle:
+        csv.writer(handle, lineterminator="\n").writerows([header, *rows])
+    return path
+
+
+def launch(package, name, data, out):
+    """One run of the command line. Returns the finished process."""
+    dataset_name, target, time_col, options = RUNS[name]
+    env = {**os.environ, "PYTHONPATH": str(Path(package).parent), "PYTHONDONTWRITEBYTECODE": "1",
+           "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
+    jobs = [] if "--n-jobs" in options else ["--n-jobs", "1"]
+    return subprocess.run(
+        [sys.executable, "-m", "mlprofessor", "forecast", "--data", str(data), "--target", target,
+         "--time-col", time_col, *options, *jobs, "--out", str(out)],
+        cwd=str(Path(package).parent), env=env, capture_output=True, text=True, timeout=600)
+
+
+@gate.setup
+def start(ctx):
+    package = Path(ctx.deliverable).resolve()
+    if package.name != "mlprofessor":
+        raise HarnessError(f"the deliverable must be a folder named mlprofessor, not {package}")
+    work = ctx.artifacts / "forecast"
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True)
+    names = list(RUNS)
+    data = {name: write_dataset(name, work) for name in {RUNS[r][0] for r in names}}
+    with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
+        done = pool.map(lambda r: (r, launch(package, r, data[RUNS[r][0]], work / r)), names)
+        ctx.state["runs"] = dict(done)
+    ctx.state["work"] = work
+
+
+class Result:
+    """What one finished run wrote, beside the series it was given."""
+
+    def __init__(self, ctx, name):
+        done = ctx.state["runs"].get(name)
+        if done is None:
+            raise HarnessError(f"run {name} was not started")
+        ctx.require(done.returncode == 0,
+                    f"run {name} ended with exit code {done.returncode}: {done.stderr[-600:]}")
+        folder = ctx.state["work"] / name
+        for file in ("forecast.json", "forecast.csv", "backtest.csv"):
+            ctx.require((folder / file).is_file(), f"run {name} wrote no {file}")
+        self.doc = json.loads((folder / "forecast.json").read_text(encoding="utf-8"))
+        self.backtest = _read(folder / "backtest.csv")
+        self.forecast = _read(folder / "forecast.csv")
+        self.header, self.rows = dataset(RUNS[name][0])
+        self.target = self.header.index(RUNS[name][1])
+        self.time = self.header.index(RUNS[name][2])
+
+    def series(self, at=0):
+        return self.doc["series"][at]
+
+    def values(self, only=None):
+        """`[(row, value)]` of the target, of one series when `only` names it."""
+        return [(i, float(row[self.target])) for i, row in enumerate(self.rows)
+                if only is None or only in row]
+
+
+def _read(path):
+    with open(path, newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def _mean(values):
+    return sum(values) / len(values)
+
+
+def _stopped(ctx, name, code):
+    done = ctx.state["runs"][name]
+    ctx.require(done.returncode == 3 and f"error: {code}:" in done.stderr,
+                f"run {name} should stop with {code} (exit code 3); it ended with "
+                f"{done.returncode}: {(done.stderr or done.stdout)[-400:]}")
+    ctx.require(not (ctx.state["work"] / name / "forecast.json").exists(),
+                f"run {name} stopped and still wrote forecast.json")
+    return done.stderr
+
+
+def _codes(doc, column=None):
+    return [w["code"] for w in doc["warnings"] if column is None or w["column"] == column]
+
+
+def _simple(values, cut, position, step, season):
+    """The simple guesses for `step` rows after `position`, by hand."""
+    slope = (values[cut - 1] - values[0]) / (cut - 1)
+    out = {"last_value": values[position], "drift": values[position] + slope * step,
+           "training_mean": _mean(values[:cut])}
+    if season > 1:
+        seasons = math.ceil(step / season)
+        out["last_season"] = values[position + step - seasons * season]
+        out["last_season_and_trend"] = out["last_season"] + slope * seasons * season
+    return out
+
+
+def check(check_id, runs, catches=(), doc=""):
+    """A check, with the runs it reads named in what `--list` prints."""
+    return gate.check(check_id, catches=catches, doc=f"{doc} [{', '.join(runs)}]")
+
+
+# ------------------------------------------------------------ the checks
+
+@check("forecast.exact_line", ["exact_line", "exact_line_linear"], catches=["P1", "P2"],
+       doc="a line plus a fixed season is continued exactly, on the next months' dates")
+def exact_line(ctx):
+    for name in ("exact_line", "exact_line_linear"):
+        result = Result(ctx, name)
+        n = len(result.rows)
+        later = make_exact_line(None, n + 14)[1][n:]
+        ctx.require(len(result.forecast) == 14,
+                    f"{name}: {len(result.forecast)} forecast rows, expected 14")
+        for made, (month, value) in zip(result.forecast, later):
+            ctx.require(made["time"][:10] == month,
+                        f"{name}: step {made['step']} is dated {made['time']}, expected {month}: "
+                        "the next timestamps follow the last row's")
+            ctx.require(abs(float(made["forecast"]) - value) < 1.0,
+                        f"{name}: step {made['step']} ({month}) is {made['forecast']}, and the "
+                        f"series can only go on to {value}: the forecast does not start from the "
+                        "last row, or a step is not one row")
+
+
+@check("forecast.split_by_time", ["seasonal"], catches=["P3"],
+       doc="the backtest is of the latest quarter alone, from every origin that sees all steps")
+def split_by_time(ctx):
+    result = Result(ctx, "seasonal")
+    n, steps = len(result.rows), 6
+    cut = n - math.ceil(n / 4)
+    expected = [(o, h, o + h) for o in range(cut - 1, n - steps) for h in range(1, steps + 1)]
+    found = [(int(r["origin_row"]), int(r["step"]), int(r["row"])) for r in result.backtest]
+    ctx.require(found == expected,
+                f"the backtest holds {len(found)} predictions, first {found[:1]}, last "
+                f"{found[-1:]}; expected {len(expected)}, first {expected[0]}, last {expected[-1]}")
+    for r in result.backtest:
+        ctx.require(float(r["y_true"]) == float(result.rows[int(r["row"])][result.target]),
+                    f"y_true of row {r['row']} is not the target of that row")
+    ends = result.series()["cv"]["fold_training_rows"]
+    ctx.require(max(ends) + steps <= cut, f"a selection fold reaches the holdout: {ends}")
+
+
+@check("forecast.skill_recomputed", ["seasonal", "walk"], catches=["P4", "P5"],
+       doc="skill at each step, and its mean, recomputed from the files against five simple guesses")
+def skill_recomputed(ctx):
+    for name in ("seasonal", "walk"):
+        result = Result(ctx, name)
+        series = result.series()
+        values = [v for _, v in result.values()]
+        cut, season = series["training_rows"], series["season"]
+        skills = []
+        for record in series["steps"]:
+            step = record["step"]
+            rows = [r for r in result.backtest if int(r["step"]) == step]
+            model = _mean([(float(r["y_true"]) - float(r["y_pred"])) ** 2 for r in rows])
+            guesses = {}
+            for r in rows:
+                for key, guess in _simple(values, cut, int(r["origin_row"]), step, season).items():
+                    guesses.setdefault(key, []).append((float(r["y_true"]) - guess) ** 2)
+            errors = {key: _mean(squares) for key, squares in guesses.items()}
+            skills.append(1 - model / min(errors.values()))
+            ctx.require(set(record["simple_rmses"]) == set(errors),
+                        f"{name}: the simple guesses are {sorted(record['simple_rmses'])}, "
+                        f"expected {sorted(errors)}")
+            ctx.require(abs(record["skill"] - skills[-1]) < 1e-9,
+                        f"{name}, step {step}: skill is {record['skill']}, and the files give "
+                        f"{skills[-1]} against {min(errors, key=errors.get)}")
+        ctx.require(abs(series["headline"]["skill"] - _mean(skills)) < 1e-9,
+                    f"{name}: the headline skill is {series['headline']['skill']}; the mean of "
+                    f"the steps is {_mean(skills)}")
+        ctx.require(abs(result.doc["headline"]["skill"] - _mean(skills)) < 1e-9,
+                    f"{name}: the table's headline is not its one series'")
+
+
+@check("forecast.season_learned", ["seasonal"], catches=["P6"],
+       doc="a monthly wave is a season of 12, and is predicted better than any simple guess")
+def season_learned(ctx):
+    result = Result(ctx, "seasonal")
+    series = result.series()
+    ctx.require(series["season"] == 12 and series["season_decided_by"] == "spacing"
+                and series["spacing"] == "monthly",
+                f"season {series['season']} decided by {series['season_decided_by']}, spacing "
+                f"{series['spacing']}; expected 12, spacing, monthly")
+    ctx.require_between(series["headline"]["skill"], *BANDS["seasonal"], "seasonal skill")
+    ctx.require(series["headline"]["beats_simple_guess"] == "yes",
+                "a series with a season and carry-over is said not to beat a simple guess")
+
+
+@check("forecast.no_skill_on_a_walk", ["walk"], catches=["P7"],
+       doc="a random walk is not predicted, and the result says so")
+def no_skill_on_a_walk(ctx):
+    result = Result(ctx, "walk")
+    headline = result.series()["headline"]
+    ctx.require_between(headline["skill"], *BANDS["walk"], "random walk skill")
+    ctx.require(headline["beats_simple_guess"] != "yes",
+                "a random walk is said to be predicted better than a simple guess")
+
+
+@check("forecast.columns_as_known", ["same_day"], catches=["P8"],
+       doc="a column is used as it stands on the origin's row, never on the predicted row")
+def columns_as_known(ctx):
+    headline = Result(ctx, "same_day").series()["headline"]
+    ctx.require_between(headline["skill"], *BANDS["same_day"], "same-day column skill")
+
+
+@check("forecast.columns_used", ["driver"], catches=["P9", "P10"],
+       doc="a column that moves the next row's target is used at step 1, and says nothing at step 3")
+def columns_used(ctx):
+    series = Result(ctx, "driver").series()
+    ctx.require(series["headline"]["inputs"] == "past values and columns",
+                f"the chosen model reads {series['headline']['inputs']}; `orders` moves the next "
+                "day's target")
+    ctx.require_between(series["steps"][0]["skill"], *BANDS["driver_step_1"],
+                        "skill one step ahead of a known driver")
+    ctx.require(series["steps"][2]["skill"] < 0.12,
+                f"skill three steps ahead is {series['steps'][2]['skill']}; nothing is known there")
+
+
+@check("forecast.look_ahead_excluded", ["look_ahead", "look_ahead_kept"], catches=["P11"],
+       doc="a column holding a later value is excluded and named; the caller can keep it")
+def look_ahead_excluded(ctx):
+    result = Result(ctx, "look_ahead")
+    roles = {c["name"]: c for c in result.doc["columns"]}
+    ctx.require(roles["settled"]["role"] == "excluded"
+                and roles["settled"]["reason"] == "suspected_leak",
+                f"`settled` is the target three rows later; its role is {roles['settled']}")
+    ctx.require("suspected_leak" in _codes(result.doc, "settled"), "no warning names `settled`")
+    ctx.require(roles["noise"]["role"] == "feature", f"`noise` was lost: {roles['noise']}")
+    kept = Result(ctx, "look_ahead_kept")
+    role = {c["name"]: c for c in kept.doc["columns"]}["settled"]
+    ctx.require(role["role"] == "feature" and role["leak_rule"] == "predicts_target"
+                and "leak_screen_overridden" in _codes(kept.doc, "settled"),
+                f"`settled`, named a feature by the caller, is not kept and named: {role}")
+
+
+@check("forecast.chosen_by_folds", ["seasonal", "walk", "driver"], catches=["P12"],
+       doc="the model used is the one with the best score on the folds, the first among equals")
+def chosen_by_folds(ctx):
+    for name in ("seasonal", "walk", "driver"):
+        series = Result(ctx, name).series()
+        scored = [m for m in series["models"] if m["status"] == "fitted" and m["cv_skill"] is not None]
+        best = max(scored, key=lambda m: m["cv_skill"])
+        chosen = [m["config"] for m in series["models"] if m["chosen"]]
+        ctx.require(chosen == [best["config"]] == [series["headline"]["model"]],
+                    f"{name}: {chosen} was used; the folds put {best['config']} first")
+
+
+@check("forecast.sarima_is_statsmodels", ["sarima_alone"], catches=["P13"],
+       doc="the SARIMA forecast is that of statsmodels, fitted here on the same rows")
+def sarima_is_statsmodels(ctx):
+    import warnings
+
+    from statsmodels.tsa.statespace.sarimax import SARIMAX
+
+    result = Result(ctx, "sarima_alone")
+    series = result.series()
+    ctx.require(series["headline"]["family"] == "sarima",
+                f"{series['headline']['model']} was chosen on a series SARIMA fits")
+    params = next(m["params"] for m in series["models"] if m["chosen"])
+    values = [v for _, v in result.values()]
+    centre = _mean(values)
+    spread = math.sqrt(_mean([(v - centre) ** 2 for v in values]))
+    differenced = params["order"][1] + params["seasonal_order"][1] > 0
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        fitted = SARIMAX([(v - centre) / spread for v in values], order=params["order"],
+                         seasonal_order=params["seasonal_order"],
+                         trend="n" if differenced else "c").fit(disp=0, maxiter=1000)
+        theirs = [float(v) * spread + centre for v in fitted.forecast(6)]
+    for made, value in zip(result.forecast, theirs):
+        ctx.require(abs(float(made["forecast"]) - value) < 0.05 * spread,
+                    f"step {made['step']}: the tool says {made['forecast']}, statsmodels fitted on "
+                    f"the whole series says {value}")
+
+
+@check("forecast.series_kept_apart", ["two", "two_unsaid", "six"], catches=["P14", "P15", "P16"],
+       doc="two series are predicted apart; unsaid, or more than five, the run stops")
+def series_kept_apart(ctx):
+    result = Result(ctx, "two")
+    ctx.require([s["name"] for s in result.doc["series"]] == ["north", "south"],
+                f"the series are {[s['name'] for s in result.doc['series']]}")
+    for name in ("north", "south"):
+        own = result.values(name)
+        rows, values = [i for i, _ in own], [v for _, v in own]
+        cut = len(values) - math.ceil(len(values) / 4)
+        for r in (r for r in result.backtest if r["series"] == name):
+            origin, step = rows.index(int(r["origin_row"])), int(r["step"])
+            ctx.require(rows[origin + step] == int(r["row"]),
+                        f"{name}: step {step} from row {r['origin_row']} is row {r['row']}, not "
+                        f"the series' own row {rows[origin + step]}")
+            guesses = _simple(values, cut, origin, step, 12).values()
+            ctx.require(any(abs(float(r["y_simple"]) - g) < 1e-6 for g in guesses),
+                        f"{name}: the simple guess {r['y_simple']} is not of its own past")
+        low, high = min(values) - 20, max(values) + 20
+        made = [float(f["forecast"]) for f in result.forecast if f["series"] == name]
+        ctx.require(len(made) == 3 and all(low < v < high for v in made),
+                    f"{name} lies between {low:.0f} and {high:.0f}; its forecast is {made}")
+    said = _stopped(ctx, "two_unsaid", "repeated_timestamps")
+    ctx.require("group_col" in said, "the stop does not say how to name the series")
+    _stopped(ctx, "six", "too_many_series")
+
+
+@check("forecast.range_of_errors", ["seasonal"], catches=["P17"],
+       doc="the low and high are the forecast plus the holdout's own errors, four in five of them")
+def range_of_errors(ctx):
+    result = Result(ctx, "seasonal")
+    for made in result.forecast:
+        errors = sorted(float(r["y_true"]) - float(r["y_pred"]) for r in result.backtest
+                        if r["step"] == made["step"])
+        low = float(made["low"]) - float(made["forecast"])
+        high = float(made["high"]) - float(made["forecast"])
+        inside = sum(low - 1e-9 <= e <= high + 1e-9 for e in errors) / len(errors)
+        ctx.require(0.8 <= inside <= 0.9,
+                    f"step {made['step']}: {inside:.0%} of the holdout's errors lie in the range "
+                    "given; four in five are promised")
+
+
+@check("forecast.too_far_stops", ["short"], catches=["P18"],
+       doc="more steps than the series can be judged on stops the run and names the most")
+def too_far_stops(ctx):
+    said = _stopped(ctx, "short", "steps_too_large")
+    ctx.require(" 6" in said, f"60 rows allow 6 steps; the message is {said[-300:]}")
+
+
+@check("forecast.same_again", ["seasonal", "seasonal_again"], catches=["P19"],
+       doc="the same call, with the models in another order and two threads, gives the same files")
+def same_again(ctx):
+    first, second = (ctx.state["work"] / n for n in ("seasonal", "seasonal_again"))
+    Result(ctx, "seasonal"), Result(ctx, "seasonal_again")
+    for file in ("forecast.csv", "backtest.csv"):
+        ctx.require((first / file).read_bytes() == (second / file).read_bytes(),
+                    f"{file} differs between two identical calls")
+
+
+# ------------------------------------------------------------ the broken copies
+
+FAULTS = {
+    "P1": ("the forecast starts from the last training row, not from the last row", "ahead.py",
+           "    last = np.array([plan.n_rows - 1])\n", "    last = np.array([plan.cut - 1])\n"),
+    "P2": ("a model of step h is fitted on targets h + 1 rows later", "series.py",
+           "            change = self.y[fit_rows + step] - self.y[fit_rows]\n",
+           "            change = self.y[np.minimum(fit_rows + step + 1, len(self.y) - 1)] - "
+           "self.y[fit_rows]\n"),
+    "P3": ("the holdout is the latest tenth, not the latest quarter", "series.py",
+           "    cut = n_rows - (-(-n_rows // 4))\n    last = ",
+           "    cut = n_rows - (-(-n_rows // 10))\n    last = "),
+    "P4": ("skill is measured against the training mean alone", "series.py",
+           "    names = list(guess_mse)\n", "    names = ['training_mean']\n"),
+    "P5": ("the headline is the best step's skill, not the mean of the steps", "series.py",
+           "    return float(np.mean(known)) if known else None\n",
+           "    return float(np.max(known)) if known else None\n"),
+    "P6": ("the season is worked out and never used", "ahead.py",
+           '    return season, "spacing" if spacing["regular"] else "none", None\n',
+           '    return 1, "spacing" if spacing["regular"] else "none", None\n'),
+    "P7": ("the past a model reads holds the next value", "series.py",
+           "        latest = self.y[origins]\n        changes = [latest - ",
+           "        latest = self.y[origins]\n        ahead = self.y[np.minimum(origins + 1, "
+           "len(self.y) - 1)]\n        changes = [ahead - "),
+    "P8": ("the other columns are read on the predicted row", "series.py",
+           "known = self.columns ", "known = self.columns.shift(-step) "),
+    "P9": ("the other columns are never given to a model", "series.py",
+           "[:2 if has_columns else 1]", "[:1]"),
+    "P10": ("the chosen model is fitted on every row before the holdout is scored", "ahead.py",
+            "            predicted = runner.predict(configs[index], plan.cut, origins, steps)\n",
+            "            predicted = runner.predict(configs[index], plan.n_rows, origins, steps)\n"),
+    "P11": ("the columns are not screened for later values", "ahead.py",
+            "    if not kinds:\n        return found\n    cut = plan.cut\n",
+            "    return found\n    cut = plan.cut\n"),
+    "P12": ("the worst configuration on the folds is used", "series.py",
+            '                                         -(records[i]["cv_skill"] or 0.0), i))\n',
+            '                                         (records[i]["cv_skill"] or 0.0), i))\n'),
+    "P13": ("the SARIMA parameters are never estimated: its starting values are used",
+            "sarima.py", "maxiter=self.max_iter, cov_type", "maxiter=0, cov_type"),
+    "P14": ("the rows of all series are read as one", "ahead.py",
+            "np.flatnonzero(codes == code))", "np.flatnonzero((codes == code) | (codes == codes[0])"
+            " & (keys < keys[len(keys) // 2])))"),
+    "P15": ("repeated timestamps go ahead in silence", "ahead.py",
+            "        if same:\n", "        if same and False:\n"),
+    "P16": ("any number of series is taken", "ahead.py",
+            "        if len(found) > MAX_SERIES:\n", "        if len(found) > 1000:\n"),
+    "P17": ("the range is half as wide as the errors", "ahead.py",
+            "    low, high = engine.error_range(actual - predicted)\n",
+            "    low, high = engine.error_range((actual - predicted) / 2)\n"),
+    "P18": ("a series too short for the steps asked is judged on what is left", "series.py",
+            "    return min(n_holdout - MIN_ORIGINS + 1,", "    return max(n_holdout - 2,"),
+    "P19": ("the result depends on the number of threads asked for", "ahead.py",
+            '                part["name"], part["y"], part["rows"],',
+            '                part["name"], part["y"] * (1 + 1e-9 * n_jobs), part["rows"],'),
+}
+
+
+def copy_package(tmp, fault=None):
+    """The package beside this folder in a folder of its own, with one fault put in."""
+    target = Path(tmp) / "mlprofessor"
+    shutil.copytree(APPLICATION, target, ignore=shutil.ignore_patterns("__pycache__"))
+    if fault is not None:
+        _, file, line, instead = FAULTS[fault]
+        text = (target / file).read_text(encoding="utf-8")
+        if text.count(line) != 1:
+            raise HarnessError(f"fault {fault}: its line is found {text.count(line)} times in "
+                               f"{file}, expected once; bring FAULTS up to date")
+        (target / file).write_text(text.replace(line, instead), encoding="utf-8", newline="\n")
+    return target
+
+
+@gate.good_fixture
+def good(tmp):
+    return copy_package(tmp)
+
+
+def _broken(fault):
+    def build(tmp):
+        return copy_package(tmp, fault)
+    build.__name__ = f"broken_{fault}"
+    return build
+
+
+for _fault, (_what, *_rest) in FAULTS.items():
+    gate.failure_mode(_fault, _what)(_broken(_fault))
+
+
+if __name__ == "__main__":
+    gate.main()

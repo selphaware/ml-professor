@@ -429,3 +429,17 @@ is left:
    `duplicates="group"`,** where the caller declared one (spec 11 states the
    limit as it is). A change of rule: it needs its decision first.
 
+## Proposed with the thirteenth pass, not decided (2026-12-24)
+
+1. **The average of the two best models as a candidate of `forecast()`.** On
+   the 29 series of `docs/measurements/CP14/` it came 2% below the single
+   choice in typical error, and its worst case was milder (3.7 against 6.8 times
+   the simple guess's error).
+2. **Columns known in advance** (a holiday, a planned price), given for the rows
+   after the last one.
+3. **What a forecast rests on:** which columns and which past values, by the
+   shuffle of D77.
+4. **Two seasons at once** (a day and a week in hourly data).
+5. **A second implementation of `forecast()`** for the generated-table test, if
+   a fault gets past `verify/forecast_check.py` (D98).
+

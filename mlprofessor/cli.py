@@ -1,4 +1,4 @@
-"""Command line (spec 2.2): a thin wrapper over `profile()`.
+"""Command line (spec 2.2, 12.7): a thin wrapper over `profile()` and `forecast()`.
 
 Exit codes: 0 finished, 2 unparsed command line (argparse), 3 a named error.
 Each call says whether the rows are ordered in time (--time-col or
@@ -12,9 +12,10 @@ from mlprofessor import errors
 
 ROLES = ("feature", "excluded")
 FAMILIES = ("linear", "tree", "forest", "boosting", "network")
+FORECAST_FAMILIES = (*FAMILIES, "sarima")
 
 
-def _families(value):
+def _families(value, families=FAMILIES):
     """`--models NAME[,NAME...]`: family names separated by commas, as a list in the
     order given; an empty value, an empty item or a name that is no family is refused."""
     if value == "":
@@ -25,10 +26,15 @@ def _families(value):
             raise argparse.ArgumentTypeError(
                 f"{value!r} holds an empty item; separate names by single commas, "
                 "with no spaces")
-        if name not in FAMILIES:
+        if name not in families:
             raise argparse.ArgumentTypeError(
-                f"{name!r} is no model family; the families are " + ", ".join(FAMILIES))
+                f"{name!r} is no model family; the families are " + ", ".join(families))
     return list(dict.fromkeys(names))
+
+
+def _forecast_families(value):
+    """`--models` of the forecast command, which has `sarima` as well."""
+    return _families(value, FORECAST_FAMILIES)
 
 
 def _role(value):
@@ -130,7 +136,48 @@ def _build_parser():
     run.add_argument("--max-iter", type=int, default=1000, metavar="N",
                      help="the iteration cap of the logistic regression and the network "
                           "(default: 1000)")
+    _add_forecast(commands)
     return parser
+
+
+def _add_forecast(commands):
+    run = commands.add_parser(
+        "forecast", help="predict the next values of one target column",
+        description="Predict the next values of one target column, and measure how good such "
+                    "predictions were on the latest quarter of the series.")
+    run.add_argument("--data", required=True, metavar="FILE.csv",
+                     help="the table, as a CSV file")
+    run.add_argument("--target", required=True, metavar="COLUMN",
+                     help="the column to predict; numbers")
+    run.add_argument("--time-col", required=True, metavar="COLUMN",
+                     help="the column that orders the rows")
+    run.add_argument("--steps", type=int, default=1, metavar="N",
+                     help="how many rows ahead to predict, 1 to 60 (default: 1)")
+    run.add_argument("--out", required=True, metavar="FOLDER",
+                     help="folder for forecast.json, forecast.csv and backtest.csv")
+    season = run.add_mutually_exclusive_group()
+    season.add_argument("--season", type=int, default=None, metavar="N",
+                        help="rows in one season, such as 12 for months (default: worked "
+                             "out from the timestamps)")
+    season.add_argument("--no-season", action="store_true",
+                        help="state that the series has no season")
+    run.add_argument("--group-col", default=None, metavar="COLUMN",
+                     help="the column that tells up to 5 series apart; each is predicted on "
+                          "its own (default: the table is one series)")
+    run.add_argument("--role", action="append", type=_role, default=[],
+                     metavar="COLUMN=ROLE",
+                     help="override a column's role: feature or excluded; any number of times")
+    run.add_argument("--models", type=_forecast_families, default=None, action=_GivenOnce,
+                     metavar="NAME[,NAME...]",
+                     help="the model families that run, separated by commas: "
+                          + ", ".join(FORECAST_FAMILIES)
+                          + " (default: linear,forest,boosting,sarima)")
+    run.add_argument("--max-iter", type=int, default=1000, metavar="N",
+                     help="the iteration cap of sarima and the network (default: 1000)")
+    run.add_argument("--seed", type=int, default=0, metavar="N",
+                     help="the random seed (default: 0)")
+    run.add_argument("--n-jobs", type=int, default=-1, metavar="N",
+                     help="threads; -1 for every core (default: -1)")
 
 
 def main(argv=None):
@@ -140,6 +187,8 @@ def main(argv=None):
     parser = _build_parser()
     args = parser.parse_args(argv)
     roles = _roles(args.role, parser)
+    if args.command == "forecast":
+        return _forecast(args, roles)
     time_col = False if args.no_time_order else args.time_col
     group_col = False if args.no_entities else args.group_col
     try:
@@ -155,6 +204,58 @@ def main(argv=None):
         return 3
     print(_summary(result.to_dict(), args.out))
     return 0
+
+
+def _forecast(args, roles):
+    """The forecast command. Returns the exit code."""
+    from mlprofessor import forecast
+
+    try:
+        result = forecast(
+            args.data, args.target, args.time_col, steps=args.steps,
+            season=False if args.no_season else args.season, group_col=args.group_col,
+            roles=roles, models=args.models, max_iter=args.max_iter, seed=args.seed,
+            out_dir=args.out, n_jobs=args.n_jobs)
+    except errors.ProfileError as exc:
+        print(f"error: {exc.code}: {exc}", file=sys.stderr)
+        return 3
+    print(_forecast_summary(result.to_dict(), args.out))
+    return 0
+
+
+_VERDICTS = {"yes": "better than the best simple guess",
+             "unclear": "not clearly better than the best simple guess",
+             "no": "no better than the best simple guess"}
+
+
+def _forecast_summary(document, out_dir):
+    """Plain lines: each series, its skill, its forecast, the warnings and the files."""
+    lines = []
+    for series in document["series"]:
+        headline = series["headline"]
+        name = "" if series["name"] is None else f"series {series['name']!r}: "
+        season = f"season {series['season']}" if series["season"] > 1 else "no season"
+        lines.append(f"{name}{series['n_rows']} rows, {series['spacing']}, {season}; "
+                     f"{series['holdout_rows']} held out")
+        if headline["skill"] is None:
+            lines.append(f"  skill: none with {headline['model']}")
+        else:
+            spread = ("" if headline["skill_low"] is None else
+                      f" (95%: {_number(headline['skill_low'])} to "
+                      f"{_number(headline['skill_high'])})")
+            lines.append(f"  skill {_number(headline['skill'])}{spread} with "
+                         f"{headline['model']}: {_VERDICTS[headline['beats_simple_guess']]}")
+        for row in series["forecast"]:
+            when = ("" if row["time"] is None
+                    else " " + str(row["time"]).removesuffix("T00:00:00"))
+            lines.append(f"  step {row['step']}{when}: {_number(row['forecast'])} "
+                         f"({_number(row['low'])} to {_number(row['high'])})")
+    lines.append(f"warnings: {len(document['warnings'])}")
+    for warning in document["warnings"]:
+        where = f" [{warning['column']}]" if warning["column"] is not None else ""
+        lines.append(f"  {warning['code']}{where}: {' '.join(str(warning['message']).split())}")
+    lines.append(f"wrote forecast.json, forecast.csv and backtest.csv to {out_dir}")
+    return "\n".join(lines)
 
 
 def _number(value):

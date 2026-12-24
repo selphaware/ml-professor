@@ -1,4 +1,6 @@
-"""mlprofessor: how predictable one target column of one table is (spec 2.1)."""
+"""mlprofessor: how predictable one target column of one table is (spec 2.1), and what
+it will be some steps ahead (spec 13)."""
+from mlprofessor.forecast_result import ForecastResult
 from mlprofessor.result import ProfileResult
 
 
@@ -30,4 +32,29 @@ def profile(data, target, task="auto", time_col=None, gap=0,
                group_col=group_col, roles=roles, models_arg=models, max_iter=max_iter)
 
 
-__all__ = ["profile", "ProfileResult"]
+def forecast(data, target, time_col, steps=1, season=None, group_col=None, roles=None,
+             models=None, max_iter=1000, seed=0, out_dir=None, n_jobs=-1):
+    """Predict `target` the next `steps` rows after the last one, and measure how good
+    such predictions were on the latest quarter of the series. Returns a ForecastResult.
+
+    `time_col` names the column that orders the rows; a step is one row. The table is one
+    series, with one row for each timestamp, unless `group_col` names the column that tells
+    up to five series apart; each is then predicted on its own.
+
+    `season` is the number of rows in one season (12 for months), `False` for none; None
+    works it out from the spacing of the timestamps, and the result says what was used.
+
+    `models` names the families that run (`linear`, `tree`, `forest`, `boosting`,
+    `network`, `sarima`); None runs linear, forest, boosting and sarima. The simple
+    guesses (the last value, a straight line on, the average, the same time last season)
+    always run beside them, and are used where no model did better. `roles` and `max_iter`
+    are as in `profile()`.
+    """
+    from mlprofessor.ahead import run
+
+    return run(data, target, time_col, steps=steps, season=season, group_col=group_col,
+               roles=roles, models_arg=models, max_iter=max_iter, seed=seed,
+               out_dir=out_dir, n_jobs=n_jobs)
+
+
+__all__ = ["profile", "ProfileResult", "forecast", "ForecastResult"]

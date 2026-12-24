@@ -2053,6 +2053,9 @@ to 58% where 95% is meant on two or three blocks, and `yes` said of 9 random
 walks in 110. (3) `simple`, the best simple guess's own next value, stands beside
 the forecast: a reader told not to rely on it has the other at hand. (4) The low
 is `floor(0.1 (m + 1))` by whole numbers: it was one rank out for *m* = 19, 29, ...
+**The owner's ruling (2026-12-24, on point 2):** keep it strict. It was put to him with
+its price: the first `yes` a table can have needs about 140 rows at 6 steps, as before,
+235 at 12 (160 before) and 475 at 24 (280 before), and a shorter one says `unclear`.
 Alternatives considered: ten blocks for an interval (measured at about 90%, and
 no verdict but `unclear` on most monthly series); the errors of the folds as
 well (made by fits on fewer rows, chosen for being small).

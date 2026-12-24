@@ -1,0 +1,5 @@
+160 rows, 1 steps, default families {'yes': 0, 'unclear': 7, 'no': 53} 144s
+200 rows, 12 steps, default families {'yes': 0, 'unclear': 9, 'no': 51} 574s
+300 rows, 6 steps, default families {'yes': 0, 'unclear': 10, 'no': 50} 330s
+400 rows, 12 steps, default families {'yes': 1, 'unclear': 4, 'no': 35} 356s
+300 rows, 25 steps, default families {'yes': 0, 'unclear': 8, 'no': 32} 294s

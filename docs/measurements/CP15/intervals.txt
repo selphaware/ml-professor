@@ -1,0 +1,6 @@
+ar.9 n=160 steps=1 runs=80 low>true 0.050 high<true 0.000 cover 0.950 yes=0.12 yes&true<=0 0.013 (true>0 in 0.80) mean(skill-true)=-0.000 11s
+ar.9 n=300 steps=6 runs=108 low>true 0.019 high<true 0.037 cover 0.944 yes=0.11 yes&true<=0 0.000 (true>0 in 0.90) mean(skill-true)=-0.039 23s
+ar.9 n=400 steps=12 runs=114 low>true 0.009 high<true 0.158 cover 0.833 yes=0.09 yes&true<=0 0.000 (true>0 in 0.96) mean(skill-true)=-0.102 44s
+ar.9 n=1200 steps=12 runs=120 low>true 0.000 high<true 0.025 cover 0.975 yes=0.55 yes&true<=0 0.000 (true>0 in 1.00) mean(skill-true)=-0.016 22s
+seas n=160 steps=5 runs=116 low>true 0.043 high<true 0.017 cover 0.940 yes=0.53 yes&true<=0 0.000 (true>0 in 1.00) mean(skill-true)=-0.017 11s
+seas n=300 steps=12 runs=120 low>true 0.042 high<true 0.067 cover 0.892 yes=0.69 yes&true<=0 0.000 (true>0 in 1.00) mean(skill-true)=-0.024 29s

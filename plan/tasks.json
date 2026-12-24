@@ -1057,6 +1057,17 @@
       "brief": "D94, D95; spec 13.1, 13.2, 13.6, 13.7. Every odd table ends in a result or a named error.",
       "gate_checks": [],
       "tests": ["tests/test_forecast_arguments.py", "tests/test_forecast_series.py", "tests/test_forecast_result.py", "tests/test_forecast_edges.py"]
+    },
+    {
+      "id": "T97",
+      "title": "forecast(): later changes in the leak screen, dates on the table's own clock, and ranges and intervals for many steps; the libraries of profile() loaded before their threads are limited",
+      "tier": "complex",
+      "why_tier": "It decides which columns a prediction may read, and how sure the result may sound.",
+      "depends_on": ["T96"],
+      "writes": ["mlprofessor/ahead.py", "mlprofessor/forecast_result.py", "mlprofessor/pipeline.py", "mlprofessor/series.py", "mlprofessor/spacing.py"],
+      "brief": "D99 to D102; spec 2.6, 13.2 to 13.9. The findings are docs/measurements/CP15/review.md.",
+      "gate_checks": [],
+      "tests": ["tests/test_forecast_leaks.py", "tests/test_forecast_dates.py", "tests/test_forecast_ranges.py", "tests/test_forecast_threads.py", "tests/test_profile_threads.py"]
     }
   ]
 }

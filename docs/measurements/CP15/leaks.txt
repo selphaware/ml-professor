@@ -1,0 +1,51 @@
+LEAK   walk          {'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   ar            {'next % change': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   noise         {'next % change': '0x 0w', 'next change +20% noise': '0x 17w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   seasonal      {'next change +20% noise': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   clean season  {'next change +20% noise': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   cumulative    {'next change +20% noise': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   smooth        {'next % change': '4x 0w', 'next change +20% noise': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   alternating   {'next % change': '0x 0w', 'next change +20% noise': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+HONEST walk          none named
+HONEST ar            none named
+HONEST noise         none named
+HONEST seasonal      none named
+HONEST clean season  none named
+HONEST cumulative    none named
+HONEST smooth        {'today': '0x 1w'}
+HONEST alternating   none named
+20 seeds, steps 3 rows 240 231 s
+LEAK   walk          {'next change +20% noise': '1x 18w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   ar            {'next % change': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   noise         {'next % change': '0x 0w', 'next change +20% noise': '0x 10w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   seasonal      {'next change +20% noise': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   clean season  {'next change +20% noise': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   cumulative    {'next change +20% noise': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 1w'}
+LEAK   smooth        {'next % change': '5x 0w', 'next change +20% noise': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 3w'}
+LEAK   alternating   {'next % change': '0x 0w', 'next change +20% noise': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+HONEST walk          none named
+HONEST ar            none named
+HONEST noise         none named
+HONEST seasonal      none named
+HONEST clean season  none named
+HONEST cumulative    {'today': '0x 1w', 'yesterday': '0x 1w', '7-row mean': '0x 1w', 'row number': '0x 1w', 'same time last season': '0x 1w'}
+HONEST smooth        {'today': '0x 3w', 'yesterday': '0x 2w', '7-row mean': '0x 2w', 'row number': '0x 3w', 'same time last season': '0x 1w'}
+HONEST alternating   none named
+20 seeds, steps 1 rows 120 177 s
+LEAK   walk          {'next change +20% noise': '1x 13w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   ar            {'next % change': '0x 0w', 'next change +20% noise': '0x 14w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   noise         {'next % change': '0x 0w', 'next change +20% noise': '1x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   seasonal      {'next change +20% noise': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   clean season  {'next change +20% noise': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+LEAK   cumulative    {'next change +20% noise': '0x 1w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 1w'}
+LEAK   smooth        {'next % change': '9x 0w', 'next change +20% noise': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 1w'}
+LEAK   alternating   {'next % change': '0x 0w', 'next change +20% noise': '0x 0w', 'sign of next change': '0x 0w', 'centred 5 mean': '0x 0w'}
+HONEST walk          none named
+HONEST ar            none named
+HONEST noise         none named
+HONEST seasonal      none named
+HONEST clean season  none named
+HONEST cumulative    {'today': '0x 1w', 'yesterday': '0x 1w', '7-row mean': '0x 1w', 'row number': '0x 1w', 'same time last season': '0x 1w'}
+HONEST smooth        {'today': '0x 1w', 'yesterday': '0x 1w', 'row number': '0x 2w'}
+HONEST alternating   none named
+20 seeds, steps 1 rows 60 196 s

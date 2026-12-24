@@ -107,7 +107,7 @@ result = forecast(
     steps=6,              # how many rows ahead: 1 to 60
 )
 
-print(result.forecast)     # step, time, forecast, low, high
+print(result.forecast)     # step, time, forecast, low, high, simple
 print(result.headline)     # skill against the best simple guess
 print(result.steps)        # skill and typical error at each step
 ```
@@ -127,7 +127,8 @@ that.
 
 The season is worked out from the dates, or given as `season`. The other columns
 of the table are used as they stand on the row a forecast starts from, and one
-that already holds a later value of the target is excluded and named. A table is
+that already holds a later value or a later change of the target is excluded and
+named. Dates are read and written on the table's own clock. A table is
 one series unless `group_col` names the column that tells up to five apart.
 
 ## What it measures, and what it does not

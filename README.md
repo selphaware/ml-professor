@@ -1147,7 +1147,7 @@ From Python:
 from mlprofessor import forecast
 
 result = forecast("examples/shop_sales.csv", "sales", "month", steps=6)
-result.forecast     # one row per step: time, forecast, low, high
+result.forecast     # one row per step: time, forecast, low, high, simple
 result.steps        # the skill and the typical error at each step
 result.backtest     # every prediction made on the held-out quarter, and what happened
 result.models       # every configuration tried, with its score on the folds
@@ -1170,25 +1170,34 @@ result says `no`, with a warning, and the forecast is not to be relied on.
 
 | `beats_simple_guess` | Means |
 |---|---|
-| `yes` | the 95% interval of the skill lies above 0 |
+| `yes` | the 95% interval of the skill lies above 0; it needs a holdout of at least four times the steps |
 | `unclear` | the skill is above 0, but the holdout is too short or too varied to be sure |
 | `no` | no model did better than a simple guess |
 
-**`low` and `high`** hold four in five of the errors made on the held-out
-quarter at that step. They are a guide, not a guarantee: on made-up series whose
-next values were kept back they held 74% to 88% of them, least on short ones.
+**`low` and `high`** come from the errors made on the held-out quarter at that
+step, and are meant to hold four in five of the values that come. Where the
+holdout is short beside the steps they are wider, because it says less. They are
+a guide, not a guarantee: on made-up series whose next values were kept back they
+held 75% to 96% (59% to 90% of a series that grows by a share of itself).
+
+**`simple`** beside them is what the best simple guess says: the value to use where
+the result says `no`.
 
 ### What it needs
 
 - **A time column** (`--time-col`) with one row for each timestamp, and at least
   40 rows. A step is one row. The more steps, the more rows: 60 rows allow 6
   steps, 144 allow 27. It uses the latest 3,000 rows.
+- **Dates** are read and written on the table's own clock: midnight in London is
+  the start of a day there. `forecast.json` names the time zone, if the column has
+  one. Months may be written `202311`, days `20231130`.
 - **A season**, if there is one, is worked out from the dates: 12 for months, 4
   for quarters, 7 for days, 5 for business days, 52 for weeks, 24 for hours.
   `--season 12` says it yourself, `--no-season` says there is none.
 - **Up to five series.** A table is one series unless `--group-col` names the
-  column that tells them apart (a share, a shop). Each is predicted on its own,
-  as if it were alone. More than five stop the run.
+  column that tells them apart (a share, a shop). Each is predicted on its own:
+  its own split, models, skill and forecast. A column left out as a suspected leak
+  in one of them is left out for all. More than five stop the run.
 
 ### The other columns
 
@@ -1199,15 +1208,18 @@ this month's `adverts` may tell next month's sales, and next month's `adverts`
 are never used.
 
 A column that already holds a later value of the target (tomorrow's price beside
-today's) is excluded as a suspected leak and named. The tool cannot see that a
-column was filled in or corrected after its date: leave such a column out with
-`--role COLUMN=excluded`.
+today's), or a later change of it (tomorrow's return), is excluded as a suspected
+leak and named. One that holds only a part of what comes, such as an average
+centred on its day, is kept; where the forecast then rests on the columns, the
+`columns_decide` warning names them and asks whether each was known on its day.
+The tool cannot see that a column was filled in or corrected after its date: leave
+such a column out with `--role COLUMN=excluded`.
 
 ### The files
 
 | File | Holds |
 |---|---|
-| `forecast.csv` | the forecast: series, step, time, forecast, low, high |
+| `forecast.csv` | the forecast: series, step, time, forecast, low, high, and the best simple guess |
 | `backtest.csv` | every prediction made on the holdout, what happened, and the best simple guess |
 | `forecast.json` | the whole result: skill and errors at each step, the models, the columns, the warnings |
 

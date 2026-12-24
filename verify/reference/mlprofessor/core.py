@@ -1,7 +1,7 @@
 """Reference implementation of spec.md, in the spec's order of operations.
 
 Judge fixture: the gate measures its bands on this code and breaks it in sixty-six
-named ways; the test suite is proved against those and against one hundred and twelve
+named ways; the test suite is proved against those and against one hundred and thirteen
 smaller faults (see _variant.py). One module on purpose, so each step of the
 methodology can be read top to bottom in `_run`.
 """
@@ -361,7 +361,9 @@ def profile(data, target, task="auto", time_col=None, gap=0, profile="full", see
     if out_dir is not None:
         _check_out_dir(out_dir)             # before anything is loaded (D39)
     threads = (os.cpu_count() or 1) if n_jobs == -1 else int(n_jobs)
-    with threadpoolctl.threadpool_limits(limits=1, user_api="blas"), \
+    # M113: linear algebra is given no limit.
+    with threadpoolctl.threadpool_limits(limits=None if BROKEN == "M113" else 1,
+                                         user_api="blas"), \
             threadpoolctl.threadpool_limits(limits=threads, user_api="openmp"):
         doc, predictions = _run(data, target, task, time_col, int(gap), profile, int(seed), threads,
                                 duplicates, group_col, roles, models, max_iter)

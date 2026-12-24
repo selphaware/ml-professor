@@ -7,7 +7,7 @@ import pandas as pd
 
 from mlprofessor.result import WARNING_KEYS, _frame, check_finite, plain
 
-FORECAST_KEYS = ["series", "step", "time", "forecast", "low", "high"]
+FORECAST_KEYS = ["series", "step", "time", "forecast", "low", "high", "simple"]
 BACKTEST_KEYS = ["series", "origin_row", "step", "row", "time", "y_true", "y_pred", "y_simple"]
 STEP_KEYS = ["series", "step", "skill", "rmse", "mae", "simple_guess", "simple_rmse"]
 FORECAST_MODEL_KEYS = ["series", "config", "family", "inputs", "params", "status", "error",
@@ -22,7 +22,7 @@ FORECAST_LIMITATIONS = [
     "A forecast assumes the series goes on behaving as it did. A change that has not "
     "happened before is not foreseen.",
     "The low and high are taken from the errors made on the holdout. They are approximate, "
-    "and rough when the holdout is short.",
+    "and rough where the holdout is short beside the number of steps.",
     "The table's other columns are used as they stand on the row a forecast starts from. A "
     "column filled in or corrected after that date makes the skill too high.",
     "A step is one row. Where dates are missing, the rows on either side count as "

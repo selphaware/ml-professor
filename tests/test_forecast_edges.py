@@ -21,7 +21,7 @@ def _spacing(stamps, form="datetime"):
 @pytest.mark.parametrize("stamps, unit, season, following", [
     (pd.date_range("2015-01-01", periods=61, freq="MS"), "monthly", 12, "2020-02-01"),
     (pd.date_range("2015-01-31", periods=61, freq="ME"), "monthly", 12, "2020-02-29"),
-    (pd.date_range("2015-01-01", periods=61, freq="BME"), "monthly", 12, "2020-02-29"),
+    (pd.date_range("2015-01-01", periods=61, freq="BME"), "monthly", 12, "2020-02-28"),
     (pd.date_range("2000-03-31", periods=60, freq="QE"), "quarterly", 4, "2015-03-31"),
     (pd.date_range("1950-01-01", periods=60, freq="YS"), "yearly", 1, "2010-01-01"),
     (pd.date_range("2020-01-01", periods=90), "daily", 7, "2020-03-31"),

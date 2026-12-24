@@ -7550,6 +7550,9 @@ reference of `profile()`, which has no `forecast()`, all of it is skipped.
 | `test_forecast_split.py` | The split for every length from 40 to 139 and some to 3,000, every number of steps it allows and four seasons: ten origins, five in each fold, no fold past the cut. The simple guesses by hand. Ties |
 | `test_forecast_sarima.py` | At three origins and six settings, the same numbers as statsmodels' own `forecast()`; units do not matter; a cap and a failure are named; nothing reaches Python's `warnings` |
 | `test_forecast_columns.py` | A column 1, 2 or 5 rows ahead, scaled or with noise, is excluded; at 30 steps leads of 7, 23 and 29 are; four honest columns on six seeds are not; the caller's `roles` |
+| `test_forecast_dates.py` (CP15, D101) | The next dates of nine calendars, of six time zones as types and as text against the same clock without one, through a change of the clocks; months and days written as numbers; whole numbers written whole; the messages that say what to do |
+| `test_forecast_leaks.py` (CP15, D100) | Eight columns of a later change are excluded on three seeds; eight honest ones on three kinds of series are not, nor two of the calendar in a short series with almost no noise; a forecast that rests on a column asks about it; one near-perfect step is named |
+| `test_forecast_ranges.py` (CP15, D102) | The exact ranks; the range of few stretches; the stretched interval; values kept back lie in the range at 12, 30 and 60 steps; a random walk 25 steps ahead is never called better; the simple guess's own value by hand |
 | `test_forecast_threads.py` | In a new process whose libraries would take four threads, the first call is held to one and gives every number of the second |
 | `test_forecast_arguments.py` | Each argument's edges; the command against the function; exit codes |
 | `test_forecast_series.py` | Each of three series, shuffled together, is what it is alone; five and six; repeated timestamps |

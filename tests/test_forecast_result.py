@@ -36,7 +36,7 @@ def test_the_parts_of_the_document(made):
     assert set(document["series"][0]) == SERIES_KEYS
     assert len(document["limitations"]) == 7
     assert set(document["input"]) == {
-        "source", "kind", "target", "time_col", "steps", "season", "group_col", "roles",
+        "source", "kind", "target", "time_col", "time_zone", "steps", "season", "group_col", "roles",
         "models", "max_iter", "n_rows", "n_columns"}
 
 
@@ -73,7 +73,7 @@ def test_the_numbers_follow_from_the_backtest(made):
 def test_the_tables_are_the_document(made):
     _, result, folder = made
     ahead = pd.read_csv(folder / "forecast.csv")
-    assert list(ahead.columns) == ["series", "step", "time", "forecast", "low", "high"]
+    assert list(ahead.columns) == ["series", "step", "time", "forecast", "low", "high", "simple"]
     assert ahead["step"].tolist() == [1, 2, 3, 4]
     np.testing.assert_allclose(ahead["forecast"], result.forecast["forecast"].astype(float))
     assert (ahead["low"] <= ahead["high"]).all()
@@ -140,14 +140,15 @@ def test_a_near_perfect_skill_is_questioned():
 
 
 def test_the_interval_draws_blocks_as_long_as_the_forecast():
-    """Sixty origins, good for thirty and bad for thirty. Drawn in blocks of thirty some
-    resamples are nearly all good or all bad; drawn one by one every resample is a mixture."""
+    """A hundred and twenty origins, good for thirty and bad for thirty by turns. Drawn in
+    blocks of thirty some resamples are nearly all good or all bad; drawn one by one every
+    resample is a mixture."""
     from mlprofessor.series import skill_interval
 
-    guess = np.ones((60, 1))
-    model = np.r_[np.zeros(30), np.full(30, 2.0)][:, None]
+    guess = np.ones((120, 1))
+    model = np.tile(np.r_[np.zeros(30), np.full(30, 2.0)], 2)[:, None]
     (low, high), reason = skill_interval(model, guess, 30, 0)
-    assert reason is None and low < -0.7 and high > 0.7
-    assert skill_interval(model, guess, 31, 0)[0] is None       # not two blocks
-    (low, high), _ = skill_interval(model, guess, 1, 0)         # blocks of four
-    assert -0.7 < low < high < 0.7
+    assert reason is None and low < -0.8 and high > 0.8
+    assert skill_interval(model, guess, 31, 0)[0] is None       # not four blocks
+    (low, high), _ = skill_interval(model, guess, 1, 0)         # blocks of five
+    assert -0.6 < low < high < 0.6

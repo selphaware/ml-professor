@@ -3,9 +3,9 @@
 A fixture builder overwrites this file in its own copy with one value; every
 other line of the package stays the same.
 
-One hundred and seventy-eight faults in all: sixty-six the gate's self-test proves a
+One hundred and seventy-nine faults in all: sixty-six the gate's self-test proves a
 check catches (F1 to F57, with the forms F6b, F6c, F6d, F7b, F7c, F7d, F8b, F12b and
-F14b), and one hundred and twelve that only the test suite is relied on for (M1 to M112).
+F14b), and one hundred and thirteen that only the test suite is relied on for (M1 to M113).
 
 "F1" .. "F10" the gate's failure modes (spec.md section 8). The gate's
               self-test proves a check catches each.
@@ -417,5 +417,7 @@ F14b), and one hundred and twelve that only the test suite is relied on for (M1 
          `stratify`)
     M112 `not_converged` is never raised for the network: only scikit-learn's own
          warning is read, and the loop raises none
+"M113"        the small fault of the fourteenth pass (CP15, D99): linear algebra is
+         given no limit on its threads
 """
 BROKEN = None

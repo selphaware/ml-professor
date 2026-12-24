@@ -14,15 +14,17 @@ from mlprofessor.columns import roles_in_column_order
 from mlprofessor.forecast_result import (BACKTEST_KEYS, FORECAST_COLUMN_KEYS,
                                          FORECAST_LIMITATIONS, ForecastResult)
 from mlprofessor.load import load_table, read_number_columns, usable_rows
-from mlprofessor.spacing import MAX_SEASON, read_spacing
-from mlprofessor.split import read_time
+from mlprofessor.preprocess import check_feature_names
+from mlprofessor.spacing import MAX_SEASON, OUT_OF_RANGE, read_clock, read_spacing, stamp
 from mlprofessor.task import class_value, decide_task, read_target_values
 
 MAX_STEPS = 60
 MAX_SERIES = 5
 MAX_SERIES_ROWS = 3000
+MIN_SCREEN_STEPS = 5        # a column may hold a row further on than the forecast goes
 MAX_SCREEN_STEPS = 12
 NEAR_PERFECT = 0.98
+COLUMNS_DECIDE = 0.25       # skill over the folds that the other columns add to the past
 THREADS_FROM_ROWS = 2000    # below it, starting threads takes longer than they save
 FAMILIES = ("linear", "tree", "forest", "boosting", "network", "sarima")
 DEFAULT_FAMILIES = ("linear", "forest", "boosting", "sarima")
@@ -82,8 +84,9 @@ def _of(name):
     return "" if name is None else f" of series {name!r}"
 
 
-def _table_series(frame, loaded, usable, keys, group_col, time_col):
-    """`[(name, usable positions in time order)]`, in the order the series first appear."""
+def _table_series(frame, loaded, usable, keys, group_col, time_col, no_zone):
+    """`[(name, usable positions in time order)]`, in the order the series first appear.
+    `no_zone`: the times hold hours and name no zone."""
     if group_col is None:
         parts = [(None, np.arange(len(usable)))]
     else:
@@ -105,6 +108,9 @@ def _table_series(frame, loaded, usable, keys, group_col, time_col):
                       "name the column that tells them apart as group_col; a run takes up to "
                       f"{MAX_SERIES}." if group_col is None else
                       "Keep one row for each timestamp of a series, such as their mean or sum.")
+            if no_zone:
+                advice += (" If they are local times, the hour that comes twice when the clocks go "
+                           "back repeats too: give the times in UTC or with their offset.")
             raise errors.RepeatedTimestampsError(
                 f"{same} row(s){_of(name)} repeat a timestamp of {time_col!r}; a forecast "
                 f"reads one row for each. {advice}")
@@ -128,58 +134,113 @@ def _season(season_arg, spacing, n_rows, steps, name):
     return season, "spacing" if spacing["regular"] else "none", None
 
 
+def _screen_steps(features, kinds, y, plan):
+    """`{step: columns to read}`: every step up to twelve, five at least; beyond that twelve spread evenly,
+    and for each numeric column the steps it follows most closely, by its level against the
+    target's and by itself against the target's change of one row."""
+    cut = plan.cut
+    furthest = max(plan.steps, MIN_SCREEN_STEPS)
+    spread = np.linspace(1, furthest, min(furthest, MAX_SCREEN_STEPS)).round().astype(int)
+    wanted = {int(step): list(kinds) for step in np.unique(spread)}
+    if plan.steps <= MAX_SCREEN_STEPS:
+        return wanted
+
+    def follows(a, b):
+        size = a.std() * b.std()
+        return abs(np.mean((a - a.mean()) * (b - b.mean()))) / size if size > 0 else 0.0
+
+    change = np.diff(y[:cut])           # change[t] is y[t + 1] - y[t]
+    for name in (n for n, kind in kinds.items() if kind == "numeric"):
+        values = features[name].to_numpy(dtype=float)[:cut]
+        values = np.where(np.isfinite(values), values, np.nanmedian(values)
+                          if np.isfinite(values).any() else 0.0)
+        steps = range(1, plan.steps + 1)
+        for score in ([follows(np.diff(values[:cut - h]), change[h:]) for h in steps],
+                      [follows(values[:cut - h], change[h - 1:]) for h in steps]):
+            closest = int(np.argmax(score)) + 1
+            if name not in wanted.setdefault(closest, []):
+                wanted[closest].append(name)
+    return wanted
+
+
+def _own_past(y, plan, step, wanted, shares=False):
+    """What the target's own past says of `wanted`, its value or a change of it `step` rows
+    ahead: a straight line on its level, its latest changes and last season's, fitted on the
+    training rows that have them all; with `shares`, on changes as shares of the value they
+    start from. The guess errs on the side of the past, so an honest column that only repeats
+    it is not taken for a leak. The first rows, before every fold's validation, have no such
+    past and are given no error."""
+    rows = np.arange(plan.cut - step)
+
+    def change(to, start):
+        """From the value at `start` to that at `to`; of no meaning before the series begins."""
+        a, b = y[np.maximum(start, 0)], y[np.maximum(to, 0)]
+        return b / a - 1.0 if shares else b - a
+
+    known, begins = [np.ones(len(rows)), y[rows] - y[:plan.cut].mean()], 1
+    if plan.season > 1:
+        same_time = rows + step - plan.season * -(-step // plan.season)
+        known += [change(same_time, same_time - 1), change(same_time, same_time - step)]
+        begins = int(np.argmax(same_time >= step))
+    # Two rows for each number fitted, at least.
+    n_lags = max(1, min(plan.n_lags, (len(rows) - max(begins, plan.n_lags)) // 2 - len(known)))
+    known += [change(rows - k, rows - k - 1) for k in range(n_lags)]
+    whole = rows >= max(begins, n_lags)
+    table = np.column_stack(known)
+    size = np.abs(table[whole]).max(axis=0)
+    table = table / np.where(size > 0, size, 1.0)
+    fitted = table @ np.linalg.lstsq(table[whole], wanted[whole], rcond=None)[0]
+    return np.where(whole, fitted, wanted)
+
+
 def _screen(features, kinds, missing, y, plan, seed):
-    """`{column: (rule, step, skill, warn)}` for the columns that give away what comes later.
+    """`{column: (rule, step, skill, warn, of)}` for the columns that give away what comes later.
 
     Each column, as it stands on the origin's row, is read by the leak screen of `profile()`
-    against the target of a later row, beside the better of the last value and the same time
-    last season. Steps read: all up to twelve; beyond that twelve spread evenly, and for
-    each numeric column the step it follows most closely.
+    against the target of a later row, its change from the origin's row to that one, and its
+    change of that one row; where the target is above zero throughout, against both changes as
+    shares of the value they start from as well. Each stands beside what the target's own past
+    says of it. The models are given the latest value, so a column of the next change is as
+    good to them as one of the next value (D100).
     """
     found = {}
     if not kinds:
         return found
     cut = plan.cut
-    spread = np.linspace(1, plan.steps, min(plan.steps, MAX_SCREEN_STEPS)).round().astype(int)
-    wanted = {int(step): list(kinds) for step in np.unique(spread)}
-    if plan.steps > MAX_SCREEN_STEPS:
-        for name in (n for n, kind in kinds.items() if kind == "numeric"):
-            values = features[name].to_numpy(dtype=float)[:cut]
-            values = np.where(np.isfinite(values), values, np.nanmedian(values)
-                              if np.isfinite(values).any() else 0.0)
-            follows = []
-            for step in range(1, plan.steps + 1):
-                a, b = np.diff(values[:cut - step]), np.diff(y[step:cut])
-                spread_ab = a.std() * b.std()
-                follows.append(abs(np.mean((a - a.mean()) * (b - b.mean()))) / spread_ab
-                               if spread_ab > 0 else 0.0)
-            closest = int(np.argmax(follows)) + 1
-            if name not in wanted.setdefault(closest, []):
-                wanted[closest].append(name)
-    for step, names in sorted(wanted.items()):
+    for step, names in sorted(_screen_steps(features, kinds, y, plan).items()):
         rows = np.arange(cut - step)
-        later = y[step:cut]
-        previous = y[:cut - step].copy()
+        later, latest, before_it = y[step:cut], y[:cut - step], y[step - 1:cut - 1]
+        guesses = [latest.copy(), _own_past(y, plan, step, later)]
         if plan.season > 1:
             back = plan.season * -(-step // plan.season) - step
-            seasonal = np.where(rows >= back, y[np.maximum(rows - back, 0)], previous)
-            if np.mean((seasonal - later) ** 2) < np.mean((previous - later) ** 2):
-                previous = seasonal
+            guesses.append(np.where(rows >= back, y[np.maximum(rows - back, 0)], latest))
+        starts = [latest] if step == 1 else [latest, before_it]
+        changes = [(later - start, False) for start in starts]
+        if y[:cut].min() > 0:
+            changes += [(later / start - 1.0, True) for start in starts]
         folds = [{"training": np.arange(end - step), "validation": np.arange(end - step, len(rows))}
                  for end in plan.fold_ends]
+        judged = np.arange(plan.fold_ends[0] - step, len(rows))
+        level = min(guesses, key=lambda guess: float(np.mean((guess - later)[judged] ** 2)))
         table = features[names].iloc[rows].reset_index(drop=True)
-        records = leakage.screen(table, {n: kinds[n] for n in names},
-                                 {n: missing[n][rows] for n in names}, later, rows, folds,
-                                 [True] * len(folds), models.REGRESSION, seed, 2,
-                                 previous=previous)
-        for record in records:
-            skill = record["skill"]
-            hit = (record["leak_rule"], step, skill,
-                   record["warn"] or record["order_share"] is not None)
-            before = found.get(record["name"])
-            if (hit[0] or hit[3]) and (before is None or (hit[0] is not None, skill or 0.0)
-                                       > (before[0] is not None, before[2] or 0.0)):
-                found[record["name"]] = hit
+        readings = [("value", later, level)] + [
+            ("change", change, _own_past(y, plan, step, change, shares))
+            for change, shares in changes]
+        for of, target, previous in readings:
+            if not np.all(np.isfinite(target)) or np.ptp(target) == 0:
+                continue
+            records = leakage.screen(table, {n: kinds[n] for n in names},
+                                     {n: missing[n][rows] for n in names}, target, rows, folds,
+                                     [True] * len(folds), models.REGRESSION, seed, 2,
+                                     previous=previous)
+            for record in records:
+                skill = record["skill"]
+                hit = (record["leak_rule"], step, skill,
+                       record["warn"] or record["order_share"] is not None, of)
+                before = found.get(record["name"])
+                if (hit[0] or hit[3]) and (before is None or (hit[0] is not None, skill or 0.0)
+                                           > (before[0] is not None, before[2] or 0.0)):
+                    found[record["name"]] = hit
     return found
 
 
@@ -191,15 +252,16 @@ def _apply_screen(roles, kinds, hits, caller_roles, warnings):
         if not found:
             continue
         leaks = [f for f in found if f[1][0] is not None]
-        series, (rule, step, skill, _) = max(leaks or found, key=lambda f: f[1][2] or 0.0)
+        series, (rule, step, skill, _, of) = max(leaks or found, key=lambda f: f[1][2] or 0.0)
         at = roles.index[roles["name"] == name]
         said = f"skill {skill:.3f} {step} step(s) ahead{_of(series)}"
+        what = "later values" if of == "value" else "later changes"
         if leaks:
             roles.loc[at, "leak_rule"] = rule
             if caller_roles.get(name) == "feature":
                 warnings.append(_warning(
                     "leak_screen_overridden",
-                    f"{name!r} on its own predicts later values of the target ({said}) and "
+                    f"{name!r} on its own predicts {what} of the target ({said}) and "
                     "would be excluded as a suspected leak; it is kept because roles names it "
                     "a feature. Check that it was known on the date of its row.", column=name))
                 continue
@@ -208,13 +270,13 @@ def _apply_screen(roles, kinds, hits, caller_roles, warnings):
             del kinds[name]
             warnings.append(_warning(
                 "suspected_leak",
-                f"{name!r} is excluded as a suspected leak: on its own it predicts later "
-                f"values of the target ({said}) on the training rows. Check whether it was "
+                f"{name!r} is excluded as a suspected leak: on its own it predicts {what} "
+                f"of the target ({said}) on the training rows. Check whether it was "
                 "known on the date of its row.", column=name))
         else:
             warnings.append(_warning(
                 "strong_single_column",
-                f"{name!r} on its own follows later values of the target closely ({said}) on "
+                f"{name!r} on its own follows {what} of the target closely ({said}) on "
                 "the training rows. It is kept; check that it was known on the date of its "
                 "row.", column=name))
 
@@ -225,7 +287,44 @@ def _verdict(family, skill, interval):
     return "yes" if interval is not None and interval[0] > 0 else "unclear"
 
 
-def _forecast_series(name, y, rows, keys, form, spacing, plan, decided_by, columns, kinds,
+def _next_times(name, spacing, steps, form, time_col, warnings):
+    """When the steps ahead fall, as the output writes it: None for each where it is not known."""
+    if spacing["next"] is None:
+        if spacing["regular"]:
+            warnings.append(_warning(
+                "no_dates_ahead", f"The rows{_of(name)} are {spacing['unit']} but follow no day "
+                "of the month that can be carried on, so the forecast has no dates.",
+                column=time_col, series=name))
+        return [None] * steps
+    try:
+        return [stamp(moment, form) for moment in spacing["next"](steps)]
+    except OUT_OF_RANGE:
+        warnings.append(_warning(
+            "no_dates_ahead", f"The next times{_of(name)} are past the last one a timestamp can "
+            "hold, so the forecast has no dates.", column=time_col, series=name))
+        return [None] * steps
+
+
+def _columns_decide(name, configs, records, chosen, kinds, warnings):
+    """A question where the choice rests on the other columns far more than on the past: a
+    column that holds part of what comes later passes the leak screen (D100)."""
+    if configs[chosen]["inputs"] != engine.PAST_AND_COLUMNS:
+        return
+    alone = [r["cv_skill"] for c, r in zip(configs, records)
+             if c["inputs"] == engine.PAST and r["cv_skill"] is not None]
+    reached = records[chosen]["cv_skill"]
+    if reached is None or not alone or reached - max(alone) < COLUMNS_DECIDE:
+        return
+    names = [repr(column) for column in kinds]
+    listed = ", ".join(names[:5]) + (f" and {len(names) - 5} more" if len(names) > 5 else "")
+    warnings.append(_warning(
+        "columns_decide", f"With the other columns the skill over the selection folds"
+        f"{_of(name)} is {reached:.3f}; without them it is {max(alone):.3f} at best. The "
+        f"forecast rests on {listed}: check that each was known on the date of its row. A "
+        "centred average, or a sign of what comes next, looks like this.", series=name))
+
+
+def _forecast_series(name, y, rows, local, form, spacing, plan, decided_by, columns, kinds,
                      families, seed, n_jobs, max_iter, warnings):
     """Choose, judge once on the holdout, refit on every row and predict. Returns the
     record of `series` and the lines of the backtest."""
@@ -250,6 +349,7 @@ def _forecast_series(name, y, rows, keys, form, spacing, plan, decided_by, colum
     if chosen is None:
         raise errors.AllModelsFailedError(f"Every model failed{_of(name)}.")
     records[chosen]["chosen"] = True
+    _columns_decide(name, configs, records, chosen, kinds, warnings)
     for record in records:
         if record["status"] == "failed":
             warnings.append(_warning("model_failed", f"Configuration {record['config']}"
@@ -284,8 +384,8 @@ def _forecast_series(name, y, rows, keys, form, spacing, plan, decided_by, colum
             "refit_failed", f"{configs[chosen]['config']}{_of(name)} could not be fitted again "
             f"on every row ({type(exc).__name__}); the forecast uses the fit on the training "
             "rows.", series=name))
-    low, high = engine.error_range(actual - predicted)
-    stamps = spacing["next"](plan.steps) if spacing["next"] else [None] * plan.steps
+    low, high = engine.error_range(actual - predicted, steps)
+    guesses_ahead = engine.simple_guesses(y, last, steps, plan.n_rows, plan.season)
 
     if configs[chosen]["family"] == engine.SIMPLE:
         warnings.append(_warning(
@@ -298,9 +398,11 @@ def _forecast_series(name, y, rows, keys, form, spacing, plan, decided_by, colum
             "no_better_than_simple", f"{configs[chosen]['config']}{_of(name)} did no better on "
             f"the holdout than the best simple guess ({', '.join(sorted(set(best)))}); do not "
             "rely on the forecast.", series=name))
-    if skill is not None and skill >= NEAR_PERFECT:
+    known = [(s, h) for s, h in zip(skills, steps) if s is not None]
+    if known and max(known)[0] >= NEAR_PERFECT:
+        top, where = max(known, key=lambda pair: (pair[0], -pair[1]))
         warnings.append(_warning(
-            "near_perfect_headline", f"Skill{_of(name)} is {skill:.3f}. Values ahead of time are "
+            "near_perfect_headline", f"Skill{_of(name)} is {top:.3f} {where} step(s) ahead. Values ahead of time are "
             "rarely known this well: check that the target does not follow a fixed rule, and that "
             "every column was known on the date of its row.", series=name))
     capped = [r["config"] for r in records if r["config"] in runner.reached_cap]
@@ -310,14 +412,14 @@ def _forecast_series(name, y, rows, keys, form, spacing, plan, decided_by, colum
             f"converging, at the cap of max_iter={max_iter} iterations or earlier; its result "
             "is used as it is.", series=name))
 
-    def stamp(position):
-        return pipeline._stamp_value(keys[position], form)
+    def at(position):
+        return stamp(local[position], form)
 
     record = {
         "name": name, "n_rows": plan.n_rows, "training_rows": plan.cut,
         "holdout_rows": plan.n_rows - plan.cut, "n_origins": len(origins),
-        "first_time": stamp(0), "train_end": stamp(plan.cut - 1),
-        "holdout_start": stamp(plan.cut), "last_time": stamp(plan.n_rows - 1),
+        "first_time": at(0), "train_end": at(plan.cut - 1),
+        "holdout_start": at(plan.cut), "last_time": at(plan.n_rows - 1),
         "last_value": float(y[-1]), "spacing": spacing["unit"], "regular": spacing["regular"],
         "season": plan.season, "season_decided_by": decided_by, "n_past_values": plan.n_lags,
         "headline": {
@@ -334,10 +436,9 @@ def _forecast_series(name, y, rows, keys, form, spacing, plan, decided_by, colum
             "simple_rmses": {g: float(np.sqrt(v[k])) for g, v in guess_mse.items()},
         } for k, h in enumerate(steps)],
         "forecast": [{
-            "step": h, "time": (None if stamps[k] is None else
-                                pipeline._stamp_value(stamps[k], form)),
+            "step": h, "time": spacing["times"][k],
             "forecast": float(ahead[k]), "low": float(ahead[k] + low[k]),
-            "high": float(ahead[k] + high[k]),
+            "high": float(ahead[k] + high[k]), "simple": float(guesses_ahead[best[k]][0, k]),
         } for k, h in enumerate(steps)],
         "range_level": engine.RANGE_LEVEL,
         "cv": {"fold_training_rows": list(plan.fold_ends), "steps_scored": list(plan.fold_steps)},
@@ -345,7 +446,7 @@ def _forecast_series(name, y, rows, keys, form, spacing, plan, decided_by, colum
     }
     n, count = len(origins), plan.steps
     targets = (origins[:, None] + np.arange(1, count + 1)[None, :]).reshape(-1)
-    times = np.array([stamp(p) for p in range(plan.cut, plan.n_rows)], dtype=object)
+    times = np.array([at(p) for p in range(plan.cut, plan.n_rows)], dtype=object)
     backtest = pd.DataFrame({
         "series": pd.Series([name] * (n * count), dtype=object),
         "origin_row": np.repeat(rows[origins], count), "step": np.tile(steps, n),
@@ -355,6 +456,20 @@ def _forecast_series(name, y, rows, keys, form, spacing, plan, decided_by, colum
     return record, backtest
 
 
+def _refuse_text(values, target):
+    """Stop on a target of text, and say which value is no number."""
+    if not (pd.api.types.is_object_dtype(values) or pd.api.types.is_string_dtype(values)):
+        return
+    read = pd.to_numeric(values.astype(str).str.strip(), errors="coerce")
+    wrong = values[read.isna()]
+    if len(wrong):
+        raise errors.TaskUnsupportedError(
+            f"A forecast needs a column of numbers, and {target!r} holds text: {len(wrong)} of "
+            f"{len(values)} values are not plain numbers, the first {str(wrong.iloc[0])[:40]!r}. "
+            "Take out currency signs, thousands commas, units and words, or choose another "
+            "column.")
+
+
 def _run(data, target, time_col, steps, season, group_arg, caller_roles, families, defaults,
          max_iter, seed, n_jobs):
     loaded, info = load_table(data)
@@ -362,6 +477,11 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
     frame = read_number_columns(loaded)
     warnings = [_warning(w["code"], w["message"], column=w["column"]) for w in info["warnings"]]
     group_col = group_arg if isinstance(group_arg, str) else None
+    if isinstance(data, pd.DataFrame) and time_col not in frame.columns and (
+            time_col in data.index.names or isinstance(data.index, pd.DatetimeIndex)):
+        raise errors.ColumnNotFoundError(
+            f"No column named {time_col!r}. The times seem to be the table's index: pass "
+            "data.reset_index(), and the name its column then has.")
     counts = usable_rows(frame, target, time_col)
     usable = counts["usable"]
     if group_col is not None and group_col not in frame.columns:
@@ -373,12 +493,17 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
         raise errors.TooFewRowsError(
             f"{len(usable)} usable rows (with a target and a time value); a series needs at "
             f"least {engine.MIN_ROWS}.")
-    keys, form = read_time(frame[time_col], rows=usable)
+    keys, form, local, zone, to_local = read_clock(frame[time_col], usable)
+    if keys.dtype == np.uint64 and len(keys) and keys.max() > np.iinfo(np.int64).max:
+        raise errors.TimeColumnError(
+            f"time column: {time_col!r} holds whole numbers above 2**63, which are not read as "
+            "a time.")
     unread = np.isnat(keys) if np.issubdtype(keys.dtype, np.datetime64) else np.isnan(keys)
     if unread.any():
         raise errors.TimeColumnError(
             f"time column: {int(unread.sum())} value(s) of {time_col!r} could not be read as "
             "a time.")
+    _refuse_text(frame[target].iloc[usable], target)
     task = decide_task(frame[target], "regression", rows=usable)
     target_values = read_target_values(frame[target]).reset_index(drop=True)
     y_usable = pipeline.encode_target(target_values.iloc[usable].to_numpy(), task)
@@ -396,8 +521,11 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
             f"{target!r} and were left out; the rows on either side count as neighbours.",
             column=target))
 
+    no_zone = (form != "numeric" and zone is None
+               and bool((local != local.astype("datetime64[D]")).any()))
     parts, dropped_cap = [], 0
-    for name, positions in _table_series(frame, loaded, usable, keys, group_col, time_col):
+    for name, positions in _table_series(frame, loaded, usable, keys, group_col, time_col,
+                                         no_zone):
         if len(positions) > MAX_SERIES_ROWS:
             left_out = len(positions) - MAX_SERIES_ROWS
             dropped_cap += left_out
@@ -417,7 +545,7 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
         if np.all(y == y[0]):
             raise errors.TargetConstantError(
                 f"The target{_of(name)} has one value throughout; there is nothing to predict.")
-        spacing = read_spacing(keys[positions], form)
+        spacing = read_spacing(keys[positions], form, local[positions], to_local)
         used, decided_by, note = _season(season, spacing, n, steps, name)
         if note is not None:
             warnings.append(note)
@@ -431,8 +559,9 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
                 "uneven_spacing", f"The rows{_of(name)} are {spacing['unit']}, but for "
                 f"{spacing['n_uneven']} gap(s) in the dates; the rows on either side of a gap "
                 "count as neighbours.", column=time_col, series=name))
+        spacing["times"] = _next_times(name, spacing, steps, form, time_col, warnings)
         rows = usable[positions]
-        parts.append({"name": name, "y": y, "rows": rows, "keys": keys[positions],
+        parts.append({"name": name, "y": y, "rows": rows, "local": local[positions],
                       "spacing": spacing, "plan": engine.make_plan(n, steps, used),
                       "decided_by": decided_by,
                       "features": features.iloc[rows].reset_index(drop=True)})
@@ -440,6 +569,9 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
     hits = [(p["name"], _screen(p["features"], kinds, {c: missing[c][p["rows"]] for c in kinds},
                                 p["y"], p["plan"], seed)) for p in parts]
     _apply_screen(roles, kinds, hits, caller_roles, warnings)
+    check_feature_names(kinds, {
+        name: sorted(set(features[name].iloc[usable]))
+        for name, kind in kinds.items() if kind == "categorical"})
     if defaults and set(DEFAULT_FAMILIES) - set(families):
         left = [f for f in DEFAULT_FAMILIES if f not in families]
         warnings.append(_warning(
@@ -452,7 +584,7 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
         threads = n_jobs if len(part["y"]) >= THREADS_FROM_ROWS else 1
         with threadpool_limits(limits={"openmp": threads}):
             record, backtest = _forecast_series(
-                part["name"], part["y"], part["rows"], part["keys"], form, part["spacing"],
+                part["name"], part["y"], part["rows"], part["local"], form, part["spacing"],
                 part["plan"], part["decided_by"], part["features"][list(kinds)], kinds,
                 families, seed, threads, max_iter, warnings)
         records.append(record)
@@ -469,7 +601,7 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
         "meta": {**pipeline._meta("full", seed), "kind": "forecast"},
         "input": {
             "source": info["source"], "kind": info["kind"], "target": target,
-            "time_col": time_col, "steps": int(steps),
+            "time_col": time_col, "time_zone": zone, "steps": int(steps),
             "season": season if season is None or season is False else int(season),
             "group_col": group_arg, "roles": roles_in_column_order(frame, caller_roles),
             "models": list(families), "max_iter": int(max_iter), "n_rows": len(frame),
@@ -498,10 +630,8 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
 
 
 def _load_libraries(families):
-    """Load what the run computes with. A limit on threads reaches only the libraries that are
-    loaded when it is set, so without this the first call of a process has no limit (D97)."""
-    import sklearn.ensemble  # noqa: F401  (and scipy's linear algebra with it)
-
+    """Load what the run computes with, before its threads are limited (D97)."""
+    pipeline.load_libraries()
     if "sarima" in families:
         sarima.load()
 

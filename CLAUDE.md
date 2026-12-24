@@ -3,7 +3,7 @@
 A Python package, `mlprofessor`, that measures how predictable one target
 column of one table is, and predicts one column of numbers ahead in time
 (`forecast()`, "Predicting ahead", below). The contract is `spec.md`. The decisions behind it are
-`docs/DECISIONS.md` (D1 to D98). The build order is `plan/tasks.json`; what the
+`docs/DECISIONS.md` (D1 to D102). The build order is `plan/tasks.json`; what the
 tests prove is `plan/test-plan.md`. The method and the table of common failures
 are in the skill `mlprofessor-build`.
 
@@ -462,7 +462,7 @@ the same named error as in a usable row; an infinite float in an object
 target is a missing target; and no `ProfileResult` can be made from a
 document that holds a float that is not finite, in any part of it.
 
-## Predicting ahead (D94 to D98; spec 13)
+## Predicting ahead (D94 to D102; spec 13)
 
 `mlprofessor.forecast(data, target, time_col, steps=1, ...)` predicts the next
 `steps` rows of a column of numbers and measures how good such predictions were
@@ -481,10 +481,15 @@ choice, scores), `sarima`, `spacing` (the calendar), `forecast_result`.
    the holdout. The simple guesses are candidates too: where no model beats them
    in the folds, one of them is the forecast, and the result says so.
 4. **`beats_simple_guess` is `yes` only where the interval of the skill lies above
-   0.** Never soften it.
-5. **The leak screen is asked at every distance:** a column that holds a later
-   value of the target is excluded and named.
-6. One series unless `group_col` names the column; five at most; each as if alone.
+   0.** Never soften it. The interval needs four blocks of the holdout and is
+   stretched by Student's t (D102): neighbouring origins share their steps.
+5. **The leak screen is asked at every distance, of later values and later
+   changes (D100):** a column that holds either is excluded and named. Beside a
+   later change stands what the target's own past says of it, so an honest column
+   that repeats the past is left alone. Where the choice rests on the columns,
+   `columns_decide` asks about them by name.
+6. One series unless `group_col` names the column; five at most; each with its own
+   split, choice and forecast, and the columns' roles in common.
 7. SARIMA is statsmodels' (a fifth pinned library), imported only by a run that
    has it. `profile()` refuses the name.
 8. A run loads what it computes with **before** it limits the threads
@@ -492,10 +497,15 @@ choice, scores), `sarima`, `spacing` (the calendar), `forecast_result`.
    and the first call of a process would compute otherwise than the next. Check
    the threads, not only the numbers: on some processors four threads give the
    numbers of one.
+9. **Rows are ordered by moment; the calendar is read, and times are written, on
+   the table's own clock (D101).** Never read a day, a month or a season in UTC.
+10. **The range is of the errors' ranks only with ten stretches of the step's
+   length in the holdout,** wider by Student's t with fewer, and always holds its
+   own forecast (D102).
 
-The judge is `verify/forecast_check.py`: fourteen checks, twenty broken copies
-(P1 to P20), its own `--selftest`. `verify/forecast_mutations.py` runs
-`tests/test_forecast_*.py` against those copies and twenty more (Q1 to Q20). Both
+The judge is `verify/forecast_check.py`: seventeen checks, twenty-four broken
+copies (P1 to P24), its own `--selftest`. `verify/forecast_mutations.py` runs
+`tests/test_forecast_*.py` against those copies and thirty-five more (Q1 to Q35). Both
 hold the broken line as text: **when a line they name changes, they stop with a
 harness error, and the fault is brought up to date in the same change.** There is
 no second implementation of `forecast()`: the battery, the generated tables and
@@ -1052,6 +1062,7 @@ suite, each in the way that can see it:
 | M110 | the network's inner tenth is not held out: every row of the fit is handed to each pass (D93) | `test_guard_models.py::test_m110_every_pass_is_handed_nine_tenths_of_the_fit` |
 | M111 | in a classification the network's inner tenth is drawn without regard to class (D93) | `test_guard_models.py::test_m111_the_inner_tenth_is_stratified` |
 | M112 | `not_converged` is never raised for the network: its own count of passes is not read (D93) | `test_guard_models.py::test_m112_the_network_reaching_the_cap_is_named` |
+| M113 | linear algebra is given no limit on its threads (D17, D99) | `test_profile_threads.py::test_the_first_call_of_a_process_is_held_like_the_next` |
 
 A guard that fails means the application is wrong, not the test. Three more
 tests of that kind hold what was decided and the application already does:
@@ -1062,8 +1073,8 @@ is never skipped, before a header of two columns as before one of three
 (`test_guard_header_lines.py`, which fails on F6d).
 
 The mutation check runs the whole suite against the reference and against
-each of one hundred and seventy-eight variants of it: the sixty-six of the table
-above and M1 to M112. The good reference must fail nothing, and every variant
+each of one hundred and seventy-nine variants of it: the sixty-six of the table
+above and M1 to M113. The good reference must fail nothing, and every variant
 at least one test. It leaves out `tests/test_judge_tools.py` and each pass's
 own file of that kind (`_pass8`, `_pass9`, `_pass10`, `_pass11`, `_pass12`), which run the judge's two other
 tools on the application. `--only` runs some cases alone. In the session of
@@ -1187,7 +1198,9 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
   `pandas.isna` raises on `Decimal("sNaN")`. Hence D50 and D51.
 - Threads: `n_jobs=-1` (every core) is the default. BLAS is held to one thread
   always and OpenMP to `n_jobs`, with `threadpoolctl`; forests predict on one
-  thread. The gate runs the tool with `--n-jobs 1` and the thread variables
+  thread. The libraries are loaded first (`pipeline.load_libraries`, D99): a
+  limit reaches only what is loaded when it is set, and until then the first
+  call of a process ran the linear models and boosting on every core. The gate runs the tool with `--n-jobs 1` and the thread variables
   set to 1.
 - The interpreter's base is `C:\Users\uahma\anaconda3\envs\py312`, a local
   path (`home` in `mlprof_env\pyvenv.cfg`, D32; confirmed 2026-11-16 with
@@ -1247,8 +1260,8 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
   `tests/`, `loop/`, `.claude/`. If a check, a test or the spec looks wrong,
   stop and say so plainly, with the evidence. Never widen a band.
 - `verify/reference/` is the judge's own fixture, with one hundred and
-  seventy-eight deliberate faults wired into it (sixty-six the gate catches,
-  one hundred and twelve only the tests are relied on for). It is not a starting point: do not copy from it.
+  seventy-nine deliberate faults wired into it (sixty-six the gate catches,
+  one hundred and thirteen only the tests are relied on for). It is not a starting point: do not copy from it.
 - `verify/battery.py` and `verify/generated_tables.py` are the judge's too.
   Run them; never edit them, and never add a pair or a finding to their lists.
 - Application code never mentions the gate, the tests or the loop.

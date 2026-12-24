@@ -109,6 +109,25 @@ def make_look_ahead(rng, n=400):
     return ["day", "price", "settled", "noise"], out
 
 
+def make_next_change(rng, n=400):
+    """A random walk, a column that is its change over the next row, and today's change."""
+    header, rows = make_walk(rng, n + 1)
+    out = [[day, price, round(rows[i + 1][1] - price, 6), step]
+           for i, (day, price, step) in enumerate(rows[:n])]
+    return ["day", "price", "result", "step"], out
+
+
+def make_zoned(rng, n=90):
+    """The 30th of each month (the last of February) at midnight in India, as text."""
+    rows, level = [], 50.0
+    for i in range(n):
+        year, month = 2015 + i // 12, i % 12 + 1
+        last = (datetime.date(year + month // 12, month % 12 + 1, 1) - datetime.timedelta(days=1)).day
+        level += rng.gauss(0, 1)
+        rows.append([f"{year}-{month:02d}-{min(30, last):02d}T00:00:00+05:30", round(level, 6)])
+    return ["month", "level"], rows
+
+
 def make_two(rng, n=200):
     """Two series in one table, their rows interleaved, a thousand apart in level."""
     first = make_seasonal(rng, n)[1]
@@ -130,6 +149,7 @@ def make_short(rng, n=60):
 
 DATASETS = {"exact_line": make_exact_line, "seasonal": make_seasonal, "walk": make_walk,
             "same_day": make_same_day, "driver": make_driver, "look_ahead": make_look_ahead,
+            "next_change": make_next_change, "zoned": make_zoned,
             "two": make_two, "six": make_six, "short": make_short}
 
 
@@ -157,6 +177,9 @@ RUNS = {
     "two_unsaid": ("two", "demand", "month", ["--steps", "3", "--models", "linear"]),
     "six": ("six", "demand", "day", ["--group-col", "shop", "--models", "linear"]),
     "short": ("short", "level", "day", ["--steps", "7", "--models", "linear"]),
+    "next_change": ("next_change", "price", "day", ["--steps", "3", "--models", "linear"]),
+    "zoned": ("zoned", "level", "month", ["--steps", "4", "--models", "linear"]),
+    "far": ("walk", "price", "day", ["--steps", "40", "--models", "linear"]),
 }
 
 
@@ -487,6 +510,62 @@ def series_kept_apart(ctx):
     _stopped(ctx, "six", "too_many_series")
 
 
+@check("forecast.next_change_excluded", ["next_change"], catches=["P21"],
+       doc="a column of the target's next change is excluded, and one of today's change is not")
+def next_change_excluded(ctx):
+    result = Result(ctx, "next_change")
+    roles = {c["name"]: (c["role"], c["reason"]) for c in result.doc["columns"]}
+    ctx.require(roles["result"] == ("excluded", "suspected_leak"),
+                f"`result` is the price's change over the next row, and is {roles['result']}: the "
+                "models are given the last price, so its next change gives the next price away")
+    ctx.require(roles["step"][0] == "feature",
+                f"`step` is today's own change, known today, and is {roles['step']}")
+
+
+@check("forecast.dates_on_the_tables_clock", ["zoned"], catches=["P22"],
+       doc="rows on the 30th at midnight in India go on on the 30th, by the table's own clock")
+def dates_on_the_tables_clock(ctx):
+    result = Result(ctx, "zoned")
+    made = [r["time"] for r in result.forecast]
+    want = ["2022-07-30T00:00:00", "2022-08-30T00:00:00", "2022-09-30T00:00:00", "2022-10-30T00:00:00"]
+    ctx.require(made == want, f"the next months are {made}; the rows stand on the 30th, so they are "
+                              f"{want}")
+    one = result.series()
+    ctx.require((one["season"], one["spacing"]) == (12, "monthly"),
+                f"the rows are monthly with a season of 12, and are read as {one['spacing']} with "
+                f"{one['season']}")
+    ctx.require(result.doc["input"]["time_zone"] == "UTC+05:30",
+                f"the result does not say whose clock its times are on: {result.doc['input']['time_zone']}")
+
+
+@check("forecast.few_stretches", ["far"], catches=["P23", "P24"],
+       doc="40 steps ahead on a holdout of 150 rows: the range is wide and holds its forecast, and "
+           "no interval is given on fewer than four blocks")
+def few_stretches(ctx):
+    result = Result(ctx, "far")
+    origins, steps = result.series()["n_origins"], result.doc["input"]["steps"]
+    ctx.require(2 <= origins / steps < 4, f"{origins} origins at {steps} steps: this check needs "
+                                          "two blocks or three, too few for an interval")
+    for made in result.forecast:
+        step, middle = int(made["step"]), float(made["forecast"])
+        low, high = middle - float(made["low"]), float(made["high"]) - middle
+        errors = [float(r["y_true"]) - float(r["y_pred"]) for r in result.backtest
+                  if int(r["step"]) == step]
+        typical = math.sqrt(_mean([e * e for e in errors]))
+        ctx.require(low >= 0 and high >= 0,
+                    f"step {step}: the forecast {middle} is outside its own range")
+        if origins / step < 10:
+            ctx.require(min(low, high) > 1.28 * typical,
+                        f"step {step}: {origins} origins hold {origins / step:.1f} stretches of {step} "
+                        f"rows, and the range reaches {min(low, high):.3f} to a side where the typical "
+                        f"error is {typical:.3f}: too narrow for four in five")
+    head = result.series()["headline"]
+    ctx.require(head["skill_low"] is None and head["interval_reason"],
+                f"{origins} origins hold {origins / steps:.1f} blocks of {steps} rows, and an interval is given: "
+                f"{head['skill_low']} to {head['skill_high']}")
+    ctx.require(head["beats_simple_guess"] != "yes", "`yes` is said with no interval")
+
+
 @check("forecast.range_of_errors", ["seasonal"], catches=["P17"],
        doc="the low and high are the forecast plus the holdout's own errors, four in five of them")
 def range_of_errors(ctx):
@@ -580,8 +659,8 @@ FAULTS = {
     "P16": ("any number of series is taken", "ahead.py",
             "        if len(found) > MAX_SERIES:\n", "        if len(found) > 1000:\n"),
     "P17": ("the range is half as wide as the errors", "ahead.py",
-            "    low, high = engine.error_range(actual - predicted)\n",
-            "    low, high = engine.error_range((actual - predicted) / 2)\n"),
+            "    low, high = engine.error_range(actual - predicted, steps)\n",
+            "    low, high = engine.error_range((actual - predicted) / 2, steps)\n"),
     "P18": ("a series too short for the steps asked is judged on what is left", "series.py",
             "    return min(n_holdout - MIN_ORIGINS + 1,", "    return max(n_holdout - 2,"),
     "P19": ("the result depends on the number of threads asked for", "ahead.py",
@@ -591,6 +670,15 @@ FAULTS = {
             "process computes on every core", "ahead.py",
             "    started = time.perf_counter()\n    _load_libraries(families)\n",
             "    started = time.perf_counter()\n"),
+    "P21": ("the leak screen reads a column against later values alone, not later changes",
+            "ahead.py", "            for change, shares in changes]\n",
+            "            for change, shares in changes[:0]]\n"),
+    "P22": ("the calendar is read in UTC, whatever clock the table is written in", "spacing.py",
+            "    local = keys if local is None else np.asarray(local)\n", "    local = keys\n"),
+    "P23": ("the range is the ranks of the errors however few stretches the holdout holds",
+            "series.py", "    few = stretches < MIN_STRETCHES\n", "    few = stretches < 0\n"),
+    "P24": ("an interval is given on two blocks", "series.py",
+            "MIN_BLOCKS = 4 ", "MIN_BLOCKS = 2 "),
 }
 
 

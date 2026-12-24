@@ -1232,6 +1232,13 @@ def _not_converged_warning(model_records, reached_cap, max_iter):
 
 # ------------------------------------------------------------ the run
 
+def load_libraries():
+    """Load what a run computes with. A limit on threads reaches only the libraries that are
+    loaded when it is set, so without this the first call of a process has no limit on
+    SciPy's linear algebra, and a later one has (D17, D99)."""
+    import sklearn.ensemble  # noqa: F401  (and SciPy's linear algebra and OpenMP with it)
+
+
 def run(data, target, task="auto", time_col=None, gap=0, profile="full", seed=0,
         out_dir=None, n_jobs=-1, duplicates="error", group_col=None, roles=None,
         models_arg=None, max_iter=models.DEFAULT_MAX_ITER):
@@ -1247,9 +1254,11 @@ def run(data, target, task="auto", time_col=None, gap=0, profile="full", seed=0,
     time_name = time_col if isinstance(time_col, str) else None
     stated = time_col is False
     started = time.perf_counter()
+    load_libraries()
     # Arithmetic that overflows is checked where it matters (spec 3, "Numbers that are
     # not finite"); numpy's own messages are held back, and the caller's settings restored.
-    with threadpool_limits(limits={"blas": 1, "openmp": jobs}),             np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+    with threadpool_limits(limits={"blas": 1, "openmp": jobs}), \
+            np.errstate(over="ignore", invalid="ignore", divide="ignore"):
         document, predictions = _run_profile(data, target, task, time_name, int(gap),
                                              profile, int(seed), jobs, duplicates,
                                              stated, group_col, roles, families)

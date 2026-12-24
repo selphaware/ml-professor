@@ -2938,7 +2938,10 @@ apart from `meta.n_jobs` when `n_jobs` differs.
 For the whole run the tool uses `threadpoolctl` to hold linear algebra (BLAS)
 to **one thread always** and OpenMP to `n_jobs` threads. Forests are fitted
 with `n_jobs` and **predict on one thread**. Both are needed: section 9 gives
-the measurements. How the generator is seeded for each purpose is open.
+the measurements. A limit reaches only the libraries that are loaded when it is
+set, so a run loads what it computes with first (D99): the first call of a
+process is held like every later one. How the generator is seeded for each
+purpose is open.
 
 ---
 
@@ -4610,6 +4613,7 @@ one fault (`verify/mutation_check.py`; the switch is in the reference's
 | M110 | The inner tenth is not held out: every row of the fit is handed to each pass, and the tenth is scored after it was trained on (D93; 4.1). | `test_guard_models.py::test_m110_every_pass_is_handed_nine_tenths_of_the_fit`, `::test_m110_the_inner_rows_are_never_trained_on` |
 | M111 | In a classification the inner tenth is drawn without regard to class: no `stratify` (D93; 4.1). | `test_guard_models.py::test_m111_the_inner_tenth_is_stratified`, `::test_m111_three_classes_keep_their_counts_in_the_inner_tenth` |
 | M112 | `not_converged` is never raised for the network: only scikit-learn's own warning is read, and the loop raises none (D93; 2.5). | `test_guard_models.py::test_m112_the_network_reaching_the_cap_is_named`, `::test_m112_a_regression_network_at_a_cap_of_3_is_named` |
+| M113 | Linear algebra is given no limit on its threads (D17, D99). | `test_profile_threads.py::test_the_first_call_of_a_process_is_held_like_the_next`, two tasks |
 
 M99 to M108 were added with the twelfth pass (D92), each the plausible
 half-built form of one part of it: an order that follows the caller (M99);
@@ -7906,7 +7910,7 @@ figure on real data is believable.
 | D93 after the review of the network: it stops on the loss of its inner rows, in a loop of the tool's own (amends D92 points 5 and 6) | the loop, step by step, the inner tenth and why the rule reads the loss: 4.1; `not_converged` for the network by the tool's own count: 2.5, 4.1; `--models` given once: 2.2; the failure mode F57, its dataset and check: 8; M109 to M112: 8.1; what was measured: 10.1, 10.14; the stated limits (comparing runs, the inner tenth, small folds): 11 |
 | D94 to D98 predicting ahead: `forecast()`, up to five series, the other columns, SARIMA, how a forecast is judged | 13 |
 
-## 13. Predicting ahead: `forecast()` (D94 to D98)
+## 13. Predicting ahead: `forecast()` (D94 to D102)
 
 ### 13.1 The function
 
@@ -7942,18 +7946,39 @@ Any other value is an `InputError` before anything is loaded.
 4. Each series keeps its latest 3,000 rows (`older_rows_left_out`), and needs
    40 (`too_few_rows`) and two distinct values (`target_constant`).
 
-The errors of a table of several series name the series.
+The errors of a table of several series name the series. Beyond the rows and the
+split, which are each series' own, the table is read as one: a column has one
+role in the run, so one excluded for what it gives away in one series is
+excluded for all (D95, corrected with D100).
 
 ### 13.3 Spacing, season and split
 
-**Spacing** is read from the timestamps: monthly, quarterly, half-yearly or
-yearly (one row a month at most, on one day of it, or always in its first or
-its last week), business days, half-hourly, hourly, daily, weekly, or another
-fixed gap; at least 90% of the gaps must be one unit long. Dates written
-`YYYYMMDD` are read as dates. The usual season is 12, 4, 2, none, 5, 48, 24,
-7, 52 and none in that order. A series spaced otherwise is irregular: it has
-no season and its forecast no dates (`uneven_spacing`); a regular one with
-some longer gaps gets the same warning with their number.
+**The clock (D101).** Rows are put in order by the moment they stand for. The
+calendar is read on the clock the table is written in, and every time in the
+output is on that clock: a column with a named zone on that zone's, text with
+an offset on the offset's, a column with neither as it stands.
+`input.time_zone` names it: the zone; `UTC` or `UTC+05:30`; both offsets, or
+`offsets as written`, where the rows carry more than one (later times then
+take the last row's); null where the table gives none.
+
+**Spacing** is read from those times: monthly, quarterly, half-yearly or yearly
+(one row a month at most: on one day of it, cut to the month's length; on one
+weekday of one week of it; or always in its first or its last week), business
+days, half-hourly, hourly, daily, weekly, or another fixed gap; at least 90% of
+the gaps must be one unit long. The first two need one time of day throughout.
+Whole days are counted on the clock, hours and less in moments. Dates written
+`YYYYMMDD` are read as dates and months written `YYYYMM` as months, and are
+written back so. The usual season is 12, 4, 2, none, 5, 48, 24, 7, 52 and none
+in that order. A series spaced otherwise is irregular: it has no season and its
+forecast no dates (`uneven_spacing`); a regular one with some longer gaps gets
+the same warning with their number.
+
+**The next dates** of rows by the month are the month's last day where every
+row's is; the day the rows stand on, cut to the month's length (the 30th is
+followed by the 30th); the same weekday of the same week; the month's last or
+first weekday where three in four rows stand on it (a trading day moved by a
+holiday is followed by the usual one). Otherwise, and where a time would be past
+the last one a timestamp can hold, they are null, with `no_dates_ahead`.
 
 A season is used only where two of them and two rows lie before the last
 fold's first origin; otherwise `season_not_used`, and the run goes on with
@@ -7994,13 +8019,20 @@ exact on every fold and none has a skill, the one with the smallest error
 
 **The interval** is the middle 95% of 1,000 resamples of the holdout's
 origins in blocks as long as the forecast or the cube root of their number,
-the longer; none under 30 origins or two blocks (`no_interval`). **The
+the longer; none under 30 origins or four blocks (`no_interval`). With *b*
+blocks in the origins (their number over the length, not rounded) each end is
+moved away from the skill by the factor *t*(0.975, *b* − 1) / 1.96 ×
+√(*b* / (*b* − 1)), *t* being Student's, and the high stops at 1 (D102). **The
 verdict** `beats_simple_guess` is `yes` when the interval lies above 0, `no`
 when a simple guess was used, or the skill is not above 0 or has no value,
 else `unclear`.
-**`low` and `high`** are the forecast plus the errors (actual minus predicted)
-ranked `floor(0.1 (m + 1))` and `ceil(0.9 (m + 1))` of the *m* origins' at
-that step.
+**`low` and `high`** (D102) at step *h*, of the *m* origins' errors (actual
+minus predicted) there. The *m* origins hold *m* / *h* stretches that are apart.
+With ten or more, the forecast plus the errors ranked `floor(0.1 (m + 1))` and
+`ceil(0.9 (m + 1))`. With fewer, the forecast less and plus *t*(0.9, the larger
+of 1 and *m* / *h*) times the root of the errors' mean square. Either way the
+range is moved out to hold the forecast itself. **`simple`** beside them is what
+the best simple guess of that step (`steps`) says from the last row.
 
 ### 13.5 The configurations
 
@@ -8030,24 +8062,39 @@ the latest 1,000 of its rows, or twelve seasons where the season is above 24,
 and fails its configuration on fewer than its lags need. Its warnings do not
 reach the caller.
 
-**The leak screen** of step 8 reads each feature against the target of a later
-row, over the training rows and the folds, beside the better of the last value
-and the same time last season. It is asked at every step up to twelve; beyond
-that at twelve spread evenly, and for each numeric column at the step whose
-changes its own follow most closely. A column that rule 2 would exclude at any
+**The leak screen** of step 8 reads each feature, over the training rows and the
+folds, against (D100): the target of a later row; its change from the origin's
+row to that one; its change of that one row; and, where every training target is
+above zero, the two changes as shares of the value they start from. Each stands
+beside what the target's own past says: a straight line, fitted on all the
+training rows that have them, on the target's level, its latest changes (no more
+of them than leaves two rows for each number fitted) and last season's; for
+the later value, the best of that, the last value and the same time last season,
+on the rows the folds validate on.
+It is asked at every step up to twelve, and to five at least; beyond twelve at
+twelve spread evenly, and for each numeric column at the two steps it follows
+most closely, by its changes against the target's and by itself against the
+target's change of one row. A column that rule 2 would exclude at any
 step, in any series, is excluded from all (`suspected_leak`), or kept and
 named where `roles` says so (`leak_screen_overridden`); one that rule 3 or the
 order reading names is warned about (`strong_single_column`).
+
+**`columns_decide`** (D100) is raised where the configuration used reads the
+columns and its skill over the folds is 0.25 or more above that of the best one
+that does not; it names the columns and asks whether each was known on the date
+of its row. A column that holds a part of what comes later passes the screen and
+is caught here.
 
 ### 13.6 Output
 
 With an output folder, `forecast.json`, `forecast.csv` and `backtest.csv`.
 
-- **`forecast.csv`**: `series,step,time,forecast,low,high`.
+- **`forecast.csv`**: `series,step,time,forecast,low,high,simple`.
 - **`backtest.csv`**: `series,origin_row,step,row,time,y_true,y_pred,y_simple`,
   one line for each origin and step of the holdout; the rows are zero-based
   positions in the table, `y_simple` the best simple guess at that step.
-- **`forecast.json`**: `meta` (with `kind` `forecast`), `input`, `rows` (the
+- **`forecast.json`**: `meta` (with `kind` `forecast`), `input` (with
+  `time_zone`), `rows` (the
   six counts add up to `loaded`), `columns`, `headline` (`metric`
   `skill_over_simple_guess`; `skill`, the mean of the series'; `n_series`;
   `n_beats_simple_guess`), `series`, `warnings` (as in 5.2, and the series),
@@ -8065,8 +8112,9 @@ libraries a run computes with are loaded before their threads are limited
 
 Warnings of `forecast()` alone: `rows_without_target`, `uneven_spacing`,
 `season_not_used`, `older_rows_left_out`, `simple_guess_used`,
-`no_better_than_simple`, `refit_failed`. `near_perfect_headline` is raised at a
-skill of 0.98.
+`no_better_than_simple`, `refit_failed`, `no_dates_ahead`, `columns_decide`.
+`near_perfect_headline` is raised where any step has a skill of 0.98. Whole-number
+times are written as whole numbers.
 
 ### 13.7 The command line
 
@@ -8081,11 +8129,11 @@ Exit codes as in 2.2.
 
 ### 13.8 The judge
 
-`verify/forecast_check.py` holds the fourteen checks and the twenty broken
-copies (P1 to P20) that prove them; `--list` and `--matrix` print both. Its four
+`verify/forecast_check.py` holds the seventeen checks and the twenty-four broken
+copies (P1 to P24) that prove them; `--list` and `--matrix` print both. Its four
 bands were measured over 30 seeds (`docs/measurements/CP14/bands.txt`).
 `verify/forecast_mutations.py` runs the forecast tests on those copies and on
-twenty more (Q1 to Q20). A test that fails on the good copy is left out of the
+thirty-five more (Q1 to Q35). A test that fails on the good copy is left out of the
 others, where it would seem to catch every fault.
 
 ### 13.9 Stated limits
@@ -8094,13 +8142,33 @@ others, where it would seem to catch every fault.
   who fits again every month would do somewhat better.
 - A column corrected or filled in after its date cannot be told from one that
   was known: the skill is then too high.
-- A column that holds a value of the target more than `steps` rows ahead is
-  screened only at the steps asked for.
+- A column that holds the target further ahead than the forecast goes, and than
+  five rows, is not screened there.
+- A column that holds a part of what comes later (a centred average, a sign of
+  tomorrow's change, a later change with noise) passes the leak screen. The
+  forecast that rests on it is questioned by `columns_decide`, but where it adds
+  less than 0.25 of skill nothing names it.
+- An honest column that repeats the past can be warned about by
+  `strong_single_column` in a very smooth or steadily growing series. Measured on
+  eleven honest columns, eight kinds of series and three lengths
+  (`docs/measurements/CP15/leaks.txt`): one or two series in twenty of those two
+  kinds, and none was excluded.
 - Missing dates are not filled in: the rows on either side are neighbours.
 - One season. A series with a daily and a weekly one has the one it is given.
 - The low and the high come from one stretch of the past, with errors of
-  neighbouring origins alike: on a short holdout they are rough (measured: 74%
-  to 88% of the values that came, where 80% is meant).
+  neighbouring origins alike: they are rough. Measured where 80% is meant
+  (`docs/measurements/CP15/ranges.txt`): 75% to 96% held, by the
+  kind of series and the steps; on random walks 78% to 89%. A series
+  that grows by a share of itself outgrows them: 59% to 90% held.
+- The interval of the skill is approximate. Measured against the skill the
+  chosen fit has on 12,000 further rows, where 95% is meant
+  (`docs/measurements/CP15/intervals.txt`): 94% to 98% held, but for
+  89% at 12 steps on a seasonal series of 300 rows and 83% at 12 steps on one of
+  400 rows with no season, where the misses are of a true skill above the
+  interval: the skill measured leans low where a holdout is short.
+- Later times of rows that carry more than one offset, with no named zone, are
+  on the last row's offset: right by the date, and an hour out where the clocks
+  change in between.
 - Five simple guesses are compared on the holdout and the best is the
   baseline: the skill leans low, more so on a short holdout.
 - A SARIMA's fit can end at slightly different parameters on another processor.

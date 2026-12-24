@@ -1,0 +1,121 @@
+ok     good  the package
+         235 passed in 268.22s (0:04:28)
+ok     P1    the forecast starts from the last training row, not from the last row
+         tests/test_forecast_edges.py::test_a_straight_line_has_no_skill_to_speak_of[0.1]
+ok     P2    a model of step h is fitted on targets h + 1 rows later
+         tests/test_forecast_columns.py::test_the_caller_can_keep_or_drop_a_column
+ok     P3    the holdout is the latest tenth, not the latest quarter
+         tests/test_forecast_leaks.py::test_a_later_change_of_the_target_is_excluded[_walk-<lambda>-30]
+ok     P4    skill is measured against the training mean alone
+         tests/test_forecast_columns.py::test_a_column_of_later_values_is_excluded[copy-1]
+ok     P5    the headline is the best step's skill, not the mean of the steps
+         tests/test_forecast_leaks.py::test_one_step_that_is_near_perfect_is_named
+ok     P6    the season is worked out and never used
+         tests/test_forecast_columns.py::test_each_family_runs_without_and_with_the_columns
+ok     P7    the past a model reads holds the next value
+         tests/test_forecast_columns.py::test_each_family_runs_without_and_with_the_columns
+ok     P8    the other columns are read on the predicted row
+         tests/test_forecast_columns.py::test_the_caller_can_keep_or_drop_a_column
+ok     P9    the other columns are never given to a model
+         tests/test_forecast_columns.py::test_the_caller_can_keep_or_drop_a_column
+ok     P10   the chosen model is fitted on every row before the holdout is scored
+         tests/test_forecast_columns.py::test_the_caller_can_keep_or_drop_a_column
+ok     P11   the columns are not screened for later values
+         tests/test_forecast_columns.py::test_a_column_of_later_values_is_excluded[copy-1]
+ok     P12   the worst configuration on the folds is used
+         tests/test_forecast_columns.py::test_the_caller_can_keep_or_drop_a_column
+ok     P13   the SARIMA parameters are never estimated: its starting values are used
+         tests/test_forecast_result.py::test_the_interval_and_when_there_is_none
+ok     P14   the rows of all series are read as one
+         tests/test_forecast_series.py::test_each_series_is_predicted_as_if_it_were_alone
+ok     P15   repeated timestamps go ahead in silence
+         tests/test_forecast_dates.py::test_messages_that_say_what_to_do - Fail...
+ok     P16   any number of series is taken
+         tests/test_forecast_series.py::test_five_run_and_six_stop - Failed: DI...
+ok     P17   the range is half as wide as the errors
+         tests/test_forecast_ranges.py::test_values_that_came_lie_in_the_range[160-30]
+ok     P18   a series too short for the steps asked is judged on what is left
+         tests/test_forecast_split.py::test_every_plan_a_series_allows_holds_together
+ok     P19   the result depends on the number of threads asked for
+         tests/test_forecast_ranges.py::test_the_simple_guess_stands_beside_the_forecast
+ok     P20   the libraries are loaded after their threads are limited: the first call of a process computes on every core
+         tests/test_forecast_threads.py::test_the_first_call_of_a_process_is_like_the_next[sarima]
+ok     P21   the leak screen reads a column against later values alone, not later changes
+         tests/test_forecast_leaks.py::test_a_later_change_of_the_target_is_excluded[_walk-<lambda>-3_0]
+ok     P22   the calendar is read in UTC, whatever clock the table is written in
+         tests/test_forecast_dates.py::test_a_time_zone_changes_no_date[B-America/New_York-business days-5-typed]
+ok     P23   the range is the ranks of the errors however few stretches the holdout holds
+         tests/test_forecast_ranges.py::test_with_few_stretches_the_range_is_wide
+ok     P24   an interval is given on two blocks
+         tests/test_forecast_ranges.py::test_a_long_forecast_of_a_short_series_is_never_called_better
+ok     Q1    the forecast is of the fit on the training rows
+         tests/test_forecast_no_peek.py::test_the_forecast_itself_is_fitted_on_every_row
+ok     Q2    the levels and medians of the columns are learned from every row
+         tests/test_forecast_no_peek.py::test_a_changed_holdout_moves_no_choice_and_no_earlier_prediction[linear]
+ok     Q3    the past is standardised over the rows predicted
+         tests/test_forecast_no_peek.py::test_a_changed_holdout_moves_no_choice_and_no_earlier_prediction[linear]
+ok     Q4    a skill above 0 is called better whatever its interval
+         tests/test_forecast_ranges.py::test_a_long_forecast_of_a_short_series_is_never_called_better
+ok     Q5    a SARIMA that differences also gets a constant
+         tests/test_forecast_sarima.py::test_each_origin_gives_statsmodels_own_forecast[order2-seasonal2]
+ok     Q6    statsmodels' warnings reach the caller
+         tests/test_forecast_edges.py::test_an_odd_table_still_gives_a_result[<lambda>0]
+ok     Q7    a step of whole seasons looks back at the origin's own season wrongly
+         tests/test_forecast_ranges.py::test_the_simple_guess_stands_beside_the_forecast
+ok     Q8    among equal configurations the later one is used
+         tests/test_forecast_split.py::test_a_tie_goes_to_the_earlier_configuration
+ok     Q9    beyond twelve steps only the steps spread evenly are screened
+         tests/test_forecast_columns.py::test_beyond_twelve_steps_every_lead_is_still_seen
+ok     Q10   a column the caller keeps is excluded all the same
+         tests/test_forecast_columns.py::test_the_caller_can_keep_or_drop_a_column
+ok     Q11   a default family left out is not named
+         tests/test_forecast_arguments.py::test_the_families_run_in_the_fixed_order_and_a_missing_default_is_named
+ok     Q12   a SARIMA fit that ends at its cap is not named
+         tests/test_forecast_sarima.py::test_a_fit_at_its_cap_is_named_and_nothing_reaches_python_warnings
+ok     Q13   missing dates are not mentioned
+         tests/test_forecast_edges.py::test_a_few_missing_days_are_counted - Ke...
+ok     Q14   the season is decided on rows that do not hold it
+         tests/test_forecast_dates.py::test_a_time_zone_changes_no_date[W-FRI-America/New_York-weekly-1-typed]
+ok     Q15   the rows are read in file order
+         tests/test_forecast_dates.py::test_messages_that_say_what_to_do - Fail...
+ok     Q16   the simple guess is never used, however the models did
+         tests/test_forecast_result.py::test_a_simple_guess_is_used_where_no_model_did_better
+ok     Q17   the slope of the straight line is of every row
+         tests/test_forecast_no_peek.py::test_a_changed_holdout_moves_no_choice_and_no_earlier_prediction[linear]
+ok     Q18   the interval draws origins one by one
+         tests/test_forecast_ranges.py::test_the_interval_of_a_few_blocks_is_stretched
+ok     Q19   the SARIMA parameters are estimated on the holdout as well
+         tests/test_forecast_no_peek.py::test_a_changed_holdout_leaves_the_folds_alone_with_a_season[sarima]
+ok     Q20   the errors' range is of the training rows' mean, not centred on the forecast
+         tests/test_forecast_result.py::test_the_range_holds_four_errors_in_five
+ok     Q21   the low of the range is one rank too far out
+         tests/test_forecast_ranges.py::test_the_ranks_of_the_range[19-2-18] - ...
+ok     Q22   the interval of a few blocks is not stretched
+         tests/test_forecast_ranges.py::test_the_interval_of_a_few_blocks_is_stretched
+ok     Q23   a step that is near perfect is named only where the mean of the steps is
+         tests/test_forecast_leaks.py::test_one_step_that_is_near_perfect_is_named
+ok     Q24   a forecast that rests on the columns raises no question
+         tests/test_forecast_leaks.py::test_a_forecast_that_rests_on_a_column_asks_about_it[<lambda>0]
+ok     Q25   rows on the 29th or 30th are followed by month ends
+         tests/test_forecast_dates.py::test_the_next_dates_follow_the_days_of_the_rows[times0-monthly-12-following0]
+ok     Q26   months written YYYYMM are counted on as numbers
+         tests/test_forecast_dates.py::test_months_written_as_numbers_have_their_season
+ok     Q27   the last trading day of a month is followed by its last day
+         tests/test_forecast_dates.py::test_the_next_dates_follow_the_days_of_the_rows[times4-monthly-12-following4]
+ok     Q28   a column is screened against later changes beside no change, not the past's own word
+         tests/test_forecast_columns.py::test_honest_columns_are_kept - Asserti...
+ok     Q29   later changes are not read as shares: tomorrow's return is kept
+         tests/test_forecast_leaks.py::test_a_later_change_of_the_target_is_excluded[_price-<lambda>-3]
+ok     Q30   whole-number times are written with a decimal point
+         tests/test_forecast_dates.py::test_whole_numbers_that_are_times_are_written_as_whole_numbers[times2-following2]
+ok     Q31   the simple guess shown beside the forecast is always the last value
+         tests/test_forecast_ranges.py::test_the_simple_guess_stands_beside_the_forecast
+ok     Q32   a column is screened no further than the forecast goes
+         tests/test_forecast_leaks.py::test_a_later_change_of_the_target_is_excluded[_walk-<lambda>-1_1]
+ok     Q33   the range may leave out its own forecast
+         tests/test_forecast_ranges.py::test_with_few_stretches_the_range_is_wide
+ok     Q34   later times of a named zone keep the last row's offset
+         tests/test_forecast_dates.py::test_a_time_zone_changes_no_date[B-America/New_York-business days-5-typed]
+ok     Q35   the past's own word is learned from rows that have no past yet as well
+         tests/test_forecast_leaks.py::test_the_calendar_is_no_leak_in_a_short_series_with_almost_no_noise[<lambda>1-60]
+60 cases, 0 wrong

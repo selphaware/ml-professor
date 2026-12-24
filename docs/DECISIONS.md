@@ -1900,6 +1900,8 @@ entries did with thousands of series; with five it adds little, and one
 series' errors would move another's forecast); asking for both statements in
 every call as `profile()` does (D63: there a wrong silence inflates the
 headline; here the silence "one series" is checked against the timestamps).
+Corrected by D100: the table's columns have one role in the run, so point 3 holds
+of the split, the choice, the skill and the forecast, and not of what is excluded.
 Consequence: five errors that name the series they are about.
 
 ## D96 — 2026-12-24 — The other columns are used as they stand on the starting row
@@ -1978,3 +1980,82 @@ gets past these); averaging the two best models (2% better on the 29 series:
 in the backlog).
 Consequence: low numbers on honest data. On the 29 series the default
 families beat the best simple guess on 21; without SARIMA they did on 12.
+
+## D99 — 2026-12-24 — A run loads its libraries before it limits their threads, in `profile()` too (completes D17)
+Decision: `profile()` loads scikit-learn's ensembles, and with them SciPy's
+linear algebra and OpenMP, before it sets the limit on threads, as `forecast()`
+does since D97 point 5. A limit reaches only what is loaded when it is set: the
+first call of a process fitted the linear models and boosting on every core
+whatever `n_jobs` said, and every later call did not. No number of the gate, the
+battery or the generated tables is known to have moved by it; on a regression of
+1,500 rows by 400 columns 359 of 5,856 numbers did, by at most 5.5e-10 of
+themselves.
+Alternatives considered: leaving it as a stated limit (it is one line, and it
+broke D17's promise that `n_jobs` governs every thread pool).
+Consequence: `tests/test_profile_threads.py`, which reads the threads and not
+only the numbers, and the small fault M113.
+
+## D100 — 2026-12-24 — A column is screened against later changes as well as later values (amends D96 point 3)
+Decision: The lead's, under the owner's instruction to do whatever reviews and
+fixes are needed. The independent review of the thirteenth pass
+(`docs/measurements/CP15/review.md`, verdict: fix first) found that a column of
+the target's **next change** passed the leak screen in silence: skill 0.549 and
+`yes` on a random walk. The models are given the last value, so a later change is
+as good to them as the later value. (1) The screen reads each column against the
+later value, the change from the starting row and the change of that one row, and
+where the target is above zero against both changes as shares, so that
+tomorrow's return is seen too. (2) **Each stands beside what the target's own
+past says of it,** a line on its level, its latest changes and last season's,
+fitted on the rows that have all of them: an honest column that only repeats the
+past (today's sales beside a running total) is not taken for a leak. (3) It is
+asked to five steps at least. (4) **Where the choice rests on the columns**
+(0.25 of skill over the folds more than without them) the run asks about them by name, `columns_decide`: a centred average or
+the sign of tomorrow's change passes the screen and is met there. (5)
+`near_perfect_headline` is raised by any one step at 0.98, not by the mean alone.
+Measured on eight kinds of series (`docs/measurements/CP15/leaks.txt`).
+Alternatives considered: no change as the only thing beside a later change
+(measured: today's change of a running total would have been excluded);
+excluding on `columns_decide` (a strong honest driver looks the same: it is a
+question, not a finding).
+Consequence: D95 point 3 is corrected: each series has its own split, choice,
+skill and forecast, but the table's columns have one role in the run, so what a
+column gives away in one series excludes it for all.
+
+## D101 — 2026-12-24 — Dates are read and written on the table's own clock
+Decision: The lead's, on the same review. (1) Rows are ordered by the moment they
+stand for; the calendar is read, and every time is written, on the clock the
+table is written in, and `input.time_zone` names it. Until now both were in UTC:
+business days in New York were "not evenly spaced", and the day after 28 June
+in London was given as 28 June 23:00. (2) Rows on the 29th or 30th go on on that
+day; until now month ends followed. (3) The last or first trading day of a month
+is followed by the next one, and one weekday of one week of the month by the
+same. (4) Months written `YYYYMM` are months; until now 202312 was followed by
+202313. (5) Where the days follow no rule the season stands and the dates are
+null, and `no_dates_ahead` says so. (6) Whole-number times are written as whole
+numbers. (7) Python's own dates are read.
+Alternatives considered: writing times with their offset (the offset of a later
+time is not known from text; and the owner of the table reads dates as the table
+has them).
+Consequence: `forecast()` alone. `profile()` keeps its keys in UTC, where only
+their order counts.
+
+## D102 — 2026-12-24 — The range and the interval where the steps are many for the holdout (amends D98 points 4 and 5)
+Decision: The lead's, on the same review. Errors made from neighbouring starting
+rows share most of their steps, so a holdout of *m* of them holds *m* / *h*
+stretches that are apart at step *h*, not *m*. (1) **The range** is the ranks of
+the errors only with ten stretches or more; with fewer it is their root mean
+square either way by Student's t. It always holds its own forecast. The reviewer
+measured 40% of the values that came inside it on random walks of 160 rows at 30
+steps, where 80% is meant, and forecasts outside their own range in 90% of the
+runs. (2) **The interval** needs four blocks, not two, and its ends are moved out
+as Student's t is wider than the normal curve at so many blocks. He measured 42%
+to 58% where 95% is meant on two or three blocks, and `yes` said of 9 random
+walks in 110. (3) `simple`, the best simple guess's own next value, stands beside
+the forecast: a reader told not to rely on it has the other at hand. (4) The low
+is `floor(0.1 (m + 1))` by whole numbers: it was one rank out for *m* = 19, 29, ...
+Alternatives considered: ten blocks for an interval (measured at about 90%, and
+no verdict but `unclear` on most monthly series); the errors of the folds as
+well (made by fits on fewer rows, chosen for being small).
+Consequence: `yes` is said less often. On the 29 real series `yes` 7, `unclear`
+14, `no` 8, where it was 10, 11 and 8; no skill moved. On random walks, which
+nothing can predict, it was said of 1 in 260 (`docs/measurements/CP15/false_yes.txt`).

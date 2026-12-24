@@ -19,13 +19,14 @@ MIN_PAIRS = 10              # rows a model that reads the past is fitted on, at 
 USUAL_LAGS = 12
 SELECTION_STEPS = 6         # steps the folds score, spread evenly from the first to the last
 MIN_INTERVAL_ORIGINS = 30
+MIN_BLOCKS = 4              # stretches of the holdout, each as long as a block, an interval needs
 N_RESAMPLES = 1000
 RANGE_LEVEL = 0.8
+MIN_STRETCHES = 10          # as long as the step, for a range read off the errors' own ranks
 EXACT = 1e-9
 
 SIMPLE = "simple"
 PAST, PAST_AND_COLUMNS = "past values", "past values and columns"
-_RANGE_TAIL = (1.0 - RANGE_LEVEL) / 2.0
 _BOOTSTRAP_STREAM = 7
 
 # The settings of the families that read the past as a table, index 0 first.
@@ -312,14 +313,22 @@ def ranking(records):
                                          -(records[i]["cv_skill"] or 0.0), i))
 
 
+def _students_t(level, freedom):
+    from scipy.special import stdtrit       # scikit-learn's own dependency
+
+    return float(stdtrit(freedom, level))
+
+
 def skill_interval(model_errors, guess_errors, steps, seed, exact=0.0):
     """The middle 95% of the mean skill over resampled blocks of consecutive origins, or
-    None with the reason. A block is at least as long as the forecast."""
+    None with the reason. A block is at least as long as the forecast. The resamples of a
+    few blocks spread too little: their distance from the skill is stretched as Student's t
+    is wider than the normal curve at so many blocks (D102)."""
     n = len(model_errors)
     length = max(uncertainty.block_length(n), steps)
-    if n < MIN_INTERVAL_ORIGINS or n < 2 * length:
+    if n < max(MIN_INTERVAL_ORIGINS, MIN_BLOCKS * length):
         return None, (f"No interval: the holdout has {n} starting rows; the block bootstrap "
-                      f"needs at least {max(MIN_INTERVAL_ORIGINS, 2 * length)}.")
+                      f"needs at least {max(MIN_INTERVAL_ORIGINS, MIN_BLOCKS * length)}.")
     rng = np.random.default_rng(np.random.SeedSequence([int(seed), _BOOTSTRAP_STREAM]))
     starts = rng.integers(0, n - length + 1, size=(N_RESAMPLES, -(-n // length)))
     skills = []
@@ -332,17 +341,36 @@ def skill_interval(model_errors, guess_errors, steps, seed, exact=0.0):
     if 2 * len(skills) < N_RESAMPLES:
         return None, "No interval: the best simple guess is exact in most resamples."
     low, high = np.percentile(skills, [2.5, 97.5])
-    return (float(low), float(high)), None
+    model, guess = model_errors.mean(axis=0), guess_errors.mean(axis=0)
+    known = guess > exact
+    middle = float(np.mean(1.0 - model[known] / guess[known]))
+    blocks = n / length
+    stretch = (_students_t(0.975, blocks - 1) / _students_t(0.975, np.inf)
+               * np.sqrt(blocks / (blocks - 1)))
+    return (float(middle - stretch * (middle - low)),
+            float(min(middle + stretch * (high - middle), 1.0))), None
 
 
-def error_range(differences):
-    """The low and high of `RANGE_LEVEL` of the holdout's differences (actual - predicted)
-    at each step, one place wider than the plain quantiles."""
+def error_range(differences, steps):
+    """The low and high of `RANGE_LEVEL` of what comes, as differences from the forecast, at
+    each step.
+
+    `differences` are the holdout's (actual - predicted). Errors made h steps ahead from
+    neighbouring origins share most of their rows, so `n` origins hold n / h stretches that
+    are apart. With ten or more, the range is the ranks of the errors themselves, one place
+    wider than the plain quantiles. With fewer, their ranks say little: it is their root mean
+    square either way, by Student's t at so many stretches. It always holds the forecast.
+    """
     n = len(differences)
     ordered = np.sort(differences, axis=0)
-    low = max(int(np.floor((n + 1) * _RANGE_TAIL)) - 1, 0)
-    high = min(int(np.ceil((n + 1) * (1.0 - _RANGE_TAIL))) - 1, n - 1)
-    return ordered[low], ordered[high]
+    # Four in five, in whole numbers: a tenth is left out at each end.
+    low, high = ordered[max((n + 1) // 10 - 1, 0)], ordered[min(-(-9 * (n + 1) // 10), n) - 1]
+    stretches = n / np.asarray(steps, dtype=float)
+    spread = np.sqrt(np.mean(np.square(differences), axis=0))
+    wide = np.array([_students_t(0.9, max(1.0, s)) for s in stretches]) * spread
+    few = stretches < MIN_STRETCHES
+    low, high = np.where(few, -wide, low), np.where(few, wide, high)
+    return np.minimum(low, 0.0), np.maximum(high, 0.0)
 
 
 __all__ = ["Plan", "make_plan", "most_steps", "season_fits", "configurations", "Forecaster",

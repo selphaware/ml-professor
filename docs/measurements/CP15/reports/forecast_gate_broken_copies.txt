@@ -1,0 +1,52 @@
+ok  [temp dir] P1 caught by forecast.exact_line
+ok  [temp dir] P2 caught by forecast.exact_line
+ok  [temp dir] P3 caught by forecast.split_by_time
+ok  [temp dir] P4 caught by forecast.skill_recomputed
+ok  [temp dir] P5 caught by forecast.skill_recomputed
+ok  [temp dir] P6 caught by forecast.season_learned
+ok  [temp dir] P7 caught by forecast.no_skill_on_a_walk
+ok  [temp dir] P8 caught by forecast.columns_as_known
+ok  [temp dir] P9 caught by forecast.columns_used
+ok  [temp dir] P10 caught by forecast.columns_used
+ok  [temp dir] P11 caught by forecast.look_ahead_excluded
+ok  [temp dir] P12 caught by forecast.chosen_by_folds
+ok  [temp dir] P13 caught by forecast.sarima_is_statsmodels
+ok  [temp dir] P14 caught by forecast.series_kept_apart
+ok  [temp dir] P15 caught by forecast.series_kept_apart
+ok  [temp dir] P16 caught by forecast.series_kept_apart
+ok  [temp dir] P17 caught by forecast.range_of_errors
+ok  [temp dir] P18 caught by forecast.too_far_stops
+ok  [temp dir] P19 caught by forecast.same_again
+ok  [temp dir] P20 caught by forecast.same_again
+ok  [temp dir] P21 caught by forecast.next_change_excluded
+ok  [temp dir] P22 caught by forecast.dates_on_the_tables_clock
+ok  [temp dir] P23 caught by forecast.few_stretches
+ok  [project dir] P1 caught by forecast.exact_line
+ok  [project dir] P2 caught by forecast.exact_line
+ok  [project dir] P3 caught by forecast.split_by_time
+ok  [project dir] P4 caught by forecast.skill_recomputed
+ok  [project dir] P5 caught by forecast.skill_recomputed
+ok  [project dir] P6 caught by forecast.season_learned
+ok  [project dir] P7 caught by forecast.no_skill_on_a_walk
+ok  [project dir] P8 caught by forecast.columns_as_known
+ok  [project dir] P9 caught by forecast.columns_used
+ok  [project dir] P10 caught by forecast.columns_used
+ok  [project dir] P11 caught by forecast.look_ahead_excluded
+ok  [project dir] P12 caught by forecast.chosen_by_folds
+ok  [project dir] P13 caught by forecast.sarima_is_statsmodels
+ok  [project dir] P14 caught by forecast.series_kept_apart
+ok  [project dir] P15 caught by forecast.series_kept_apart
+ok  [project dir] P16 caught by forecast.series_kept_apart
+ok  [project dir] P17 caught by forecast.range_of_errors
+ok  [project dir] P18 caught by forecast.too_far_stops
+ok  [project dir] P19 caught by forecast.same_again
+ok  [project dir] P20 caught by forecast.same_again
+ok  [project dir] P21 caught by forecast.next_change_excluded
+ok  [project dir] P22 caught by forecast.dates_on_the_tables_clock
+ok  [project dir] P23 caught by forecast.few_stretches
+ok  [temp dir] P24 caught by forecast.few_stretches
+
+The first run of this self-test, whole, let P24 pass: the run read 60 steps, on which two blocks
+and four alike give no interval. It reads 40 since, and P23 and P24 were run again, each on a copy of
+the package in a folder of its own: both are caught by forecast.few_stretches. The whole self-test
+is run again by the pull request (Long proofs, the forecast job).

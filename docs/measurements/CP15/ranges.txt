@@ -1,0 +1,30 @@
+rw       n=80 steps= 5 held=0.807 first=0.86 last=0.76 | forecast outside its own range: 0.000 of steps, runs with any 0.00 9s
+rw       n=160 steps=12 held=0.775 first=0.78 last=0.80 | forecast outside its own range: 0.000 of steps, runs with any 0.00 8s
+rw       n=160 steps=30 held=0.870 first=0.84 last=0.95 | forecast outside its own range: 0.000 of steps, runs with any 0.00 8s
+rw       n=400 steps=60 held=0.891 first=0.82 last=0.95 | forecast outside its own range: 0.000 of steps, runs with any 0.00 10s
+rw       n=400 steps= 6 held=0.802 first=0.75 last=0.81 | forecast outside its own range: 0.000 of steps, runs with any 0.00 24s
+ar.9     n=80 steps= 5 held=0.828 first=0.88 last=0.84 | forecast outside its own range: 0.000 of steps, runs with any 0.00 13s
+ar.9     n=160 steps=12 held=0.878 first=0.79 last=0.90 | forecast outside its own range: 0.000 of steps, runs with any 0.00 18s
+ar.9     n=160 steps=30 held=0.908 first=0.70 last=0.97 | forecast outside its own range: 0.000 of steps, runs with any 0.00 19s
+ar.9     n=400 steps=60 held=0.925 first=0.76 last=0.99 | forecast outside its own range: 0.000 of steps, runs with any 0.00 17s
+ar.9     n=400 steps= 6 held=0.752 first=0.76 last=0.78 | forecast outside its own range: 0.000 of steps, runs with any 0.00 10s
+wn       n=80 steps= 5 held=0.853 first=0.86 last=0.86 | forecast outside its own range: 0.000 of steps, runs with any 0.00 5s
+wn       n=160 steps=12 held=0.850 first=0.78 last=0.88 | forecast outside its own range: 0.000 of steps, runs with any 0.00 7s
+wn       n=160 steps=30 held=0.964 first=0.88 last=1.00 | forecast outside its own range: 0.000 of steps, runs with any 0.00 8s
+wn       n=400 steps=60 held=0.946 first=0.81 last=1.00 | forecast outside its own range: 0.000 of steps, runs with any 0.00 9s
+wn       n=400 steps= 6 held=0.835 first=0.75 last=0.85 | forecast outside its own range: 0.000 of steps, runs with any 0.00 11s
+trend    n=80 steps= 5 held=0.865 first=0.94 last=0.85 | forecast outside its own range: 0.000 of steps, runs with any 0.00 7s
+trend    n=160 steps=12 held=0.867 first=0.79 last=0.90 | forecast outside its own range: 0.000 of steps, runs with any 0.00 20s
+trend    n=160 steps=30 held=0.931 first=0.84 last=0.93 | forecast outside its own range: 0.000 of steps, runs with any 0.00 20s
+trend    n=400 steps=60 held=0.915 first=0.80 last=0.96 | forecast outside its own range: 0.000 of steps, runs with any 0.00 25s
+trend    n=400 steps= 6 held=0.783 first=0.79 last=0.78 | forecast outside its own range: 0.000 of steps, runs with any 0.00 25s
+seas     n=80 steps= 5 held=0.807 first=0.76 last=0.80 | forecast outside its own range: 0.000 of steps, runs with any 0.00 16s
+seas     n=160 steps=12 held=0.844 first=0.78 last=0.94 | forecast outside its own range: 0.000 of steps, runs with any 0.00 17s
+seas     n=160 steps=30 held=0.950 first=0.79 last=1.00 | forecast outside its own range: 0.000 of steps, runs with any 0.00 14s
+seas     n=400 steps=60 held=0.941 first=0.75 last=1.00 | forecast outside its own range: 0.000 of steps, runs with any 0.00 48s
+seas     n=400 steps= 6 held=0.777 first=0.80 last=0.75 | forecast outside its own range: 0.000 of steps, runs with any 0.00 25s
+growing  n=80 steps= 5 held=0.892 first=0.89 last=0.90 | forecast outside its own range: 0.000 of steps, runs with any 0.00 21s
+growing  n=160 steps=12 held=0.729 first=0.64 last=0.70 | forecast outside its own range: 0.000 of steps, runs with any 0.00 17s
+growing  n=160 steps=30 held=0.904 first=0.72 last=0.99 | forecast outside its own range: 0.000 of steps, runs with any 0.00 15s
+growing  n=400 steps=60 held=0.648 first=0.51 last=0.80 | forecast outside its own range: 0.000 of steps, runs with any 0.00 27s
+growing  n=400 steps= 6 held=0.594 first=0.47 last=0.68 | forecast outside its own range: 0.000 of steps, runs with any 0.00 15s

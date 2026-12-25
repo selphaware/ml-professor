@@ -1,0 +1,69 @@
+The long proofs of the fourteenth pass on GitHub's runners, 2026-12-24 and 25 (D89).
+Workflow: .github/workflows/long-proofs.yml, started by hand. Runners: ubuntu-latest, 4 cores, Python 3.12, the pinned libraries.
+Verdict lines of each job, as its log printed them, with the job's start and end (UTC).
+
+== Run 51684388497, on the branch pass14-review-fixes, head commit cc88a07 (the pass as merged by pull request #13)
+-- Forecast gate, its self-test, and its faults against the tests: success, 23:13:34 to 23:55:51
+   GATE: PASS (17 checks)
+   TIMING: full gate 18.3s, per-edit (--fast) 17.6s on the good fixture (0 slow check(s) skipped per edit)
+   SELFTEST: PASS (good fixture passes twice with identical results; 24 failure mode(s) each caught by a check that names it; temp and project dirs agree)
+   the forecast tests against its faults: the good package fails none, and each of 59 faults (P1 to P24, Q1 to Q35) fails at least one
+-- Full gate: success, 23:13:35 to 23:15:29
+   GATE: PASS (82 checks)
+-- Gate self-test: success, 23:13:23 to 02:53:27
+   TIMING: full gate 99.5s, per-edit (--fast) 48.9s on the good fixture (6 slow check(s) skipped per edit)
+   82 of 82 pairs of a check and a failure mode it names were seen failing, over 66 broken fixtures.
+   SELFTEST: PASS (good fixture passes twice with identical results; 66 failure mode(s) each caught by a check that names it; temp and project dirs agree)
+-- Generated tables: success, 23:13:22 to 23:22:54
+   GENERATED TABLES: PASS (1500 tables from seed 20261122: 1500 agree, 0 stated limit, 0 open, 0 fail)
+-- Mutation check (F1 to F6d): success, 23:13:35 to 00:06:34
+   good   fails 0 of 2899   [915 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F16 to F27): success, 23:13:36 to 00:30:37
+   good   fails 0 of 2899   [1304 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F28 to M4): success, 23:13:34 to 23:58:07
+   good   fails 0 of 2899   [728 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F43 to M87): success, 23:13:40 to 23:56:14
+   good   fails 0 of 2899   [711 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F50 to M103): success, 23:13:36 to 00:07:59
+   good   fails 0 of 2899   [934 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F7b to F15): success, 23:13:35 to 00:08:11
+   good   fails 0 of 2899   [925 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M104 to M113): success, 23:15:36 to 00:07:18
+   good   fails 0 of 2899   [946 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 11 variant(s) fails at least one test)
+-- Mutation check (M17 to M28): success, 23:13:35 to 23:57:09
+   good   fails 0 of 2899   [740 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M29 to M40): success, 23:13:35 to 23:59:08
+   good   fails 0 of 2899   [757 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M41 to M52): success, 23:13:37 to 00:30:29
+   good   fails 0 of 2899   [1285 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M5 to M16): success, 23:13:35 to 00:13:04
+   good   fails 0 of 2899   [993 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M53 to M64): success, 23:13:36 to 00:15:46
+   good   fails 0 of 2899   [1029 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M65 to F42): success, 23:13:35 to 23:58:45
+   good   fails 0 of 2899   [732 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M70 to M81): success, 23:13:36 to 00:30:26
+   good   fails 0 of 2899   [1285 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M88 to M98): success, 23:13:37 to 00:26:37
+   good   fails 0 of 2899   [1212 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (plan): success, 23:13:23 to 23:13:28
+-- Perturbation battery: success, 23:13:23 to 23:52:56
+   holds 2345; stated limit 9 of 9 listed; open 0 of 0 listed; on neither list and failing 0
+   BATTERY: PASS (holds 2345, stated limit 9, open 0)
+-- Test suite: success, 23:13:23 to 23:24:49
+   3195 passed, 12 deselected, 1 warning in 658.94s (0:10:58)

@@ -3,7 +3,7 @@
 A Python package, `mlprofessor`, that measures how predictable one target
 column of one table is, and predicts one column of numbers ahead in time
 (`forecast()`, "Predicting ahead", below). The contract is `spec.md`. The decisions behind it are
-`docs/DECISIONS.md` (D1 to D102). The build order is `plan/tasks.json`; what the
+`docs/DECISIONS.md` (D1 to D106). The build order is `plan/tasks.json`; what the
 tests prove is `plan/test-plan.md`. The method and the table of common failures
 are in the skill `mlprofessor-build`.
 
@@ -462,13 +462,14 @@ the same named error as in a usable row; an infinite float in an object
 target is a missing target; and no `ProfileResult` can be made from a
 document that holds a float that is not finite, in any part of it.
 
-## Predicting ahead (D94 to D102; spec 13)
+## Predicting ahead (D94 to D106; spec 13)
 
 `mlprofessor.forecast(data, target, time_col, steps=1, ...)` predicts the next
 `steps` rows of a column of numbers and measures how good such predictions were
 on the latest quarter of the series. It is beside `profile()` and changes
 nothing in it. Modules: `ahead` (the run), `series` (one series: split, inputs,
-choice, scores), `sarima`, `spacing` (the calendar), `forecast_result`.
+choice, scores), `sarima`, `moves` (the `predalpha` family and how far), `spacing`
+(the calendar), `forecast_result`.
 
 1. **An origin is the row a forecast starts from.** Everything up to it is known,
    nothing after it is: not in the past a model reads, not in the other columns
@@ -503,9 +504,26 @@ choice, scores), `sarima`, `spacing` (the calendar), `forecast_result`.
    length in the holdout,** wider by Student's t with fewer, and always holds its
    own forecast (D102).
 
-The judge is `verify/forecast_check.py`: seventeen checks, twenty-four broken
-copies (P1 to P24), its own `--selftest`. `verify/forecast_mutations.py` runs
-`tests/test_forecast_*.py` against those copies and thirty-five more (Q1 to Q35). Both
+11. **`predalpha` is a family the caller names, never a default (D103, the owner's
+   ruling):** PredAlpha, a sixth pinned library, imported only by a run that names
+   it; `profile()` refuses the name. It reads changes (percentages where every
+   training row is above zero, differences otherwise), one series at a time, in one
+   walk: what it says from an origin is made from the rows up to it and no other,
+   and it learns through the holdout, where the other families are fitted once
+   (D104). It says nothing until it has seen more than 120 changes: on a series of
+   under 326 rows it is `failed` in the models table and named. **Never stand in a
+   number for it there.**
+12. **How far (D105):** where the family ran, `how_far` in the series' record and
+   `how_far.csv` hold the size it expected of every holdout row's change, from the
+   row before, against the best of five simple guesses of size; `yes` only where the
+   interval lies above 0, as in point 4. Its own low and high are for nine rows in
+   ten and are reported beside the share they held; the low and high of
+   `forecast.csv` are never PredAlpha's. It is of the next row, whatever `steps` is.
+   The gain over a good simple guess is small, and the result must go on saying so.
+
+The judge is `verify/forecast_check.py`: twenty-two checks, thirty-three broken
+copies (P1 to P33), its own `--selftest`. `verify/forecast_mutations.py` runs
+`tests/test_forecast_*.py` against those copies and fifty more (Q1 to Q50). Both
 hold the broken line as text: **when a line they name changes, they stop with a
 harness error, and the fault is brought up to date in the same change.** There is
 no second implementation of `forecast()`: the battery, the generated tables and
@@ -1174,7 +1192,8 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
   on it.
 - Libraries, pinned in `requirements.txt`: pandas 3.1.1, numpy 2.5.4,
   scikit-learn 1.9.1, threadpoolctl 3.8.0, statsmodels 0.15.0 for `forecast()`
-  alone (D97) (with scipy 1.18.1, joblib 1.6.0, patsy 1.0.3;
+  alone (D97), predalpha 0.3.0 for its `predalpha` family alone (D103) (with scipy
+  1.18.1, joblib 1.6.0, patsy 1.0.3;
   pytest 9.2.0 for the suite). No other modelling library. A score that moves
   after an upgrade is traced through `meta.versions`.
 - pandas 3: text columns have the type `str`, not `object`; copy-on-write is
@@ -1247,7 +1266,7 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
 
 - Modular code: one concern per module (`load`, `columns`, `task`, `split`,
   `metrics`, `preprocess`, `models`, `leakage`, `uncertainty`, `pipeline`,
-  `result`, `cli`; for `forecast()` `ahead`, `series`, `sarima`, `spacing`,
+  `result`, `cli`; for `forecast()` `ahead`, `series`, `sarima`, `moves`, `spacing`,
   `forecast_result`), with `stages.py` and `extensions.py` as thin facades.
 - PEP 8. Short docstrings rather than long ones. Names that say which rows a
   thing holds (`train_rows`, `holdout_rows`), never just `data`.
@@ -1272,7 +1291,7 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
   the README names no file under `verify/` or `tests/`.
 - No network at run time.
 - A new dependency must be pinned in `requirements.txt`, and needs its
-  decision; there are five.
+  decision; there are six.
 - The package is never installed into the interpreter. It runs from the repo
   root: `python -m mlprofessor ...`.
 

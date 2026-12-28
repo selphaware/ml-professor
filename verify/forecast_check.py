@@ -41,6 +41,11 @@ BANDS = {                       # measured over 30 seeds; good and broken ranges
     "walk": (-0.25, 0.12),              # good -0.21 to 0.04; P7 0.20 to 0.50
     "same_day": (-0.10, 0.12),          # good -0.04 to 0.03; P8 far above
     "driver_step_1": (0.30, 0.66),      # good 0.41 to 0.59; P9 0; P10 0.74 to 0.95
+    # How far (D103 to D107): measured over 30 seeds, docs/measurements/CP16/bands.txt.
+    "storms_skill": (-0.08, 0.22),          # good -0.021 to 0.187; P26 0.257 to 0.537; P32 below -0.61
+    "storms_over_average": (0.03, 0.56),    # good 0.068 to 0.483; P32 -1.082 to -0.001
+    "storms_fifths": (1.2, 8.0),            # good 1.43 to 5.00; on the steady price 0.64 to 1.16
+    "steady": (-0.06, 0.04),                # good -0.026 to 0.005; P32 below -1.4
 }
 
 gate = Gate("mlprofessor-forecast")
@@ -147,10 +152,57 @@ def make_short(rng, n=60):
     return ["day", "level"], [[day, round(rng.gauss(0, 1), 6)] for day in _days(n)]
 
 
+def _stormy_changes(rng, n, calm=0.004, storm=0.02, turn=0.03):
+    """Changes whose size comes in spells: calm days, then stormy ones, each spell lasting
+    about a month. Which way a day goes is a coin's toss."""
+    changes, stormy = [], False
+    for _ in range(n):
+        if rng.random() < turn:
+            stormy = not stormy
+        changes.append(rng.gauss(0, storm if stormy else calm))
+    return changes
+
+
+def make_storms(rng, n=1000):
+    """A price with calm spells and storms: how far it moves is known in part, which way is
+    not."""
+    rows, price = [], 100.0
+    for day, change in zip(_days(n), _stormy_changes(rng, n)):
+        price *= 1 + change
+        rows.append([day, round(price, 6)])
+    return ["day", "price"], rows
+
+
+def make_steady(rng, n=800):
+    """A price whose every day is drawn alike: neither how far nor which way is known."""
+    rows, price = [], 100.0
+    for day in _days(n):
+        price *= 1 + rng.gauss(0, 0.01)
+        rows.append([day, round(price, 6)])
+    return ["day", "price"], rows
+
+
+def make_spread(rng, n=700):
+    """The gap between two prices, with calm spells and storms. It starts at zero and crosses
+    it, so a change of it is no percentage."""
+    rows, gap = [], 0.0
+    for day, change in zip(_days(n), _stormy_changes(rng, n)):
+        gap += 50 * change
+        rows.append([day, round(gap, 6)])
+    return ["day", "gap"], rows
+
+
+def make_short_prices(rng, n=200):
+    """A steady price of 200 days: too few for PredAlpha to have spoken before the first fold."""
+    return make_steady(rng, n)
+
+
 DATASETS = {"exact_line": make_exact_line, "seasonal": make_seasonal, "walk": make_walk,
             "same_day": make_same_day, "driver": make_driver, "look_ahead": make_look_ahead,
             "next_change": make_next_change, "zoned": make_zoned,
-            "two": make_two, "six": make_six, "short": make_short}
+            "two": make_two, "six": make_six, "short": make_short,
+            "storms": make_storms, "steady": make_steady, "spread": make_spread,
+            "short_prices": make_short_prices}
 
 
 def dataset(name, base=SEED):
@@ -180,6 +232,10 @@ RUNS = {
     "next_change": ("next_change", "price", "day", ["--steps", "3", "--models", "linear"]),
     "zoned": ("zoned", "level", "month", ["--steps", "4", "--models", "linear"]),
     "far": ("walk", "price", "day", ["--steps", "40", "--models", "linear"]),
+    "storms": ("storms", "price", "day", ["--steps", "1", "--models", "predalpha"]),
+    "steady": ("steady", "price", "day", ["--steps", "1", "--models", "predalpha"]),
+    "spread": ("spread", "gap", "day", ["--steps", "2", "--models", "predalpha"]),
+    "short_prices": ("short_prices", "price", "day", ["--models", "linear,predalpha"]),
 }
 
 
@@ -612,6 +668,182 @@ def same_again(ctx):
                 "where each must have one; a limit reaches only what is loaded when it is set")
 
 
+# ------------------------------------------------------------ how far (spec 13.10)
+
+def _changes(values, kind):
+    if kind == "percent":
+        return [b / a - 1 for a, b in zip(values, values[1:])]
+    return [b - a for a, b in zip(values, values[1:])]
+
+
+def _simple_sizes(sizes, k):
+    """The five simple guesses of `sizes[k]` from the sizes before it, by hand."""
+    before = sizes[:k]
+    variance, ratios = sizes[0] ** 2, []
+    for j in range(1, k + 1):
+        if j > 1:
+            variance = 0.94 * variance + 0.06 * sizes[j - 1] ** 2
+        if j < k and variance > 0:
+            ratios.append(sizes[j] / math.sqrt(variance))
+    return {"last_change": before[-1], "last_20": _mean(before[-20:]),
+            "last_250": _mean(before[-250:]), "all_before": _mean(before),
+            "fading_average": math.sqrt(variance) * _mean(ratios)}
+
+
+def _far(ctx, name):
+    """A finished run's `how_far`, its lines of `how_far.csv`, and the series."""
+    result = Result(ctx, name)
+    far = result.series()["how_far"]
+    ctx.require(far is not None, f"run {name} names predalpha on a series long enough for it, "
+                                 "and its result holds no how_far")
+    path = ctx.state["work"] / name / "how_far.csv"
+    ctx.require(path.is_file(), f"run {name} wrote no how_far.csv")
+    return result, far, _read(path), [v for _, v in result.values()]
+
+
+def _close(a, b, tolerance=1e-9):
+    return abs(a - b) <= tolerance * max(1.0, abs(a), abs(b))
+
+
+@check("moves.is_predalpha", ["storms", "spread"], catches=["P26", "P27", "P29", "P32"],
+       doc="what is said of each holdout row, and of the next one, is PredAlpha's own forecast "
+           "made before that row, of percentage changes or of differences as the series needs")
+def is_predalpha(ctx):
+    import numpy as np
+    from predalpha import PredAlpha
+
+    for name, kind in (("storms", "percent"), ("spread", "difference")):
+        result, far, lines, values = _far(ctx, name)
+        ctx.require(far["change"] == kind,
+                    f"{name}: changes are read as {far['change']}; "
+                    + ("every value is above zero, so they are percentages" if kind == "percent"
+                       else "the series crosses zero, so they are differences"))
+        changes = _changes(values, kind)
+        model, said = PredAlpha(["market"], questions=()), {}
+        for origin in range(len(values)):
+            if origin:
+                model.update(np.array([changes[origin - 1]]))
+            made = model.forecast()
+            said[origin] = (float(made.change[0]), float(made.scenarios.average(np.abs)[0]),
+                            float(made.low[0]), float(made.high[0]))
+        for line in lines:
+            row = int(line["row"])
+            ctx.require(int(line["origin_row"]) == row - 1,
+                        f"{name}: row {row} is predicted from row {line['origin_row']}")
+            found = tuple(float(line[key]) for key in ("expected_change", "size", "low", "high"))
+            ctx.require(all(_close(a, b) for a, b in zip(found, said[row - 1])),
+                        f"{name}, row {row}: the file says {found}; PredAlpha, handed the rows "
+                        f"before it and no other, says {said[row - 1]}")
+            ctx.require(_close(float(line["change"]), changes[row - 1]),
+                        f"{name}, row {row}: its change is {line['change']}, not {changes[row - 1]}")
+        last, ahead = len(values) - 1, far["next"]
+        found = (ahead["expected_change"], ahead["size"], ahead["low_change"], ahead["high_change"])
+        ctx.require(all(_close(a, b) for a, b in zip(found, said[last])),
+                    f"{name}: the next row is said to be {found}; PredAlpha after the last row "
+                    f"says {said[last]}")
+        on = (lambda c: values[last] * (1 + c)) if kind == "percent" else (lambda c: values[last] + c)
+        levels = (ahead["forecast"], ahead["low"], ahead["high"])
+        ctx.require(all(_close(a, on(c)) for a, c in zip(levels, (found[0], found[2], found[3]))),
+                    f"{name}: the next value and its range {levels} are not the last value "
+                    f"{values[last]} moved by the changes {found}")
+
+
+@check("moves.how_far_recomputed", ["storms"], catches=["P25", "P30", "P31"],
+       doc="how far is of the holdout rows alone, and its skill, its simple guess, its share "
+           "inside the range and its fifths are recomputed from how_far.csv by hand")
+def how_far_recomputed(ctx):
+    result, far, lines, values = _far(ctx, "storms")
+    n = len(values)
+    cut = n - math.ceil(n / 4)
+    ctx.require([int(line["row"]) for line in lines] == list(range(cut, n)),
+                f"how_far.csv holds rows {lines[0]['row']} to {lines[-1]['row']} ({len(lines)}); "
+                f"the holdout is rows {cut} to {n - 1}")
+    sizes = [abs(c) for c in _changes(values, "percent")]
+    actual = [sizes[int(line["row"]) - 1] for line in lines]
+    model = _mean([(float(line["size"]) - a) ** 2 for line, a in zip(lines, actual)])
+    guesses = {}
+    for line, a in zip(lines, actual):
+        for key, guess in _simple_sizes(sizes, int(line["row"]) - 1).items():
+            guesses.setdefault(key, []).append((guess - a) ** 2)
+    errors = {key: _mean(squares) for key, squares in guesses.items()}
+    best = min(errors, key=errors.get)
+    ctx.require(set(far["simple_rmses"]) == set(errors),
+                f"the simple guesses of size are {sorted(far['simple_rmses'])}, expected "
+                f"{sorted(errors)}")
+    for key, error in errors.items():
+        ctx.require(_close(far["simple_rmses"][key], math.sqrt(error), 1e-7),
+                    f"the error of the simple guess {key} is {far['simple_rmses'][key]}; by hand "
+                    f"it is {math.sqrt(error)}")
+    ctx.require(far["simple_guess"] == best and _close(far["skill"], 1 - model / errors[best], 1e-7),
+                f"skill is {far['skill']} against {far['simple_guess']}; the file gives "
+                f"{1 - model / errors[best]} against {best}, the best of the five")
+    inside = _mean([float(line["low"]) <= float(line["change"]) <= float(line["high"])
+                    for line in lines])
+    ctx.require(_close(far["inside"], inside),
+                f"the range is said to have held {far['inside']} of the rows; it held {inside}")
+    ranked = sorted(range(len(lines)), key=lambda i: (float(lines[i]["size"]), i))
+    for group in far["groups"]:
+        members = [i for place, i in enumerate(ranked)
+                   if place * 5 // len(lines) == group["group"] - 1]
+        ctx.require(group["n_rows"] == len(members)
+                    and _close(group["actual"], _mean([actual[i] for i in members]))
+                    and _close(group["predicted"], _mean([float(lines[i]["size"]) for i in members])),
+                    f"fifth {group['group']} of the rows by the size expected is {group}; the "
+                    f"file gives {len(members)} rows with a mean size of "
+                    f"{_mean([actual[i] for i in members])}")
+    head = result.series()["headline"]
+    ctx.require(head["beats_simple_guess"] != "yes",
+                "which way a made price goes is a coin's toss, and the value is said to be "
+                "predicted better than a simple guess")
+
+
+@check("moves.size_found", ["storms"], catches=["P26", "P32"],
+       doc="where calm spells and storms follow each other, the size PredAlpha expects is "
+           "better than the long-run average and the days it calls stormy move more, and it is "
+           "no better than a model that has not seen the day can be")
+def size_found(ctx):
+    _, far, _, _ = _far(ctx, "storms")
+    ctx.require_between(far["skill"], *BANDS["storms_skill"],
+                        "skill of the size over the best simple guess")
+    over = 1 - (far["rmse"] / far["simple_rmses"]["all_before"]) ** 2
+    ctx.require_between(over, *BANDS["storms_over_average"], "skill of the size over the long-run average")
+    fifths = far["groups"][4]["actual"] / far["groups"][0]["actual"]
+    ctx.require_between(fifths, *BANDS["storms_fifths"],
+                        "the stormiest fifth's mean size over the calmest fifth's")
+
+
+@check("moves.no_size_skill_on_steady", ["steady"], catches=["P32"],
+       doc="where every day is drawn alike, the size is not said to be predictable")
+def no_size_skill_on_steady(ctx):
+    _, far, _, _ = _far(ctx, "steady")
+    ctx.require_between(far["skill"], *BANDS["steady"], "skill of the size on a steady price")
+    ctx.require(far["beats_simple_guess"] != "yes",
+                "a price whose days are all drawn alike is said to have a predictable size")
+
+
+@check("moves.left_out_and_only_when_named", ["short_prices", "walk"], catches=["P28", "P33"],
+       doc="on a series too short for it PredAlpha is left out and named, and how far is "
+           "measured only where predalpha was named")
+def left_out_and_only_when_named(ctx):
+    result = Result(ctx, "short_prices")
+    series = result.series()
+    record = next((m for m in series["models"] if m["config"] == "predalpha-0"), None)
+    ctx.require(record is not None, "predalpha was named and the models table has no predalpha-0")
+    ctx.require(record["status"] == "failed" and "120" in (record["error"] or ""),
+                f"200 rows: PredAlpha has said nothing before the first fold, and its record is "
+                f"{record['status']}: {record['error']}")
+    ctx.require(any(w["code"] == "model_failed" and "predalpha-0" in w["message"]
+                    for w in result.doc["warnings"]), "no warning says predalpha-0 was left out")
+    ctx.require(series["how_far"] is None
+                and not (ctx.state["work"] / "short_prices" / "how_far.csv").exists(),
+                "how far is given for a series PredAlpha said nothing of")
+    plain = Result(ctx, "walk")
+    ctx.require(plain.series()["how_far"] is None
+                and not (ctx.state["work"] / "walk" / "how_far.csv").exists()
+                and "predalpha" not in plain.doc["meta"]["versions"],
+                "run walk names linear and forest, and PredAlpha ran all the same")
+
+
 # ------------------------------------------------------------ the broken copies
 
 FAULTS = {
@@ -679,6 +911,36 @@ FAULTS = {
             "series.py", "    few = stretches < MIN_STRETCHES\n", "    few = stretches < 0\n"),
     "P24": ("an interval is given on two blocks", "series.py",
             "MIN_BLOCKS = 4 ", "MIN_BLOCKS = 2 "),
+    # How far, and the predalpha family (D103 to D107).
+    "P25": ("how far is scored against the long-run average alone, not the best of five guesses",
+            "moves.py", "    known = [key for key in SIZE_GUESSES if np.all(np.isfinite(guesses[key]))]\n",
+            '    known = ["all_before"]\n'),
+    "P26": ("the size set against a row is the one PredAlpha gave after it had seen that row",
+            "moves.py", "    actual, said = np.abs(change), moves.size[origins]\n",
+            "    actual, said = np.abs(change), moves.size[held]\n"),
+    "P27": ("changes are read as percentages whatever the series holds", "moves.py",
+            "    return PERCENT if float(np.min(y[:cut])) > 0 else DIFFERENCE\n",
+            "    return PERCENT\n"),
+    "P28": ("before PredAlpha has anything to say it is taken to expect no change", "moves.py",
+            "            self.said[origin] = said.change[0], size, said.low[0], said.high[0]\n",
+            "            self.said[origin] = np.nan_to_num([said.change[0], size, said.low[0], "
+            "said.high[0]])\n"),
+    "P29": ("the next row is forecast by PredAlpha as it stood at the end of the training rows",
+            "moves.py", "    last = plan.n_rows - 1\n", "    last = plan.cut - 1\n"),
+    "P30": ("how far is measured on training rows as well as the holdout", "moves.py",
+            "    held = np.arange(plan.cut, plan.n_rows) ",
+            "    held = np.arange(plan.cut - plan.cut // 4, plan.n_rows) "),
+    "P31": ("a row counts as inside the range when it is above the low, whatever the high",
+            "moves.py",
+            "    inside = (change >= moves.low[origins]) & (change <= moves.high[origins])\n",
+            "    inside = change >= moves.low[origins]\n"),
+    "P32": ("the size is that of the change PredAlpha expects, not the size it expects of the "
+            "change", "moves.py",
+            "            size = said.scenarios.average(np.abs)[0]\n",
+            "            size = abs(said.change[0])\n"),
+    "P33": ("how far is measured whether or not predalpha was named", "ahead.py",
+            '    if any(r["family"] == "predalpha" and r["status"] == "fitted" for r in records):\n',
+            "    if True:\n"),
 }
 
 

@@ -7909,8 +7909,9 @@ figure on real data is believable.
 | D92 the caller chooses the model families; the network is one of them and no default (amends D8, D25 and D67; builds D75) | (1) `models` and `--models`, the five names and their fixed order, the default sets: 2.1, 2.2, 2.4, 2.6, 4.1, 5.2 (`input.models`), 5.3 (rule 26). (2) the network is not a default: 4.1. (3) `default_family_left_out`: 2.5. (4) `max_iter`, `--max-iter` and `not_converged`: 2.1, 2.2, 2.5, 3 (step 9, which names both), 4.1, 5.2 (`input.max_iter`), 5.3 (rule 27). (5) the `network` family and (6) its stopping rule: 4.1, 11. The failure modes F50 to F56 and the faults M99 to M108: 8, 8.1; the judge's other tools: 8.2; what was measured: 10.14; the stated limits: 11 |
 | D93 after the review of the network: it stops on the loss of its inner rows, in a loop of the tool's own (amends D92 points 5 and 6) | the loop, step by step, the inner tenth and why the rule reads the loss: 4.1; `not_converged` for the network by the tool's own count: 2.5, 4.1; `--models` given once: 2.2; the failure mode F57, its dataset and check: 8; M109 to M112: 8.1; what was measured: 10.1, 10.14; the stated limits (comparing runs, the inner tenth, small folds): 11 |
 | D94 to D98 predicting ahead: `forecast()`, up to five series, the other columns, SARIMA, how a forecast is judged | 13 |
+| D103 to D106 the `predalpha` family of `forecast()`, named and never a default; what it is handed; how far the next row moves; its judge | 13.1, 13.5, 13.6, 13.8, 13.9, 13.10 |
 
-## 13. Predicting ahead: `forecast()` (D94 to D102)
+## 13. Predicting ahead: `forecast()` (D94 to D106)
 
 ### 13.1 The function
 
@@ -7929,7 +7930,7 @@ It returns a `ForecastResult`. `data`, `target`, `roles`, `max_iter`, `seed`,
 | `steps` | a whole number, 1 to 60 | how many rows after the last one to predict |
 | `season` | `None`, `False`, or a whole number 1 to 60 | rows in one season; `False` or 1 is none; `None` takes the season usual for the spacing (13.3) |
 | `group_col` | `None`, `False` or a column's name | `None` and `False`: the table is one series. A name: the column that tells up to five apart |
-| `models` | `None` or a list, tuple or set of names | of `linear`, `tree`, `forest`, `boosting`, `network`, `sarima`, run in that order whatever the order passed; `None` is `linear`, `forest`, `boosting`, `sarima` |
+| `models` | `None` or a list, tuple or set of names | of `linear`, `tree`, `forest`, `boosting`, `network`, `sarima`, `predalpha`, run in that order whatever the order passed; `None` is `linear`, `forest`, `boosting`, `sarima`. `predalpha` (13.10) runs only where it is named (D103) |
 
 Any other value is an `InputError` before anything is loaded.
 
@@ -8048,6 +8049,7 @@ settings with the columns (`linear-0`, ..., `linear-0-columns`, ...).
 | `boosting` | `max_leaf_nodes` 31, 7, learning rate 0.1, 100 trees |
 | `network` | (32), `alpha` 0.01; (100), `alpha` 0.0001, trained as in 4.1 |
 | `sarima` | with a season *m*: (0,1,1)(0,1,1), (2,0,1), (0,1,1), (1,1,1), (1,0,0)(0,1,1), (1,1,1)(0,1,1), (2,0,1)(0,1,1), (1,0,1)(1,0,1); without: (2,0,1), (0,1,1), (1,1,1), (1,0,0), (2,1,2), (0,2,2) |
+| `predalpha` | one configuration, `predalpha-0`, with PredAlpha's own settings; it reads the past values alone (13.10) |
 
 **A family that reads the past as a table** has one model for each step. Its
 rows are the origins whose step lies before the end of the fit; its inputs the
@@ -8087,7 +8089,9 @@ is caught here.
 
 ### 13.6 Output
 
-With an output folder, `forecast.json`, `forecast.csv` and `backtest.csv`.
+With an output folder, `forecast.json`, `forecast.csv` and `backtest.csv`; and
+`how_far.csv` where the `predalpha` family measured it (13.10). Each record of
+`series` holds `how_far`, null where it did not.
 
 - **`forecast.csv`**: `series,step,time,forecast,low,high,simple`.
 - **`backtest.csv`**: `series,origin_row,step,row,time,y_true,y_pred,y_simple`,
@@ -8112,7 +8116,8 @@ libraries a run computes with are loaded before their threads are limited
 
 Warnings of `forecast()` alone: `rows_without_target`, `uneven_spacing`,
 `season_not_used`, `older_rows_left_out`, `simple_guess_used`,
-`no_better_than_simple`, `refit_failed`, `no_dates_ahead`, `columns_decide`.
+`no_better_than_simple`, `refit_failed`, `no_dates_ahead`, `columns_decide`,
+`how_far_not_measured` (13.10).
 `near_perfect_headline` is raised where any step has a skill of 0.98. Whole-number
 times are written as whole numbers.
 
@@ -8129,11 +8134,12 @@ Exit codes as in 2.2.
 
 ### 13.8 The judge
 
-`verify/forecast_check.py` holds the seventeen checks and the twenty-four broken
-copies (P1 to P24) that prove them; `--list` and `--matrix` print both. Its four
-bands were measured over 30 seeds (`docs/measurements/CP14/bands.txt`).
+`verify/forecast_check.py` holds the twenty-two checks and the thirty-three broken
+copies (P1 to P33) that prove them; `--list` and `--matrix` print both. Its four
+bands of the value were measured over 30 seeds (`docs/measurements/CP14/bands.txt`),
+and its four of how far likewise (`docs/measurements/CP16/bands.txt`; D106).
 `verify/forecast_mutations.py` runs the forecast tests on those copies and on
-thirty-five more (Q1 to Q35). A test that fails on the good copy is left out of the
+fifty more (Q1 to Q50). A test that fails on the good copy is left out of the
 others, where it would seem to catch every fault.
 
 ### 13.9 Stated limits
@@ -8179,3 +8185,79 @@ others, where it would seem to catch every fault.
   settings are nearly equal the folds could choose another one there.
 - Columns known in advance (a holiday, a planned price) are read only on the
   starting row.
+- The limits of the `predalpha` family are in 13.10.
+
+### 13.10 The `predalpha` family, and how far the next row moves (D103 to D106)
+
+`predalpha` is [PredAlpha](https://pypi.org/project/predalpha/), a sixth pinned
+library, imported only by a run that names it. It is a family of `forecast()` alone,
+the last in the fixed order, and is in no default set: it runs where `models` names
+it. `profile()` refuses the name.
+
+**What it is handed.** Changes, not values: `percent` where every training row of
+the series is above zero (the value over the one before, less 1), `difference`
+otherwise. Under `percent` a later value of zero or below fails the family. Each
+series is one market of its own; the other columns are not handed to it.
+
+**One walk.** For each origin in turn PredAlpha says what it expects of the next
+row, is then handed that row, and learns from it. What it says from an origin is
+made from the rows up to that origin and no other. It goes on learning through the
+holdout. The rows a fit ends at play no part.
+
+**Its value** *h* steps after origin *t*, with *c* the change it expects of row
+*t* + 1: the value at *t* times (1 + *c*) to the power *h* under `percent`, the
+value at *t* plus *h* × *c* under `difference`. It is a candidate in the folds as
+every configuration is.
+
+**Where it cannot speak.** It says nothing until it has seen more than 120 changes
+(the first origin it speaks from is row 121), nor where the series stands still. A
+configuration asked of an origin it says nothing from fails: the first fold's first
+origin must be row 121 or later, so a series with no long season needs 326 rows. Its
+record is then `failed` with the reason, `model_failed` names it, `how_far` is null
+and no `how_far.csv` is written for that series.
+
+**`how_far`**, where `predalpha-0` was fitted in the folds, whichever configuration
+was used for the value. Every holdout row is predicted from the row before it,
+whatever `steps` is. Where PredAlpha said nothing of some holdout row, or of the row
+after the last, it is null all the same, with one `how_far_not_measured` warning.
+
+| Key | Holds |
+|---|---|
+| `model`, `change`, `n_rows` | `predalpha-0`; `percent` or `difference`; the holdout rows |
+| `skill` | 1 minus the mean squared error of the size expected over that of the best simple guess of size on the same rows; null where that guess is exact |
+| `skill_low`, `skill_high`, `interval_level`, `interval_reason` | the interval of 13.4, at one step |
+| `beats_simple_guess` | `yes` where the interval lies above 0, `no` where the skill is not above 0 or has no value, else `unclear` |
+| `rmse`, `simple_guess`, `simple_rmse`, `simple_rmses` | the root of each mean squared error; the guess used, the first among equals |
+| `range_level`, `inside` | 0.9, what PredAlpha's low and high are made to hold; the share of the holdout rows whose change lay between them, the ends counting |
+| `groups` | the holdout rows in five groups by the size expected, the smallest first, a row of rank *r* (from 0, equal sizes in row order) in group *r* × 5 // rows: `group`, `n_rows`, and the mean size `predicted` and `actual` |
+| `next` | of the row after the last: `time`, `expected_change`, `size`, `low_change`, `high_change`, and `forecast`, `low`, `high`, the last value moved by each of those changes |
+| `evidence` | `direction_pot` and `size_pot`: the highest value each of PredAlpha's two pots has stood at, over the whole series |
+| `limitations` | three sentences |
+
+**The size expected** of a row is the mean absolute change over the equally likely
+changes PredAlpha gives for it. **The size that came** is the absolute change.
+
+**The simple guesses of size,** each from the sizes of the changes before the row:
+`last_change`, the one before; `last_20`, the mean of the latest 20; `last_250`, of
+the latest 250, or of all where there are 60 to 249; `all_before`, of all, 60 at
+least; `fading_average`. For that one the squares of the sizes are averaged with a
+weight of 0.06 on the latest and 0.94 on the average so far, starting at the first
+square; its root is a spread, and the guess is that spread times the mean, over the
+earlier rows, of each row's size over the spread it stood beside, with 60 such rows
+at least.
+
+**`how_far.csv`**: `series,origin_row,row,time,y_true,change,expected_change,size,simple_size,low,high`,
+one line for each holdout row: the rows are positions in the table, `change` the
+change that led to the row, `size`, `low` and `high` what PredAlpha said from the
+row before, `simple_size` the guess used. Every number of `how_far` but the evidence
+follows from it and the series. `ForecastResult.how_far` is that table, empty where
+nothing was measured. `meta.versions` holds `predalpha` where it was named.
+
+**Stated limits.** The other families are fitted once before the holdout and
+PredAlpha learns through it. How far is of the next row only. The size is measured
+against simple guesses, not against a model of volatility such as GARCH. Which
+simple guess is the best is picked on the holdout, so the skill leans low. On a
+steady series its range is not tested by a storm. Several series are walked apart,
+though PredAlpha can read markets together. The low and high of `forecast.csv` are
+not PredAlpha's. It is early research and built for prices: nothing in a result is
+investment advice.

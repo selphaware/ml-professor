@@ -26,8 +26,8 @@ been any better than a simple guess.
 pip install mlprofessor
 ```
 
-Python 3.12. It depends on pandas, numpy, scikit-learn, statsmodels and
-threadpoolctl.
+Python 3.12. It depends on pandas, numpy, scikit-learn, statsmodels,
+threadpoolctl and predalpha.
 Nothing needs the network at run time.
 
 ## Use
@@ -125,6 +125,15 @@ time last season, and that plus the trend): 0 is no better, 1 is perfect. Where
 no model beats them the result says so; many series, prices above all, are like
 that.
 
+For prices there is one more model, `predalpha`
+([PredAlpha](https://pypi.org/project/predalpha/)), which runs only when named:
+`models=["linear", "predalpha"]`. Which way a price goes next can hardly be
+predicted; how far it goes often can, a little. With it, each series of the result
+holds `how_far`: the size expected of the next change, set against the best of five
+simple guesses of size on the held-out rows, its own range for nine rows in ten and
+the share of rows that range held. It needs 326 rows, is measured for the next row
+only, and is early research: nothing in a result is investment advice.
+
 The season is worked out from the dates, or given as `season`. The other columns
 of the table are used as they stand on the row a forecast starts from, and one
 that already holds a later value or a later change of the target is excluded and
@@ -140,7 +149,7 @@ cause.
 
 Identical results are promised only on the library versions the project is
 tested on (pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, threadpoolctl
-3.8.0, statsmodels 0.15.0). Every result records the versions that produced it.
+3.8.0, statsmodels 0.15.0, predalpha 0.3.0). Every result records the versions that produced it.
 
 ## Documentation
 

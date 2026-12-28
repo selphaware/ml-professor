@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from mlprofessor import errors, models, sarima, uncertainty
+from mlprofessor import errors, models, moves, sarima, uncertainty
 from mlprofessor.preprocess import Preprocessor
 
 MIN_ROWS = 40               # usable rows of a series
@@ -210,6 +210,10 @@ def configurations(families, season, has_columns, max_iter):
             configs += [{"config": f"sarima-{i}", "family": family, "params": params,
                          "inputs": PAST} for i, params in enumerate(sarima.grid(season))]
             continue
+        if family == "predalpha":
+            configs.append({"config": "predalpha-0", "family": family, "params": {},
+                            "inputs": PAST})
+            continue
         for inputs in (PAST, PAST_AND_COLUMNS)[:2 if has_columns else 1]:
             tail = "" if inputs == PAST else "-columns"
             configs += [{"config": f"{family}-{i}{tail}", "family": family,
@@ -227,6 +231,13 @@ class Forecaster:
         self.past = Past(self.y, plan.n_lags, columns, kinds)
         self.seed, self.n_jobs, self.max_iter = seed, n_jobs, max_iter
         self.reached_cap = set()
+        self._walk = None
+
+    def walk(self):
+        """PredAlpha's one walk through the series, made when first asked for."""
+        if self._walk is None:
+            self._walk = moves.Moves(self.y, self.plan.cut)
+        return self._walk
 
     def predict(self, config, end, origins, steps):
         """`(origins, steps)` predictions from one fit on the rows before `end`, each from
@@ -235,7 +246,10 @@ class Forecaster:
         if config["family"] == SIMPLE:
             guesses = simple_guesses(self.y, origins, steps, end, self.plan.season)
             return guesses[config["params"]["guess"]]
-        if config["family"] == "sarima":
+        if config["family"] == "predalpha":
+            # It learns row by row, so each origin has its own state and `end` fits nothing.
+            out = self.walk().values(origins, steps)
+        elif config["family"] == "sarima":
             model = sarima.Sarima(config["params"], self.max_iter).fit(self.y[:end])
             if model.stopped_at_cap:
                 self.reached_cap.add(config["config"])

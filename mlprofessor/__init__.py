@@ -45,7 +45,9 @@ def forecast(data, target, time_col, steps=1, season=None, group_col=None, roles
     works it out from the spacing of the timestamps, and the result says what was used.
 
     `models` names the families that run (`linear`, `tree`, `forest`, `boosting`,
-    `network`, `sarima`); None runs linear, forest, boosting and sarima. The simple
+    `network`, `sarima`, `predalpha`); None runs linear, forest, boosting and sarima.
+    `predalpha` is for prices: it also measures how far the next row moves
+    (`result.how_far`, and `how_far` in each series' record). The simple
     guesses (the last value, a straight line on, the average, the same time last season)
     always run beside them, and are used where no model did better. `roles` and `max_iter`
     are as in `profile()`.

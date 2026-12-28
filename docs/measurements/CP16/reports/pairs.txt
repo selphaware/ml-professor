@@ -1,0 +1,32 @@
+ok    P25: how far is scored against the long-run average alone, not the best of five guesses
+      claimed by moves.how_far_recomputed
+      FAIL moves.how_far_recomputed: the simple guesses of size are ['all_before'], expected ['all_before', 'fading_average', 'last_20', 'last_250', 'last_change']
+ok    P26: the size set against a row is the one PredAlpha gave after it had seen that row
+      claimed by moves.is_predalpha, moves.size_found
+      FAIL moves.is_predalpha: storms, row 750: the file says (0.0003820565553580573, 0.012184189353791374, -0.028632688716971985, 0.0293968018276881); PredAlpha, handed the rows before it and no other, says (0.0003820565553580573, 0.012981059901156396, -0.0286
+      FAIL moves.size_found: skill of the size over the best simple guess is 0.273261, expected between -0.08 and 0.22
+      FAIL moves.no_size_skill_on_steady: a price whose days are all drawn alike is said to have a predictable size
+ok    P27: changes are read as percentages whatever the series holds
+      claimed by moves.is_predalpha
+      FAIL moves.is_predalpha: run spread names predalpha on a series long enough for it, and its result holds no how_far
+ok    P28: before PredAlpha has anything to say it is taken to expect no change
+      claimed by moves.left_out_and_only_when_named
+      FAIL moves.left_out_and_only_when_named: 200 rows: PredAlpha has said nothing before the first fold, and its record is fitted: None
+ok    P29: the next row is forecast by PredAlpha as it stood at the end of the training rows
+      claimed by moves.is_predalpha
+      FAIL moves.is_predalpha: storms: the next row is said to be (0.0003820565553580573, 0.012981059901156396, -0.028632688716971985, 0.0293968018276881); PredAlpha after the last row says (0.0005670872817938639, 0.017949081918639156, -0.03846476578235036, 0.0
+ok    P30: how far is measured on training rows as well as the holdout
+      claimed by moves.how_far_recomputed
+      FAIL moves.how_far_recomputed: how_far.csv holds rows 563 to 999 (437); the holdout is rows 750 to 999
+ok    P31: a row counts as inside the range when it is above the low, whatever the high
+      claimed by moves.how_far_recomputed
+      FAIL moves.how_far_recomputed: the range is said to have held 0.976 of the rows; it held 0.92
+ok    P32: the size is that of the change PredAlpha expects, not the size it expects of the change
+      claimed by moves.is_predalpha, moves.size_found, moves.no_size_skill_on_steady
+      FAIL moves.is_predalpha: storms, row 750: the file says (0.0003820565553580573, 0.0003820565553580573, -0.028632688716971985, 0.0293968018276881); PredAlpha, handed the rows before it and no other, says (0.0003820565553580573, 0.012981059901156396, -0.028
+      FAIL moves.size_found: skill of the size over the best simple guess is -0.835184, expected between -0.08 and 0.22
+      FAIL moves.no_size_skill_on_steady: skill of the size on a steady price is -1.92373, expected between -0.06 and 0.04
+ok    P33: how far is measured whether or not predalpha was named
+      claimed by moves.left_out_and_only_when_named
+      FAIL moves.left_out_and_only_when_named: how far is given for a series PredAlpha said nothing of
+0 wrong

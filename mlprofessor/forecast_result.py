@@ -5,6 +5,7 @@ import os
 
 import pandas as pd
 
+from mlprofessor.moves import HOW_FAR_KEYS
 from mlprofessor.result import WARNING_KEYS, _frame, check_finite, plain
 
 FORECAST_KEYS = ["series", "step", "time", "forecast", "low", "high", "simple"]
@@ -35,10 +36,12 @@ FORECAST_LIMITATIONS = [
 class ForecastResult:
     """The outcome of `forecast()`: the headline, the forecast, the backtest and the output."""
 
-    def __init__(self, document, backtest):
+    def __init__(self, document, backtest, how_far=None):
         check_finite(document)
         self._document = plain(document)
         self._backtest = backtest.reset_index(drop=True).copy()
+        self._how_far = (pd.DataFrame(columns=HOW_FAR_KEYS) if how_far is None
+                         else how_far.reset_index(drop=True).copy())
 
     def _records(self, part):
         return [{"series": series["name"], **record}
@@ -57,6 +60,12 @@ class ForecastResult:
     def backtest(self):
         """Every prediction made on the holdout, with what happened."""
         return self._backtest.copy()
+
+    @property
+    def how_far(self):
+        """Every holdout row as PredAlpha saw it coming: the size it expected, its low and
+        high, and the change that came. Empty unless the `predalpha` family ran."""
+        return self._how_far.copy()
 
     @property
     def steps(self):
@@ -89,11 +98,15 @@ class ForecastResult:
             handle.write(text + "\n")
 
     def write(self, out_dir):
-        """Create `out_dir` if missing; write `forecast.json`, `forecast.csv`, `backtest.csv`."""
+        """Create `out_dir` if missing; write `forecast.json`, `forecast.csv`, `backtest.csv`,
+        and `how_far.csv` where the `predalpha` family measured it."""
         folder = os.fspath(out_dir)
         os.makedirs(folder, exist_ok=True)
         self.to_json(os.path.join(folder, "forecast.json"))
-        for name, table in (("forecast.csv", self.forecast), ("backtest.csv", self._backtest)):
+        tables = [("forecast.csv", self.forecast), ("backtest.csv", self._backtest)]
+        if len(self._how_far):
+            tables.append(("how_far.csv", self._how_far))
+        for name, table in tables:
             pd.DataFrame(table).to_csv(os.path.join(folder, name), index=False,
                                        encoding="utf-8", lineterminator="\n")
 
@@ -103,4 +116,5 @@ class ForecastResult:
                 f"skill={headline['skill']!r}, series={headline['n_series']})")
 
 
-__all__ = ["ForecastResult", "FORECAST_LIMITATIONS", "BACKTEST_KEYS", "FORECAST_KEYS"]
+__all__ = ["ForecastResult", "FORECAST_LIMITATIONS", "BACKTEST_KEYS", "FORECAST_KEYS",
+           "HOW_FAR_KEYS"]

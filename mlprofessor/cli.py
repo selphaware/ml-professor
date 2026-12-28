@@ -12,7 +12,7 @@ from mlprofessor import errors
 
 ROLES = ("feature", "excluded")
 FAMILIES = ("linear", "tree", "forest", "boosting", "network")
-FORECAST_FAMILIES = (*FAMILIES, "sarima")
+FORECAST_FAMILIES = (*FAMILIES, "sarima", "predalpha")
 
 
 def _families(value, families=FAMILIES):
@@ -33,7 +33,7 @@ def _families(value, families=FAMILIES):
 
 
 def _forecast_families(value):
-    """`--models` of the forecast command, which has `sarima` as well."""
+    """`--models` of the forecast command, which has `sarima` and `predalpha` as well."""
     return _families(value, FORECAST_FAMILIES)
 
 
@@ -154,7 +154,8 @@ def _add_forecast(commands):
     run.add_argument("--steps", type=int, default=1, metavar="N",
                      help="how many rows ahead to predict, 1 to 60 (default: 1)")
     run.add_argument("--out", required=True, metavar="FOLDER",
-                     help="folder for forecast.json, forecast.csv and backtest.csv")
+                     help="folder for forecast.json, forecast.csv and backtest.csv (and "
+                          "how_far.csv with predalpha)")
     season = run.add_mutually_exclusive_group()
     season.add_argument("--season", type=int, default=None, metavar="N",
                         help="rows in one season, such as 12 for months (default: worked "
@@ -250,12 +251,36 @@ def _forecast_summary(document, out_dir):
                     else " " + str(row["time"]).removesuffix("T00:00:00"))
             lines.append(f"  step {row['step']}{when}: {_number(row['forecast'])} "
                          f"({_number(row['low'])} to {_number(row['high'])})")
+        lines += _how_far_lines(series.get("how_far"))
     lines.append(f"warnings: {len(document['warnings'])}")
     for warning in document["warnings"]:
         where = f" [{warning['column']}]" if warning["column"] is not None else ""
         lines.append(f"  {warning['code']}{where}: {' '.join(str(warning['message']).split())}")
-    lines.append(f"wrote forecast.json, forecast.csv and backtest.csv to {out_dir}")
+    files = "forecast.json, forecast.csv and backtest.csv"
+    if any(series.get("how_far") for series in document["series"]):
+        files = "forecast.json, forecast.csv, backtest.csv and how_far.csv"
+    lines.append(f"wrote {files} to {out_dir}")
     return "\n".join(lines)
+
+
+def _how_far_lines(far):
+    """What PredAlpha said of the size of the next row's change, where it ran."""
+    if not far:
+        return []
+    unit = "%" if far["change"] == "percent" else ""
+    scale = 100.0 if far["change"] == "percent" else 1.0
+    nxt = far["next"]
+    if far["skill"] is None:
+        said = "  how far (predalpha), next row: skill has no value"
+    else:
+        spread = ("" if far["skill_low"] is None else
+                  f" (95%: {_number(far['skill_low'])} to {_number(far['skill_high'])})")
+        said = (f"  how far (predalpha), next row: skill {_number(far['skill'])}{spread}: "
+                f"{_VERDICTS[far['beats_simple_guess']]}")
+    return [said,
+            f"    expected size {_number(scale * nxt['size'])}{unit}; nine in ten between "
+            f"{_number(nxt['low'])} and {_number(nxt['high'])}; its range held "
+            f"{_number(100 * far['inside'])}% of the held-out rows"]
 
 
 def _number(value):

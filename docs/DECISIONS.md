@@ -2062,3 +2062,112 @@ well (made by fits on fewer rows, chosen for being small).
 Consequence: `yes` is said less often. On the 29 real series `yes` 7, `unclear`
 14, `no` 8, where it was 10, 11 and 8; no skill moved. On random walks, which
 nothing can predict, it was said of 1 in 260 (`docs/measurements/CP15/false_yes.txt`).
+
+## D103 — 2026-12-28 — PredAlpha is a family of `forecast()` that the caller names, never a default (amends D94 and D97: a sixth library)
+Decision: The owner asked on 2026-12-28 for his own library `predalpha` (PyPI, 0.3.0)
+to be added to ML Professor as a model: the code first, then the API, the site and
+the MCP, and at first for it to be preselected on the site. **Measured before
+anything was built** (8 made price series with calm spells and storms): as a plain
+model of the next value PredAlpha gave the last value to four decimals (skill
+−0.0001 against it), and its own range scored 15% better than a range of one fixed
+width. It was put to him with those numbers, and he ruled: (1) **a model of
+`forecast()` that also brings its own result, "how far"** (the size of the next
+change, and whether that size is worth more than a simple guess); (2) **with more
+than one step asked for it still runs, and how far is of the next row alone;** (3)
+told that it predicts one row and the other families many, **it is not preselected.**
+So: the family `predalpha`, one configuration, `predalpha-0`, the last in the fixed
+order; it runs where `models` names it and is in no default set, in the library, the
+API, the site and the MCP alike. `profile()` refuses the name. `predalpha` is pinned
+at 0.3.0 (`requirements.txt`), with the range `>=0.3.0,<0.4` in the published
+package, and is imported only by a run that names it.
+Alternatives considered: the family alone, with nothing new in the result (on prices
+it ties with the last value on nearly every table, and nothing of what it does well
+would show); a kind of run of its own beside `profile()` and `forecast()` (a third
+function, page and tool for one model); preselected only where one step is asked for
+(a default set that depends on another argument; offered to the owner as a small
+switch).
+Consequence: spec 13.10. Six pinned libraries. The owner's own package is a
+dependency of this one: a release of `predalpha` beyond 0.3 needs the range raised
+here.
+
+## D104 — 2026-12-28 — What PredAlpha is handed, and how it stands among the other models
+Decision: The lead's, under the owner's instruction to proceed. (1) **PredAlpha reads
+changes, not values.** A series whose training rows are all above zero is read by its
+percentage changes; any other by its plain differences. The kind is decided on the
+training rows, so that no later value decides how an earlier row is read, and the
+result says which was used. Under percentages a later value of zero or below fails
+the family with that reason. (2) **Each series is one market on its own,** with
+PredAlpha's own settings; the table's other columns are not handed to it. (3) **One
+walk through the series:** PredAlpha says what it expects of the next row, is handed
+that row and learns from it. The forecast from every origin is the one it made from
+the rows up to that origin and no other. **It goes on learning through the holdout,**
+where the other families are fitted once before it; every result that holds it says
+so. (4) **Further ahead** its value is the expected change of the next row carried
+on: compounded for percentages, added for differences. (5) It is a candidate in the
+folds like any other; among equals the earlier configuration is used, and the simple
+guesses come first. (6) **It says nothing until it has seen more than 120 changes,**
+and must have spoken before the first fold's first origin: a series with no long
+season needs 326 rows. On a shorter one its record in the models table is `failed`
+with the reason, `model_failed` names it, and `how_far` is null.
+Alternatives considered: the other columns as PredAlpha's own signals (they must be
+centred, scaled and known before the row: a design of its own, not in this version);
+stopping its learning at the end of the training rows (the package has no such
+switch, and learning as it goes is what it is); no change before it speaks (a
+stand-in the reader could not see).
+Consequence: `mlprofessor/moves.py`. Honest numbers: on made prices and on the
+README's example it is not chosen for the next value, because nothing beats the last
+value there.
+
+## D105 — 2026-12-28 — How far: what is measured of the size of the next change
+Decision: The lead's, after PredAlpha's own test run (`checks/sandbox_run.py` of its
+repository), which already follows this tool's rules. Where the family ran, each
+series' record holds `how_far`, and `how_far.csv` holds its lines. (1) **Every
+holdout row is predicted from the row before it,** whatever `steps` is. (2) **The size
+expected** is the mean absolute change over the equally likely changes PredAlpha
+gives for the row. (3) **Skill is against the best of five simple guesses of size,**
+picked on the holdout, which favours the guess: the size of the last change, the mean
+of the latest 20, of the latest 250, of all before, and an average in which older
+rows fade (0.94 a row). (4) **The interval and the verdict are those of D98 and
+D102:** blocks of the holdout resampled, stretched by Student's t, and `yes` only
+where the whole interval lies above 0. (5) **PredAlpha's own low and high** are made
+to hold nine rows in ten, and `inside` is the share of the holdout rows they held.
+The low and high of `forecast.csv` stay what D102 made them, whichever model is
+used. (6) **The rows in fifths** by the size expected, with the size that came in
+each. (7) **The next row:** the expected change, its size, and the low and high, as
+changes and as values. (8) **The evidence** PredAlpha itself reports, the highest
+value of its pot for direction and of its pot for size. (9) Three sentences of limits
+inside `how_far`; the seven of the result are unchanged. With no `predalpha` named, a
+run writes the files it wrote before, and its series gain one key, `how_far`, null.
+Alternatives considered: a GARCH model as a further thing to beat (it needs `arch`, a
+seventh library; PredAlpha's own repository has that comparison); PredAlpha's range
+in place of the forecast's own where it is the model used (two rules for one column
+of the output); a verdict of its own on direction (the headline skill is that verdict
+where it is used, and its score on the folds is in the models table).
+Consequence: measured on the judge's made series over 30 seeds
+(`docs/measurements/CP16/bands.txt`). With spells of calm and storm (1,000 rows):
+skill against the best simple guess −0.02 to 0.19, `yes` on 6, `unclear` on 21, `no`
+on 3; against the long-run average 0.07 to 0.48; the range held 86% to 94%. Where
+every day is drawn alike (800 rows): skill −0.03 to 0.005, and `yes` on none of 30.
+**The gain over a good simple guess is small,** as PredAlpha's own results say.
+
+## D106 — 2026-12-28 — The judge of the `predalpha` family
+Decision: The lead's. `verify/forecast_check.py` gains four made series (a price with
+spells of calm and storm, a steady price, a gap that crosses zero, a price of 200
+rows), four runs, five checks and nine broken copies (P25 to P33);
+`verify/forecast_mutations.py` gains fifteen smaller faults (Q36 to Q50), and
+`tests/test_forecast_moves.py` holds them. (1) `moves.is_predalpha` asks PredAlpha
+itself, as the SARIMA check asks statsmodels: every line of `how_far.csv`, and the
+next row, is the forecast PredAlpha makes when handed the rows before it and no
+other. (2) `moves.how_far_recomputed` counts the skill, the best simple guess, the
+share inside the range and the fifths again from the file, by hand. (3)
+`moves.size_found` and `moves.no_size_skill_on_steady` assert four bands measured
+over 30 seeds, with the good and the broken ranges beside them. A copy that reads
+each row's size after it has seen the row (P26) lands at 0.26 to 0.54 where the good
+package lands at −0.02 to 0.19. (4) `moves.left_out_and_only_when_named` holds the
+short series and the runs that do not name the family.
+Alternatives considered: a band on `yes` itself (on the made storms the good package
+says `yes` on 6 seeds of 30: the gain is real and small, and a band on the verdict
+would be a coin's toss).
+Consequence: twenty-two checks, thirty-three broken copies, fifty smaller
+faults. The self-test and the mutations of the new ones were run in the session; the
+whole of both is for GitHub's runners (D89).

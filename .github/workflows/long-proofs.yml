@@ -256,7 +256,9 @@ jobs:
     name: Forecast gate, its self-test, and its faults against the tests
     if: github.event_name != 'workflow_dispatch' || inputs.proofs == 'all' || inputs.proofs == 'forecast'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # 33 broken copies and 83 faults: about 50 minutes for the self-test and 80 for the
+    # faults against the tests (2026-12-28). At 120 the last nine faults were cut off.
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

@@ -1,0 +1,51 @@
+ok    good  the package as it is
+        0 failed: 25 passed in 24.35s
+ok    P25   how far is scored against the long-run average alone, not the best of five guesses
+        2 failed: test_how_far_follows_from_its_file, test_the_verdict_on_size_needs_the_whole_interval_above_zero
+ok    P26   the size set against a row is the one PredAlpha gave after it had seen that row
+        3 failed: test_every_row_is_predalphas_own_forecast_made_before_it[prices-True], test_every_row_is_predalphas_own_forecast_made_before_it[gaps-False], test_the_verdict_on_size_needs_the_whole_interval_above_zero
+ok    P27   changes are read as percentages whatever the series holds
+        5 failed: test_every_row_is_predalphas_own_forecast_made_before_it[gaps-False], test_a_gap_moves_by_its_change_not_by_a_share_of_itself, test_values_further_ahead_carry_the_expected_change_on, test_percentages_are_decided_on_the_training_rows_and_a_later_zero_is_named, 
+ok    P28   before PredAlpha has anything to say it is taken to expect no change
+        2 failed: test_a_series_too_short_for_it_leaves_predalpha_out_and_says_so, test_the_shortest_series_it_speaks_of
+ok    P29   the next row is forecast by PredAlpha as it stood at the end of the training rows
+        2 failed: test_the_next_row_is_said_after_the_last_one, test_a_gap_moves_by_its_change_not_by_a_share_of_itself
+ok    P30   how far is measured on training rows as well as the holdout
+        5 failed: test_every_row_is_predalphas_own_forecast_made_before_it[prices-True], test_every_row_is_predalphas_own_forecast_made_before_it[gaps-False], test_how_far_follows_from_its_file, test_the_verdict_on_size_needs_the_whole_interval_above_zero, test_each_series_is_w
+ok    P31   a row counts as inside the range when it is above the low, whatever the high
+        2 failed: test_how_far_follows_from_its_file, test_a_row_is_inside_the_range_only_between_its_low_and_its_high
+ok    P32   the size is that of the change PredAlpha expects, not the size it expects of the change
+        3 failed: test_every_row_is_predalphas_own_forecast_made_before_it[prices-True], test_every_row_is_predalphas_own_forecast_made_before_it[gaps-False], test_the_next_row_is_said_after_the_last_one
+ok    P33   how far is measured whether or not predalpha was named
+        3 failed: test_a_series_too_short_for_it_leaves_predalpha_out_and_says_so, test_the_shortest_series_it_speaks_of, test_percentages_are_decided_on_the_training_rows_and_a_later_zero_is_named
+ok    Q36   values further ahead are the next row's: the expected change is not carried on
+        2 failed: test_values_further_ahead_carry_the_expected_change_on, test_the_backtest_of_a_chosen_predalpha_is_its_own
+ok    Q37   a series read by differences is moved on by a share of itself
+        1 failed: test_values_further_ahead_carry_the_expected_change_on
+ok    Q38   a value of zero after the training rows is not named: percentages run on over it
+        1 failed: test_percentages_are_decided_on_the_training_rows_and_a_later_zero_is_named
+ok    Q39   how_far.csv is written by a run that measured nothing
+        2 failed: test_a_series_too_short_for_it_leaves_predalpha_out_and_says_so, test_the_file_is_the_result_and_is_written_only_where_it_was_measured
+ok    Q40   the fifths are cut by the size that came, not by the size expected
+        1 failed: test_how_far_follows_from_its_file
+ok    Q41   the evidence for a direction is the pot's last value, not the highest it reached
+        1 failed: test_the_evidence_is_the_highest_each_pot_has_stood_at
+ok    Q42   the evidence for a size is the pot's last value, not the highest it reached
+        1 failed: test_the_evidence_is_the_highest_each_pot_has_stood_at
+ok    Q43   predalpha is among the default families
+        1 failed: test_predalpha_is_a_family_to_name_and_never_a_default
+ok    Q44   the rows of how_far.csv are numbered within their series, not in the table
+        1 failed: test_each_series_is_walked_on_its_own
+ok    Q45   the simple guess written beside each row is always the long-run average
+        1 failed: test_how_far_follows_from_its_file
+ok    Q46   the mean of the latest 20 sizes is of 21 of them
+        2 failed: test_the_simple_guesses_of_size_are_those_of_pandas, test_how_far_follows_from_its_file
+ok    Q47   the fading average of sizes is not turned from a spread into a size
+        2 failed: test_the_simple_guesses_of_size_are_those_of_pandas, test_how_far_follows_from_its_file
+ok    Q48   the command does not say how far
+        1 failed: test_the_command_takes_the_name_and_says_how_far
+ok    Q49   the interval of how far is taken as given however short the holdout: a skill above zero is called better
+        1 failed: test_the_verdict_on_size_needs_the_whole_interval_above_zero
+ok    Q50   how far is given where PredAlpha said nothing of a held-out row
+        1 failed: test_where_it_said_nothing_of_a_held_out_row_how_far_is_not_measured
+0 wrong

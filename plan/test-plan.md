@@ -7569,3 +7569,27 @@ type matrix is of `profile()`; the loading, the time reader and the roles are th
 same code); the fallback when the refit on every row fails (`refit_failed`). The coverage
 of `low` and `high` on new values is measured, not asserted
 (`docs/measurements/CP14/coverage.txt`).
+
+## The fourteenth pass: the `predalpha` family and how far (D103 to D106; spec 13.10)
+
+One file, `test_forecast_moves.py`, with `cp16_helpers.py`. On the judge's reference
+of `profile()` all of it is skipped, as the thirteenth pass's is.
+
+| Part | Holds |
+|---|---|
+| The name | `predalpha` runs where it is named and is in no default set; it is the last family; `profile()` refuses it |
+| PredAlpha's own | Every line of `how_far`, and the next row, is what a loop of PredAlpha here says when handed the rows before it and no other, by percentages and by differences; the evidence is its own pots' highest values |
+| No peek | With the last 40 values changed, nothing said of an earlier row moves |
+| Further ahead | The expected change carried on, compounded or added; the rows a fit ends at play no part; a chosen `predalpha-0` writes the walk's own values to the backtest and the forecast |
+| Where it cannot speak | 200 rows; 325 against 326; a zero after the training rows; a series that stands still |
+| How far | The five simple guesses against pandas' own; the skill, the guess, the share inside and the fifths again from the file; the verdict on a stand-in walk that is perfect, level, a little better on a short holdout, and exact |
+| Files and series | `how_far.csv` is the result's table and is written only where measured; the seven limitations are unchanged; each of two series is what it is alone; the command says how far |
+
+`test_readme_pass14.py` runs the README's `predalpha` command and holds its text to
+what is printed. One older test is loosened (D59, D105):
+`test_forecast_result.py::test_the_parts_of_the_document` pinned the keys of a
+series' record; it accepts them as built for its pass or with `how_far`, which it
+holds to null in a run that names no `predalpha`.
+
+**Not tested:** PredAlpha's own arithmetic, which its repository proves; the coverage
+of its range on new values, which is measured there and reported here as `inside`.

@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from threadpoolctl import threadpool_limits
 
-from mlprofessor import errors, leakage, models, pipeline, sarima
+from mlprofessor import errors, leakage, models, moves, pipeline, sarima
 from mlprofessor import series as engine
 from mlprofessor.columns import assign_roles, check_roles, check_roles_found, refusal_error
 from mlprofessor.columns import roles_in_column_order
@@ -26,7 +26,7 @@ MAX_SCREEN_STEPS = 12
 NEAR_PERFECT = 0.98
 COLUMNS_DECIDE = 0.25       # skill over the folds that the other columns add to the past
 THREADS_FROM_ROWS = 2000    # below it, starting threads takes longer than they save
-FAMILIES = ("linear", "tree", "forest", "boosting", "network", "sarima")
+FAMILIES = ("linear", "tree", "forest", "boosting", "network", "sarima", "predalpha")
 DEFAULT_FAMILIES = ("linear", "forest", "boosting", "sarima")
 ROWS_ITEMS = ("loaded", "dropped_missing_target", "dropped_missing_time", "dropped_row_cap",
               "training", "holdout")
@@ -327,7 +327,7 @@ def _columns_decide(name, configs, records, chosen, kinds, warnings):
 def _forecast_series(name, y, rows, local, form, spacing, plan, decided_by, columns, kinds,
                      families, seed, n_jobs, max_iter, warnings):
     """Choose, judge once on the holdout, refit on every row and predict. Returns the
-    record of `series` and the lines of the backtest."""
+    record of `series`, the lines of the backtest and those of `how_far.csv` (or None)."""
     configs = engine.configurations(families, plan.season, bool(kinds), max_iter)
     runner = engine.Forecaster(y, plan, columns, kinds, seed, n_jobs, max_iter)
     origins, steps = plan.holdout_origins, plan.all_steps
@@ -453,7 +453,16 @@ def _forecast_series(name, y, rows, local, form, spacing, plan, decided_by, colu
         "row": rows[targets], "time": times[targets - plan.cut],
         "y_true": actual.reshape(-1), "y_pred": predicted.reshape(-1),
         "y_simple": simple.reshape(-1)}, columns=BACKTEST_KEYS)
-    return record, backtest
+    record["how_far"], far = None, None
+    if any(r["family"] == "predalpha" and r["status"] == "fitted" for r in records):
+        record["how_far"], far = moves.how_far(
+            runner.walk(), plan, rows, at, spacing["times"][0], name, seed,
+            engine.skill_interval, _verdict)
+        if far is None:
+            warnings.append(_warning(
+                "how_far_not_measured", f"PredAlpha said nothing of some held-out rows"
+                f"{_of(name)}, so how far is not measured there.", series=name))
+    return record, backtest, far
 
 
 def _refuse_text(values, target):
@@ -579,16 +588,17 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
             f"families ({', '.join(DEFAULT_FAMILIES)}). A low skill says less when fewer kinds "
             "of model were tried."))
 
-    records, backtests = [], []
+    records, backtests, fars = [], [], []
     for part in parts:
         threads = n_jobs if len(part["y"]) >= THREADS_FROM_ROWS else 1
         with threadpool_limits(limits={"openmp": threads}):
-            record, backtest = _forecast_series(
+            record, backtest, far = _forecast_series(
                 part["name"], part["y"], part["rows"], part["local"], form, part["spacing"],
                 part["plan"], part["decided_by"], part["features"][list(kinds)], kinds,
                 families, seed, threads, max_iter, warnings)
         records.append(record)
         backtests.append(backtest)
+        fars.append(far)
 
     known = [r["headline"]["skill"] for r in records if r["headline"]["skill"] is not None]
     rows = dict(zip(ROWS_ITEMS, (
@@ -626,7 +636,13 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
         import statsmodels
 
         document["meta"]["versions"]["statsmodels"] = statsmodels.__version__
-    return document, pd.concat(backtests, ignore_index=True)
+    if "predalpha" in families:
+        import predalpha
+
+        document["meta"]["versions"]["predalpha"] = predalpha.__version__
+    fars = [far for far in fars if far is not None]
+    return (document, pd.concat(backtests, ignore_index=True),
+            pd.concat(fars, ignore_index=True) if fars else None)
 
 
 def _load_libraries(families):
@@ -634,6 +650,8 @@ def _load_libraries(families):
     pipeline.load_libraries()
     if "sarima" in families:
         sarima.load()
+    if "predalpha" in families:
+        moves.load()
 
 
 def run(data, target, time_col, steps=1, season=None, group_col=None, roles=None,
@@ -648,12 +666,12 @@ def run(data, target, time_col, steps=1, season=None, group_col=None, roles=None
     _load_libraries(families)
     with threadpool_limits(limits={"blas": 1, "openmp": jobs}), \
             np.errstate(over="ignore", invalid="ignore", divide="ignore"):
-        document, backtest = _run(data, target, time_col, int(steps), season, group_col,
+        document, backtest, far = _run(data, target, time_col, int(steps), season, group_col,
                                   caller_roles, families,
                                   models_arg is not None, int(max_iter), int(seed), jobs)
     document["meta"]["n_jobs"] = jobs
     document["meta"]["timing"] = {"seconds": round(time.perf_counter() - started, 3)}
-    result = ForecastResult(document, backtest)
+    result = ForecastResult(document, backtest, far)
     if out_dir is not None:
         result.write(os.fspath(out_dir))
     return result

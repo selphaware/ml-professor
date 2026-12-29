@@ -1160,7 +1160,9 @@ on 8 none beat a simple guess. So the tool tries several on your series and
 chooses by how they did inside the training rows. By
 default it runs `linear`, `forest`, `boosting` and `sarima`; `--models` names
 others, `tree` and `network` among them. `sarima` is
-[statsmodels'](https://www.statsmodels.org) and is a model of `forecast` only.
+[statsmodels'](https://www.statsmodels.org) and is a model of `forecast` only. So
+is `predalpha`, a model for prices that runs only where you name it: see
+[How far a price will move](#how-far-a-price-will-move).
 
 **Skill is measured against the best simple guess,** step by step: the last
 value, a straight line on, the average, the same time last season, or that plus
@@ -1222,6 +1224,76 @@ such a column out with `--role COLUMN=excluded`.
 | `forecast.csv` | the forecast: series, step, time, forecast, low, high, and the best simple guess |
 | `backtest.csv` | every prediction made on the holdout, what happened, and the best simple guess |
 | `forecast.json` | the whole result: skill and errors at each step, the models, the columns, the warnings |
+
+## How far a price will move
+
+Which way a price goes tomorrow can hardly be predicted. How far it goes often can,
+a little: calm days follow calm days, and storms follow storms.
+[PredAlpha](https://pypi.org/project/predalpha/) is a model built for that, and
+`forecast` has it as the family `predalpha`. **It runs only where you name it:** it
+is for prices and it predicts one row ahead, so it is in no default set.
+
+```powershell
+python -m mlprofessor forecast --data examples/share_price.csv --target close --time-col day --models linear,predalpha --out runs/share
+```
+
+```
+2000 rows, business days, season 5; 500 held out
+  skill -0.000514081 (95%: -0.00266116 to 0.00128885) with last_value: no better than the best simple guess
+  step 1 2025-09-01: 59.01 (57.34 to 60.43)
+  how far (predalpha), next row: skill 0.0567532 (95%: -0.00662584 to 0.128202): not clearly better than the best simple guess
+    expected size 0.59646%; nine in ten between 58.2435 and 59.7695; its range held 89.4% of the held-out rows
+  ...
+```
+
+`examples/share_price.csv` is a made-up price with calm spells and stormy ones. The
+first three lines are the forecast as ever: nothing beat the last value, as with
+most prices. The last two are what `predalpha` adds.
+
+- **It competes like any other model** for the next value, and further ahead by
+  carrying its expected change on. On prices it will mostly tie with the last value.
+- **How far** is measured for the next row only, whatever `--steps` is. Every
+  held-out row is predicted from the row before it. Skill is 1 minus the squared
+  error of the size PredAlpha expected over that of the best of five simple guesses
+  of size: the size of the last change, the average of the latest 20, of the latest
+  250, of all, and an average in which older rows fade. The verdict is `yes` only
+  where the whole 95% interval is above 0, as for the forecast itself.
+- **Its own range** is made to hold nine rows in ten, and the result says what
+  share of the held-out rows it did hold. It widens in a storm and narrows in a
+  calm, which the forecast's own `low` and `high` do not. Those stay what they
+  were, whichever model is used.
+- **The gain is small.** Here the skill is 0.06 and not clearly above 0. A good
+  simple guess of size is hard to beat, and the result says so when it is not
+  beaten.
+
+```python
+from mlprofessor import forecast
+
+result = forecast("examples/share_price.csv", "close", "day", models=["linear", "predalpha"])
+result.how_far                            # one row per held-out row: change, size, low, high
+far = result.to_dict()["series"][0]["how_far"]
+far["skill"], far["beats_simple_guess"]   # the size against the best simple guess
+far["inside"]                             # the share of held-out rows its range held
+far["groups"]                             # the rows in fifths by the size expected
+far["next"]                               # the next row: expected change, size, low, high
+far["evidence"]                           # PredAlpha's own pots: direction and size
+```
+
+What to know before using it:
+
+- **Changes, not values.** A column that is above zero throughout its training rows
+  is read by its percentage changes, any other (a spread, a yield change) by its
+  plain differences. `far["change"]` says which.
+- **326 rows at least.** PredAlpha says nothing until it has seen more than 120
+  changes, and it must have spoken before the models are compared. On a shorter
+  series it is left out, the models table says why, and there is no `how_far`.
+- **It learns as it goes,** through the held-out rows too. Each forecast is still
+  made from earlier rows alone, but the other models are fitted once, before the
+  held-out rows begin, so the comparison of values is not quite like for like.
+- **The other columns are not given to it,** and each series is read on its own.
+- With `predalpha` named, a fourth file is written, `how_far.csv`, and
+  `forecast.json` holds `how_far` for each series.
+- **PredAlpha is early research. Nothing here is investment advice.**
 
 ## Validation schemes
 

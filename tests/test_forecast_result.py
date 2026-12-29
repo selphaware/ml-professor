@@ -33,7 +33,9 @@ def test_the_parts_of_the_document(made):
                               "warnings", "limitations"]
     assert document["meta"]["kind"] == "forecast" and document["meta"]["tool"] == "mlprofessor"
     assert "statsmodels" in document["meta"]["versions"]
-    assert set(document["series"][0]) == SERIES_KEYS
+    # The fourteenth pass adds one key, null in a run that names no `predalpha` (D59, D105).
+    assert set(document["series"][0]) - {"how_far"} == SERIES_KEYS
+    assert document["series"][0].get("how_far") is None
     assert len(document["limitations"]) == 7
     assert set(document["input"]) == {
         "source", "kind", "target", "time_col", "time_zone", "steps", "season", "group_col", "roles",

@@ -3,7 +3,7 @@
 A Python package, `mlprofessor`, that measures how predictable one target
 column of one table is, and predicts one column of numbers ahead in time
 (`forecast()`, "Predicting ahead", below). The contract is `spec.md`. The decisions behind it are
-`docs/DECISIONS.md` (D1 to D106). The build order is `plan/tasks.json`; what the
+`docs/DECISIONS.md` (D1 to D107). The build order is `plan/tasks.json`; what the
 tests prove is `plan/test-plan.md`. The method and the table of common failures
 are in the skill `mlprofessor-build`.
 
@@ -28,8 +28,9 @@ tests, the judge or the loop names a folder or an interpreter of one machine.
 **The long proofs on GitHub (D89).** `.github/workflows/long-proofs.yml`
 runs, on Linux runners of 4 cores, what the per-edit gate leaves out: the
 suite, the full gate, the gate's self-test, the mutation check over every
-variant in shards of twelve, the whole battery and the whole generated-table
-test. Run it by hand (Actions > Long proofs > Run workflow, all of them or
+variant in shards of twelve, the whole battery, the whole generated-table
+test, and the forecast judge with its self-test and its faults against the
+tests. Run it by hand (Actions > Long proofs > Run workflow, all of them or
 one); it also runs on a pull request that changes the workflow. Its suite
 leaves out only the six `tests/test_judge_tools*.py` files, because it runs
 those two tools directly, once instead of six times. It publishes nothing.
@@ -42,8 +43,17 @@ with the eleventh pass as merged, every job passed again: the suite 2,652
 tests; the gate 74 checks; the self-test 58 broken copies and 74 pairs; the
 mutation check 156 variants in thirteen shards; the battery 2,089 pairs
 holding, 9 stated limits and 0 open; the generated tables 1,400 agreeing
-(`docs/measurements/CP12/reports/long_proofs_github.txt`). All but the
-self-test finish within 50 minutes. Not run there: `loop/run_loop.py doctor`,
+(`docs/measurements/CP12/reports/long_proofs_github.txt`). On 2026-12-29,
+with the fourteenth pass as merged (D107), every job passed again: the suite
+3,224 tests; the gate 82 checks; the self-test 66 broken copies and 82 pairs;
+the mutation check 179 variants in fifteen shards, the good reference failing
+none of 2,899; the battery 2,345 pairs holding, 9 stated limits and 0 open;
+the generated tables 1,500 agreeing; the forecast judge 22 checks, 33 broken
+copies and 83 of 83 faults seen by the tests
+(`docs/measurements/CP16/reports/long_proofs_github.txt`). **They no longer
+finish within 50 minutes:** that run took 13 minutes for the suite, 40 for the
+battery, up to 75 for a mutation shard, 2 hours 5 minutes for the forecast job
+(its limit is 240 minutes: D107) and 3 hours 39 minutes for the self-test. Not run there: `loop/run_loop.py doctor`,
 which is about the owner's machine.
 
 One gate check alone: add `--only <check id>`. The per-edit run adds `--fast`,
@@ -650,8 +660,9 @@ of its mode (`docs/change-prompts/CP12-role-override.md`); the self-test
 then passed with them on GitHub's runners (2026-12-15): 58 broken copies,
 74 of 74 pairs seen failing, in 2 hours 25 minutes. The eight pairs of the
 twelfth pass were proven by hand in its session
-(`docs/measurements/CP13/reports/`); the self-test with them is for GitHub's
-runners.
+(`docs/measurements/CP13/reports/`); the self-test then passed with them on
+GitHub's runners (2026-12-29): 66 broken copies, 82 of 82 pairs seen failing,
+in 3 hours 39 minutes.
 
 Eight checks came with the twelfth pass, on four datasets added last
 (D92, D93), every run under `--no-time-order --no-entities`. Four are fast
@@ -1112,8 +1123,9 @@ new variants (F50 to F57, M99 to M112) and the good reference were run
 against the pass's own five test files and the six loosened tests (302
 tests), after D93: the good reference fails none, and each variant fails
 between 3 and 60, the guards named for it among them
-(`docs/measurements/CP13/reports/mini_mutation.txt`); the whole check, of
-178 variants in fifteen shards, is for GitHub's runners.
+(`docs/measurements/CP13/reports/mini_mutation.txt`); the whole check then
+passed on GitHub's runners (2026-12-29), in fifteen shards: each of the 179
+variants fails at least one test, and the good reference none of 2,899.
 
 Eleven of these faults were each held by one test until the seventh pass (M1,
 M5, M6, M8, M10, M11, M12, M17, M21, M23, M28). Each has a second, by another

@@ -22,9 +22,9 @@ candidate for the value it would add nothing a reader could see.
 | More than one step asked for? | It still runs; how far is of the next row only | D103 |
 | Preselected? | No: it predicts one row, the other families many. A model to name | D103 |
 
-**Settled by the lead, for the owner's yes:** what PredAlpha is handed and how it
-stands among the other models (D104); what is measured of the size (D105); the judge
-(D106).
+**Settled by the lead, and agreed by the owner on 2026-12-28 (D107):** what PredAlpha
+is handed and how it stands among the other models (D104); what is measured of the
+size (D105); the judge (D106).
 
 **What was built.**
 
@@ -46,8 +46,10 @@ the judge passes (22 checks); each of the nine new pairs fails on the broken cop
 its mode (`docs/measurements/CP16/reports/pairs.txt`); the tests of the pass fail
 none on the package and at least one on each of the twenty-four new faults
 (`docs/measurements/CP16/reports/mini_mutation.txt`); every forecast test passes.
-**For GitHub's runners:** the judge's whole self-test and the whole of
-`verify/forecast_mutations.py`, with the suite.
+**On GitHub's runners (2026-12-29, D107):** every long proof passed on the commit
+as merged, the judge's whole self-test and all 83 faults of
+`verify/forecast_mutations.py` among them
+(`docs/measurements/CP16/reports/long_proofs_github.txt`).
 
 **Not done here:** the API, the site and the MCP, which install the package from
 PyPI and so follow its release.

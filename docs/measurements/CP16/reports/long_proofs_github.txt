@@ -1,0 +1,85 @@
+The long proofs of the fourteenth pass (the predalpha family and how far: D103 to D106) on GitHub's
+runners, 2026-12-28 and 2026-12-29 (D89).
+Workflow: .github/workflows/long-proofs.yml. Runners: ubuntu-latest, 4 cores, Python 3.12, the pinned libraries.
+Verdict lines of each job, as its log printed them, with the job's start and end (UTC).
+
+== Run 52424215106, on pull request #15, head commit 2707081 (the pass as merged)
+-- Forecast gate, its self-test, and its faults against the tests: success, 01:20:01 to 03:25:11
+   GATE: PASS (22 checks)
+   TIMING: full gate 42.6s, per-edit (--fast) 41.6s on the good fixture (0 slow check(s) skipped per edit)
+   SELFTEST: PASS (good fixture passes twice with identical results; 33 failure mode(s) each caught by a check that names it; temp and project dirs agree)
+   ok     good  the package
+            260 passed in 279.20s (0:04:39)
+   83 of 83 faults (P1 to P33, Q1 to Q50) each printed as ok: at least one forecast test fails on it
+-- Full gate: success, 01:20:16 to 01:22:06
+   GATE: PASS (82 checks)
+-- Gate self-test: success, 01:20:00 to 04:58:58
+   TIMING: full gate 97.4s, per-edit (--fast) 49.2s on the good fixture (6 slow check(s) skipped per edit)
+   82 of 82 pairs of a check and a failure mode it names were seen failing, over 66 broken fixtures.
+   SELFTEST: PASS (good fixture passes twice with identical results; 66 failure mode(s) each caught by a check that names it; temp and project dirs agree)
+-- Generated tables: success, 01:20:01 to 01:33:12
+   generated tables: 1500 table(s) from seed 20261122 (200 of the ninth pass's series, 100 of the tenth's, 100 of the eleventh's, 100 of the twelfth's), 500 worker run(s), 4 at a
+   GENERATED TABLES: PASS (1500 tables from seed 20261122: 1500 agree, 0 stated limit, 0 open, 0 fail)
+-- Perturbation battery: success, 01:20:01 to 01:59:30
+   2354 tool runs, and 166 second calls by the judge, in 2324 s at 4 side by side (8982 s of tool time): 51 gate runs as they are and 2303 pairs; 2287 pairs left out (--list says
+   holds 2345; stated limit 9 of 9 listed; open 0 of 0 listed; on neither list and failing 0
+   BATTERY: PASS (holds 2345, stated limit 9, open 0)
+-- Test suite: success, 01:20:00 to 01:32:55
+   3224 passed, 12 deselected, 1 warning in 748.25s (0:12:28)
+-- Mutation check (F1 to F6d): success, 01:20:13 to 02:01:21
+   good   fails 0 of 2899   [723 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F16 to F27): success, 01:20:15 to 02:21:59
+   good   fails 0 of 2899   [1015 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F28 to M4): success, 01:20:13 to 02:03:17
+   good   fails 0 of 2899   [719 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F43 to M87): success, 01:20:14 to 02:19:15
+   good   fails 0 of 2899   [972 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F50 to M103): success, 01:20:15 to 02:14:32
+   good   fails 0 of 2899   [926 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (F7b to F15): success, 01:20:16 to 02:35:30
+   good   fails 0 of 2899   [1261 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M104 to M113): success, 01:20:14 to 02:08:12
+   good   fails 0 of 2899   [885 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 11 variant(s) fails at least one test)
+-- Mutation check (M17 to M28): success, 01:20:23 to 02:03:02
+   good   fails 0 of 2899   [714 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M29 to M40): success, 01:20:14 to 02:07:09
+   good   fails 0 of 2899   [807 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M41 to M52): success, 01:20:14 to 02:16:16
+   good   fails 0 of 2899   [905 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M5 to M16): success, 01:20:15 to 02:15:25
+   good   fails 0 of 2899   [930 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M53 to M64): success, 01:20:14 to 02:12:31
+   good   fails 0 of 2899   [869 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M65 to F42): success, 01:22:25 to 02:04:56
+   good   fails 0 of 2899   [708 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M70 to M81): success, 01:20:29 to 02:02:40
+   good   fails 0 of 2899   [692 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (M88 to M98): success, 01:20:14 to 02:15:44
+   good   fails 0 of 2899   [914 s]
+   MUTATION CHECK: PASS (the good reference fails nothing; each of 12 variant(s) fails at least one test)
+-- Mutation check (plan): success, 01:20:00 to 01:20:07
+   [36;1mshards = [{"name": f"{chunk[0]} to {chunk[-1]}", "only": ",".join(chunk)}[0m
+   [36;1mprint("shards=" + json.dumps(shards))[0m
+   Set output 'shards'
+
+== Run 52391416243, started by hand on the branch, head commit f9589a8 (the same code, before the limit was raised)
+21 of 22 jobs: success. The forecast job was cancelled at its limit of 120 minutes, 21:40:59 to 23:41:15:
+   GATE: PASS (22 checks)
+   SELFTEST: PASS (good fixture passes twice with identical results; 33 failure mode(s) each caught by a check that names it; temp and project dirs agree)
+   ok     good  the package: 260 passed in 282.35s
+   74 of 83 faults printed as ok (P1 to P33, Q1 to Q41) when the job was cancelled; Q42 to Q50 were not reached
+No check failed. Commit 2707081 raised the job's limit to 240 minutes and changed nothing else (D107).

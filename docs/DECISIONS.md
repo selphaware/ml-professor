@@ -2171,3 +2171,20 @@ would be a coin's toss).
 Consequence: twenty-two checks, thirty-three broken copies, fifty smaller
 faults. The self-test and the mutations of the new ones were run in the session; the
 whole of both is for GitHub's runners (D89).
+
+## D107 — 2026-12-29 — The owner agrees D104 to D106; the fourteenth pass is merged, and the forecast job has four hours
+Decision: The owner's, on 2026-12-28, with pull request #15 before him: "Agreed" to
+D104, D105 and D106 as the lead had settled them, and the pull request to be merged
+once the long proofs were green. The first run (52391416243, commit f9589a8) passed
+21 jobs of 22; the forecast job was cancelled at its limit of 120 minutes, with its
+gate and its self-test passed and 74 of the 83 faults seen by the tests. No check
+failed. The lead's: the limit of that job is 240 minutes (commit 2707081, which
+changes nothing else). The second run (52424215106, on that commit) passed all 22
+jobs, and the pull request was merged on 2026-12-29 at 05:37 UTC (dbbd14a).
+Alternatives considered: merging on the first run, the nine faults it did not reach
+having each been seen caught in the session (the owner's condition was every proof
+green, and it was not); running the job again as it was (it needs about 125 minutes
+and would have been cut off again).
+Consequence: `docs/measurements/CP16/reports/long_proofs_github.txt`. The forecast
+job takes about two hours and grows with every fault given to it: before it nears
+four, its faults are to be run in shards, as the mutation check's are.

@@ -1443,14 +1443,14 @@ def _split_time(keys, gap, n_folds=N_FOLDS):
 def _both_foldings(split_into, n_folds):
     """CP17: the split with the caller's selection folds, and the five folds the leak screen
     reads whatever the caller asks for. `split_into(k)` is the same draw with k folds. F62:
-    with another number of folds the holdout is drawn afresh. M118: the screen reads the
-    caller's folds. F61: five run whatever is asked."""
+    with another number of folds the holdout is drawn afresh, and the screen reads the folds
+    of that draw. M118: the screen reads the caller's folds. F61: five run whatever is asked."""
     five = split_into(N_FOLDS)
     if n_folds == N_FOLDS or BROKEN == "F61":
         return five, five["folds"]
     asked = split_into(n_folds)
     split = dict(asked if BROKEN == "F62" else five, folds=asked["folds"])
-    return split, split["folds"] if BROKEN == "M118" else five["folds"]
+    return split, split["folds"] if BROKEN in ("F62", "M118") else five["folds"]
 
 
 def _fast_profile_stop(all_keys, gap, found, n_folds=N_FOLDS):
@@ -1811,7 +1811,7 @@ def _split_random(n, y, classification, seed, n_folds=N_FOLDS):
     """Step 7 with no time column (D6). F62: the holdout depends on the number of folds."""
     strat = y if classification else None
     n_holdout = -(-n // 4)
-    drawn = seed + n_folds - N_FOLDS if BROKEN == "F62" else seed
+    drawn = (seed + abs(n_folds - N_FOLDS)) % 2**32 if BROKEN == "F62" else seed
     train, holdout = train_test_split(np.arange(n), test_size=n_holdout, random_state=drawn,
                                       shuffle=True, stratify=strat)
     train, holdout = np.sort(train), np.sort(holdout)

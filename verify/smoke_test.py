@@ -5519,7 +5519,8 @@ def params_range_ends_in(ctx):
 
 
 @gate.check("params.reach_the_model", catches=["F59"],
-            doc="a tree of depth 1 gives at most two distinct predictions")
+            doc="a tree of depth 1 gives two predictions, the shares of its two leaves, and neither "
+                "is 0 or 1, the only two that a tree left to grow gives")
 def params_reach_the_model(ctx):
     result = outputs(ctx, "params_stump")
     table = _table_of(result)
@@ -5527,13 +5528,16 @@ def params_reach_the_model(ctx):
                 f"the models table on `models_signal` under `--models tree --param "
                 f"tree.max_depth=1` is {table}; it holds one configuration, tree-0 with "
                 "max_depth 1 (spec.md 2.8). " + SAID_BOTH)
-    distinct = len({guess for _, _, guess in result["predictions"]})
-    ctx.record("params_stump distinct y_pred", distinct)
-    ctx.require(distinct == 2,
+    said = sorted({guess for _, _, guess in result["predictions"]})
+    ctx.record("params_stump y_pred", [round(guess, 6) for guess in said[:4]])
+    ctx.require(len(said) == 2 and 0 < said[0] and said[1] < 1,
                 f"y_pred on `models_signal` under `--models tree --param tree.max_depth=1` takes "
-                f"{distinct} distinct values. A tree of depth 1 splits once, so it can give two. "
-                "The setting is listed in the models table and the estimator was fitted with "
-                "another: a table that says one thing and measures another (spec.md 2.8)")
+                f"{len(said)} distinct values, from {said[0]} to {said[-1]}. A tree of depth 1 "
+                "splits once: it gives two values, the share of `yes` in each of its leaves, and no "
+                "one split of this table leaves a leaf of one class. A tree left to grow ends in "
+                "leaves of one class and gives 0 and 1. The setting is listed in the models table "
+                "and the estimator was fitted with another: a table that says one thing and "
+                "measures another (spec.md 2.8)")
 
 
 @gate.check("folds.as_asked", catches=["F61"],

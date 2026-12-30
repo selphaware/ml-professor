@@ -4865,7 +4865,9 @@ What each run must show:
 - `params.range_ends_in` (F60): the same run's `C` is exactly `[0.1, 0.2,
   0.3]`, and its `min_samples_leaf` three whole numbers.
 - `params.reach_the_model` (F59): in `params_stump` `y_pred` takes two
-  distinct values, as a tree of one question can give.
+  distinct values, both strictly between 0 and 1: the shares of the two
+  leaves of a tree of one question. A tree left to grow ends in leaves of one
+  class, and gives two values as well: 0 and 1.
 - `folds.as_asked` (F61): in `folds_three` every number of folds in the
   output is 3, each configuration has three fold scores, and the validation
   rows of the folds add up to the training rows.

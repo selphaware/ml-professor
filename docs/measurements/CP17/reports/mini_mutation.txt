@@ -1,0 +1,194 @@
+good   333 passed, 1 warning in 64.06s (0:01:04)
+F58    69 failed, 264 passed, 1 warning in 117.01s (0:01:57)
+         tests/test_params_argument.py::test_f58_every_combination_runs_and_nothing_else
+         tests/test_params_argument.py::test_a_family_nothing_is_said_of_runs_its_usual_settings
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0.1, 'max': 0.5, 'step': 0.1}-[0.1, 0.2, 0.3, 0.4, 0.5]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0.1, 'max': 0.45, 'step': 0.1}-[0.1, 0.2, 0.3, 0.4]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0, 'max': 0.3, 'step': 0.15}-[0.0, 0.15, 0.3]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0.001, 'max': 1, 'times': 10}-[0.001, 0.01, 0.1, 1.0]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0.001, 'max': 0.02, 'times': 2}-[0.001, 0.002, 0.004, 0.008, 0.016]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0.25, 'max': 0.25, 'step': 5}-[0.25]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 1e-05, 'max': 3e-05, 'step': 1e-05}-[1e-05, 2e-05, 3e-05]]
+         tests/test_params_argument.py::test_a_count_and_a_share_are_told_apart
+         tests/test_params_argument.py::test_the_ways_to_give_values_and_each_runs_once[7-[7]]
+         tests/test_params_argument.py::test_the_ways_to_give_values_and_each_runs_once[(3, 5)-[3, 5]]
+F59    39 failed, 294 passed, 1 warning in 93.75s (0:01:33)
+         tests/test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves[linear-classification]
+         tests/test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves[linear-regression]
+         tests/test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves[lasso-classification]
+         tests/test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves[lasso-regression]
+         tests/test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves[tree-classification]
+         tests/test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves[tree-regression]
+         tests/test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves[forest-classification]
+         tests/test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves[forest-regression]
+         tests/test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves[boosting-classification]
+         tests/test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves[boosting-regression]
+         tests/test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves[svm-classification]
+         tests/test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves[svm-regression]
+F60    13 failed, 320 passed, 1 warning in 81.92s (0:01:21)
+         tests/test_params_argument.py::test_at_most_two_hundred_values_and_a_thousand_settings
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0.1, 'max': 0.5, 'step': 0.1}-[0.1, 0.2, 0.3, 0.4, 0.5]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0, 'max': 0.3, 'step': 0.15}-[0.0, 0.15, 0.3]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0.001, 'max': 1, 'times': 10}-[0.001, 0.01, 0.1, 1.0]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0.25, 'max': 0.25, 'step': 5}-[0.25]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 1e-05, 'max': 3e-05, 'step': 1e-05}-[1e-05, 2e-05, 3e-05]]
+         tests/test_params_argument.py::test_a_range_of_whole_numbers_is_whole_numbers
+         tests/test_params_reach.py::test_f63_of_many_settings_the_folds_choose_never_the_holdout[0]
+         tests/test_params_reach.py::test_f63_of_many_settings_the_folds_choose_never_the_holdout[1]
+         tests/test_params_reach.py::test_f63_of_many_settings_the_folds_choose_never_the_holdout[2]
+         tests/test_params_reach.py::test_f63_of_many_settings_the_folds_choose_never_the_holdout[3]
+         tests/test_params_cli.py::test_each_way_to_say_values_is_the_same_call_as_in_python
+F61    13 failed, 320 passed in 76.43s (0:01:16)
+         tests/test_folds.py::test_f61_so_many_folds_everywhere[2] - assert [2,...
+         tests/test_folds.py::test_f61_so_many_folds_everywhere[3] - assert [3,...
+         tests/test_folds.py::test_f61_so_many_folds_everywhere[7] - assert [7,...
+         tests/test_folds.py::test_f61_so_many_folds_everywhere[20] - assert [2...
+         tests/test_folds.py::test_f61_so_many_folds_everywhere[np.int64(4)] - ...
+         tests/test_folds.py::test_f61_so_many_folds_everywhere[np.uint8(10)]
+         tests/test_folds.py::test_under_time_order_each_fold_is_validated_on_the_rows_after_it_trained_on[2]
+         tests/test_folds.py::test_under_time_order_each_fold_is_validated_on_the_rows_after_it_trained_on[3]
+         tests/test_folds.py::test_under_time_order_each_fold_is_validated_on_the_rows_after_it_trained_on[8]
+         tests/test_folds.py::test_more_folds_than_the_entities_or_the_timestamps_left_stop_the_run
+         tests/test_folds.py::test_a_class_too_small_for_so_many_folds_leaves_some_unscored_and_says_which
+         tests/test_folds.py::test_with_fewer_folds_the_screens_own_are_named_where_they_cannot_be_read
+F62    12 failed, 321 passed, 1 warning in 82.38s (0:01:22)
+         tests/test_folds.py::test_f61_so_many_folds_everywhere[2] - sklearn.ut...
+         tests/test_folds.py::test_f61_so_many_folds_everywhere[3] - sklearn.ut...
+         tests/test_folds.py::test_f61_so_many_folds_everywhere[np.int64(4)] - ...
+         tests/test_folds.py::test_f62_the_number_of_folds_moves_no_row_and_no_prediction[2-classification]
+         tests/test_folds.py::test_f62_the_number_of_folds_moves_no_row_and_no_prediction[2-regression]
+         tests/test_folds.py::test_f62_the_number_of_folds_moves_no_row_and_no_prediction[3-classification]
+         tests/test_folds.py::test_f62_the_number_of_folds_moves_no_row_and_no_prediction[3-regression]
+         tests/test_folds.py::test_f62_the_number_of_folds_moves_no_row_and_no_prediction[10-classification]
+         tests/test_folds.py::test_f62_the_number_of_folds_moves_no_row_and_no_prediction[10-regression]
+         tests/test_folds.py::test_f62_the_leak_screen_reads_its_own_five_folds[random]
+         tests/test_folds.py::test_under_the_seam_the_folds_are_the_callers_too
+         tests/test_params_cli.py::test_each_way_to_say_values_is_the_same_call_as_in_python
+F63    6 failed, 327 passed, 1 warning in 80.27s (0:01:20)
+         tests/test_params_reach.py::test_f63_of_many_settings_the_folds_choose_never_the_holdout[0]
+         tests/test_params_reach.py::test_f63_of_many_settings_the_folds_choose_never_the_holdout[1]
+         tests/test_params_reach.py::test_f63_of_many_settings_the_folds_choose_never_the_holdout[2]
+         tests/test_params_reach.py::test_f63_of_many_settings_the_folds_choose_never_the_holdout[3]
+         tests/test_params_reach.py::test_each_setting_is_scored_on_every_fold_and_only_the_chosen_one_after
+         tests/test_svm.py::test_m121_the_target_is_put_on_the_spread_of_the_rows_of_each_fit
+F64    11 failed, 322 passed, 1 warning in 69.22s (0:01:09)
+         tests/test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves[lasso-classification]
+         tests/test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves[lasso-regression]
+         tests/test_params_reach.py::test_with_nothing_set_each_fit_is_made_as_it_always_was[lasso-classification]
+         tests/test_params_reach.py::test_with_nothing_set_each_fit_is_made_as_it_always_was[lasso-regression]
+         tests/test_lasso.py::test_the_scored_predictions_are_those_of_scikit_learns_own_fit['regression'-None-{'alpha': 0.1}]
+         tests/test_lasso.py::test_the_scored_predictions_are_those_of_scikit_learns_own_fit['regression'-None-{'alpha': 0.01}]
+         tests/test_lasso.py::test_the_scored_predictions_are_those_of_scikit_learns_own_fit['classification'-2-{'C': 0.1}]
+         tests/test_lasso.py::test_the_scored_predictions_are_those_of_scikit_learns_own_fit['classification'-3-{'C': 0.2}]
+         tests/test_lasso.py::test_f64_a_column_it_leaves_out_moves_no_prediction[classification]
+         tests/test_lasso.py::test_f64_a_column_it_leaves_out_moves_no_prediction[regression]
+         tests/test_lasso.py::test_m127_the_runs_cap_is_its_cap_and_a_fit_that_stops_at_it_is_named[regression]
+F65    5 failed, 328 passed, 1 warning in 62.17s (0:01:02)
+         tests/test_svm.py::test_f65_the_scored_predictions_are_those_of_scikit_learns_own_fit['regression'-None-{}]
+         tests/test_svm.py::test_f65_the_scored_predictions_are_those_of_scikit_learns_own_fit['regression'-None-{'kernel': 'linear', 'epsilon': 0.0}]
+         tests/test_svm.py::test_f65_the_scored_predictions_are_those_of_scikit_learns_own_fit['regression'-None-{'C': 10.0, 'gamma': 0.1, 'epsilon': 0.3}]
+         tests/test_svm.py::test_it_learns_what_a_straight_line_cannot - Assert...
+         tests/test_svm.py::test_a_machine_that_needs_no_row_predicts_one_value
+F66    3 failed, 330 passed, 1 warning in 69.22s (0:01:09)
+         tests/test_svm.py::test_f66_a_fit_of_more_than_max_rows_uses_so_many_drawn_and_the_run_says_so[120-25]
+         tests/test_svm.py::test_f66_a_fit_of_more_than_max_rows_uses_so_many_drawn_and_the_run_says_so[24-10]
+         tests/test_svm.py::test_m122_m123_the_draw_is_random_from_the_seed_and_a_regressions_too
+F67    6 failed, 327 passed, 1 warning in 73.89s (0:01:13)
+         tests/test_params_argument.py::test_f67_setting_a_family_that_does_not_run_stops_the_call[models0-params0-tree]
+         tests/test_params_argument.py::test_f67_setting_a_family_that_does_not_run_stops_the_call[models1-params1-tree]
+         tests/test_params_argument.py::test_f67_setting_a_family_that_does_not_run_stops_the_call[None-params2-svm]
+         tests/test_params_argument.py::test_f67_setting_a_family_that_does_not_run_stops_the_call[None-params3-network]
+         tests/test_params_argument.py::test_f67_setting_a_family_that_does_not_run_stops_the_call[models4-params4-lasso]
+         tests/test_params_cli.py::test_what_no_family_takes_is_the_functions_own_error[['--models', 'linear', '--param', 'tree.max_depth=1']-'tree']
+M114   3 failed, 330 passed, 1 warning in 95.36s (0:01:35)
+         tests/test_params_argument.py::test_f58_every_combination_runs_and_nothing_else
+         tests/test_params_argument.py::test_input_params_is_in_the_fixed_order_and_in_the_file
+         tests/test_params_reach.py::test_a_combination_scikit_learn_refuses_is_a_failed_configuration_and_the_rest_run
+M115   9 failed, 324 passed, 1 warning in 93.42s (0:01:33)
+         tests/test_params_argument.py::test_a_parameter_the_family_does_not_have_is_named_with_those_it_has[params0-C]
+         tests/test_params_argument.py::test_a_parameter_the_family_does_not_have_is_named_with_those_it_has[params1-l1_ratio]
+         tests/test_params_argument.py::test_a_parameter_the_family_does_not_have_is_named_with_those_it_has[params2-max_depth]
+         tests/test_params_argument.py::test_a_parameter_the_family_does_not_have_is_named_with_those_it_has[params3-max_depth]
+         tests/test_params_argument.py::test_a_parameter_the_family_does_not_have_is_named_with_those_it_has[params4-tol]
+         tests/test_params_argument.py::test_a_parameter_the_family_does_not_have_is_named_with_those_it_has[params5-max_depth]
+         tests/test_params_argument.py::test_a_parameter_of_the_other_task_stops_the_run_once_the_task_is_known
+         tests/test_params_argument.py::test_a_declared_task_refuses_before_anything_is_loaded
+         tests/test_params_cli.py::test_what_no_family_takes_is_the_functions_own_error[['--param', 'linear.D=1']-'D']
+M116   102 failed, 231 passed, 1 warning in 112.70s (0:01:52)
+         tests/test_params_argument.py::test_a_value_the_parameter_does_not_take_is_refused_before_anything_is_loaded['linear'-'classification'-'C'-0]
+         tests/test_params_argument.py::test_a_value_the_parameter_does_not_take_is_refused_before_anything_is_loaded['linear'-'classification'-'C'--1]
+         tests/test_params_argument.py::test_a_value_the_parameter_does_not_take_is_refused_before_anything_is_loaded['linear'-'classification'-'C'-'x']
+         tests/test_params_argument.py::test_a_value_the_parameter_does_not_take_is_refused_before_anything_is_loaded['linear'-'classification'-'C'-True]
+         tests/test_params_argument.py::test_a_value_the_parameter_does_not_take_is_refused_before_anything_is_loaded['linear'-'classification'-'C'-None]
+         tests/test_params_argument.py::test_a_value_the_parameter_does_not_take_is_refused_before_anything_is_loaded['linear'-'classification'-'C'-nan]
+         tests/test_params_argument.py::test_a_value_the_parameter_does_not_take_is_refused_before_anything_is_loaded['linear'-'classification'-'C'-inf]
+         tests/test_params_argument.py::test_a_value_the_parameter_does_not_take_is_refused_before_anything_is_loaded['linear'-'classification'-'C'-(1, 'x')]
+         tests/test_params_argument.py::test_a_value_the_parameter_does_not_take_is_refused_before_anything_is_loaded['linear'-'classification'-'solver'-'Lbfgs']
+         tests/test_params_argument.py::test_a_value_the_parameter_does_not_take_is_refused_before_anything_is_loaded['linear'-'classification'-'solver'-'cholesky']
+         tests/test_params_argument.py::test_a_value_the_parameter_does_not_take_is_refused_before_anything_is_loaded['linear'-'classification'-'solver'-1]
+         tests/test_params_argument.py::test_a_value_the_parameter_does_not_take_is_refused_before_anything_is_loaded['linear'-'classification'-'solver'-None]
+M117   4 failed, 329 passed, 1 warning in 98.15s (0:01:38)
+         tests/test_folds.py::test_another_number_of_folds_is_refused_before_anything_is_loaded[1]
+         tests/test_folds.py::test_another_number_of_folds_is_refused_before_anything_is_loaded[True]
+         tests/test_folds.py::test_another_number_of_folds_is_refused_before_anything_is_loaded[np.True_]
+         tests/test_params_cli.py::test_what_no_family_takes_is_the_functions_own_error[['--folds', '1']-'folds']
+M118   3 failed, 330 passed, 1 warning in 113.47s (0:01:53)
+         tests/test_folds.py::test_f62_the_leak_screen_reads_its_own_five_folds[groups]
+         tests/test_folds.py::test_a_class_too_small_for_so_many_folds_leaves_some_unscored_and_says_which
+         tests/test_folds.py::test_with_fewer_folds_the_screens_own_are_named_where_they_cannot_be_read
+M119   8 failed, 325 passed, 1 warning in 108.17s (0:01:48)
+         tests/test_params_argument.py::test_a_parameter_the_family_does_not_have_is_named_with_those_it_has[params0-C]
+         tests/test_params_argument.py::test_a_parameter_the_family_does_not_have_is_named_with_those_it_has[params1-l1_ratio]
+         tests/test_params_argument.py::test_a_parameter_the_family_does_not_have_is_named_with_those_it_has[params2-max_depth]
+         tests/test_params_argument.py::test_a_parameter_the_family_does_not_have_is_named_with_those_it_has[params3-max_depth]
+         tests/test_params_argument.py::test_a_parameter_the_family_does_not_have_is_named_with_those_it_has[params4-tol]
+         tests/test_params_argument.py::test_a_parameter_the_family_does_not_have_is_named_with_those_it_has[params5-max_depth]
+         tests/test_params_argument.py::test_a_parameter_of_the_other_task_stops_the_run_once_the_task_is_known
+         tests/test_params_argument.py::test_a_declared_task_refuses_before_anything_is_loaded
+M120   4 failed, 329 passed, 1 warning in 70.83s (0:01:10)
+         tests/test_lasso.py::test_the_scored_predictions_are_those_of_scikit_learns_own_fit['regression'-None-{'alpha': 0.1}]
+         tests/test_lasso.py::test_the_scored_predictions_are_those_of_scikit_learns_own_fit['regression'-None-{'alpha': 0.01}]
+         tests/test_lasso.py::test_f64_a_column_it_leaves_out_moves_no_prediction[regression]
+         tests/test_lasso.py::test_m120_what_alpha_means_does_not_depend_on_the_targets_unit
+M121   4 failed, 329 passed, 1 warning in 70.03s (0:01:10)
+         tests/test_svm.py::test_f65_the_scored_predictions_are_those_of_scikit_learns_own_fit['regression'-None-{}]
+         tests/test_svm.py::test_f65_the_scored_predictions_are_those_of_scikit_learns_own_fit['regression'-None-{'kernel': 'linear', 'epsilon': 0.0}]
+         tests/test_svm.py::test_f65_the_scored_predictions_are_those_of_scikit_learns_own_fit['regression'-None-{'C': 10.0, 'gamma': 0.1, 'epsilon': 0.3}]
+         tests/test_svm.py::test_m121_the_target_is_put_on_the_spread_of_the_rows_of_each_fit
+M122   2 failed, 331 passed, 1 warning in 73.19s (0:01:13)
+         tests/test_svm.py::test_f66_a_fit_of_more_than_max_rows_uses_so_many_drawn_and_the_run_says_so[120-25]
+         tests/test_svm.py::test_f66_a_fit_of_more_than_max_rows_uses_so_many_drawn_and_the_run_says_so[24-10]
+M123   3 failed, 330 passed, 1 warning in 75.73s (0:01:15)
+         tests/test_svm.py::test_f66_a_fit_of_more_than_max_rows_uses_so_many_drawn_and_the_run_says_so[120-25]
+         tests/test_svm.py::test_f66_a_fit_of_more_than_max_rows_uses_so_many_drawn_and_the_run_says_so[24-10]
+         tests/test_svm.py::test_m122_m123_the_draw_is_random_from_the_seed_and_a_regressions_too
+M124   5 failed, 328 passed, 1 warning in 64.80s (0:01:04)
+         tests/test_svm.py::test_f65_the_scored_predictions_are_those_of_scikit_learns_own_fit['classification'-2-{}]
+         tests/test_svm.py::test_f65_the_scored_predictions_are_those_of_scikit_learns_own_fit['classification'-2-{'kernel': 'linear', 'C': 0.3}]
+         tests/test_svm.py::test_f65_the_scored_predictions_are_those_of_scikit_learns_own_fit['classification'-2-{'kernel': 'poly', 'degree': 2, 'coef0': 1.0, 'gamma': 0.4
+         tests/test_svm.py::test_f65_the_scored_predictions_are_those_of_scikit_learns_own_fit['classification'-2-{'kernel': 'sigmoid', 'gamma': 0.05, 'class_weight': 'bala
+         tests/test_svm.py::test_m124_rows_the_machine_tells_apart_are_never_tied
+M125   1 failed, 332 passed, 1 warning in 90.15s (0:01:30)
+         tests/test_params_argument.py::test_the_ways_to_give_values_and_each_runs_once[[5, None, 5, 5.0, None]-[5, None]]
+M126   1 failed, 332 passed, 1 warning in 78.87s (0:01:18)
+         tests/test_params_argument.py::test_at_most_two_hundred_values_and_a_thousand_settings
+M127   2 failed, 331 passed, 1 warning in 78.79s (0:01:18)
+         tests/test_lasso.py::test_m127_the_runs_cap_is_its_cap_and_a_fit_that_stops_at_it_is_named[classification]
+         tests/test_lasso.py::test_m127_the_runs_cap_is_its_cap_and_a_fit_that_stops_at_it_is_named[regression]
+M128   14 failed, 319 passed, 1 warning in 87.75s (0:01:27)
+         tests/test_params_argument.py::test_nothing_said_is_the_call_as_it_was[{'linear': {}}]
+         tests/test_params_argument.py::test_nothing_said_is_the_call_as_it_was[{'tree': {}, 'linear': {}}]
+         tests/test_params_argument.py::test_the_usual_setting_said_is_the_same_run_but_for_what_input_says
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0.1, 'max': 0.5, 'step': 0.1}-[0.1, 0.2, 0.3, 0.4, 0.5]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0.1, 'max': 0.45, 'step': 0.1}-[0.1, 0.2, 0.3, 0.4]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0, 'max': 0.3, 'step': 0.15}-[0.0, 0.15, 0.3]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0.001, 'max': 1, 'times': 10}-[0.001, 0.01, 0.1, 1.0]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0.001, 'max': 0.02, 'times': 2}-[0.001, 0.002, 0.004, 0.008, 0.016]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 0.25, 'max': 0.25, 'step': 5}-[0.25]]
+         tests/test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals[{'min': 1e-05, 'max': 3e-05, 'step': 1e-05}-[1e-05, 2e-05, 3e-05]]
+         tests/test_params_argument.py::test_a_range_of_whole_numbers_is_whole_numbers
+         tests/test_params_argument.py::test_input_params_is_in_the_fixed_order_and_in_the_file
+M129   1 failed, 332 passed, 1 warning in 80.19s (0:01:20)
+         tests/test_params_cli.py::test_m129_a_parameter_given_twice_is_refused
+M130   1 failed, 332 passed, 5 warnings in 78.26s (0:01:18)
+         tests/test_params_reach.py::test_m130_a_line_with_no_penalty_is_the_least_squares_of_the_smallest_weights

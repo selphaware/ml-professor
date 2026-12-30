@@ -32,8 +32,8 @@ variant in shards of twelve, the whole battery, the whole generated-table
 test, and the forecast judge with its self-test and its faults against the
 tests. Run it by hand (Actions > Long proofs > Run workflow, all of them or
 one); it also runs on a pull request that changes the workflow. Its suite
-leaves out only the six `tests/test_judge_tools*.py` files, because it runs
-those two tools directly, once instead of six times. It publishes nothing.
+leaves out only the seven `tests/test_judge_tools*.py` files, because it runs
+those two tools directly, once instead of seven times. It publishes nothing.
 On 2026-12-12, with the tenth pass and D89 in place, every job passed: the
 suite 2,368 tests; the gate 67 checks; the self-test 51 broken copies and 67
 pairs; the mutation check 132 variants; the battery 1,718 pairs holding, 7
@@ -53,8 +53,9 @@ copies and 83 of 83 faults seen by the tests
 (`docs/measurements/CP16/reports/long_proofs_github.txt`). **They no longer
 finish within 50 minutes:** that run took 13 minutes for the suite, 40 for the
 battery, up to 75 for a mutation shard, 2 hours 5 minutes for the forecast job
-(its limit is 240 minutes: D107) and 3 hours 39 minutes for the self-test. Not run there: `loop/run_loop.py doctor`,
-which is about the owner's machine.
+(its limit is 240 minutes: D107) and 3 hours 39 minutes for the self-test. Since the fifteenth pass the faults of
+`forecast()` run in shards of their own, twenty to a job. Not run there:
+`loop/run_loop.py doctor`, which is about the owner's machine.
 
 One gate check alone: add `--only <check id>`. The per-edit run adds `--fast`,
 which leaves out the slow checks (`--list` marks them); they run when you finish. A gate failure
@@ -1180,7 +1181,11 @@ tests), after D93: the good reference fails none, and each variant fails
 between 3 and 60, the guards named for it among them
 (`docs/measurements/CP13/reports/mini_mutation.txt`); the whole check then
 passed on GitHub's runners (2026-12-29), in fifteen shards: each of the 179
-variants fails at least one test, and the good reference none of 2,899.
+variants fails at least one test, and the good reference none of 2,899. In the
+session of the fifteenth pass the twenty-seven new variants (F58 to F67, M114 to
+M130) and the good reference were run against the pass's own test files (333
+tests): the good reference fails none, and each variant at least one
+(`docs/measurements/CP17/reports/mini_mutation.txt`).
 
 Eleven of these faults were each held by one test until the seventh pass (M1,
 M5, M6, M8, M10, M11, M12, M17, M21, M23, M28). Each has a second, by another

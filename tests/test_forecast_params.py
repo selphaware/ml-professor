@@ -190,10 +190,12 @@ def test_the_forecast_of_an_asked_setting_is_statsmodels_own():
 
 # ------------------------------------------------------------ PredAlpha
 
-def test_predalphas_settings_reach_it_and_how_far_is_said_by_the_one_closest_before_the_holdout():
+@pytest.mark.parametrize("seed", [4, 5])
+def test_predalphas_settings_reach_it_and_how_far_is_said_by_the_one_closest_before_the_holdout(
+        seed):
     from predalpha import Settings
 
-    table = p.prices(420)
+    table = p.prices(420, seed=seed)
     settings = [(5, 20), (10, 60), (60, 250)]
     result = p.forecast(table, params={"predalpha": {"vol_half_lives": settings, "shrinkage": 300}})
     records = of_family(result, "predalpha")
@@ -204,16 +206,19 @@ def test_predalphas_settings_reach_it_and_how_far_is_said_by_the_one_closest_bef
     y = table["y"].to_numpy()
     changes, cut = y[1:] / y[:-1] - 1, len(y) - (-(-len(y) // 4))
     first = min(cut // 2, cut)
-    errors = []
+    errors, on_the_holdout = [], []
     for lives in settings:
         model, sizes = PredAlpha(["market"], settings=Settings(shrinkage=300.0, vol_half_lives=lives),
                                  questions=()), []
-        for origin in range(cut):
+        for origin in range(len(changes)):
             if origin:
                 model.update(changes[origin - 1:origin])
             sizes.append(model.forecast().scenarios.average(np.abs)[0])
-        at = np.arange(first - 1, cut - 1)
-        errors.append(np.mean((np.array(sizes)[at] - np.abs(changes[at])) ** 2))
+        missed = (np.array(sizes) - np.abs(changes)) ** 2
+        errors.append(np.mean(missed[first - 1:cut - 1]))
+        on_the_holdout.append(np.mean(missed[cut - 1:]))
+    # on both tables another setting comes closest on the holdout, which may not choose (P38)
+    assert int(np.argmin(errors)) != int(np.argmin(on_the_holdout))
     assert p.far(result)["model"] == f"predalpha-{int(np.argmin(errors))}"
     assert len(result.how_far) == p.far(result)["n_rows"]
 

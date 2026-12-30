@@ -10,6 +10,8 @@ test passes `models`, `params` and `folds` itself.
 and the target it was handed. A fit on one column is the leak screen's, not a model's.
 """
 from contextlib import contextmanager
+from decimal import Decimal
+from fractions import Fraction
 
 import numpy as np
 import pandas as pd
@@ -29,6 +31,28 @@ LASSO_ALPHA = [0.01, 0.0001, 0.001, 0.003, 0.03, 0.1]
 SVM_GRID = [(1.0, "scale"), (10.0, "scale"), (10.0, 0.1), (10.0, 0.01), (100.0, 0.01),
             (100.0, 0.001)]
 DRAWN = "svm_rows_drawn"
+
+# Values a caller may hand over for a parameter by mistake: each is refused by name, or taken.
+HUGE = 10 ** 400            # beyond the reach of a 64-bit float
+ODD = {
+    "a whole number beyond a float": HUGE, "one below every float": -HUGE,
+    "one too long to be written out": 10 ** 5000, "one beyond 64 bits": 2 ** 64,
+    "a fraction": Fraction(1, 3), "a fraction beyond a float": Fraction(HUGE),
+    "a decimal": Decimal("0.1"), "a complex number": 1 + 0j,
+    "a long double": np.longdouble("0.5"), "digits without end": "9" * 5000,
+    "bytes": b"1", "a missing value": pd.NA, "no time": pd.NaT, "an object": object(),
+    "a set": {1, 2}, "an iterator": iter([1, 2]), "a column": pd.Series([1, 2]),
+    "an array of one number": np.array(5), "such an array in a list": [np.array(5)],
+    "a table of numbers": np.array([[1, 2], [3, 4]]), "an empty array": np.array([]),
+    "a tuple in a tuple": (1, (2, 3)), "a list in a list": [1, [2, 3]],
+    "a tuple of one beyond a float": (HUGE,), "a list with one beyond a float": [1, HUGE],
+    "a billion numbers": range(10 ** 9), "more than can be counted": range(10 ** 30),
+    "a range to beyond a float": {"min": 1, "max": HUGE, "step": HUGE - 1},
+    "a range beyond 64 bits": {"min": 1, "max": 10 ** 30, "step": 10 ** 29},
+    "a range of fractions": {"min": Fraction(1, 3), "max": 1, "step": Fraction(1, 3)},
+    "a range by one too long to be written out": {"min": 1, "max": 3, "times": 10 ** 5000},
+    "a range of arrays": {"min": np.array([1, 2]), "max": 3, "step": 1},
+}
 
 
 def run(frame, target="y", **options):

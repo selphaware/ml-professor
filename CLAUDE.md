@@ -201,7 +201,8 @@ usual settings. `folds`, 2 to 20, is how many folds compare the configurations: 
    own five folds (three in a forecast) whatever the number (F62, M118, P37).
 3. **Every value is checked before anything is loaded, and what would be ignored is refused:**
    a family that does not run, a parameter of the other task, a value it does not take (F67,
-   M115, M116, M119). At most 200 values for one parameter and 1,000 settings.
+   M115, M116, M119). At most 200 values for one parameter and 1,000 settings. Whatever a value
+   is, it is refused by name or taken: never an error of Python's own (`cp17_helpers.ODD`).
 4. **With neither passed every run is what it was,** but for `input.folds` and `input.params`.
 5. A parameter is scikit-learn's of the same name. The exceptions are the tool's own: the
    network's three of its loop, `svm.max_rows`, and **`linear.alpha` 0, which is fitted by
@@ -420,7 +421,7 @@ families run whatever `models` holds.
 (D75, D92).** `max_iter` (`--max-iter N`) is a whole number of at least 1,
 default 1000, handed to the logistic regression, the lasso and the network and
 to nothing else: boosting's own `max_iter` is its number of trees and the
-svm's its own cap, off by default, and both are parameters of theirs. When any fit of any configuration ends at the cap, in the folds,
+svm's its own cap, libsvm's ten million steps by default, and both are parameters of theirs. When any fit of any configuration ends at the cap, in the folds,
 the final fit or the fallback, one `not_converged` warning names every such
 configuration in table order and the cap; the fit's result is used as it
 is. **No `ConvergenceWarning` reaches the caller's Python `warnings` from a

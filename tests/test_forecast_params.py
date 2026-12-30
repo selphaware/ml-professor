@@ -40,6 +40,15 @@ def test_what_cannot_be_meant_stops_before_anything_is_loaded(options, holds):
     assert holds in message, message
 
 
+@pytest.mark.parametrize("said", t.ODD)
+def test_whatever_a_value_is_no_error_is_without_a_name(said):
+    """It is refused by name, or the call goes on and ends at the file that is not there."""
+    for family, name in (("sarima", "p"), ("predalpha", "shrinkage"), ("lasso", "alpha"),
+                         ("predalpha", "memory_half_lives"), ("predalpha", "tax")):
+        c.stopped("input_error", c.forecast, "/no/such/file.csv", models=[family],
+                  params={family: {name: t.ODD[said]}})
+
+
 def test_the_signature_ends_in_folds_and_params():
     import mlprofessor
 

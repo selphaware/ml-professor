@@ -1405,6 +1405,8 @@ def _split_time(keys, gap, n_folds=N_FOLDS):
     """Step 7 under time order (D7). `keys` is sorted. Returns index arrays. CP17: the
     folds are over one block more than there are folds; the holdout is the same."""
     n_blocks = n_folds + 1
+    asked = f"; {n_folds} folds were asked for, and fewer make longer blocks" \
+        if n_folds > N_FOLDS else ""
     stamps, first, counts = np.unique(keys, return_index=True, return_counts=True)
     n, total = len(keys), len(stamps)
     h, held = total, 0
@@ -1413,17 +1415,18 @@ def _split_time(keys, gap, n_folds=N_FOLDS):
         held += counts[h]
     if h < n_blocks:
         raise E.TooFewRowsError(f"{n} rows hold {total} distinct timestamps, too few to form "
-                                f"the holdout and {n_blocks} training blocks")
+                                f"the holdout and {n_blocks} training blocks{asked}")
     if h - gap < n_blocks:
         raise E.GapError(f"gap={gap} leaves {max(h - gap, 0)} training timestamps; {n_blocks} "
-                         "blocks need at least one each")
+                         f"blocks need at least one each{asked}")
     stamp_of_row = np.repeat(np.arange(total), counts)
     blocks = np.array_split(np.arange(h - gap), n_blocks)
     folds = []
     for k in range(1, n_blocks):
         start = blocks[k][0]
         if start - gap < 1:
-            raise E.GapError(f"gap={gap} leaves no training rows before validation block {k + 1}")
+            raise E.GapError(f"gap={gap} leaves no training rows before validation block "
+                             f"{k + 1}{asked}")
         folds.append({
             "train": np.flatnonzero(stamp_of_row < start - gap),
             "valid": np.flatnonzero((stamp_of_row >= start) & (stamp_of_row <= blocks[k][-1])),

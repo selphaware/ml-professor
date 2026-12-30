@@ -993,9 +993,11 @@ know:
 - Its scores in `predictions.csv` are **not probabilities**. They order the rows as
   the machine does, and one half is where it changes its answer. The headline
   reads the order alone.
-- It has no iteration cap of its own unless you set `svm.max_iter`, and a very
-  large `C` on a table it cannot separate can take hours, above all with the
-  kernel `linear`.
+- Each fit ends after ten million steps if it has not ended before, and a
+  `not_converged` warning then names it. Most fits need thousands. A large `C`
+  with the kernel `linear` can get there, which on 5,000 rows takes from half a
+  minute to several for each fit. `svm.max_iter` sets another number, and `none`
+  takes the limit away.
 
 **The network.** `network` is scikit-learn's small feed-forward network
 (`MLPClassifier` for a classification, `MLPRegressor` for a regression). It runs
@@ -1011,9 +1013,9 @@ not accuracy: with a rare class accuracy sits at the common class's share from
 the first pass and never moves, so a fit stopped on it would keep weights that
 have learned nothing. Reading the loss removes that collapse. It does not remove
 the noise of a small inner tenth, which still matters on a rare class (see the
-limits below). The other
-settings are fixed too: the `adam` solver, `relu` units and a learning rate of
-0.01. It has a grid of six: one hidden layer of 100 or 32 units, or two of 64 and
+limits below). Unless you set them (see "Setting a model's parameters"), the
+solver is `adam`, the units are `relu`, the learning rate is 0.01, and the tenth,
+the 30 passes and the 0.0001 are as above. It has a grid of six: one hidden layer of 100 or 32 units, or two of 64 and
 32, each with a penalty `alpha` of 0.0001 or 0.01. `models[].params` shows
 `hidden_layer_sizes` as a list (`[100]`, `[64, 32]`) and `alpha`. In a regression
 the network is fitted on the target standardised over the rows of each fit, and
@@ -1041,7 +1043,7 @@ converge: the logistic regression of `linear` in a classification, the lasso, an
 the network. It does not reach ridge regression, the tree or the forest, which
 have no cap. Boosting and the support vector machine each have a parameter
 `max_iter` of their own: boosting's is its number of trees (100 or 300 on its
-grid), and the machine's is a cap that is off. This argument changes neither. When scikit-learn reports that a fit of a
+grid), and the machine's is its own cap, ten million steps. This argument changes neither. When scikit-learn reports that a fit of a
 configuration did not converge, one `not_converged` warning names every such
 configuration and the cap, and the fit's result is used as it is. For the
 network the count is the tool's own: a fit is named when it made `max_iter`

@@ -436,6 +436,12 @@ def far_above_quarter(keys, split):
     return n_holdout, n_split, n_earliest
 
 
+def _of_the_folds(n_folds):
+    """What a message adds where the caller asked for more folds than the usual five."""
+    return (f". {n_folds} folds were asked for; fewer make longer blocks" if n_folds > N_FOLDS
+            else "")
+
+
 def split_time(keys, gap=0, n_folds=N_FOLDS):
     """The time-ordered scheme: a holdout of the latest whole timestamps, a gap
     before it, and five expanding folds over six contiguous blocks of the
@@ -461,13 +467,14 @@ def split_time(keys, gap=0, n_folds=N_FOLDS):
     if first_holdout < n_blocks:
         raise errors.TooFewRowsError(
             f"{n_stamps} distinct timestamps leave {first_holdout} before the holdout; "
-            f"the {_in_words(n_blocks)} blocks need at least {n_blocks}"
+            f"the {_in_words(n_blocks)} blocks need at least {n_blocks}{_of_the_folds(n_folds)}"
         )
     n_training_stamps = first_holdout - gap
     if n_training_stamps < n_blocks:
         raise errors.GapError(
             f"a gap of {gap} timestamps leaves {max(n_training_stamps, 0)} training "
-            f"timestamps; the {_in_words(n_blocks)} blocks need at least {n_blocks}"
+            f"timestamps; the {_in_words(n_blocks)} blocks need at least "
+            f"{n_blocks}{_of_the_folds(n_folds)}"
         )
 
     def rows_between(start, stop):
@@ -482,7 +489,7 @@ def split_time(keys, gap=0, n_folds=N_FOLDS):
         if train_stop <= 0:
             raise errors.GapError(
                 f"a gap of {gap} timestamps leaves no training timestamp "
-                f"before validation block {fold + 2}"
+                f"before validation block {fold + 2}{_of_the_folds(n_folds)}"
             )
         folds.append({
             "training": rows_between(0, train_stop),

@@ -197,6 +197,16 @@ def test_its_own_cap_is_the_callers_and_a_fit_that_stops_at_it_is_named():
 
 def test_the_runs_cap_is_not_the_machines():
     result, fits = t.watched("svm", t.CLF, t.table(n=160), params={"svm": {"C": 1}}, max_iter=1)
-    assert {f["params"]["max_iter"] for f in fits} == {-1}
+    assert {f["params"]["max_iter"] for f in fits} == {10_000_000}, "libsvm's own"
     assert t.told(result, "not_converged") == []
     assert h.plain(result.to_dict()["input"]["max_iter"]) == 1
+
+
+def test_a_fit_that_could_never_end_ends_at_ten_million_steps_and_is_named():
+    """No sum of 64-bit numbers comes within 1e-300 of what it should be, so without a limit
+    this fit looks for its last step for ever."""
+    result, _ = t.watched("svm", t.CLF, t.table(n=100, seed=3), params={"svm": {"tol": 1e-300}},
+                          folds=2)
+    told = t.told(result, "not_converged")
+    assert len(told) == 1 and "svm-0" in told[0] and "max_iter" in told[0], told
+    assert np.isfinite(result.headline["skill"])

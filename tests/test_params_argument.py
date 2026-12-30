@@ -5,6 +5,8 @@ that cannot be meant is an `InputError` before anything is loaded, and one that 
 decides is an `InputError` as soon as the task is known. F58, F60 and F67 are here.
 """
 import inspect
+from decimal import ROUND_UP, Context, localcontext
+from fractions import Fraction
 
 import numpy as np
 import pandas as pd
@@ -120,6 +122,36 @@ def test_a_range_whose_values_the_parameter_does_not_take_is_refused():
                                         params={"tree": {"max_depth": said}})
 
 
+PLACES = [("tree", t.CLF, "max_depth"), ("tree", t.REG, "max_features"), ("linear", t.REG, "alpha"),
+          ("linear", t.CLF, "class_weight"), ("svm", t.CLF, "kernel"), ("svm", t.CLF, "gamma"),
+          ("svm", t.REG, "coef0"), ("network", t.CLF, "hidden_layer_sizes"),
+          ("network", t.REG, "shuffle")]
+
+
+@pytest.mark.parametrize("said", t.ODD)
+def test_whatever_a_value_is_no_error_is_without_a_name(said):
+    """It is refused by name, or the call goes on and ends at the table it cannot read."""
+    from mlprofessor import errors
+
+    for family, task, name in PLACES:
+        err = m.raised(t.twice_unreadable(), models=[family], task=task, profile="full",
+                       params={family: {name: t.ODD[said]}}, **t.SAID)
+        if not isinstance(err, errors.DuplicateColumnsError):
+            m.assert_input_error(err)
+            assert name in str(err), (family, name, str(err)[:200])
+
+
+@pytest.mark.parametrize("said", [
+    t.HUGE, -t.HUGE, Fraction(t.HUGE), [1, t.HUGE], (1, t.HUGE), {"min": 1, "max": t.HUGE, "step": t.HUGE - 1},
+    {"min": -t.HUGE, "max": 1, "step": t.HUGE}, {"min": 1, "max": 3, "times": t.HUGE}],
+    ids=["one", "below", "fraction", "list", "tuple", "max", "min", "times"])
+def test_a_number_beyond_a_float_is_no_finite_number(said):
+    for family, task, name in PLACES:
+        if name not in ("class_weight", "kernel", "shuffle"):
+            assert name in t.refused(t.twice_unreadable(), models=[family], task=task, profile="full",
+                                     params={family: {name: said}})
+
+
 def test_at_most_two_hundred_values_and_a_thousand_settings():
     """Exactly so many are taken: that call goes on, and ends at the table it cannot read."""
     from mlprofessor import errors
@@ -216,12 +248,31 @@ def test_f60_a_range_holds_its_ends_and_exact_decimals(said, values):
     assert [s["ccp_alpha"] for s in t.settings(result)] == values
 
 
+@pytest.mark.parametrize("said, values", [
+    ({"min": 0.1234, "max": 0.1236, "step": 0.0001}, [0.1234, 0.1235, 0.1236]),
+    ({"min": 0.001234, "max": 0.1234, "times": 10}, [0.001234, 0.01234, 0.1234])], ids=repr)
+def test_a_ranges_values_do_not_follow_the_callers_own_decimals(said, values):
+    """A program may have set Python's `decimal` to two digits, for reasons of its own."""
+    with localcontext(Context(prec=2, rounding=ROUND_UP)):
+        result = t.run(t.table(t.REG), models=["tree"], params={"tree": {"ccp_alpha": said}})
+    assert [s["ccp_alpha"] for s in t.settings(result)] == values
+
+
 def test_a_range_of_whole_numbers_is_whole_numbers():
     result = t.run(t.table(), models=["tree"], params={"tree": {
         "max_depth": {"min": 1, "max": 6, "step": 2}, "min_samples_leaf": {"min": 3, "max": 27, "times": 3}}})
     said = t.input_of(result, "params")["tree"]
     assert said == {"max_depth": [1, 3, 5], "min_samples_leaf": [3, 9, 27]}
     assert all(type(v) is int for values in said.values() for v in values)
+
+
+@pytest.mark.parametrize("said, values", [
+    ({"min": 2, "max": 187702574318686, "times": 623},
+     [2, 1246, 776258, 483608734, 301288241282, 187702574318686]),
+    ({"min": 100000, "max": 999999999999999, "times": 100000}, [100000, 10000000000])], ids=repr)
+def test_a_product_of_whole_numbers_is_exact(said, values):
+    result = t.run(t.table(), models=["tree"], params={"tree": {"max_depth": said}})
+    assert [s["max_depth"] for s in t.settings(result)] == values
 
 
 def test_a_count_and_a_share_are_told_apart():

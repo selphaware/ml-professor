@@ -124,6 +124,19 @@ def test_more_folds_than_the_entities_or_the_timestamps_left_stop_the_run():
     assert t.run(dated, time_col="when", folds=5)
     err = m.raised(dated, time_col="when", group_col=False, folds=12)
     assert isinstance(err, errors.TooFewRowsError), err
+    assert "12 folds" in str(err) and "fewer" in str(err), "it says what would help"
+
+
+def test_a_gap_that_leaves_a_short_first_fold_without_rows_says_that_fewer_folds_help():
+    from mlprofessor import errors
+
+    dated = h.panel_frame(n_times=160, per_time=2).rename(columns={"date": "when"})
+    assert t.run(dated, time_col="when", gap=8, folds=5).to_dict()["validation"]["gap"] == 8
+    err = m.raised(dated, time_col="when", group_col=False, gap=8, folds=20)
+    assert isinstance(err, errors.GapError), err
+    assert "20 folds" in str(err) and "fewer" in str(err), err
+    err = m.raised(dated, time_col="when", group_col=False, gap=40, folds=2)
+    assert isinstance(err, errors.GapError) and "folds were asked" not in str(err), err
 
 
 def test_a_class_too_small_for_so_many_folds_leaves_some_unscored_and_says_which():

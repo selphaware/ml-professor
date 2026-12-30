@@ -14,10 +14,13 @@ that machine's, under load. The scripts name that session's own folders; the pub
 | `lasso_grid.py`, `lasso_pick.py` | `lasso_grid.txt`, `lasso_grid.json`, `lasso_pick.txt` | eight strengths of the lasso, as the tables are and with columns of noise, beside the `linear` family |
 | `saga_tol.py` | `saga_tol.txt` | the tolerance of the lasso for classes |
 | `ols.py` | `ols.txt` | what `Ridge` with an `alpha` of 0 does beside a category |
-| `slow.py`, `slow_sarima.py` | `slow.txt`, `slow_sarima.txt` | how slow a caller's setting can be |
+| `slow.py`, `slow_sarima.py` | `slow.txt`, `slow_sarima.txt` | how slow a caller's setting can be, before the svm had a limit |
+| `svm_steps.py`, `svm_stopped.py` | `svm_steps.txt` | how many steps a fit of the svm takes as `C` grows, and what one that is stopped is worth: why `svm.max_iter` is ten million |
 | `facts.py` | `facts.txt` | every count the spec quotes from the files above |
 | `bands.py` | `bands_30.txt` | the gate's new runs over 30 data seeds, on the application, the reference and the broken copies |
 | `every_param.py` | `reports/every_param.txt` | every parameter of the catalogue at the values it says it takes: scikit-learn takes each, and it reaches the model |
+| `odd_values.py`, `same_reading.py` | `reports/odd_values.txt` | every parameter given 172 values nobody should give it; and what both builds read of them and of 60,000 random values and ranges |
+| `extremes.py` | `reports/extremes.txt` | every parameter at the ends of what it says it takes, through a whole run |
 | `differential.py` | `reports/differential.txt` | random `params` and `folds`, right and wrong, on both builds under time order |
 | `compare_runs.py`, `same_full.py`, `same_forecast.py` | `reports/` | with neither argument passed, every run is what it was |
 

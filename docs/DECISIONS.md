@@ -2232,8 +2232,12 @@ rows,** drawn at random, since its time grows with their square or faster; the c
 can raise the number, and one warning says when a draw was made. (5) **Its scores are
 not probabilities, and nothing says they are.** ROC AUC reads their order alone. They
 are written on a scale of 0 to 1 that keeps the machine's own order and its own
-turning point at one half.
-Alternatives considered: both ticked by default (the svm would add minutes to every
+turning point at one half. (6) **A fit of the svm ends after ten million steps** if it
+has not before, and is named: libsvm's own limit, which scikit-learn takes out. With
+the linear kernel the steps grow with `C`, so an honest grid could otherwise run for
+hours in silence; stopped there a fit scored within 0.0004 of the full one.
+Alternatives considered: no limit (built so first, and found in the lead's last reading
+before the release); both ticked by default (the svm would add minutes to every
 full run and changed the choice for the better on few tables); `probability=True`, or
 calibration by cross-validation, for scores to be read as chances (deprecated, and two
 to four times the time, for a headline that does not read them); no limit on the rows

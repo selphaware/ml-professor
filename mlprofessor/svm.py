@@ -40,7 +40,8 @@ def scale_gamma(gamma, matrix):
 
 class SupportVectors:
     """One support vector machine. `rows_left_out` counts the rows of the last fit it did not
-    use; `stopped_at_cap` says whether that fit ended at the caller's own `max_iter`."""
+    use; `stopped_at_cap` says whether that fit ended at its own `max_iter`, libsvm's ten
+    million steps unless the caller sets another."""
 
     def __init__(self, task, params, seed):
         self.task = task

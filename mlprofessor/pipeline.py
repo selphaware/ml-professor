@@ -112,7 +112,8 @@ def check_folds(folds):
     """`folds` as an int, or `InputError`: a whole number from 2 to 20, not a bool."""
     if not _is_whole(folds) or not FOLDS[0] <= folds <= FOLDS[1]:
         raise errors.InputError(
-            f"folds must be a whole number from {FOLDS[0]} to {FOLDS[1]}; got {folds!r}.")
+            f"folds must be a whole number from {FOLDS[0]} to {FOLDS[1]}; got "
+            f"{catalogue.quoted(folds)}.")
     return int(folds)
 
 
@@ -1309,7 +1310,7 @@ def _left_out_warning(profile, names, seam):
 def cap_words(at_max_iter, any_svm, max_iter):
     """Where fits that did not converge stopped: at the run's `max_iter`, or at the svm's own.
     `at_max_iter`: whether a family of the first kind is among them."""
-    own = "at the svm's own cap, the max_iter given for it in params"
+    own = f"at the svm's own cap, its max_iter in params ({catalogue.SVM_STEPS} unless given)"
     if not at_max_iter:
         return own
     text = f"at the cap of max_iter={max_iter} iterations or earlier"

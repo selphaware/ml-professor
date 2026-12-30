@@ -7,8 +7,8 @@ a list of values, or a range. The settings that run are every combination of the
 """
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from decimal import Decimal
-from itertools import product
+from decimal import Context, Decimal, localcontext
+from itertools import islice, product
 from numbers import Integral, Real
 
 import numpy as np
@@ -18,8 +18,11 @@ from mlprofessor import errors
 CLASSIFICATION, REGRESSION = "classification", "regression"
 MAX_VALUES = 200            # values of one parameter
 MAX_SETTINGS = 1000         # settings of one run, over every family in `params`
+SVM_STEPS = 10_000_000      # libsvm's own limit on a fit's steps, which scikit-learn takes out
 RANGE_KEYS = ("min", "max", "step", "times")
-DIGITS = 12                 # a multiplied range is written to so many significant digits
+DIGITS = 12                 # a multiplied range that is not whole is written to so many digits
+_EXACTLY = Context(prec=1000)   # a range's own arithmetic, whatever the caller's `decimal` holds
+_SHOWN = 200                # characters of a value that a message shows
 
 
 @dataclass(frozen=True)
@@ -267,8 +270,9 @@ def _svm(task):
         Param("max_rows", 5000, "The most rows one fit uses. A fit handed more draws so many at "
               "random: its time grows with the square of the rows, or faster.",
               whole=(100, None), main=True),
-        Param("max_iter", None, "The most steps of one fit. A fit needs thousands.",
-              whole=(1, None), none=_NO_LIMIT),
+        Param("max_iter", SVM_STEPS, "The most steps of one fit: most need thousands, and a "
+              "large C with the linear kernel millions. A fit that reaches it is used as it "
+              "is, and named.", whole=(1, None), none=_NO_LIMIT),
         replace(_tol(0.001), above=True),
         Param("shrinking", True, "A short cut in the search: it changes the time, and hardly "
               "the result.", yes_no=True),
@@ -392,10 +396,34 @@ def _is_number(value):
     return isinstance(value, Real) and not isinstance(value, (bool, np.bool_))
 
 
+def _as_float(number):
+    """`number` as a float, an infinite one where it is beyond the reach of any."""
+    try:
+        return float(number)
+    except OverflowError:
+        return np.inf if number > 0 else -np.inf
+
+
+def _is_finite(value):
+    return _is_number(value) and bool(np.isfinite(_as_float(value)))
+
+
+def _is_row(value):
+    """Whether `value` is an array of one dimension."""
+    return isinstance(value, np.ndarray) and value.ndim == 1
+
+
+def quoted(value):
+    """`value` as a message shows it."""
+    try:
+        text = repr(value)
+    except ValueError:          # Python writes out no whole number of more than 4,300 digits
+        return "a number of thousands of digits"
+    return text if len(text) <= _SHOWN else text[:_SHOWN] + "..."
+
+
 def _in_number(spec, value):
     low, high = spec.number
-    if not np.isfinite(value):
-        return False
     if low is not None and (value < low or (spec.above and value == low)):
         return False
     return not (high is not None and (value > high or (spec.below and value == high)))
@@ -415,16 +443,16 @@ def _sequence(spec, value):
             raise _Refused from None
     elif _is_number(value):
         value = (value,)
-    elif not isinstance(value, (tuple, list, np.ndarray)):
+    elif not isinstance(value, (tuple, list)) and not _is_row(value):
         raise _Refused
-    if not all(_is_number(v) for v in value) or not (
-            spec.sequence[0] <= len(value) <= spec.sequence[1]):
+    if not (spec.sequence[0] <= len(value) <= spec.sequence[1]) or not all(
+            _is_finite(v) for v in value):
         raise _Refused
     if spec.whole:
         if not all(float(v).is_integer() and _in_whole(spec, v) for v in value):
             raise _Refused
         return tuple(int(v) for v in value)
-    if not all(_in_number(spec, v) for v in value):
+    if not all(_in_number(spec, float(v)) for v in value):
         raise _Refused
     return tuple(float(v) for v in value)
 
@@ -445,16 +473,14 @@ def read_value(spec, value):
         if value not in spec.words:
             raise _Refused
         return spec.words[spec.words.index(value)]
-    if not _is_number(value):
+    if not _is_finite(value):
         raise _Refused
     if spec.whole and (isinstance(value, Integral)
                        or not spec.number and float(value).is_integer()):
         if not _in_whole(spec, value):
             raise _Refused
         return int(value)
-    if spec.number and not _in_number(spec, float(value)):
-        raise _Refused
-    if not spec.number:
+    if not spec.number or not _in_number(spec, float(value)):
         raise _Refused
     return float(value)
 
@@ -466,40 +492,45 @@ def _exact(value):
 
 def read_range(value, where):
     """The numbers of a range: from min by step, or times a number, up to max with max in."""
-    strange = [key for key in value if key not in RANGE_KEYS]
-    if strange or "min" not in value or "max" not in value or (
-            ("step" in value) == ("times" in value)):
+    asked = quoted(dict(value))
+    if any(key not in RANGE_KEYS for key in value) or "min" not in value or (
+            "max" not in value) or ("step" in value) == ("times" in value):
         raise errors.InputError(
             f"{where}: a range is {{'min': a, 'max': b, 'step': s}}, or 'times' in place of "
-            f"'step' to multiply; got {dict(value)!r}.")
-    if not all(_is_number(v) and np.isfinite(v) for v in value.values()):
-        raise errors.InputError(f"{where}: the parts of a range are numbers; got "
-                                f"{dict(value)!r}.")
-    low, high = _exact(value["min"]), _exact(value["max"])
-    if low > high:
-        raise errors.InputError(f"{where}: min is above max in {dict(value)!r}.")
-    if "step" in value:
-        by = _exact(value["step"])
-        if by <= 0:
-            raise errors.InputError(f"{where}: step must be above 0; got {value['step']!r}.")
-        count = int((high - low) / by) + 1
-    else:
-        by = _exact(value["times"])
-        if by <= 1 or low <= 0:
-            raise errors.InputError(f"{where}: times must be above 1, and min above 0; got "
-                                    f"{dict(value)!r}.")
-        count, reach = 0, low
-        while reach <= high * (1 + Decimal(10) ** (3 - DIGITS)) and count <= MAX_VALUES:
-            count, reach = count + 1, reach * by
-    if count > MAX_VALUES:
-        raise errors.InputError(f"{where}: the range {dict(value)!r} holds more than "
-                                f"{MAX_VALUES} values; take larger steps.")
-    if "step" in value:
-        numbers = [low + i * by for i in range(count)]
-    else:
-        numbers = [Decimal(f"{low * by ** i:.{DIGITS}g}") for i in range(count)]
+            f"'step' to multiply; got {asked}.")
+    if not all(_is_finite(v) for v in value.values()):
+        raise errors.InputError(f"{where}: the parts of a range are finite numbers; got {asked}.")
     whole = all(isinstance(v, Integral) for v in value.values())
-    return [int(v) if whole else float(v) for v in numbers]
+    with localcontext(_EXACTLY):
+        low, high = _exact(value["min"]), _exact(value["max"])
+        if low > high:
+            raise errors.InputError(f"{where}: min is above max in {asked}.")
+        if "step" in value:
+            by = _exact(value["step"])
+            if by <= 0:
+                raise errors.InputError(f"{where}: step must be above 0; got {asked}.")
+            count = int((high - low) / by) + 1
+        else:
+            by = _exact(value["times"])
+            if by <= 1 or low <= 0:
+                raise errors.InputError(
+                    f"{where}: times must be above 1, and min above 0; got {asked}.")
+            count, reach = 0, low
+            most = high if whole else high * (1 + Decimal(10) ** (3 - DIGITS))
+            while reach <= most and count <= MAX_VALUES:
+                count, reach = count + 1, reach * by
+        if count > MAX_VALUES:
+            raise errors.InputError(f"{where}: the range {asked} holds more than {MAX_VALUES} "
+                                    "values; take larger steps.")
+        if "step" in value:
+            numbers = [low + i * by for i in range(count)]
+        else:
+            numbers = [low * by ** i for i in range(count)]
+        if whole:
+            return [int(v) for v in numbers]
+        if "times" in value:
+            numbers = [f"{v:.{DIGITS}g}" for v in numbers]
+        return [float(v) for v in numbers]
 
 
 def _values(spec, value, where):
@@ -508,21 +539,22 @@ def _values(spec, value, where):
         if spec.sequence or not (spec.whole or spec.number):
             raise errors.InputError(f"{where} takes {spec.takes()}, and no range.")
         given = read_range(value, where)
-    elif isinstance(value, list) or (not spec.sequence and isinstance(
-            value, (tuple, range, np.ndarray)) and np.ndim(value) == 1):
-        given = list(value)
+    elif isinstance(value, list) or not spec.sequence and (
+            isinstance(value, (tuple, range)) or _is_row(value)):
+        given = list(islice(value, MAX_VALUES + 1))     # no more are looked at
     else:
         given = [value]
     if not given:
         raise errors.InputError(f"{where}: the list is empty; give at least one value.")
     if len(given) > MAX_VALUES:
-        raise errors.InputError(f"{where}: {len(given)} values; at most {MAX_VALUES}.")
+        raise errors.InputError(f"{where}: more than {MAX_VALUES} values; one parameter takes at "
+                                f"most {MAX_VALUES}.")
     read = []
     for one in given:
         try:
             got = read_value(spec, one)
         except _Refused:
-            raise errors.InputError(f"{where} takes {spec.takes()}; got {one!r}.") from None
+            raise errors.InputError(f"{where} takes {spec.takes()}; got {quoted(one)}.") from None
         if not any(got == seen and type(got) is type(seen) for seen in read):
             read.append(got)
     return read
@@ -547,7 +579,8 @@ def _read_family(family, asked, tasks, catalogue):
         if not isinstance(name, str) or not any(name in known[task] for task in tasks):
             has = "; ".join(f"in {_of(task)} it has {_names(catalogue[family][task])}"
                             for task in tasks)
-            raise errors.InputError(f"params names {name!r}, which {family} does not have: {has}.")
+            raise errors.InputError(
+                f"params names {quoted(name)}, which {family} does not have: {has}.")
         where = f"params[{family!r}][{name!r}]"
         failed = None
         for task in tasks:
@@ -590,14 +623,14 @@ def check(params, families, tasks, catalogue=None):
     if not isinstance(params, Mapping):
         raise errors.InputError("params must be None or a mapping from a model family to its "
                                 f"parameters, such as {{'forest': {{'max_depth': 5}}}}; got "
-                                f"{params!r}.")
+                                f"{quoted(params)}.")
     for family, asked in params.items():
         if not isinstance(family, str) or family not in catalogue:
-            raise errors.InputError(f"params names {family!r}, which is no model family; the "
+            raise errors.InputError(f"params names {quoted(family)}, which is no model family; the "
                                     f"families are {', '.join(catalogue)} (the case counts).")
         if not isinstance(asked, Mapping):
             raise errors.InputError(f"params[{family!r}] must be a mapping from a parameter to "
-                                    f"its value, a list of values or a range; got {asked!r}.")
+                                    f"its value, a list of values or a range; got {quoted(asked)}.")
         if family not in families:
             raise errors.InputError(
                 f"params sets {family}, which this run does not have: it has "
@@ -689,4 +722,5 @@ def plain_values(read):
 
 
 __all__ = ["Param", "PROFILE", "FORECAST", "check", "settings", "n_settings", "defaults",
-           "plain_values", "read_text", "shown", "MAX_VALUES", "MAX_SETTINGS"]
+           "plain_values", "read_text", "shown", "quoted", "MAX_VALUES", "MAX_SETTINGS",
+           "SVM_STEPS"]

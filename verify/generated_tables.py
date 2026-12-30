@@ -2210,12 +2210,11 @@ def _models_side(case, doc, families, cap):
         message = stopped[0].get("message", "")
         named = CONFIG_NAME.findall(message)
         # CP17: the lasso has a cap in both tasks, a ridge regression where its solver goes
-        # step by step, and the svm where the caller gave it one of its own
+        # step by step, and the svm one of its own, ten million steps unless the caller says
         capped = {m.get("config") for m in doc.get("models", [])
-                  if m.get("family") in ("network", "lasso")
+                  if m.get("family") in ("network", "lasso", "svm")
                   or (m.get("family") == "linear" and (at(doc, "task.type") == "classification"
-                                                       or "solver" in asked.get("linear", {})))
-                  or (m.get("family") == "svm" and "max_iter" in asked.get("svm", {}))}
+                                                       or "solver" in asked.get("linear", {})))}
         numbers = [int(x) for x in re.findall(r"(?<![\d.\w-])\d+(?![\d.])", message)]
         own_cap = all(n.startswith("svm-") for n in named)
         if len(stopped) != 1 or stopped[0].get("column") is not None or not named \

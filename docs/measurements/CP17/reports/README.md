@@ -10,6 +10,7 @@ long proofs were run on GitHub's runners as well (`.github/workflows/long-proofs
 | `generated_tables.txt` | the pass's own series of tables, 1,500 from seed 71 and 700 from the usual seed | 2,200 agree |
 | `differential.txt` | 750 calls with a `params` and a `folds` drawn at random, under time order, on both builds | none disagrees |
 | `every_param.txt` | every parameter of the catalogue at values it says it takes, handed to scikit-learn | each is taken and reaches the estimator. "raised" is a combination of values that no fit of those rows can have; "moves nothing here" a parameter that changed no prediction on those rows |
+| `long_proofs_github.txt` | the long proofs on GitHub's runners, of the pass as merged | every job passed |
 | `unchanged.txt` | the runs before this pass and after it, with neither argument passed | the same, number for number |
 | `odd_values.txt` | every parameter given 172 values nobody should give it, on both builds | each is refused by name or taken, and both builds read them the same |
 | `extremes.txt` | every parameter at the ends of what it says it takes, through a whole run: 1,159 | a result or a named error; nothing crashed and nothing failed to end |

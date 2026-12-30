@@ -50,8 +50,15 @@ the mutation check 179 variants in fifteen shards, the good reference failing
 none of 2,899; the battery 2,345 pairs holding, 9 stated limits and 0 open;
 the generated tables 1,500 agreeing; the forecast judge 22 checks, 33 broken
 copies and 83 of 83 faults seen by the tests
-(`docs/measurements/CP16/reports/long_proofs_github.txt`). **They no longer
-finish within 50 minutes:** that run took 13 minutes for the suite, 40 for the
+(`docs/measurements/CP16/reports/long_proofs_github.txt`). On 2026-12-30, with
+the fifteenth pass as merged (D108 to D112), every job passed again: the suite
+3,703 tests; the gate 92 checks; the self-test 76 broken copies and 92 pairs;
+the mutation check 206 variants in eighteen shards, the good reference failing
+none of 3,278; the battery 2,635 pairs holding, 9 stated limits and 0 open; the
+generated tables 1,700 agreeing; the forecast judge 29 checks, 41 broken copies
+and 99 of 99 faults seen by the tests
+(`docs/measurements/CP17/reports/long_proofs_github.txt`). **They no longer
+finish within 50 minutes:** the run of 2026-12-29 took 13 minutes for the suite, 40 for the
 battery, up to 75 for a mutation shard, 2 hours 5 minutes for the forecast job
 (its limit is 240 minutes: D107) and 3 hours 39 minutes for the self-test. Since the fifteenth pass the faults of
 `forecast()` run in shards of their own, twenty to a job. Not run there:

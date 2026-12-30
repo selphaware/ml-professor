@@ -1,12 +1,12 @@
 """Does the test suite catch what it is there to catch? (D39)
 
 The gate's self-test proves the gate against the reference implementation
-broken in sixty-six ways (F1 to F57, and the other forms F6b, F6c, F6d, F7b,
+broken in seventy-six ways (F1 to F67, and the other forms F6b, F6c, F6d, F7b,
 F7c, F7d, F8b, F12b and F14b: D46, D49, D50, D57, D58, D62 to D66, D69 to
-D81, D85, D88, D90, D91, D92, D93). This script proves the test suite the same way,
-against those sixty-six and against one hundred and thirteen smaller faults no gate check
-is relied on to catch (M1 to M113; verify/reference/mlprofessor/_variant.py lists them
-all): one hundred and seventy-nine variants, and the good reference.
+D81, D85, D88, D90, D91, D92, D93, D108 to D112). This script proves the test suite the
+same way, against those seventy-six and against one hundred and twenty-nine smaller faults
+no gate check is relied on to catch (M1 to M130; verify/reference/mlprofessor/_variant.py
+lists them all): two hundred and six variants, and the good reference.
 
 For the known-good reference and for each variant it builds a throwaway
 project outside the repo and runs the whole suite there:
@@ -50,7 +50,8 @@ Four things to know.
 - tests/test_judge_tools.py is not run here (D72), nor is each pass's own file
   of the same kind (tests/test_judge_tools_pass8.py, tests/test_judge_tools_pass9.py,
   tests/test_judge_tools_pass10.py, tests/test_judge_tools_pass11.py,
-  tests/test_judge_tools_pass12.py: D74, D78 point 8, D88, D90, D92). Their tests run the judge's
+  tests/test_judge_tools_pass12.py, tests/test_judge_tools_pass15.py: D74, D78 point 8, D88,
+  D90, D92, D112). Their tests run the judge's
   two other tools, verify/battery.py and verify/generated_tables.py, on the
   package beside them: they need verify/, which a throwaway project does not
   have, and they judge the application against the reference, not a variant
@@ -58,7 +59,9 @@ Four things to know.
   copy of it by hand.
 - The tests of forecast() are not run here either (tests/test_forecast_*.py and
   tests/test_readme_pass13.py: D94): the reference is of profile() alone.
-  verify/forecast_mutations.py runs them, on broken copies of the application.
+  verify/forecast_mutations.py runs them, on broken copies of the application. Nor is
+  tests/test_params_listing.py, of `model_params()`, which the reference does not have, nor
+  tests/test_readme_pass15.py, which holds the README to it.
 
 Run it one at a time. It writes nothing inside the repo. Standard library only.
 """
@@ -95,20 +98,26 @@ CASES = (["good"] + [f"F{i}" for i in range(1, 10)] + ["F6b", "F6c", "F6d", "F7b
          # The twelfth pass (CP13, D67, D75, D92), appended last.
          + [f"F{i}" for i in range(50, 57)] + [f"M{i}" for i in range(99, 109)]
          # The review of the twelfth pass (CP13 section 10, D93), appended last.
-         + ["F57"] + [f"M{i}" for i in range(109, 114)])
+         + ["F57"] + [f"M{i}" for i in range(109, 114)]
+         # The fifteenth pass (CP17, D108 to D112), appended last.
+         + [f"F{i}" for i in range(58, 68)] + [f"M{i}" for i in range(114, 131)])
 PROBE = "test_mutation_check_probe.py"
 # Run by the loop against the application, never against a variant (see the docstring).
 NOT_RUN_HERE = "tests/test_judge_tools.py"
 # Each pass's own form of the same (D74 point 7, D78 point 8): the eighth pass's, which
 # accepts exactly the failures the ninth pass owns, the ninth pass's, the tenth pass's
-# (D88), the eleventh pass's (CP12, D90) and the twelfth pass's (CP13, D92), each strict.
+# (D88), the eleventh pass's (CP12, D90), the twelfth pass's (CP13, D92) and the fifteenth
+# pass's (CP17, D112), each strict.
 NOT_RUN_HERE_EITHER = ("tests/test_judge_tools_pass8.py", "tests/test_judge_tools_pass9.py",
                        "tests/test_judge_tools_pass10.py", "tests/test_judge_tools_pass11.py",
-                       "tests/test_judge_tools_pass12.py",
+                       "tests/test_judge_tools_pass12.py", "tests/test_judge_tools_pass15.py",
                        # Of forecast(), which the reference does not have (D94): they are judged on
                        # broken copies of their own, by verify/forecast_mutations.py.
                        *sorted(f"tests/{path.name}" for path in (REPO / "tests").glob("test_forecast_*.py")),
-                       "tests/test_readme_pass13.py")
+                       "tests/test_readme_pass13.py",
+                       # Of the listing of what may be set, which the reference does not have,
+                       # and of the README's part that is held to it.
+                       "tests/test_params_listing.py", "tests/test_readme_pass15.py")
 README_TESTS = re.compile(r"^test_readme\w*\.py::")
 RUN_SECONDS = 1800
 EXIT_OK, EXIT_FAIL, EXIT_HARNESS = 0, 1, 3

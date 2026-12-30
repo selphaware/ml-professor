@@ -16,6 +16,7 @@ import pandas as pd
 from threadpoolctl import threadpool_limits
 
 from mlprofessor import errors, extensions, leakage, metrics, models, uncertainty
+from mlprofessor import params as catalogue
 from mlprofessor.columns import (assign_roles, check_roles, check_roles_found,
                                  feature_numbers, numeric_values, parse_numbers,
                                  read_entities, refusal_error, roles_in_column_order,
@@ -36,6 +37,7 @@ MIN_USABLE_ROWS = 100
 MIN_CLASS_ROWS = 10
 ROW_CAP = 2000
 SMALL_HOLDOUT = 50
+FOLDS = (2, 20)              # the fewest and the most selection folds a caller may ask for
 SELECTION_FLOOR = 50
 PANEL_AUTOCORRELATION = 0.5
 
@@ -56,8 +58,9 @@ def _is_whole(value):
 
 def check_arguments(data, target, task, time_col, gap, profile, seed, out_dir, n_jobs,
                     duplicates="error", group_col=None, roles=None, models_arg=None,
-                    max_iter=models.DEFAULT_MAX_ITER):
-    """Raise `InputError` for any argument value outside spec 2.1, before loading."""
+                    max_iter=models.DEFAULT_MAX_ITER, folds=N_FOLDS):
+    """Raise `InputError` for any argument value outside spec 2.1, before loading.
+    `params` is read by `check_params`, once the families are known."""
     if not isinstance(data, (pd.DataFrame, str, os.PathLike)):
         raise errors.InputError(
             f"data must be a pandas DataFrame or the path of a CSV file; "
@@ -100,8 +103,23 @@ def check_arguments(data, target, task, time_col, gap, profile, seed, out_dir, n
     check_roles(roles, target, time_col, group_col)
     models.check_models(models_arg, profile)
     models.check_max_iter(max_iter)
+    check_folds(folds)
     if out_dir is not None:
         _check_out_dir(os.fspath(out_dir))
+
+
+def check_folds(folds):
+    """`folds` as an int, or `InputError`: a whole number from 2 to 20, not a bool."""
+    if not _is_whole(folds) or not FOLDS[0] <= folds <= FOLDS[1]:
+        raise errors.InputError(
+            f"folds must be a whole number from {FOLDS[0]} to {FOLDS[1]}; got {folds!r}.")
+    return int(folds)
+
+
+def check_params(params, names, profile, task):
+    """`params` read for each task the run may have (`params.check`)."""
+    tasks = ((task,) if task != "auto" else (models.CLASSIFICATION, models.REGRESSION))
+    return catalogue.check(params, names or models.DEFAULT_FAMILIES[profile], tasks)
 
 
 def _check_out_dir(path):
@@ -588,17 +606,31 @@ def _row_cap(usable, profile, seed):
     return usable[np.sort(kept)]
 
 
-def _fast_error(all_keys, gap, message):
+def split_and_screen_folds(split_into, n_folds):
+    """`(split, the leak screen's folds)`: `split_into(n)` is one draw dealt into n folds.
+
+    The selection folds are the caller's; the leak screen reads its own five, so that no
+    column's verdict, and no row of the holdout, depends on how many folds compare the
+    models (CP17). With five folds the two are the same.
+    """
+    split = split_into(N_FOLDS)
+    screen_folds = split["folds"]
+    if n_folds != N_FOLDS:
+        split = {**split, "folds": split_into(n_folds)["folds"]}
+    return split, screen_folds
+
+
+def _fast_error(all_keys, gap, message, n_folds=N_FOLDS):
     """The fast profile's error, but only if the full profile would form the split.
 
     The split is worked out on every usable row, as the full profile would; if
     that stops too, its own error is raised instead (`too_few_rows`, `gap_too_large`).
     """
-    split_time(all_keys, gap=gap)
+    split_and_screen_folds(lambda n: split_time(all_keys, gap=gap, n_folds=n), n_folds)
     return errors.FastProfileError(message)
 
 
-def _time_row_cap(keys, profile, gap=0):
+def _time_row_cap(keys, profile, gap=0, n_folds=N_FOLDS):
     """Step 6, time order: a mask of the most recent whole timestamps holding at most 2,000 rows."""
     keep = np.ones(len(keys), dtype=bool)
     if profile != "fast" or len(keys) <= ROW_CAP:
@@ -610,7 +642,7 @@ def _time_row_cap(keys, profile, gap=0):
         raise _fast_error(
             keys, gap,
             f"The most recent timestamp alone holds {int(counts[-1])} rows, more than the fast "
-            f"profile's cap of {ROW_CAP}; use profile='full'.")
+            f"profile's cap of {ROW_CAP}; use profile='full'.", n_folds)
     return stamp_of_row.reshape(-1) >= len(stamps) - n_kept_stamps
 
 
@@ -726,26 +758,78 @@ class FitData:
         self.predict_y = y[predict_rows]
 
 
-def fit_estimator(config, task, data, seed, n_jobs, reached_cap=None):
+class FitNotes:
+    """What the fits of a run said of themselves. `reached_cap`: the configurations a fit of
+    which ended at its cap. `drew_rows`: those a fit of which used a draw of its rows, each
+    with the most rows such a fit was handed and the most it used (CP17)."""
+
+    def __init__(self):
+        self.reached_cap = set()
+        self.drew_rows = {}
+
+    def read(self, config, estimator, reached, n_rows):
+        if reached:
+            self.reached_cap.add(config["config"])
+        left_out = getattr(estimator, "rows_left_out", 0)
+        if left_out:
+            handed, used = self.drew_rows.get(config["config"], (0, 0))
+            self.drew_rows[config["config"]] = (max(handed, n_rows),
+                                                max(used, n_rows - left_out))
+
+
+def fit_estimator(config, task, data, seed, n_jobs, notes=None, beside_others=False):
     """A fresh estimator of `config`, fitted on the fit's training rows.
 
-    A built-in fit that ends at its iteration cap adds `config`'s name to `reached_cap`
-    (a set) when one is given; its `ConvergenceWarning` never reaches the caller. A
-    family of the seam is fitted as it is, and is never named (CP13 section 3.2).
+    What a built-in fit says of itself goes to `notes`; its `ConvergenceWarning` never
+    reaches the caller. A family of the seam is fitted as it is, and is never named (CP13
+    section 3.2). `beside_others`: other fits run on other threads, whose warnings are held
+    back once for them all.
     """
     estimator = config["make"](task, dict(config["params"]), seed, n_jobs)
     if models.seam_in_force():
         estimator.fit(data.train_x, data.train_y)
-    elif (models.fit_reaching_cap(estimator, data.train_x, data.train_y)
-          and reached_cap is not None):
-        reached_cap.add(config["config"])
+        return estimator
+    if beside_others:
+        estimator.fit(data.train_x, data.train_y)
+        reached = bool(estimator.stopped_at_cap)
+    else:
+        reached = models.fit_reaching_cap(estimator, data.train_x, data.train_y)
+    if notes is not None:
+        notes.read(config, estimator, reached, len(data.train_y))
     return estimator
 
 
-def fit_and_predict(config, task, data, seed, n_jobs, n_classes=2, reached_cap=None):
+def fit_and_predict(config, task, data, seed, n_jobs, n_classes=2, notes=None,
+                    beside_others=False):
     """A fresh estimator of `config`, fitted on the fit's training rows; its predictions."""
-    estimator = fit_estimator(config, task, data, seed, n_jobs, reached_cap)
+    estimator = fit_estimator(config, task, data, seed, n_jobs, notes, beside_others)
     return models.predict_values(estimator, data.predict_x, task, n_classes)
+
+
+def fold_outcomes(configs, wanted, run_one, n_jobs):
+    """`(index, outcome)` for each configuration of `wanted`, in order; `run_one(index,
+    beside_others)` gives the outcome.
+
+    The fits of a family that takes one thread, and long, run beside one another on up to
+    `n_jobs` threads. Each is seeded on its own, so the numbers are those of one after
+    another.
+    """
+    at = 0
+    while at < len(wanted):
+        block = [wanted[at]]
+        if n_jobs > 1 and models.fits_side_by_side(configs[wanted[at]]["make"]):
+            for index in wanted[at + 1:at + 4 * n_jobs]:
+                if not models.fits_side_by_side(configs[index]["make"]):
+                    break
+                block.append(index)
+        if len(block) == 1:
+            yield block[0], run_one(block[0], False)
+        else:
+            with models.convergence_warnings_held_back(), \
+                    ThreadPoolExecutor(max_workers=min(n_jobs, len(block))) as pool:
+                outcomes = list(pool.map(lambda index: run_one(index, True), block))
+            yield from zip(block, outcomes)
+        at += len(block)
 
 
 def class_scores(task_info, y_holdout, values):
@@ -812,7 +896,7 @@ def _fail(record, error):
     """Record a configuration as failed in selection: no fold score is kept (D44)."""
     record["status"] = "failed"
     record["error"] = error
-    record["fold_scores"] = [None] * N_FOLDS
+    record["fold_scores"] = [None] * len(record["fold_scores"])
 
 
 def _fold_is_scored(task_type, y, fold, n_classes=2):
@@ -842,18 +926,17 @@ def largest_row(errors, rows):
 
 
 def select(configs, features, kinds, y, folds, scored, task_type, metric, seed, n_jobs,
-           n_classes, fit_rank=None, reached_cap=None):
+           n_classes, fit_rank=None, notes=None):
     """Step 9: every configuration on every scored fold. Returns the models records.
 
     `n_classes` is the task's number of classes (2 in a regression, where it is not
     read). In a regression each record that stays fitted also holds the share of its
-    squared error over the pooled validation rows that its largest row carries. The
-    names of the configurations a fit of which ended at its cap are added to
-    `reached_cap` when it is a set.
+    squared error over the pooled validation rows that its largest row carries. What
+    the fits say of themselves goes to `notes`.
     """
     records = [{
         "config": c["config"], "family": c["family"], "params": dict(c["params"]),
-        "status": "fitted", "error": None, "fold_scores": [None] * N_FOLDS,
+        "status": "fitted", "error": None, "fold_scores": [None] * len(folds),
         "cv_mean": None, "cv_std": None, "chosen": False,
         "largest_row_share": None, "largest_row": None,
     } for c in configs]
@@ -866,19 +949,25 @@ def select(configs, features, kinds, y, folds, scored, task_type, metric, seed, 
                        fit_rank)
         order = fit_order(fold["validation"], fit_rank)
         pooled_rows.append(np.asarray(fold["validation"])[order])
-        for index, (config, record) in enumerate(zip(configs, records)):
-            if record["status"] == "failed":
-                continue
+
+        def values_or_error(index, beside_others):
             # Only what the model does can fail it: making it, its fit, its
             # prediction and the reading of what it handed back (step 9). The
             # scoring below is the tool's own; if it raises, the run ends.
             try:
-                values = fit_and_predict(config, task_type, data, seed, n_jobs, n_classes,
-                                         reached_cap)
+                with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+                    return fit_and_predict(configs[index], task_type, data, seed, n_jobs,
+                                           n_classes, notes, beside_others)
             except errors.ProfileError:
                 raise
             except Exception as exc:  # a configuration that raises is recorded, never dropped
-                _fail(record, _error_text(exc))
+                return exc
+
+        wanted = [i for i, record in enumerate(records) if record["status"] != "failed"]
+        for index, values in fold_outcomes(configs, wanted, values_or_error, n_jobs):
+            record = records[index]
+            if isinstance(values, Exception):
+                _fail(record, _error_text(values))
                 continue
             fold_score = _score(metric, data.predict_y, values)
             if not np.isfinite(fold_score):
@@ -1096,11 +1185,11 @@ def shuffled_scores(estimator, config, task_type, metric, matrix, y_holdout, set
         return float(value) if np.isfinite(value) else None
 
     workers = 1
-    if config["make"] is models.forest_maker() and n_jobs > 1:
+    if models.predicts_side_by_side(config["make"]) and n_jobs > 1:
         per_matrix = max(1, matrix.size * 8 * 2)
         workers = int(max(1, min(n_jobs, len(shuffles), _SHUFFLE_BYTES // per_matrix)))
     if workers > 1:
-        # Forests predict side by side; each result is kept in its shuffle's place.
+        # Forests and the svm predict side by side; each result is kept in its shuffle's place.
         with ThreadPoolExecutor(max_workers=workers) as pool:
             values = list(pool.map(one, shuffles))
     else:
@@ -1217,17 +1306,45 @@ def _left_out_warning(profile, names, seam):
         "fewer kinds of model than the tool's default, and a low score from it says less.")
 
 
+def cap_words(at_max_iter, any_svm, max_iter):
+    """Where fits that did not converge stopped: at the run's `max_iter`, or at the svm's own.
+    `at_max_iter`: whether a family of the first kind is among them."""
+    own = "at the svm's own cap, the max_iter given for it in params"
+    if not at_max_iter:
+        return own
+    text = f"at the cap of max_iter={max_iter} iterations or earlier"
+    return f"{text} (the svm {own})" if any_svm else text
+
+
 def _not_converged_warning(model_records, reached_cap, max_iter):
     """`not_converged`: the configurations a fit of which ended at the cap, in the order
     of the models table. None when there is none."""
-    named = [record["config"] for record in model_records if record["config"] in reached_cap]
+    named = [r["config"] for r in model_records if r["config"] in reached_cap]
     if not named:
         return None
+    svm = {r["config"] for r in model_records if r["family"] == "svm"} & set(named)
     return _warning(
         "not_converged", None,
-        f"{', '.join(named)}: at least one fit stopped without converging, at the cap "
-        f"of max_iter={max_iter} iterations or earlier; its result is used as it is. A "
-        "larger max_iter lets a fit that reached the cap run further.")
+        f"{', '.join(named)}: at least one fit stopped without converging, "
+        f"{cap_words(len(svm) < len(named), bool(svm), max_iter)}; its result is used as it "
+        "is. A larger max_iter lets a fit that reached the cap run further.")
+
+
+def rows_drawn_warning(drew_rows):
+    """`svm_rows_drawn`: at least one fit of the svm used a draw of its rows. None when
+    every fit used all of them."""
+    if not drew_rows:
+        return None
+    handed = max(handed for handed, _ in drew_rows.values())
+    used = sorted({used for _, used in drew_rows.values()})
+    most = (f"at most {used[0]}" if len(used) == 1
+            else f"from {used[0]} to {used[-1]}, as max_rows was set,")
+    return _warning(
+        "svm_rows_drawn", None,
+        f"svm: a fit was handed up to {handed} rows and used {most} of them, drawn at random, "
+        "because the time of a support vector machine grows with the square of its rows or "
+        "faster. The other families used every row. max_rows, under svm in params, sets how "
+        "many it may use.")
 
 
 # ------------------------------------------------------------ the run
@@ -1241,14 +1358,16 @@ def load_libraries():
 
 def run(data, target, task="auto", time_col=None, gap=0, profile="full", seed=0,
         out_dir=None, n_jobs=-1, duplicates="error", group_col=None, roles=None,
-        models_arg=None, max_iter=models.DEFAULT_MAX_ITER):
+        models_arg=None, max_iter=models.DEFAULT_MAX_ITER, folds=N_FOLDS, params=None):
     """`profile()` itself: see spec 2.1 and section 3. `models_arg` is `profile()`'s
     `models`."""
     check_arguments(data, target, task, time_col, gap, profile, seed, out_dir, n_jobs,
-                    duplicates, group_col, roles, models_arg, max_iter)
+                    duplicates, group_col, roles, models_arg, max_iter, folds)
     roles = check_roles(roles, target, time_col, group_col)
-    families = {"names": models.check_models(models_arg, profile),
-                "max_iter": models.check_max_iter(max_iter)}
+    names = models.check_models(models_arg, profile)
+    families = {"names": names, "max_iter": models.check_max_iter(max_iter),
+                "folds": check_folds(folds),
+                "params": check_params(params, names, profile, task)}
     jobs = resolve_n_jobs(n_jobs)
     # `False` states that time order does not matter; past step 5 it reads as `None`.
     time_name = time_col if isinstance(time_col, str) else None
@@ -1275,9 +1394,11 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
     """The run. `time_col` is a name or None; `time_order_stated` says whether None
     came from `time_col=False`. `group_arg` is `group_col` as passed; `caller_roles`
     the checked `roles` (a dict); `families` the checked `models` (`"names"`, a tuple in
-    the fixed order or None) and `max_iter`."""
+    the fixed order or None), `max_iter`, `folds` and `params` (for each task the run may
+    have, the values read, or the error that task ends in)."""
     if families is None:
         families = {"names": None, "max_iter": models.DEFAULT_MAX_ITER}
+    n_folds = families.get("folds", N_FOLDS)
     # Step 1: load and count.
     loaded_frame, info = load_table(data)
     # Step 1a: object columns of numbers are read as numbers, once; every later
@@ -1334,6 +1455,10 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
             code, target,
             f"Every value of {target!r} is a whole number and the rule chose regression; "
             "declare task='classification' if its values are classes."))
+    # What the caller's params ask of a task they do not fit is known only now (CP17).
+    asked = families.get("params", {}).get(task_info["type"], {})
+    if isinstance(asked, errors.InputError):
+        raise asked
 
     # Step 5: column roles. Then both statements are asked for, whatever the table
     # holds, before the name collisions, the cap, the split and any fit (D63).
@@ -1391,14 +1516,16 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
             if message is not None:
                 raise errors.TooFewRowsError(message)
         if time_ordered:
-            split_time(usable_keys, gap=gap)
+            split_and_screen_folds(
+                lambda n: split_time(usable_keys, gap=gap, n_folds=n), n_folds)
         usable_units, _ = _units_among(usable)
         if usable_units is not None:
             # Raises the full profile's own `too_few_groups` when it would stop too.
             usable_classes = (target_read.iloc[usable].to_numpy()
                               if task_type == "classification" else None)
-            split_random(len(usable), classes=usable_classes, seed=seed,
-                         groups=usable_units)
+            split_and_screen_folds(
+                lambda n: split_random(len(usable), classes=usable_classes, seed=seed,
+                                       groups=usable_units, n_folds=n), n_folds)
 
     def _fast_rows_error(reason):
         """Under a cap that left rows out: the full profile's error, or the cap's own."""
@@ -1409,7 +1536,7 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
 
     # Step 6: the fast profile's row cap.
     if time_ordered:
-        keep = _time_row_cap(usable_keys, profile, gap)
+        keep = _time_row_cap(usable_keys, profile, gap, n_folds)
         kept, kept_keys = usable[keep], usable_keys[keep]
     elif grouped:
         try:
@@ -1452,28 +1579,27 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
             "columns that can give negative skill where duplicates='keep' finds signal."))
     if time_ordered:
         try:
-            split = split_time(kept_keys, gap=gap)
+            split, screen_folds = split_and_screen_folds(
+                lambda n: split_time(kept_keys, gap=gap, n_folds=n), n_folds)
         except errors.TooFewRowsError as exc:
             if dropped_row_cap:
                 raise _fast_error(
                     usable_keys, gap,
                     f"Under the fast profile's cap of {ROW_CAP} rows: {exc}; use "
-                    "profile='full'.") from exc
+                    "profile='full'.", n_folds) from exc
             raise
         warnings.extend(_large_time_holdout_warnings(kept_keys, split))
         timestamps_unique = len(np.unique(kept_keys)) == len(kept_keys)
     else:
         classes = target_read.iloc[kept].to_numpy() if task_type == "classification" else None
-        if units is not None:
-            try:
-                split = split_random(len(kept), classes=classes, seed=seed,
-                                     groups=units)
-            except errors.TooFewGroupsError as exc:
-                if dropped_row_cap:
-                    raise _fast_rows_error(str(exc)) from exc
-                raise
-        else:
-            split = split_random(len(kept), classes=classes, seed=seed)
+        try:
+            split, screen_folds = split_and_screen_folds(
+                lambda n: split_random(len(kept), classes=classes, seed=seed, groups=units,
+                                       n_folds=n), n_folds)
+        except errors.TooFewGroupsError as exc:
+            if dropped_row_cap:
+                raise _fast_rows_error(str(exc)) from exc
+            raise
         if units is not None:
             warnings.extend(_large_unit_warnings(units, len(kept), classes, split["holdout"]))
         split["gap"] = split["holdout"][:0]
@@ -1484,6 +1610,8 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
     gap_rows = kept[split["gap"]]
     folds = [{"training": kept[f["training"]], "validation": kept[f["validation"]],
               "gap": kept[f["gap"]]} for f in split["folds"]]
+    screen_folds = [{"training": kept[f["training"]], "validation": kept[f["validation"]]}
+                    for f in screen_folds]
     if multiclass:
         for name, rows in (("holdout", holdout_rows), ("training rows", training_rows)):
             message = class_missing_message(y_all[rows], task_info, name)
@@ -1494,6 +1622,8 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
             if len(np.unique(y_all[rows])) < 2:
                 raise errors.OneClassError(f"The {name} hold one class only.")
     scored = [_fold_is_scored(task_type, y_all, fold, n_classes) for fold in folds]
+    screen_scored = [_fold_is_scored(task_type, y_all, fold, n_classes)
+                     for fold in screen_folds]
     lacking = "lack a class" if multiclass else "hold one class"
     for k, is_scored in enumerate(scored):
         if not is_scored:
@@ -1501,7 +1631,14 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
                 "fold_not_scored", None,
                 f"Fold {k + 1}: its training or validation rows {lacking}; it is "
                 "not scored."))
-    if not any(scored):
+    if n_folds != N_FOLDS:
+        for k, is_scored in enumerate(screen_scored):
+            if not is_scored:
+                warnings.append(_warning(
+                    "fold_not_scored", None,
+                    f"The leak screen's own fold {k + 1} of {N_FOLDS}: its training or "
+                    f"validation rows {lacking}; no column is read on it."))
+    if not any(scored) or not any(screen_scored):
         if multiclass:
             raise errors.ClassMissingError(
                 "No fold holds every class in its training and its validation rows, so "
@@ -1580,7 +1717,7 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
     # the caller names as a feature keeps that role where rule 1 or 2 applies (CP12).
     roles = roles.copy()
     for record in leakage.screen(features, kinds, feature_missing, y_all, training_rows,
-                                 folds, scored, task_type, seed, n_classes,
+                                 screen_folds, screen_scored, task_type, seed, n_classes,
                                  previous=previous, previous_by_entity=by_entity):
         name = record["name"]
         if record["leak_rule"] is not None and caller_roles.get(name) == "feature":
@@ -1664,16 +1801,16 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
         if bypassed is not None:
             warnings.append(bypassed)
 
-    # Step 9: select by five folds inside the training rows.
+    # Step 9: select by the folds inside the training rows.
     metric = metric_of(task_type, n_classes)
     greater_is_better = metric != "mse"
     seam = models.seam_in_force()
     configs = models.configurations(models.active_families(
-        task_type, profile, families["names"], families["max_iter"]))
+        task_type, profile, families["names"], families["max_iter"], asked))
     left_out = _left_out_warning(profile, families["names"], seam)
     if left_out is not None:
         warnings.append(left_out)
-    reached_cap = set()
+    notes = FitNotes()
     fit_rank = None
     if time_ordered:
         # The rank of each kept row's timestamp: the order of the rows of a fit.
@@ -1681,7 +1818,7 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
         fit_rank[kept] = np.unique(kept_keys, return_inverse=True)[1].reshape(-1)
     model_records = select(configs, features, kinds, y_all, folds, scored, task_type,
                            metric, seed, n_jobs, n_classes, fit_rank=fit_rank,
-                           reached_cap=reached_cap)
+                           notes=notes)
 
     # Steps 10 and 11: refit the chosen one on all training rows; score the holdout once.
     final = FitData(features, kinds, y_all, training_rows, holdout_rows, fit_rank)
@@ -1693,8 +1830,7 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
                    if record["status"] == "fitted" and record["cv_mean"] is not None]
     for index in ranking:
         try:
-            estimator = fit_estimator(configs[index], task_type, final, seed, n_jobs,
-                                      reached_cap)
+            estimator = fit_estimator(configs[index], task_type, final, seed, n_jobs, notes)
             holdout_pred = models.predict_values(estimator, final.predict_x, task_type,
                                                  n_classes)
         except errors.ProfileError:
@@ -1710,9 +1846,11 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
             warnings.append(_warning(
                 "model_failed", None,
                 f"Configuration {record['config']} failed: {record['error']}"))
-    capped = _not_converged_warning(model_records, reached_cap, families["max_iter"])
-    if capped is not None:
-        warnings.append(capped)
+    for found in (_not_converged_warning(model_records, notes.reached_cap,
+                                         families["max_iter"]),
+                  rows_drawn_warning(notes.drew_rows)):
+        if found is not None:
+            warnings.append(found)
     if chosen_index is None:
         raise errors.AllModelsFailedError(
             "Every model configuration failed: " + "; ".join(
@@ -1864,7 +2002,7 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
                    else "grouped" if units is not None else "random"),
         "holdout_share": len(holdout_rows) / (len(training_rows) + len(holdout_rows)
                                               + len(gap_rows)),
-        "n_folds": N_FOLDS,
+        "n_folds": n_folds,
         "stratified": task_type == "classification" and not time_ordered,
         "gap": gap, "time_col": time_col, "time_form": None, "train_end": None,
         "holdout_start": None, "holdout_end": None, "n_train_timestamps": None,
@@ -1917,6 +2055,7 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
             "roles": roles_in_column_order(frame, caller_roles),
             "models": list(dict.fromkeys(record["family"] for record in model_records)),
             "max_iter": families["max_iter"],
+            "folds": n_folds, "params": catalogue.plain_values(asked),
         },
         "rows": rows,
         "columns": _column_records(roles),
@@ -1933,7 +2072,7 @@ def _run_profile(data, target, task, time_col, gap, profile, seed, n_jobs, dupli
         "headline": headline,
         "baselines": baselines,
         "cv": {
-            "metric": metric, "greater_is_better": greater_is_better, "n_folds": N_FOLDS,
+            "metric": metric, "greater_is_better": greater_is_better, "n_folds": n_folds,
             "n_scored_folds": n_scored, "n_configurations": len(model_records),
             "chosen": chosen["config"], "chosen_mean": chosen["cv_mean"],
             "chosen_std": chosen["cv_std"], **cv_largest,

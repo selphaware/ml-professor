@@ -503,8 +503,10 @@ Options (`python -m mlprofessor profile` takes these):
 | `--group-col` | the entity column: the rows of one entity stay together (see "Entities"); cannot be given with `--no-entities` | not said: the run stops |
 | `--no-entities` | states that no row belongs to one entity; cannot be given with `--group-col` | not said: the run stops |
 | `--role` | `COLUMN=ROLE`, with the role `feature` or `excluded`: overrules the role the tool gives that column; any number of times (see "Overriding a column's role") | none |
-| `--models` | the model families that run, separated by commas with no spaces: `linear`, `tree`, `forest`, `boosting`, `network`; under `fast` only `linear` and `tree` (see "Choosing the models") | the profile's own set |
-| `--max-iter` | the iteration cap of the logistic regression and the network, a whole number of at least 1 (see "Choosing the models") | 1000 |
+| `--models` | the model families that run, separated by commas with no spaces: `linear`, `lasso`, `tree`, `forest`, `boosting`, `svm`, `network`; under `fast` only `linear` and `tree` (see "Choosing the models") | the profile's own set |
+| `--max-iter` | the iteration cap of the logistic regression, the lasso and the network, a whole number of at least 1 (see "Choosing the models") | 1000 |
+| `--folds` | how many cross-validation folds compare the models, 2 to 20 (see "Setting a model's parameters") | 5 |
+| `--param` | `FAMILY.PARAMETER=VALUES`: sets a parameter of a model that runs, to one value, several or a range; any number of times (see "Setting a model's parameters") | each model's usual settings |
 
 The command prints a short plain-text summary to standard output, in this order:
 
@@ -512,6 +514,8 @@ The command prints a short plain-text summary to standard output, in this order:
 - the rows loaded, the rows used for training, and the rows held out;
 - the headline: the metric, the score, the chosen model, the baseline and its
   score, and the skill;
+- when you set the chosen model's parameters, a `setting:` line with the one that
+  was chosen, and out of how many;
 - with three or more classes, a `per class:` line: the class with the lowest
   score against the rest and the class with the highest (see "Three or more
   classes");
@@ -566,7 +570,9 @@ result = profile(
     duplicates="error",   # "error", "keep" or "group": see "Copies of holdout rows"
     roles=None,           # optional: {"column": "feature" or "excluded"}: see "Overriding a column's role"
     models=None,          # optional: the families that run, e.g. ["linear", "network"]: see "Choosing the models"
-    max_iter=1000,        # the iteration cap of the logistic regression and the network
+    max_iter=1000,        # the iteration cap of the logistic regression, the lasso and the network
+    folds=5,              # how many cross-validation folds compare the models, 2 to 20
+    params=None,          # optional: a model's parameters, one value or many: see "Setting a model's parameters"
 )
 
 print(result.headline)     # dict: metric, score, baseline, skill, interval, p-value, ...
@@ -581,8 +587,8 @@ doc = result.to_dict()     # the whole of profile.json as a dict
 
 The signature is `profile(data, target, task="auto", time_col=None, gap=0,
 profile="full", seed=0, out_dir=None, n_jobs=-1, duplicates="error",
-group_col=None, roles=None, models=None, max_iter=1000)`: fourteen parameters, in
-this order. A DataFrame passed as `data` is never modified. Run the snippet from the repo
+group_col=None, roles=None, models=None, max_iter=1000, folds=5, params=None)`:
+sixteen parameters, in this order. A DataFrame passed as `data` is never modified. Run the snippet from the repo
 root so that the relative path resolves. Errors are subclasses of
 `mlprofessor.errors.ProfileError`; each has a `code` attribute. A call that
 leaves `time_col` or `group_col` out stops with the same codes as on the command
@@ -598,7 +604,7 @@ is raised.
 | Part | Holds |
 |---|---|
 | `meta` | tool, schema version, profile, seed, `n_jobs`, library versions, `timing` |
-| `input` | source, kind, target, the time column and the entity column as passed (a name or `false`), task requested, gap, row and column counts, duplicate rows, the `duplicates` argument, the `roles` argument (an empty object when none was passed), `models` (the families that ran, in table order) and `max_iter` (the cap) |
+| `input` | source, kind, target, the time column and the entity column as passed (a name or `false`), task requested, gap, row and column counts, duplicate rows, the `duplicates` argument, the `roles` argument (an empty object when none was passed), `models` (the families that ran, in table order), `max_iter` (the cap), `folds` and `params` (every value that ran for each parameter you set, an empty object when you set none) |
 | `rows` | seven counts: loaded, four reasons for dropping a row, training, holdout |
 | `columns` | one record per input column: role, kind, reason, leak rule, counts, and for each feature `shuffled_score`, `shuffled_skill` and `skill_fall` (see "What the headline rests on") |
 | `task` | type, whether it was decided by rule or declared, distinct values, classes, positive class (null with three or more classes) |
@@ -953,17 +959,43 @@ line it is `--models` with the names separated by commas and no spaces,
 `--models linear,network`. `models=None`, the default, runs the profile's own
 set.
 
-There are five families. They always run in this order, which is the order of
+There are seven families. They always run in this order, which is the order of
 the models table and the tie-break between equal scores, whatever order you name
 them in. A name given twice counts once.
 
 | Name | What it is | Configurations under `full` | Under `fast` |
 |---|---|---|---|
-| `linear` | logistic regression (classification) or ridge regression | 6 | 1 |
+| `linear` | logistic regression (classification) or **ridge regression** | 6 | 1 |
+| `lasso` | **lasso regression**, or the logistic regression with the lasso's penalty | 6 | not available |
 | `tree` | one decision tree | 1 (`tree-0`) | 1 |
-| `forest` | a random forest | 6 | not available |
-| `boosting` | histogram gradient boosting | 6 | not available |
+| `forest` | a **random forest** | 6 | not available |
+| `boosting` | histogram **gradient boosting** | 6 | not available |
+| `svm` | a **support vector machine** | 6 | not available |
 | `network` | a small neural network | 6 | not available |
+
+Every family does both tasks. `lasso`, `svm` and `network` run only when you name
+them. The six configurations are each family's usual settings; to run your own,
+see "Setting a model's parameters".
+
+**The lasso** gives a column that adds nothing a weight of exactly 0, so its
+statement of what the headline rests on shows which columns it left out. Measured
+on 71 tables made from 36 public ones, it did as well as the `linear` family on
+the tables as they are, and better on 34 of 35 once 40 columns of noise were added
+beside 300 rows. In a regression it is fitted on the target put on a spread of 1,
+so that one strength means the same on every table.
+
+**The support vector machine** is scikit-learn's `SVC` and `SVR`. Three things to
+know:
+
+- Its time grows with the square of the rows or faster, so each fit uses at most
+  5,000 rows, drawn at random (each class keeps its share). One `svm_rows_drawn`
+  warning says when that happened. `svm.max_rows` changes the number.
+- Its scores in `predictions.csv` are **not probabilities**. They order the rows as
+  the machine does, and one half is where it changes its answer. The headline
+  reads the order alone.
+- It has no iteration cap of its own unless you set `svm.max_iter`, and a very
+  large `C` on a table it cannot separate can take hours, above all with the
+  kernel `linear`.
 
 **The network.** `network` is scikit-learn's small feed-forward network
 (`MLPClassifier` for a classification, `MLPRegressor` for a regression). It runs
@@ -987,8 +1019,7 @@ settings are fixed too: the `adam` solver, `relu` units and a learning rate of
 the network is fitted on the target standardised over the rows of each fit, and
 its predictions are turned back to the target's scale before they are scored. It
 takes three or more classes as every family does. A fit that raises fails its
-configuration, and the run goes on with the others. No family's settings or grid
-can be passed in this version.
+configuration, and the run goes on with the others.
 
 **Fewer kinds of model.** When `models` leaves out a family of the profile's
 default set, one `default_family_left_out` warning names each family left out.
@@ -1005,11 +1036,12 @@ headline is no longer an honest measurement, and on tables of pure noise it is
 above zero on average.
 
 **The iteration cap.** `max_iter` (`--max-iter N`), a whole number of at least 1,
-1000 by default, is the iteration cap of the two models that iterate until they
-converge: the logistic regression of `linear` in a classification, and the
-network. It does not reach ridge regression, the tree or the forest, which have
-no cap. Boosting has its own `max_iter`, which is its number of trees (100 or
-300 on its grid); that is not changed. When scikit-learn reports that a fit of a
+1000 by default, is the iteration cap of the models that iterate until they
+converge: the logistic regression of `linear` in a classification, the lasso, and
+the network. It does not reach ridge regression, the tree or the forest, which
+have no cap. Boosting and the support vector machine each have a parameter
+`max_iter` of their own: boosting's is its number of trees (100 or 300 on its
+grid), and the machine's is a cap that is off. This argument changes neither. When scikit-learn reports that a fit of a
 configuration did not converge, one `not_converged` warning names every such
 configuration and the cap, and the fit's result is used as it is. For the
 network the count is the tool's own: a fit is named when it made `max_iter`
@@ -1023,8 +1055,8 @@ in the models table, in table order: the profile's set when nothing was passed.
 
 **Errors.** An invalid `models` or `max_iter` is an `input_error` before the table
 is loaded: a `models` that is not a list, tuple or set (a bare `"linear"` is
-refused), an empty one, a name that is not one of the five (the case counts), and
-under the fast profile `forest`, `boosting` or `network`, whose message says to
+refused), an empty one, a name that is not one of the seven (the case counts), and
+under the fast profile any but `linear` and `tree`, whose message says to
 use `full`. A `max_iter` that is not a whole number of at least 1 (`True` is
 refused too). On the command line an empty value, an empty item (`linear,,tree`),
 a name that is no family, a space after a comma, `--models` given twice, or a cap
@@ -1072,7 +1104,6 @@ print(result.warnings)                        # among them default_family_left_o
 
 **Limits.**
 
-- The settings and the grid of each family are fixed.
 - The network's inner tenth is drawn at random among each fit's rows (within each
   class in a classification), without regard to time order or entities: under
   time order it is not the latest rows, and with entities it cuts through them.
@@ -1120,6 +1151,127 @@ print(result.warnings)                        # among them default_family_left_o
   seconds on 1,500 rows by 20 columns, and about 90 seconds on 20,000 rows by 20
   columns there.
 
+## Setting a model's parameters
+
+`params` sets the parameters of the models that run. Each parameter takes one
+value, several, or a range, and **every combination runs**. `folds` says how many
+cross-validation folds compare them.
+
+```
+python -m mlprofessor profile --data examples/customers.csv --target churned --no-time-order --no-entities --models boosting,svm --param boosting.max_iter=50:150:50 --param boosting.max_leaf_nodes=3,7 --param svm.C=0.1:100:x10 --folds 10 --out runs/customers_tuned
+```
+
+The same in Python:
+
+```python
+from mlprofessor import profile
+
+result = profile("examples/customers.csv", "churned", time_col=False, group_col=False,
+                 models=["boosting", "svm"], folds=10,
+                 params={"boosting": {"max_iter": {"min": 50, "max": 150, "step": 50},
+                                      "max_leaf_nodes": [3, 7]},
+                         "svm": {"C": {"min": 0.1, "max": 100, "times": 10}}})
+print(result.models[["config", "params", "cv_mean", "chosen"]])
+```
+
+That is three times two settings of boosting and four of the support vector
+machine, each fitted on ten folds:
+
+```
+task: classification (rule), scheme: random
+rows: 400 loaded, 297 training, 100 holdout
+headline: roc_auc 0.766059 with svm-1; baseline chance 0.5; skill 0.532118
+setting: C 1.0 (one of 4 tried for svm)
+interval (95%, bootstrap_rows): score 0.663827 to 0.860864
+interval on skill: 0.327653 to 0.721728
+p-value: 0.000999001 (1000 shuffles)
+rests on (columns whose skill falls by at least 0.197038 shuffled): 'support_calls' 0.236806
+warnings: 3
+  date_column_undeclared [signup_date]: 'signup_date' looks like a date and is excluded (time_col=False). Pass it as time_col for a time-ordered split. Random split: this number is optimistic if the rows are ordered in time or one entity appears on many rows.
+  default_family_left_out: models leaves out linear, forest, of the full profile's default families (linear, forest, boosting). The headline measures fewer kinds of model than the tool's default, and a low score from it says less.
+  small_holdout: Small holdout: the rarer class has 36 holdout rows (fewer than 50); the score is uncertain.
+wrote profile.json and predictions.csv to runs/customers_tuned
+```
+
+**The ways to give a value.**
+
+| You want | In Python | On the command line |
+|---|---|---|
+| one value | `{"C": 10}` | `svm.C=10` |
+| several | `{"C": [0.1, 1, 10]}` | `svm.C=0.1,1,10` |
+| a range, adding a step | `{"n_estimators": {"min": 100, "max": 500, "step": 100}}` | `forest.n_estimators=100:500:100` |
+| a range, multiplying | `{"C": {"min": 0.01, "max": 100, "times": 10}}` | `svm.C=0.01:100:x10` |
+| a word, true or false, or none | `{"kernel": "linear"}`, `{"fit_intercept": False}`, `{"max_depth": None}` | `svm.kernel=linear`, `linear.fit_intercept=false`, `forest.max_depth=none` |
+| the layers of a network | `{"hidden_layer_sizes": "64x32"}` | `network.hidden_layer_sizes=64x32` |
+
+A range holds both its ends when a whole number of steps fits: 0.1 to 0.5 by 0.1
+is five values. Where a parameter takes both a count and a share, a whole number
+is a count and a number with a point is a share: `max_features` of `1` is one
+column, and of `1.0` all of them.
+
+**What runs.** A model you set at least one parameter of runs the combinations you
+gave and none of its usual settings; the parameters you leave out take their
+defaults. A model you set nothing of runs its usual settings, as ever. Ten values
+of one parameter, five of another and ten folds are 500 fits: at most 200 values
+for a parameter and 1,000 settings in a call are taken.
+
+**The headline is still an honest one.** However many settings you ask for, the
+folds choose among them, inside the training rows, and the chosen one alone is
+scored on the holdout, once. So:
+
+- compare settings **inside one call**, as a list or a range. Running the tool
+  again with another value because the headline was low, and keeping the best, is
+  choosing on the holdout: that headline is too high.
+- the `cv_mean` of the best of many settings is flattered by the choice. The
+  headline is not.
+- more settings do not promise a better headline. On a table of noise with 60
+  settings the honest headline was −0.02 on average, and the best of the 60 on the
+  holdout would have claimed 0.13.
+
+**`folds`,** a whole number from 2 to 20, is 5 when you say nothing. More folds
+train each fit on more of the rows and compare the models more steadily, for more
+time. It changes neither the holdout nor what the leak screen reads, so two runs
+that differ in it are scored on the same rows. With a rare class, or few entities,
+many folds leave some without a class or too few entities to form: the first is
+named (`fold_not_scored`), the second stops the run.
+
+**Every parameter there is.** The list, with each one's default, what it takes and
+a line on what it does:
+
+```
+python -m mlprofessor params
+python -m mlprofessor params --family svm
+```
+
+or `mlprofessor.model_params()`, a DataFrame. Those most often tuned:
+
+| Model | Parameters |
+|---|---|
+| `linear` | `alpha` for a number (larger is a stronger penalty; 0 is a plain straight line), `C` for classes (smaller is stronger) |
+| `lasso` | `alpha` for a number, `C` for classes |
+| `tree` | `max_depth`, `min_samples_leaf`, `max_features` |
+| `forest` | `n_estimators`, `max_depth`, `min_samples_leaf`, `max_features` |
+| `boosting` | `learning_rate`, `max_iter` (the number of trees), `max_leaf_nodes`, `max_depth`, `l2_regularization` |
+| `svm` | `C`, `gamma`, `kernel`, `epsilon` for a number, `max_rows` |
+| `network` | `hidden_layer_sizes`, `alpha`, `learning_rate_init`, `activation` |
+
+They are scikit-learn's parameters under scikit-learn's names, but for
+`svm.max_rows`, which is the tool's. The seed, the threads and the iteration cap
+of a run are its own arguments and not on the list.
+
+**Errors.** Before the table is read, an `input_error` says what is wrong and what
+would be right: a parameter the model does not have, a value it does not take, a
+range that is upside down, a model that does not run, too many settings. A
+parameter that belongs to the other task (`alpha` of `linear` in a classification)
+stops the run as soon as the task is known. A combination scikit-learn itself
+refuses is one failed row of the models table, named by `model_failed`, and the
+rest run.
+
+**What is recorded.** `input.params` holds every value that ran, `input.folds` the
+number, and each row of `models` its own setting and its score on every fold.
+
+`forecast` takes `params` and `folds` too: see "Predicting ahead".
+
 ## Predicting ahead
 
 `forecast` predicts the next values of a column of numbers, as many rows ahead
@@ -1159,7 +1311,7 @@ a linear model on 4, the forest and the network on 2 each and boosting on 1, and
 on 8 none beat a simple guess. So the tool tries several on your series and
 chooses by how they did inside the training rows. By
 default it runs `linear`, `forest`, `boosting` and `sarima`; `--models` names
-others, `tree` and `network` among them. `sarima` is
+others: `lasso`, `tree`, `svm` and `network`. `sarima` is
 [statsmodels'](https://www.statsmodels.org) and is a model of `forecast` only. So
 is `predalpha`, a model for prices that runs only where you name it: see
 [How far a price will move](#how-far-a-price-will-move).
@@ -1184,6 +1336,28 @@ held 75% to 96% (59% to 90% of a series that grows by a share of itself).
 
 **`simple`** beside them is what the best simple guess says: the value to use where
 the result says `no`.
+
+**Your own settings.** `params` and `folds` work as they do for `profile` (see
+"Setting a model's parameters"), and SARIMA's orders are parameters like any other:
+
+```
+python -m mlprofessor forecast --data examples/shop_sales.csv --target sales --time-col month --steps 6 --models sarima --param sarima.p=0:2:1 --param sarima.q=0:2:1 --folds 4 --out runs/shop_tuned
+```
+
+```
+120 rows, monthly, season 12; 30 held out
+  skill 0.504601 with sarima-4: not clearly better than the best simple guess
+  setting: (1, 1, 1)(0, 1, 1) with a season of 12 (one of 9 tried for sarima)
+  step 1 2026-01-01: 182.193 (174.129 to 188.028)
+  ...
+```
+
+Those are nine SARIMAs, (p, 1, q)(0, 1, 1), over four folds. The orders you leave
+out are those of its first usual setting: (0, 1, 1)(0, 1, 1) with a season, (2, 0, 1)
+without. There are 3 folds unless
+you say otherwise; a short series has room for fewer, and `fewer_folds` says how
+many ran. `python -m mlprofessor params --forecast` lists every parameter,
+PredAlpha's among them.
 
 ### What it needs
 
@@ -1594,8 +1768,9 @@ When you know which rows belong together, name their column with `group_col`
 - `full` (default): 18 model configurations across three families (linear,
   random forest, gradient boosting), five-fold cross-validation inside the
   training rows, 1,000 resamples for the interval and p-value. With `models` it
-  can also run the single decision tree and the neural network, or fewer
-  families (see "Choosing the models").
+  can also run the lasso, the single decision tree, the support vector machine
+  and the neural network, or fewer families (see "Choosing the models"), and with
+  `params` and `folds` other settings and another number of folds.
 - `fast`: two configurations (a linear model and a single decision tree), no
   grid, 200 resamples, and a cap of 2,000 usable rows. Under the random scheme
   the 2,000 rows kept are drawn at random from the seed; under the time-ordered
@@ -1764,9 +1939,18 @@ These limits are stated plainly. Each one is something the tool does not check.
 - **An identifier forced in can hide repeated rows.** The run goes ahead where it would
   have stopped for copies, with one `copies_rule_bypassed` warning; its headline is in
   part recall of rows the model has seen.
-- **The model families' settings are fixed.** `models` chooses which families run,
-  not how; `max_iter` is the only setting a caller can change. A headline from a
-  narrowed list says less when it is low (`default_family_left_out`).
+- **A headline from a narrowed list says less when it is low**
+  (`default_family_left_out`).
+- **The best headline of several calls is chosen on the holdout,** whether they
+  differ in `models`, in `params` or in `folds`. The tool cannot see an earlier
+  call. Compare settings inside one call.
+- **A setting is run as you ask for it,** however poor: a lasso with an `alpha` of 1
+  leaves every column out. Its scores on the folds say so; no warning does.
+- **The support vector machine's scores are not probabilities,** each of its fits
+  uses at most 5,000 rows unless you raise `svm.max_rows`, and a very large `C` can
+  take hours.
+- **Which columns a lasso leaves out is not a finding.** Of two that say the same it
+  keeps one, and which one can turn on a few rows.
 - **The network's inner tenth ignores the scheme.** Each fit holds out a tenth of
   its rows, drawn at random (within each class in a classification), under time
   order and with entities too. It decides when the fit stops and which pass's

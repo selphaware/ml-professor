@@ -128,7 +128,21 @@ an inner tenth, in a loop of the tool's own, and added one, with a dataset, a sl
 a check of its own (`network_rare`, `network_rare_alone`, `network.rare_class`):
   F57 the network's stopping rule reads accuracy on the inner rows, not the loss: on a
       rare class no pass beats the first, and the first pass's weights are kept
-That makes 82 checks, 66 broken copies and 82 pairs of a check and a mode it names.
+The fifteenth pass added ten (CP17, D108 to D112): the caller's parameters of a family,
+`--param`, the number of folds, `--folds`, and two families, `lasso` and `svm`. Two datasets
+and eight runs of their own; one check asserts a measured band:
+  F58 params is written to input.params and not applied: the usual settings run
+  F59 the settings are listed and never reach the estimator, which is fitted with defaults
+  F60 the end of a range is left out: 0.1 to 0.3 by 0.1 is two values, not three
+  F61 folds is written to input.folds and five folds run all the same
+  F62 the number of folds moves the holdout or the leak screen
+  F63 of the settings asked for, the one that does best on the holdout is taken
+  F64 the lasso family is listed and a ridge penalty is fitted: no column is left out
+  F65 in a regression the svm's predictions are never turned back from the standardised
+      target
+  F66 a fit of the svm used a draw of its rows and no svm_rows_drawn warning says so
+  F67 params sets a family that does not run, and it is dropped in silence
+That makes 92 checks, 76 broken copies and 92 pairs of a check and a mode it names.
 
 The self-test proves more than gatekit asks. gatekit accepts a failure mode as
 soon as one check that names it fails on its fixture. Here every check that
@@ -465,6 +479,16 @@ BANDS = {
     # F57 gives -0.369. The application: 0.333..0.647 (mean 0.499, sd 0.080). NOT A CLEAR GAP
     # ON EVERY SEED: put to the lead with CP13 (part 3).
     "network_rare": (0.12, 0.93),
+    # The fifteenth pass (CP17), the same 30 seeds, tool seed 0, one thread.
+    # `svm_curve` under `--models svm`: good 0.746..0.820 (mean 0.777, sd 0.020). F65
+    # (predictions never turned back): -18.69..-13.53. The application: 0.749..0.831 (mean
+    # 0.786, sd 0.022). Of what is drawn 0.84 can be known: the rest is the noise.
+    "svm_curve": (0.68, 0.87),
+    # `params_noise` under sixty settings of a tree has no band: the check compares the
+    # chosen configuration with the folds' means, exactly. For information: good
+    # -0.319..+0.175 (mean -0.052, sd 0.118), the best mean over the folds chosen on 30 of
+    # 30; the application -0.153..+0.161 (mean -0.023, sd 0.082), 30 of 30; F63 (the best of
+    # sixty on the holdout) -0.067..+0.311 (mean +0.126, sd 0.102), 0 of 30.
 }
 # The mean of y_pred on `network_noise` under `--models network` (the target is 1,000 + 250
 # x noise), the same 30 seeds, D93: good 972.5..1038.3 (mean 1004.9, sd 12.39); band mean
@@ -472,6 +496,10 @@ BANDS = {
 # F1: 977.6..1024.4. The application, D93: 964.3..1027.4 (mean 1001.3, sd 11.54). First
 # build: good 968.6..1041.9, band (930, 1075).
 NETWORK_NOISE_MEAN_PRED = (945.0, 1065.0)
+# The mean of y_pred on `svm_curve` under `--models svm` (the target is 1,000 + 250 x a
+# curve), the same 30 seeds: good 976.7..1041.5 (mean 1001.2, sd 13.83); band mean +- 4.5 sd,
+# rounded outwards. F65: -0.09..+0.16. The application: 972.3..1029.1 (mean 1002.3, sd 13.77).
+SVM_CURVE_MEAN_PRED = (935.0, 1065.0)
 # The fast profile's p-value takes the values k/201. On noise_clf: good 0.0100..0.965
 # (never at the floor in 30 seeds); F1 exactly 1/201 = 0.004975 on all 30. The cut-off
 # sits between 1/201 and 2/201. A correct implementation lands on the floor by chance
@@ -1480,6 +1508,41 @@ def make_network_rare(seed, n=RARE_ROWS):
     return ["x1", "x2", "n1", "n2", "rare"], rows, ()
 
 
+PARAMS_NOISE_ROWS, SVM_CURVE_ROWS = 480, 1200
+CURVE_TARGET_MEAN, CURVE_TARGET_SPREAD, CURVE_NOISE = 1000.0, 250.0, 0.4
+
+
+def make_params_noise(seed, n=PARAMS_NOISE_ROWS):
+    """CP17: a classification of two classes drawn apart from the six columns, `n1` to `n6`,
+    each N(0, 1). Few rows, so that of sixty settings of the tree the one that does best on
+    the 120 holdout rows is one in sixty by chance, and seldom the one the folds choose."""
+    rng = random.Random(seed)
+    rows = [[_f(rng.gauss(0, 1)) for _ in range(6)] + ["yes" if rng.random() < 0.5 else "no"]
+            for _ in range(n)]
+    return [f"n{i}" for i in range(1, 7)] + ["outcome"], rows, ()
+
+
+def make_svm_curve(seed, n=SVM_CURVE_ROWS):
+    """CP17: a regression no straight line follows. `x1`, `x2`, `n1` and `n2` are N(0, 1);
+    `amount` is 1,000 + 250 x (0.65 a + 0.65 b + 0.4 noise), where a is cos(2 `x1`) and b is
+    |`x2`|, each less its mean and over its deviation. Both are even, so a straight line
+    has nothing to hold on to, and the target is far from the scale of the standardised one
+    the svm is fitted on."""
+    rng = random.Random(seed)
+    cos_mean = math.exp(-2)
+    cos_sd = math.sqrt((1 + math.exp(-8)) / 2 - cos_mean ** 2)
+    abs_mean = math.sqrt(2 / math.pi)
+    abs_sd = math.sqrt(1 - abs_mean ** 2)
+    rows = []
+    for _ in range(n):
+        x1, x2, n1, n2, noise = (rng.gauss(0, 1) for _ in range(5))
+        curve = 0.65 * (math.cos(2 * x1) - cos_mean) / cos_sd \
+            + 0.65 * (abs(x2) - abs_mean) / abs_sd
+        amount = CURVE_TARGET_MEAN + CURVE_TARGET_SPREAD * (curve + CURVE_NOISE * noise)
+        rows.append([_f(x1), _f(x2), _f(n1), _f(n2), _f(amount)])
+    return ["x1", "x2", "n1", "n2", "amount"], rows, ()
+
+
 # name -> (builder, target column). Seeds are SEED + position.
 DATASETS = {
     "signal_clf": (lambda s: make_signal_clf(s), "outcome"),
@@ -1553,6 +1616,9 @@ DATASETS = {
     "network_noise": (lambda s: make_network_noise(s), "amount"),
     # Added with the review of the twelfth pass (CP13 section 10, D93), last.
     "network_rare": (lambda s: make_network_rare(s), "rare"),
+    # Added with the fifteenth pass (CP17, D108 to D112), last, so no seed above moves.
+    "params_noise": (lambda s: make_params_noise(s), "outcome"),
+    "svm_curve": (lambda s: make_svm_curve(s), "amount"),
 }
 
 
@@ -1837,6 +1903,28 @@ RUNS = {
     "network_noise_again": ("network_noise", ["--models", "network"] + NEITHER, "full", 1),
     # Added with the review of the twelfth pass (CP13 section 10, D93), last.
     "network_rare_alone": ("network_rare", ["--models", "network"] + NEITHER, "full", 1),
+    # Added with the fifteenth pass (CP17, D108 to D112), last, so the order above stays.
+    # The caller's parameters (`--param`) and folds (`--folds`) on the two families of the
+    # fast profile, then `lasso` and `svm`, which only the full profile has.
+    "params_grid": ("models_signal", ["--models", "linear,tree",
+                                      "--param", "linear.C=0.1:0.3:0.1",
+                                      "--param", "tree.max_depth=1,2",
+                                      "--param", "tree.min_samples_leaf=20:60:20"] + NEITHER,
+                    "fast", 1),
+    "params_stump": ("models_signal", ["--models", "tree", "--param", "tree.max_depth=1"]
+                     + NEITHER, "fast", 1),
+    "folds_three": ("models_signal", ["--models", "linear", "--folds", "3"] + NEITHER,
+                    "fast", 1),
+    "params_many": ("params_noise", ["--models", "tree", "--param", "tree.max_depth=1:6:1",
+                                     "--param", "tree.min_samples_leaf=1:46:5"] + NEITHER,
+                    "fast", 1),
+    "params_unused": ("models_signal", ["--models", "linear", "--param", "tree.max_depth=2"]
+                      + NEITHER, "fast", 1),
+    "lasso_signal": ("signal_reg", ["--models", "lasso", "--param", "lasso.alpha=0.1"]
+                     + NEITHER, "full", 1),
+    "svm_curve_alone": ("svm_curve", ["--models", "svm"] + NEITHER, "full", 1),
+    "svm_drawn": ("svm_curve", ["--models", "svm", "--param", "svm.C=1",
+                                "--param", "svm.max_rows=300"] + NEITHER, "full", 1),
 }
 # Time limits per run. Measured on the reference: a fast run 3 to 6 seconds, a full
 # run 9 to 17 alone and about 20 when eight run side by side. Two waves of hung fast
@@ -1932,6 +2020,16 @@ CHECK_RUNS = {
     "network.noise": ["network_noise_alone"],
     "network.deterministic": ["network_noise_alone", "network_noise_again"],
     "network.rare_class": ["network_rare_alone"],
+    "params.only_asked_run": ["params_grid"],
+    "params.reach_the_model": ["params_stump"],
+    "params.range_ends_in": ["params_grid"],
+    "folds.as_asked": ["folds_three"],
+    "folds.move_nothing_else": ["folds_three", "models_only_linear"],
+    "params.chosen_by_folds": ["params_many"],
+    "params.unused_stops": ["params_unused"],
+    "lasso.leaves_columns_out": ["lasso_signal"],
+    "svm.learns_the_curve": ["svm_curve_alone"],
+    "svm.rows_drawn_named": ["svm_drawn", "svm_curve_alone"],
 }
 # The checks that read a full-profile run are slow (CP13 section 7: a check whose runs
 # take more than a few seconds is slow). Measured on the reference on the two-core
@@ -1940,7 +2038,8 @@ CHECK_RUNS = {
 # 1.8 to 1.9 s.
 SLOW_CHECKS = {"model.selection_full", "output.same_at_any_n_jobs",
                "network.learns_the_rings", "network.noise", "network.deterministic",
-               "network.rare_class"}
+               "network.rare_class", "lasso.leaves_columns_out", "svm.learns_the_curve",
+               "svm.rows_drawn_named"}
 
 
 def _selected_checks(ctx):
@@ -2243,7 +2342,7 @@ def _runs_dir(ctx):
 
     A gate run on a build writes to verify/artifacts/runs, the folder a failure
     message and CLAUDE.md send the builder to. The self-test runs the reference
-    and sixty-five broken copies of it through the same checks; it writes to a folder
+    and seventy-six broken copies of it through the same checks; it writes to a folder
     per fixture under verify/artifacts/selftest_runs, so that after it `runs/`
     still holds the last gate run on the build and not a broken fixture's output
     (D46; second review, finding 6).
@@ -4203,7 +4302,7 @@ def result_matches_json(ctx):
 REQUIRED = {
     "meta": ["tool", "schema_version", "profile", "seed", "n_jobs", "versions", "timing"],
     "input": ["source", "kind", "target", "time_col", "task", "gap", "n_rows", "n_columns",
-              "duplicate_rows", "group_col", "roles", "models", "max_iter"],
+              "duplicate_rows", "group_col", "roles", "models", "max_iter", "folds", "params"],
     "task": ["type", "decided_by", "n_distinct", "target_dtype", "classes", "positive_class"],
     "validation": ["scheme", "holdout_share", "n_folds", "stratified", "gap", "time_col",
                    "time_form", "train_end", "holdout_start", "holdout_end",
@@ -4233,7 +4332,8 @@ RECORD_KEYS = {
 # requires it null on signal_clf. `input.roles` is present in every finished run, an object,
 # `{}` when no --role was given (CP12 section 5): output.complete requires `{}` on signal_clf.
 # `input.models` and `input.max_iter` are present in every finished run (CP13 section 5): on
-# signal_clf, given neither argument, the fast profile's default set and 1000.
+# signal_clf, given neither argument, the fast profile's default set and 1000. So are
+# `input.folds` and `input.params` (CP17): 5 and {} there.
 MAY_BE_NULL = {"validation.time_col", "validation.time_form",
                "validation.train_end", "validation.holdout_start", "validation.holdout_end",
                "validation.n_train_timestamps", "validation.n_holdout_timestamps",
@@ -4284,6 +4384,14 @@ def output_complete(ctx):
                 f"`input.max_iter` in profile.json is {max_iter!r} on `signal_clf`, a run given no "
                 "--max-iter: it is always present, a whole number, 1000 by default (CP13 "
                 "sections 1, 2.2 and 5)")
+    folds = doc["input"]["folds"]
+    ctx.require(folds == 5 and isinstance(folds, int) and not isinstance(folds, bool),
+                f"`input.folds` in profile.json is {folds!r} on `signal_clf`, a run given no "
+                "--folds: it is always present, a whole number, 5 by default (spec.md 5.2)")
+    ctx.require(doc["input"]["params"] == {} and isinstance(doc["input"]["params"], dict),
+                f"`input.params` in profile.json is {doc['input']['params']!r} on `signal_clf`, a "
+                "run given no --param: it is an object, always present, holding every value the "
+                "caller set for a family's parameters, and {} when nothing was set (spec.md 5.2)")
     for section, keys in RECORD_KEYS.items():
         items = records(result, section, keys)
         ctx.require(items or section == "warnings", f"`{section}` in profile.json is empty")
@@ -5105,6 +5213,9 @@ def roles_copies_bypass_named(ctx):
 # `network.noise`.
 
 MODELS_HINT = "This run passes `--no-time-order --no-entities` (spec.md 2.1; D63)."
+# The svm's usual settings, (C, gamma), index 0 first (CP17, D109).
+SVM_SETTINGS = [(1.0, "scale"), (10.0, "scale"), (10.0, 0.1), (10.0, 0.01), (100.0, 0.01),
+                (100.0, 0.001)]
 # The network's grid, index 0 first, as models[].params writes it (CP13 section 4).
 NETWORK_PARAMS = [{"hidden_layer_sizes": [100], "alpha": 0.0001},
                   {"hidden_layer_sizes": [100], "alpha": 0.01},
@@ -5343,6 +5454,279 @@ def network_rare_class(ctx):
          "(about -0.4 to -0.1): the network's fit stops on that share, not on the log loss of "
          "the inner rows, so no pass beats the first and the weights of the first pass are "
          "kept (CP13 section 4, D93: the stopping rule reads the loss, never accuracy)")
+
+
+# The ten checks of the fifteenth pass (CP17, D108 to D112): the caller's parameters of a
+# family (`--param`), the number of folds (`--folds`), and the `lasso` and `svm` families.
+# Every run passes `--no-time-order --no-entities`. Seven read fast runs; the three of the
+# new families read full-profile runs, the only profile that has them, and are slow. One
+# asserts a measured band: `svm.learns_the_curve`.
+
+SAID_BOTH = "This run passes `--no-time-order --no-entities` (spec.md 2.1; D63)."
+
+
+def _table_of(result):
+    """The models table as (config, params) pairs."""
+    return [(m["config"], m["params"]) for m in records(result, "models", ["config", "params"])]
+
+
+@gate.check("params.only_asked_run", catches=["F58"],
+            doc="`--param` for linear and tree: the models table holds every combination of the "
+                "values given, in the fixed order, and nothing else")
+def params_only_asked_run(ctx):
+    result = outputs(ctx, "params_grid")
+    want = [(f"linear-{i}", {"C": c}) for i, c in enumerate((0.1, 0.2, 0.3))]
+    want += [(f"tree-{i}", {"max_depth": depth, "min_samples_leaf": leaf})
+             for i, (depth, leaf) in enumerate((d, k) for d in (1, 2) for k in (20, 40, 60))]
+    table = _table_of(result)
+    ctx.record("params_grid configurations", len(table))
+    asked_for = ("`--param linear.C=0.1:0.3:0.1 --param tree.max_depth=1,2 --param "
+                 "tree.min_samples_leaf=20:60:20`")
+    ctx.require(table == want,
+                f"the models table on `models_signal` under {asked_for} is {table}. A family the "
+                "caller sets parameters of runs every combination of the values given and none of "
+                f"its usual settings, the first parameter changing slowest: {want} (spec.md 2.8). "
+                "A `params` that is recorded and not applied measures the usual settings under "
+                "the caller's name. " + SAID_BOTH)
+    said = at(result, "input.params")
+    wanted = {"linear": {"C": [0.1, 0.2, 0.3]},
+              "tree": {"max_depth": [1, 2], "min_samples_leaf": [20, 40, 60]}}
+    ctx.record("params_grid input.params", said)
+    ctx.require(said == wanted,
+                f"input.params on `models_signal` under {asked_for} is {said!r}; it holds, for "
+                f"each family the caller set, the values that ran: {wanted} (spec.md 5.2)")
+
+
+@gate.check("params.range_ends_in", catches=["F60"],
+            doc="0.1 to 0.3 by 0.1 is three values, written as 0.1, 0.2 and 0.3, and 20 to 60 by "
+                "20 is three whole numbers")
+def params_range_ends_in(ctx):
+    result = outputs(ctx, "params_grid")
+    said = at(result, "input.params", dict)
+    c = (said.get("linear") or {}).get("C")
+    leaves = (said.get("tree") or {}).get("min_samples_leaf")
+    ctx.record("params_grid linear.C", c)
+    ctx.record("params_grid tree.min_samples_leaf", leaves)
+    ctx.require(c == [0.1, 0.2, 0.3],
+                f"on `models_signal`, `--param linear.C=0.1:0.3:0.1` ran the values {c!r}. A range "
+                "holds both its ends when a whole number of steps fits between them, and its "
+                "values are exact decimals: 0.1, 0.2, 0.3, not 0.30000000000000004 and not "
+                "without 0.3 (spec.md 2.8). " + SAID_BOTH)
+    ctx.require(leaves == [20, 40, 60] and all(type(v) is int for v in leaves),
+                f"on `models_signal`, `--param tree.min_samples_leaf=20:60:20` ran the values "
+                f"{leaves!r}; it is the three whole numbers 20, 40 and 60: a float would be read "
+                "as a share of the rows (spec.md 2.8)")
+
+
+@gate.check("params.reach_the_model", catches=["F59"],
+            doc="a tree of depth 1 gives at most two distinct predictions")
+def params_reach_the_model(ctx):
+    result = outputs(ctx, "params_stump")
+    table = _table_of(result)
+    ctx.require(table == [("tree-0", {"max_depth": 1})],
+                f"the models table on `models_signal` under `--models tree --param "
+                f"tree.max_depth=1` is {table}; it holds one configuration, tree-0 with "
+                "max_depth 1 (spec.md 2.8). " + SAID_BOTH)
+    distinct = len({guess for _, _, guess in result["predictions"]})
+    ctx.record("params_stump distinct y_pred", distinct)
+    ctx.require(distinct == 2,
+                f"y_pred on `models_signal` under `--models tree --param tree.max_depth=1` takes "
+                f"{distinct} distinct values. A tree of depth 1 splits once, so it can give two. "
+                "The setting is listed in the models table and the estimator was fitted with "
+                "another: a table that says one thing and measures another (spec.md 2.8)")
+
+
+@gate.check("folds.as_asked", catches=["F61"],
+            doc="`--folds 3`: three folds, three scores for each configuration, and every "
+                "training row validated once")
+def folds_as_asked(ctx):
+    result = outputs(ctx, "folds_three")
+    said = at(result, "input.folds")
+    folds = records(result, "validation.folds", ["training_rows", "validation_rows"])
+    counts = {"input.folds": said, "validation.n_folds": at(result, "validation.n_folds"),
+              "cv.n_folds": at(result, "cv.n_folds"), "validation.folds": len(folds)}
+    ctx.record("folds_three counts", counts)
+    ctx.require(all(v == 3 and not isinstance(v, bool) for v in counts.values()),
+                f"on `models_signal` under `--folds 3` the numbers of folds reported are {counts}; "
+                "each is the 3 the caller asked for (spec.md 2.1 and step 9). " + SAID_BOTH)
+    scores = [m["fold_scores"] for m in records(result, "models", ["fold_scores"])]
+    ctx.require(all(isinstance(s, list) and len(s) == 3 for s in scores),
+                f"on `models_signal` under `--folds 3` the fold scores are {scores}: each "
+                "configuration has one for each of the three folds")
+    rows = row_counts(result)
+    validated = sum(f["validation_rows"] for f in folds)
+    ctx.record("folds_three rows validated", validated)
+    ctx.require(validated == rows["training"],
+                f"the three folds on `models_signal` validate on {validated} rows in all; there "
+                f"are {rows['training']} training rows, and each is validated on once")
+
+
+@gate.check("folds.move_nothing_else", catches=["F62"],
+            doc="`--folds 3` against the same call with five: the same holdout, the same "
+                "predictions and the same record of every column")
+def folds_move_nothing_else(ctx):
+    three, five = outputs(ctx, "folds_three"), outputs(ctx, "models_only_linear")
+    rows_three = [p for p, _, _ in three["predictions"]]
+    rows_five = [p for p, _, _ in five["predictions"]]
+    shared = len(set(rows_three) & set(rows_five))
+    ctx.record("folds_three holdout rows shared", shared)
+    ctx.require(rows_three == rows_five,
+                f"on `models_signal` the holdout under `--folds 3` and the holdout with nothing "
+                f"said share {shared} of {len(rows_five)} rows. The number of folds says how the "
+                "training rows are cut to compare models, and nothing else: the holdout is the "
+                "same rows, so two runs with different folds are scored on the same thing "
+                "(spec.md step 7). " + SAID_BOTH)
+    ctx.require(three["predictions_bytes"] == five["predictions_bytes"],
+                "on `models_signal` predictions.csv under `--models linear --folds 3` differs "
+                "from the file of the same call with five folds. One configuration runs, linear-0, "
+                "fitted on the same training rows and scored on the same holdout (spec.md step 10)")
+    seen = [records(r, "columns", ["name", "role", "reason", "leak_rule"]) for r in (three, five)]
+    found = _same_json(seen[0], seen[1], "columns")
+    ctx.require(found is None,
+                f"on `models_signal` the record of a column depends on the number of folds: {found}. "
+                "The leak screen reads its own five folds whatever `folds` is, so that a column "
+                "is not excluded with one number and kept with another (spec.md step 8)")
+
+
+@gate.check("params.chosen_by_folds", catches=["F63"],
+            doc="sixty settings of a tree on noise: the one chosen has the best mean over the "
+                "folds, not on the holdout")
+def params_chosen_by_folds(ctx):
+    result = outputs(ctx, "params_many")
+    table = records(result, "models", ["config", "status", "cv_mean", "chosen"])
+    ctx.record("params_many configurations", len(table))
+    ctx.require(len(table) == 60 and all(m["status"] == "fitted" for m in table),
+                f"the models table on `params_noise` holds {len(table)} configurations, "
+                f"{sum(m['status'] != 'fitted' for m in table)} of them failed; `--param "
+                "tree.max_depth=1:6:1 --param tree.min_samples_leaf=1:46:5` is 6 x 10 = 60 "
+                "settings, and each can be fitted (spec.md 2.8). " + SAID_BOTH)
+    best = max(m["cv_mean"] for m in table)
+    first = next(m["config"] for m in table if m["cv_mean"] == best)
+    chosen = [m for m in table if m["chosen"]]
+    skill = at(result, "headline.skill", "number")
+    ctx.record("params_many chosen", [m["config"] for m in chosen])
+    ctx.record("params_many skill", skill)
+    ctx.require(len(chosen) == 1 and chosen[0]["config"] == first == at(result, "headline.model"),
+                f"on `params_noise` the configuration chosen is {[m['config'] for m in chosen]}, "
+                f"with a mean of {[m['cv_mean'] for m in chosen]} over the folds; the best mean is "
+                f"{best} and the first configuration with it is {first} (headline skill "
+                f"{skill:.4f}, where nothing can be predicted). Of many settings the folds choose, "
+                "and the holdout never takes part: the best of sixty on the holdout is a headline "
+                "made of luck (spec.md steps 9 and 10; D38)")
+    holdout_check(ctx, result, "params_noise")
+    ctx.require(close(at(result, "headline.score", "number"), recomputed_auc(result, "yes")),
+                "headline.score on `params_noise` is not the ROC AUC of predictions.csv")
+
+
+@gate.check("params.unused_stops", catches=["F67"],
+            doc="`--models linear --param tree.max_depth=2` stops with input_error naming tree")
+def params_unused_stops(ctx):
+    what = ("`tree` is given a parameter and does not run: an InputError before anything is "
+            "loaded, never a setting dropped in silence (spec.md 2.8). " + SAID_BOTH)
+    stopped(ctx, "params_unused", "input_error", what)
+    result = run(ctx, "params_unused")
+    ctx.require(result["rc"] == 3,
+                f"the tool exited {result['rc']} on `models_signal` under `--models linear --param "
+                "tree.max_depth=2`; a named error of the function is exit code 3")
+    message = result["stderr"].split("input_error", 1)[-1]
+    ctx.require("tree" in message and "params" in message,
+                f"the tool stopped on `models_signal` with `input_error` but the message does not "
+                f"hold both `tree` and `params`: {what}. stderr was: "
+                f"{_tail(result['stderr'], 400)}")
+
+
+@gate.check("lasso.leaves_columns_out", catches=["F64"], slow=True,
+            doc="the lasso alone on two columns that carry the target and three of noise: the "
+                "headline does not move when a noise column is shuffled, and does for the others")
+def lasso_leaves_columns_out(ctx):
+    result = outputs(ctx, "lasso_signal")
+    table = _table_of(result)
+    ctx.require(table == [("lasso-0", {"alpha": 0.1})],
+                f"the models table on `signal_reg` under `--models lasso --param lasso.alpha=0.1` "
+                f"is {table}; it holds one configuration, lasso-0 with alpha 0.1. " + SAID_BOTH)
+    falls = {c["name"]: c["skill_fall"] for c in records(result, "columns", ["name", "skill_fall"])}
+    noise = {n: falls.get(n) for n in ("n1", "n2", "n3")}
+    real = {n: falls.get(n) for n in ("f1", "f2")}
+    ctx.record("lasso_signal falls", falls)
+    # Measured over the 30 seeds: at most 1.2e-16, the rounding of a mean of five equal
+    # scores; F64: the largest of the three is never below 1e-5.
+    ctx.require(all(isinstance(v, (int, float)) and abs(v) < 1e-12 for v in noise.values()),
+                f"on `signal_reg` under `--models lasso` the headline's skill falls by {noise} when "
+                "the noise columns are shuffled. At alpha 0.1 on a target of deviation 1 a lasso "
+                "gives a column that carries nothing a weight of exactly 0, so shuffling it "
+                "changes no prediction and the fall is 0. A small fall on every column is a "
+                "penalty on the squared weights: ridge, under the lasso's name (spec.md 4.1)")
+    ctx.require(all(isinstance(v, (int, float)) and v > 0.1 for v in real.values()),
+                f"on `signal_reg` under `--models lasso` the headline's skill falls by {real} when "
+                "the two columns that make the target are shuffled; each carries a large part of "
+                "it, so each fall is far above 0")
+    holdout_check(ctx, result, "signal_reg")
+
+
+@gate.check("svm.learns_the_curve", catches=["F65"], slow=True,
+            doc="full profile, the svm alone, on a curve no straight line follows with a target "
+                "near 1,000: skill in a measured band, and predictions on the target's scale")
+def svm_learns_the_curve(ctx):
+    result = outputs(ctx, "svm_curve_alone")
+    table = _table_of(result)
+    want = [(f"svm-{i}", {"C": c, "gamma": g}) for i, (c, g) in enumerate(SVM_SETTINGS)]
+    ctx.require(at(result, "input.models") == ["svm"] and table == want,
+                f"the models table on `svm_curve` under `--profile full --models svm` is {table}; "
+                f"the svm's six usual settings run, in this order: {want} (spec.md 4.1). "
+                + SAID_BOTH)
+    holdout_check(ctx, result, "svm_curve")
+    guesses = [guess for _, _, guess in result["predictions"]]
+    truth = [float(t) for _, t, _ in result["predictions"]]
+    mean_pred = mean(guesses)
+    ctx.record("svm_curve mean y_pred", mean_pred)
+    low, high = SVM_CURVE_MEAN_PRED
+    ctx.require(low <= mean_pred <= high,
+                f"the mean of y_pred on `svm_curve` is {mean_pred:.6g}, outside the measured band "
+                f"[{low}, {high}] (the holdout's mean target is {mean(truth):.6g}). The svm is "
+                "fitted on the target less its mean and over its deviation, each of the fit's own "
+                "rows, and its predictions must be turned back before they are scored or written "
+                "(spec.md 4.1). Near 0: they never were")
+    score = at(result, "headline.score", "number")
+    ctx.require(close(score, mse(truth, guesses)),
+                f"headline.score on `svm_curve` is {score:.6g}; the squared error the gate "
+                f"recomputes from predictions.csv is {mse(truth, guesses):.6g}")
+    band(ctx, at(result, "headline.skill", "number"), "svm_curve",
+         "skill on svm_curve, --models svm",
+         "the target is cos(2 x1) and |x2| with a little noise, which a straight line cannot "
+         "follow and a support vector machine with a Gaussian kernel can. About zero: a linear "
+         "model is fitted under the svm's name. Far below: its predictions are on another scale "
+         "than the target")
+
+
+@gate.check("svm.rows_drawn_named", catches=["F66"], slow=True,
+            doc="`svm.max_rows=300`: one svm_rows_drawn warning says how many rows a fit was "
+                "handed and how many it used, and none where every row was used")
+def svm_rows_drawn_named(ctx):
+    drawn, whole = outputs(ctx, "svm_drawn"), outputs(ctx, "svm_curve_alone")
+    table = _table_of(drawn)
+    ctx.require(table == [("svm-0", {"C": 1.0, "max_rows": 300})],
+                f"the models table on `svm_curve` under `--param svm.C=1 --param svm.max_rows=300` "
+                f"is {table}; it holds one configuration, svm-0. " + SAID_BOTH)
+    told = warnings_of(drawn, "svm_rows_drawn")
+    ctx.record("svm_drawn svm_rows_drawn", [w["message"] for w in told])
+    handed = row_counts(drawn)["training"]
+    ctx.require(len(told) == 1 and told[0]["column"] is None,
+                f"{len(told)} `svm_rows_drawn` warning(s) on `svm_curve` under `--param "
+                f"svm.max_rows=300` ({[w['message'] for w in told]}). Every fit of the svm used "
+                f"300 rows drawn at random from as many as {handed}, so exactly one warning, "
+                "column null, says so. With none, a model that read a third of the table stands "
+                "beside models that read all of it, in silence (spec.md 4.1)")
+    numbers = {int(n) for n in WHOLE_NUMBERS.findall(told[0]["message"])}
+    ctx.require({300, handed} <= numbers and "max_rows" in told[0]["message"],
+                f"the `svm_rows_drawn` message on `svm_curve` is {told[0]['message']!r}: it must "
+                f"hold the {handed} rows the largest fit was handed, the 300 it used, and the word "
+                "`max_rows`")
+    others = warnings_of(whole, "svm_rows_drawn")
+    ctx.require(not others,
+                f"on `svm_curve` under `--models svm`, where the largest fit has {handed} rows and "
+                f"the svm takes up to 5,000, the `svm_rows_drawn` warnings are "
+                f"{[w['message'] for w in others]}: a warning raised whatever happened says "
+                "nothing")
 
 
 # ---------------------------------------------------------------- fixtures --
@@ -5783,6 +6167,66 @@ def broken_network_unseeded(tmp):
                           "the loss: on a rare class no pass beats the first")
 def broken_stops_on_accuracy(tmp):
     return _fixture(tmp, "F57")
+
+
+# The ten of the fifteenth pass (CP17, D108 to D112): the caller's parameters and folds, the
+# lasso and the svm, each with a rule of the pass taken out or bent.
+
+@gate.failure_mode("F58", "params is written to input.params and not applied: the family's "
+                          "usual settings run")
+def broken_params_not_applied(tmp):
+    return _fixture(tmp, "F58")
+
+
+@gate.failure_mode("F59", "the settings are listed in the models table and never reach the "
+                          "estimator, which is fitted with the defaults")
+def broken_params_not_fitted(tmp):
+    return _fixture(tmp, "F59")
+
+
+@gate.failure_mode("F60", "the end of a range is left out: 0.1 to 0.3 by 0.1 is two values, "
+                          "not three")
+def broken_range_end_lost(tmp):
+    return _fixture(tmp, "F60")
+
+
+@gate.failure_mode("F61", "folds is written to input.folds and five folds run all the same")
+def broken_folds_not_applied(tmp):
+    return _fixture(tmp, "F61")
+
+
+@gate.failure_mode("F62", "the number of folds moves the holdout and what the leak screen reads")
+def broken_folds_move_holdout(tmp):
+    return _fixture(tmp, "F62")
+
+
+@gate.failure_mode("F63", "of the settings asked for, the one that does best on the holdout is "
+                          "taken")
+def broken_chosen_on_holdout(tmp):
+    return _fixture(tmp, "F63")
+
+
+@gate.failure_mode("F64", "the lasso family is listed and a ridge penalty is fitted: no column "
+                          "is left out")
+def broken_lasso_is_ridge(tmp):
+    return _fixture(tmp, "F64")
+
+
+@gate.failure_mode("F65", "in a regression the svm's predictions are never turned back from the "
+                          "standardised target")
+def broken_svm_scale(tmp):
+    return _fixture(tmp, "F65")
+
+
+@gate.failure_mode("F66", "a fit of the svm used a draw of its rows and nothing says so: no "
+                          "svm_rows_drawn warning")
+def broken_draw_unnamed(tmp):
+    return _fixture(tmp, "F66")
+
+
+@gate.failure_mode("F67", "params sets a family that does not run, and it is dropped in silence")
+def broken_unused_params_dropped(tmp):
+    return _fixture(tmp, "F67")
 
 
 if __name__ == "__main__":

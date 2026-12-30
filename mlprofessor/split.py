@@ -39,19 +39,19 @@ def _holdout_quotas(group_sizes, holdout_size):
     return quotas
 
 
-def _deal_into_folds(shuffled_groups):
+def _deal_into_folds(shuffled_groups, n_folds):
     """Deal rows to the folds in turn, class after class, so fold sizes differ by at most one."""
     fold_of_position = {}
     turn = 0
     for group in shuffled_groups:
         for position in group:
-            fold_of_position[int(position)] = turn % N_FOLDS
+            fold_of_position[int(position)] = turn % n_folds
             turn += 1
     return fold_of_position
 
 
-MIN_UNITS = 6
-MIN_FOLD_UNITS = N_FOLDS
+def _in_words(count):
+    return {5: "five", 6: "six"}.get(count, str(count))
 
 
 def units_of(groups, n_rows):
@@ -156,13 +156,13 @@ def large_units(groups, n_rows, classes, holdout):
     return found
 
 
-def _split_whole_units(unit, n_rows, classes, rng):
-    """The grouped scheme of step 7: the holdout and five folds of whole units."""
+def _split_whole_units(unit, n_rows, classes, rng, n_folds):
+    """The grouped scheme of step 7: the holdout and `n_folds` folds of whole units."""
     n_units = int(unit.max()) + 1 if n_rows else 0
-    if n_units < MIN_UNITS:
+    if n_units < n_folds + 1:
         raise errors.TooFewGroupsError(
             f"The rows split hold {n_units} entities; a split of whole entities needs at "
-            f"least {MIN_UNITS}.")
+            f"least {n_folds + 1}.")
     sizes = np.bincount(unit, minlength=n_units)
     unit_class, n_classes = ((np.zeros(n_units, dtype=np.int64), 2) if classes is None
                              else _unit_classes(unit, n_units, classes, n_rows))
@@ -176,20 +176,20 @@ def _split_whole_units(unit, n_rows, classes, rng):
         for u in _holdout_units(rng.permutation(pool), sizes):
             held[u] = True
     training_units = np.flatnonzero(~held)
-    if len(training_units) < MIN_FOLD_UNITS:
+    if len(training_units) < n_folds:
         raise errors.TooFewGroupsError(
             f"The rows split hold {n_units} entities; holding a quarter of the rows out as "
-            f"whole entities leaves {len(training_units)} for the folds, and the five folds "
-            f"need at least {MIN_FOLD_UNITS}.")
+            f"whole entities leaves {len(training_units)} for the folds, and the "
+            f"{_in_words(n_folds)} folds need at least {n_folds}.")
 
     # Each training unit, in an order drawn from the seed, to the fold that so far holds
     # the fewest rows of its class (then the fewest rows, then the first such fold).
     fold_of_unit = np.full(n_units, -1, dtype=np.int64)
-    class_rows = np.zeros((n_classes, N_FOLDS), dtype=np.int64)
-    fold_rows = np.zeros(N_FOLDS, dtype=np.int64)
+    class_rows = np.zeros((n_classes, n_folds), dtype=np.int64)
+    fold_rows = np.zeros(n_folds, dtype=np.int64)
     for u in rng.permutation(training_units):
         label = int(unit_class[u])
-        fold = min(range(N_FOLDS), key=lambda f: (class_rows[label, f], fold_rows[f], f))
+        fold = min(range(n_folds), key=lambda f: (class_rows[label, f], fold_rows[f], f))
         fold_of_unit[u] = fold
         class_rows[label, fold] += sizes[u]
         fold_rows[fold] += sizes[u]
@@ -199,17 +199,18 @@ def _split_whole_units(unit, n_rows, classes, rng):
     training_rows = np.flatnonzero(~in_holdout).astype(np.intp)
     fold_labels = fold_of_unit[unit[training_rows]]
     folds = [{"training": training_rows[fold_labels != fold],
-              "validation": training_rows[fold_labels == fold]} for fold in range(N_FOLDS)]
+              "validation": training_rows[fold_labels == fold]} for fold in range(n_folds)]
     return {"training": training_rows, "holdout": holdout_rows, "folds": folds}
 
 
-def split_random(n_rows, classes=None, seed=0, groups=None):
+def split_random(n_rows, classes=None, seed=0, groups=None, n_folds=N_FOLDS):
     """The random scheme: a holdout of ceil(n/4) rows, then five folds of the training rows.
 
     With `classes` the holdout and the folds are stratified on them. With
     `groups` (one value per row) the rows of one value stay together: the
     grouped scheme of step 7. Every draw comes from `seed`. All position
-    arrays are in increasing order.
+    arrays are in increasing order. With another `n_folds` the holdout and every
+    draw are the same, and the training rows are dealt into so many folds.
     """
     if (isinstance(seed, bool) or not isinstance(seed, Integral)
             or not 0 <= seed <= MAX_SEED):
@@ -217,7 +218,7 @@ def split_random(n_rows, classes=None, seed=0, groups=None):
             f"seed must be a whole number from 0 to {MAX_SEED}; got {seed!r}.")
     rng = np.random.default_rng(int(seed))
     if groups is not None:
-        return _split_whole_units(units_of(groups, n_rows), n_rows, classes, rng)
+        return _split_whole_units(units_of(groups, n_rows), n_rows, classes, rng, n_folds)
     groups = _class_groups(n_rows, classes)
     holdout_size = math.ceil(n_rows / HOLDOUT_SHARE_DENOMINATOR)
     quotas = _holdout_quotas([len(g) for g in groups], holdout_size)
@@ -231,11 +232,11 @@ def split_random(n_rows, classes=None, seed=0, groups=None):
     training_rows = np.sort(np.concatenate(training_groups)).astype(np.intp)
 
     shuffled_training = [rng.permutation(group) for group in training_groups]
-    fold_of_position = _deal_into_folds(shuffled_training)
+    fold_of_position = _deal_into_folds(shuffled_training, n_folds)
     fold_labels = np.array([fold_of_position[int(p)] for p in training_rows], dtype=int)
 
     folds = []
-    for fold in range(N_FOLDS):
+    for fold in range(n_folds):
         in_fold = fold_labels == fold
         folds.append({
             "training": training_rows[~in_fold],
@@ -245,8 +246,6 @@ def split_random(n_rows, classes=None, seed=0, groups=None):
 
 
 # ---------------------------------------------------------------- time order
-
-N_TIME_BLOCKS = N_FOLDS + 1
 
 # Step 3: the one text form a time column may take. Year first, always; a zone
 # only after a time of day. Nothing day-first or month-first ever reaches a parser.
@@ -437,12 +436,14 @@ def far_above_quarter(keys, split):
     return n_holdout, n_split, n_earliest
 
 
-def split_time(keys, gap=0):
+def split_time(keys, gap=0, n_folds=N_FOLDS):
     """The time-ordered scheme: a holdout of the latest whole timestamps, a gap
     before it, and five expanding folds over six contiguous blocks of the
     training timestamps, each with `gap` timestamps taken off before its
-    validation block. All position arrays are in increasing order.
+    validation block. All position arrays are in increasing order. `n_folds`
+    folds take `n_folds` + 1 blocks; the holdout is the same whatever it is.
     """
+    n_blocks = n_folds + 1
     gap = int(gap)
     if gap < 0:
         raise ValueError(f"gap must be zero or more, not {gap}")
@@ -457,24 +458,24 @@ def split_time(keys, gap=0):
 
     n_holdout_stamps = _holdout_stamp_count(counts, n_rows) if n_rows else 0
     first_holdout = n_stamps - n_holdout_stamps
-    if first_holdout < N_TIME_BLOCKS:
+    if first_holdout < n_blocks:
         raise errors.TooFewRowsError(
             f"{n_stamps} distinct timestamps leave {first_holdout} before the holdout; "
-            f"the six blocks need at least {N_TIME_BLOCKS}"
+            f"the {_in_words(n_blocks)} blocks need at least {n_blocks}"
         )
     n_training_stamps = first_holdout - gap
-    if n_training_stamps < N_TIME_BLOCKS:
+    if n_training_stamps < n_blocks:
         raise errors.GapError(
             f"a gap of {gap} timestamps leaves {max(n_training_stamps, 0)} training "
-            f"timestamps; the six blocks need at least {N_TIME_BLOCKS}"
+            f"timestamps; the {_in_words(n_blocks)} blocks need at least {n_blocks}"
         )
 
     def rows_between(start, stop):
         return np.flatnonzero((stamp_of_row >= start) & (stamp_of_row < stop)).astype(np.intp)
 
-    blocks = np.array_split(np.arange(n_training_stamps), N_TIME_BLOCKS)
+    blocks = np.array_split(np.arange(n_training_stamps), n_blocks)
     folds = []
-    for fold in range(N_FOLDS):
+    for fold in range(n_folds):
         validation_stamps = blocks[fold + 1]
         block_start = int(validation_stamps[0])
         train_stop = block_start - gap

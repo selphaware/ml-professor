@@ -58,6 +58,49 @@ def _models_given(parser, value):
     return names
 
 
+def _plain(word):
+    """CP17: one value of `--param` as Python has it."""
+    if word.lower() in ("none", "true", "false"):
+        return {"none": None, "true": True, "false": False}[word.lower()]
+    for number in (int, float):
+        try:
+            return number(word)
+        except ValueError:
+            pass
+    return word
+
+
+def _params_given(parser, said):
+    """CP17: every `--param FAMILY.PARAMETER=VALUES` as `{family: {parameter: value}}`, or
+    None. VALUES is one value, values separated by commas, `min:max:step` or `min:max:xN`.
+    Another form, or a parameter given twice, is refused here, exit 2. M129: the last of two
+    is kept."""
+    asked = {}
+    for text in said or []:
+        head, _, values = text.partition("=")
+        family, _, name = head.partition(".")
+        if not family or not name or not values:
+            parser.error(f"--param {text!r} is not FAMILY.PARAMETER=VALUES")
+        if name in asked.setdefault(family, {}) and BROKEN != "M129":
+            parser.error(f"--param gives {family}.{name} twice")
+        if ":" in values:
+            ends = values.split(":")
+            if len(ends) != 3:
+                parser.error(f"--param {text!r}: a range is MIN:MAX:STEP or MIN:MAX:xTIMES")
+            by = "times" if ends[2][:1] in ("x", "X") else "step"
+            read = [_plain(ends[0]), _plain(ends[1]),
+                    _plain(ends[2][1:] if by == "times" else ends[2])]
+            if any(isinstance(v, (bool, str)) or v is None for v in read):
+                parser.error(f"--param {text!r}: a range is of numbers")
+            asked[family][name] = {"min": read[0], "max": read[1], by: read[2]}
+        else:
+            words = values.split(",")
+            if "" in words:
+                parser.error(f"--param {text!r} has an empty item")
+            asked[family][name] = [_plain(w) for w in words]
+    return asked or None
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="mlprofessor",
                                      description="Measure how predictable a target column is.")
@@ -101,8 +144,15 @@ def main(argv=None):
     p.add_argument("--max-iter", type=int, default=1000, metavar="N",
                    help="the iteration cap of the logistic regression and of the network "
                         "(default 1000)")
+    p.add_argument("--folds", type=int, default=5, metavar="N",
+                   help="how many folds of the training rows compare the models, 2 to 20 "
+                        "(default 5)")
+    p.add_argument("--param", action="append", default=None, metavar="FAMILY.PARAMETER=VALUES",
+                   help="set a parameter of a family that runs: one value, several separated "
+                        "by commas, or a range MIN:MAX:STEP or MIN:MAX:xTIMES")
     args = parser.parse_args(argv)
     roles = _roles_given(p, args.role)
+    params = _params_given(p, args.param)
     models = _models_given(p, args.models)
     try:
         result = profile(args.data, args.target, task=args.task,
@@ -110,7 +160,8 @@ def main(argv=None):
                          gap=args.gap, profile=args.profile, seed=args.seed,
                          out_dir=args.out, n_jobs=args.n_jobs, duplicates=args.duplicates,
                          group_col=False if args.no_entities else args.group_col,
-                         roles=roles, models=models, max_iter=args.max_iter)
+                         roles=roles, models=models, max_iter=args.max_iter,
+                         folds=args.folds, params=params)
     except ProfileError as exc:
         print(f"error: {exc.code}: {exc}", file=sys.stderr)
         return 3

@@ -48,14 +48,15 @@ def test_every_command_names_things_that_exist():
     commands = [ln for ln in _command_lines(text) if re.search(r"-m\s+mlprofessor\b", ln)]
     assert any(re.search(r"-m\s+mlprofessor\s+profile\b", ln) for ln in commands)
 
-    # Each command is held to its own options (the thirteenth pass has two commands: D59, D94).
+    # Each command is held to its own options (the thirteenth pass has two commands, the
+    # fifteenth a third, `params`: D59, D94, D110).
     known = {}
-    for name in ("profile", "forecast"):
+    for name in ("profile", "forecast", "params"):
         help_out = h.run_cli([name, "--help"])
         assert help_out.returncode == 0 or name != "profile"
         known[name] = set(re.findall(r"--[a-z][a-z-]*", help_out.stdout)) | {"--help"}
     for line in commands:
-        used = re.search(r"-m\s+mlprofessor\s+(profile|forecast)\b", line)
+        used = re.search(r"-m\s+mlprofessor\s+(profile|forecast|params)\b", line)
         for option in re.findall(r"(?<![\w-])--[a-z][a-z-]*", line):
             assert option in known[used.group(1) if used else "profile"], (option, line)
         for raw in re.findall(r"--data[ =]+(\"[^\"]+\"|'[^']+'|\S+)", line):

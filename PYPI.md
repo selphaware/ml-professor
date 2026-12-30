@@ -64,11 +64,15 @@ rows the model has seen.
 
 By default each profile fits its own model families: `linear`, `forest` and
 `boosting` under `profile="full"`, `linear` and `tree` under `profile="fast"`.
-`models` names the families that run instead, from `linear`, `tree`, `forest`,
-`boosting` and `network` (`--models linear,network` on the command line); they
-always run in that order. `network`, scikit-learn's small feed-forward network
-with fixed settings and a grid of six, runs only when named and under the full
-profile only. The tool trains it pass by pass in its own loop, stopping on the log
+`models` names the families that run instead, from `linear` (ridge regression, or
+logistic regression for classes), `lasso`, `tree`, `forest` (a random forest),
+`boosting` (gradient boosting), `svm` (a support vector machine) and `network`
+(`--models linear,svm` on the command line); they always run in that order, and each
+does both tasks. `lasso`, `svm` and `network` run only when named, under the full
+profile. A fit of the machine uses at most 5,000 rows, drawn at random, unless
+`svm.max_rows` says otherwise (`svm_rows_drawn` names it), and its scores in
+`predictions.csv` are not probabilities: they keep the machine's own order, which is
+all the headline reads. `network` is scikit-learn's small feed-forward network. The tool trains it pass by pass in its own loop, stopping on the log
 loss (or squared error) of a tenth held out inside each fit, with a patience of 30
 passes, and keeps the weights of the last pass that lowered the best loss by more than
 0.0001; it reads the loss, not accuracy,
@@ -81,11 +85,10 @@ network's fits run on, often to the cap, so the run is much slower and
 `not_converged` may name them, though no number is inflated. A list that leaves out a default family gets a
 `default_family_left_out` warning: such a headline measures fewer kinds of model,
 and a low score from it says less. `max_iter` (`--max-iter`, 1000 by default) is
-the iteration cap of the logistic regression and the network; boosting's own
-`max_iter`, its number of trees, is not changed. A fit that does not converge is
+the iteration cap of the logistic regression, the lasso and the network; boosting's
+own `max_iter`, its number of trees, is one of its parameters. A fit that does not converge is
 named by one `not_converged` warning. `input.models` and `input.max_iter` record
-both. The families' settings are fixed, and the network is slower than the
-others. Compare families by naming them together in one run (`--models` is
+both. The network and the support vector machine are slower than the others. Compare families by naming them together in one run (`--models` is
 given once), where the folds choose: the best headline of several runs with
 different lists has been chosen on the holdout and is not an honest measurement.
 
@@ -94,6 +97,36 @@ From the command line:
 ```
 mlprofessor profile --data customers.csv --target churned --out runs/customers --no-time-order --no-entities
 ```
+
+## Set and tune a model's parameters
+
+```python
+result = profile(
+    "customers.csv", "churned", time_col=False, group_col=False,
+    models=["boosting", "svm"],
+    folds=10,                                          # cross-validation folds, 2 to 20
+    params={
+        "boosting": {"max_iter": {"min": 100, "max": 500, "step": 100},   # five values
+                     "max_leaf_nodes": [7, 31]},                          # two
+        "svm": {"C": {"min": 0.1, "max": 100, "times": 10},               # 0.1, 1, 10, 100
+                "kernel": "rbf"},                                         # one
+    },
+)
+print(result.models)       # every setting, with its score on the folds
+```
+
+```
+mlprofessor profile --data customers.csv --target churned --out runs/tuned --no-time-order --no-entities --models boosting,svm --param boosting.max_iter=100:500:100 --param boosting.max_leaf_nodes=7,31 --param svm.C=0.1:100:x10 --folds 10
+```
+
+Every combination runs in place of that model's usual settings, up to 1,000 in a
+call. The folds choose among them inside the training rows, and only the chosen one
+is scored on the held-out rows, once: the headline stays an honest measurement
+however many settings are tried. Compare settings inside one call; the best headline
+of several calls has been chosen on the held-out rows. `mlprofessor params` lists
+every parameter with its default and what it takes (`mlprofessor.model_params()` in
+Python). `forecast` takes `params` and `folds` too, SARIMA's orders among them:
+`params={"sarima": {"p": [0, 1, 2], "q": [0, 1, 2]}}`.
 
 ## Predict ahead
 
@@ -118,7 +151,7 @@ mlprofessor forecast --data sales.csv --target sales --time-col month --steps 6 
 
 No one model predicts ahead best, so several are tried on your series and
 chosen inside the training rows: `linear`, `forest`, `boosting` and `sarima` by
-default, `tree` and `network` when named in `models`. The latest quarter of the
+default, `lasso`, `tree`, `svm` and `network` when named in `models`. The latest quarter of the
 series is held out and predicted from every row in it. Skill is against the best
 of the simple guesses (the last value, a straight line on, the average, the same
 time last season, and that plus the trend): 0 is no better, 1 is perfect. Where

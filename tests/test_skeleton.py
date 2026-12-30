@@ -60,11 +60,16 @@ def test_profile_signature_and_defaults():
     # D59, D92: the twelfth adds `models` and `max_iter` after `roles`.
     assert names[9:] in ([], ["duplicates"], ["duplicates", "group_col"],
                          ["duplicates", "group_col", "roles"],
-                         ["duplicates", "group_col", "roles", "models", "max_iter"]), names[9:]
+                         ["duplicates", "group_col", "roles", "models", "max_iter"],
+                         # D59, D108, D111: the fifteenth adds `folds` and `params`.
+                         ["duplicates", "group_col", "roles", "models", "max_iter", "folds",
+                          "params"]), names[9:]
     if "roles" in names[9:]:
         assert params["roles"].default is None
     if "models" in names[9:]:
         assert params["models"].default is None and params["max_iter"].default == 1000
+    if "folds" in names[9:]:
+        assert params["folds"].default == 5 and params["params"].default is None
     if "duplicates" in names[9:]:
         assert params["duplicates"].default == "error"
     if "group_col" in names[9:]:

@@ -1,5 +1,5 @@
 """Generated tables: the application against the reference implementation (D56, D71,
-D73, D74, D85, D88, D90, D92).
+D73, D74, D85, D88, D90, D92, D112).
 
 The gate judges the tool on a few tables whose right conclusion is known, and the
 suite on tables made for one rule each. Neither looks at a table nobody thought
@@ -10,21 +10,23 @@ agree. Agreement proves neither side right. A disagreement is a finding: one
 side departs from the spec, or the spec does not say.
 
     python verify/generated_tables.py <package folder> [--reference FOLDER] [--tables N]
-           [--ninth N] [--tenth N] [--eleventh N] [--twelfth N] [--seed S] [--only i,j]
-           [--jobs N]
+           [--ninth N] [--tenth N] [--eleventh N] [--twelfth N] [--fifteenth N] [--seed S]
+           [--only i,j] [--jobs N]
            [--json FILE] [--keep] [--describe]
 
 `<package folder>` is the folder `mlprofessor` to judge. The reference defaults to
 verify/reference/mlprofessor. Without options: tables 0 to 999 of seed 20261122,
 the first 200 of the ninth pass's series, tables 1,000,000 to 1,000,199, and the
 first 100 of the tenth pass's series, tables 2,000,000 to 2,000,099, the first 100
-of the eleventh pass's series, tables 3,000,000 to 3,000,099, and the first 100 of the
-twelfth pass's series, tables 4,000,000 to 4,000,099: 1,500 tables.
+of the eleventh pass's series, tables 3,000,000 to 3,000,099, the first 100 of the
+twelfth pass's series, tables 4,000,000 to 4,000,099, and the first 200 of the fifteenth
+pass's series, tables 5,000,000 to 5,000,199: 1,700 tables.
 The first 1,200 took about 110 seconds at 24 workers on this machine (2026-11-26,
 idle); the tenth, eleventh and twelfth passes' series add 100 tables each (`--tenth N`,
-`--eleventh N`, `--twelfth N`), and how long the whole default run takes is to be
-measured on the owner's machine. Before a review the lead runs more, by hand: `--tables
-10000 --ninth 2000 --tenth 2000 --eleventh 2000 --twelfth 2000`, or other seeds.
+`--eleventh N`, `--twelfth N`) and the fifteenth's 200 (`--fifteenth N`), and how long the
+whole default run takes is to be measured on the owner's machine. Before a review the lead
+runs more, by hand: `--tables 10000 --ninth 2000 --tenth 2000 --eleventh 2000 --twelfth 2000
+--fifteenth 2000`, or other seeds.
 
 `--json FILE` writes the counts, the class of every table by its number
 (`classes`) and, for every table that has a finding, the table and its findings
@@ -158,6 +160,24 @@ word models, exactly when `models` was passed and leaves one out; at most one
 with the cap in digits and the word max_iter. These hold on the older tables too, which
 pass neither argument.
 
+The fifteenth pass's series (CP17, D108 to D112), numbered from 5,000,000 up, is the twelfth
+series' recipe for the table, with a call drawn from a stream of its own
+(`generated-tables:fifteenth:...`): the profile, the full one only on a table of at most
+400 rows; the families, one to three of the seven, `lasso` and `svm` more often than the
+others; then nothing more, `params`, `folds`, or both. `params` sets one to three parameters
+of one or more of the families that run, each as one value, a list or a range, from a table
+written by hand (`ASKABLE`); a wrong one is an unknown family, a family that does not run,
+an unknown parameter, a value the parameter does not take, an empty list, a range upside
+down, more than a thousand settings, or something that is no mapping; a wrong `folds` is 0,
+1, 21, `True`, 2.5 or a text. No table below 5,000,000 moves. Compared since: `input.folds`
+and `input.params` exactly, the order of their keys included, and with them everything the
+older series compare, under time order down to every fold score and prediction. Held on each
+side alone: a wrong `params` or `folds` is `input_error`; `input.folds`, `validation.n_folds`,
+`cv.n_folds` and the folds listed are the call's number, 5 when none was said; each family
+the call set runs every combination of its values, the first parameter changing slowest, and
+every other one its usual settings; and one `svm_rows_drawn`, column null, exactly when a
+fit of the svm was handed more rows than its `max_rows`.
+
 What the headline rests on is a property of each side alone (5.2, step 12; D77,
 D78, D80): every column record holds `shuffled_score`, `shuffled_skill` and
 `skill_fall`, null where the column reached no model or a warning says its score
@@ -267,6 +287,7 @@ import calendar
 import csv
 import datetime
 import decimal
+import itertools
 import json
 import math
 import os
@@ -306,10 +327,68 @@ TWELFTH_FROM, DEFAULT_TWELFTH = 4_000_000, 100
 # The full profile, where the network may be named, only on tables of at most this many
 # rows, so that the series stays quick.
 TWELFTH_FULL_ROWS = 400
-FAMILIES = ("linear", "tree", "forest", "boosting", "network")
+FAMILIES = ("linear", "tree", "forest", "boosting", "network")     # the twelfth series' own
 DEFAULT_FAMILIES = {"full": ("linear", "forest", "boosting"), "fast": ("linear", "tree")}
-CONFIG_COUNTS = {"full": {"linear": 6, "tree": 1, "forest": 6, "boosting": 6, "network": 6},
+# The fifteenth pass's series (CP17, D108 to D112): tables numbered from here on are the
+# twelfth series' recipe, each called with `models`, `params` and `folds` drawn from a stream
+# of their own. Every table below is as it was.
+FIFTEENTH_FROM, DEFAULT_FIFTEENTH = 5_000_000, 200
+ALL_FAMILIES = ("linear", "lasso", "tree", "forest", "boosting", "svm", "network")
+CONFIG_COUNTS = {"full": {"linear": 6, "lasso": 6, "tree": 1, "forest": 6, "boosting": 6,
+                          "svm": 6, "network": 6},
                  "fast": {"linear": 1, "tree": 1}}
+# What that series may ask of a family, in a classification and in a regression: parameter ->
+# the ways it is said, in the fixed order of the parameters. A pair is (what is said, the
+# values it is); anything else is a value, or a list of values, that means itself. Written by
+# hand from spec 2.8 and 4.1, small enough that each fit stays quick.
+_C = [1, [0.01, 10.0], ({"min": 0.1, "max": 0.5, "step": 0.2}, [0.1, 0.3, 0.5]),
+      ({"min": 0.01, "max": 1, "times": 10}, [0.01, 0.1, 1.0])]
+_LEAF = [5, 20, [1, 0.05], ({"min": 1, "max": 21, "step": 10}, [1, 11, 21])]
+_GROW = {"max_depth": [1, None, [2, None], ({"min": 1, "max": 3, "step": 1}, [1, 2, 3])],
+         "min_samples_leaf": _LEAF, "max_features": [1, 1.0, "sqrt", [0.5, None]]}
+ASKABLE = {
+    "linear": ({"C": _C, "solver": ["newton-cholesky", ["lbfgs", "newton-cg"]],
+                "class_weight": ["balanced", [None, "balanced"]], "fit_intercept": [False]},
+               {"alpha": [0, 0.5, [1, 100.0], ({"min": 1, "max": 100, "times": 10},
+                                               [1.0, 10.0, 100.0])],
+                "solver": ["svd", "cholesky", "lsqr"], "fit_intercept": [[True, False]],
+                "positive": [False]}),
+    "lasso": ({"C": _C, "class_weight": ["balanced"], "solver": ["liblinear", ["saga"]],
+               "fit_intercept": [False, [True, False]], "tol": [0.01]},
+              {"alpha": [0.05, [0.001, 0.2], ({"min": 0.1, "max": 0.3, "step": 0.1},
+                                              [0.1, 0.2, 0.3])],
+               "positive": [True, [False, True]], "selection": ["random"]}),
+    "tree": (dict(_GROW, criterion=["entropy", ["gini", "log_loss"]], ccp_alpha=[0.01]),
+             dict(_GROW, criterion=["absolute_error", ["squared_error", "poisson"]],
+                  splitter=["random"])),
+    "forest": (dict({"n_estimators": [5, [3, 9]]}, **_GROW, bootstrap=[False],
+                    class_weight=["balanced_subsample"]),
+               dict({"n_estimators": [5, ({"min": 2, "max": 6, "step": 2}, [2, 4, 6])]}, **_GROW,
+                    max_samples=[0.5, 40])),
+    "boosting": ({"learning_rate": [0.2, [0.05, 0.5]], "max_iter": [5, [3, 8]],
+                  "max_leaf_nodes": [4, None], "min_samples_leaf": [5],
+                  "early_stopping": [True]},
+                 {"learning_rate": [0.2], "max_iter": [5, [3, 8]], "max_depth": [2, None],
+                  "l2_regularization": [1], "loss": ["absolute_error"]}),
+    "svm": ({"C": _C, "kernel": ["linear", ["poly", "sigmoid"], "rbf"],
+             "gamma": ["auto", 0.05, ["scale", 0.5]], "class_weight": ["balanced"],
+             "max_rows": [100, [120, 5000]], "max_iter": [20]},
+            {"C": _C, "gamma": ["scale", [0.01, 0.1]], "epsilon": [0, [0.05, 0.5]],
+             "max_rows": [100, [120, 5000]]}),
+    "network": tuple(
+        {"hidden_layer_sizes": [("8x4", [[8, 4]]), (6, [[6]]), ([(5,), "3x3"], [[5], [3, 3]])],
+         "alpha": [0.01, [0, 1]], "activation": ["tanh"], "batch_size": [32],
+         "n_iter_no_change": [3], "validation_fraction": [0.2]} for _ in range(2)),
+}
+# Parameters whose name or values belong to one task: a run of the other task refuses them.
+# (Two solvers that both end at the exact answer tie, and a tie falls by rounding: one at a
+# time above. The svm's `C` and the network's `alpha` are of both tasks.)
+OF_ONE_TASK = {
+    "linear": {"C", "l1_ratio", "class_weight", "solver", "alpha", "positive"},
+    "lasso": {"C", "class_weight", "solver", "alpha", "positive", "selection"},
+    "tree": {"criterion", "class_weight"}, "forest": {"criterion", "class_weight"},
+    "boosting": {"loss", "class_weight"}, "svm": {"epsilon", "class_weight"}, "network": set(),
+}
 # A key of `roles` that the generator makes sure is no column of the table.
 ABSENT_KEY = "zz_absent"
 # The class floor (step 6; D88 point 3): at least this many usable rows of every class.
@@ -918,7 +997,9 @@ def make_table(seed, number):
         oracle["tenth"] = tenth
     if number >= ELEVENTH_FROM:
         args["roles"] = _eleventh_roles(seed, number, frame, args, notes, twice)
-    if number >= TWELFTH_FROM:
+    if number >= FIFTEENTH_FROM:
+        oracle["fifteenth"] = _fifteenth_arguments(seed, number, frame, args, notes, natural)
+    elif number >= TWELFTH_FROM:
         _twelfth_arguments(seed, number, frame, args, notes)
     return {"number": number, "kind": kind, "frame": frame, "args": args, "oracle": oracle,
             "notes": notes, "blank_lines": blank_lines}
@@ -1338,6 +1419,93 @@ def _twelfth_arguments(seed, number, frame, args, notes):
                  + ("; " + ", ".join(said) if said else ""))
 
 
+def _fifteenth_arguments(seed, number, frame, args, notes, natural):
+    """The fifteenth pass's call (CP17, spec 2.8), from a stream of its own: the profile, the
+    families, then nothing more, `params`, `folds` or both, right or wrong. Returns what the
+    judge knows of it: `wrong` (the call is an InputError whatever the table holds), `folds`,
+    `asked` ({family: {parameter: values}}, for the task the target's values make) and that
+    task."""
+    r15 = random.Random(f"generated-tables:fifteenth:{seed}:{number}")
+    profile = "full" if len(frame) <= TWELFTH_FULL_ROWS and r15.random() < 0.9 else "fast"
+    pool = [("linear", 2), ("tree", 2)] if profile == "fast" else [
+        ("linear", 2), ("lasso", 4), ("tree", 2), ("forest", 2), ("boosting", 2), ("svm", 5),
+        ("network", 1)]
+    names = []
+    for _ in range(r15.choice([1, 1, 2, 3])):
+        left = [(f, w) for f, w in pool if f not in names]
+        if left:
+            names.append(_pick(r15, left))
+    args["models"], args["profile"] = names, profile
+    if r15.random() < 0.3 or "network" in names:
+        args["max_iter"] = r15.choice([20, 200])
+    branch = _pick(r15, [("neither", 6), ("params", 34), ("folds", 12), ("both", 30),
+                         ("params_wrong", 12), ("folds_wrong", 6)])
+    known = {"wrong": False, "folds": 5, "asked": {}, "task": natural}
+    at_task = 0 if natural == "classification" else 1
+    if branch in ("params", "both", "params_wrong"):
+        said = {}
+        for family in sorted(names, key=ALL_FAMILIES.index):
+            table = ASKABLE[family][at_task]
+            take = sorted(r15.sample(list(table), min(len(table), r15.choice([0, 1, 1, 2, 3]))),
+                          key=list(table).index)
+            if not take:
+                if r15.random() < 0.5:
+                    said[family] = {}       # nothing said of it: its usual settings
+                continue
+            said[family], known["asked"][family] = {}, {}
+            for name in take:
+                option = r15.choice(table[name])
+                given, values = option if isinstance(option, tuple) else (
+                    option, option if isinstance(option, list) else [option])
+                said[family][name], known["asked"][family][name] = given, list(values)
+        turned = list(said)
+        r15.shuffle(turned)                 # the order the caller has them in says nothing
+        args["params"] = {f: dict(r15.sample(list(said[f].items()), len(said[f])))
+                          for f in turned}
+    if branch in ("folds", "both"):
+        args["folds"] = known["folds"] = r15.choice([2, 3, 4, 7, 10])
+    if branch == "folds_wrong":
+        args["folds"], known["wrong"] = r15.choice([0, 1, 21, True, 2.5, "5", None]), True
+    if branch == "params_wrong":
+        known["wrong"] = True
+        family = r15.choice(names)
+        first = "C" if at_task == 0 else "alpha"
+        absent = next(f for f in ALL_FAMILIES if f not in names)
+        form = _pick(r15, [("family", 1), ("not_run", 2), ("parameter", 2), ("value", 3),
+                           ("empty", 1), ("upside_down", 1), ("too_many", 1), ("no_mapping", 1)])
+        bad = {"family": {"trees": {"max_depth": 2}}, "not_run": {absent: {}},
+               "parameter": {family: {"n_trees": 5}},
+               "value": {"linear": {first: [1, r15.choice([-1, "x", True, float("inf")])]},
+                         "lasso": {first: r15.choice([None, float("nan"), "1"])},
+                         "tree": {"max_depth": r15.choice([0, 1.5, "2", True])},
+                         "forest": {"n_estimators": r15.choice([0, 2.5, None])},
+                         "boosting": {"learning_rate": r15.choice([0, -0.1, "fast"])},
+                         "svm": {"kernel": r15.choice(["precomputed", 1, None])},
+                         "network": {"hidden_layer_sizes": r15.choice(["8y4", 0, None, [[]]])}},
+               "empty": {family: {"max_depth" if family in ("tree", "forest", "boosting")
+                                  else "tol": []}},
+               "upside_down": {family: {"max_depth" if family in ("tree", "forest", "boosting")
+                                        else "tol": {"min": 3, "max": 1, "step": 1}}},
+               "too_many": {family: {"max_depth": {"min": 1, "max": 40, "step": 1},
+                                     "min_samples_leaf": {"min": 1, "max": 40, "step": 1}}
+                            if family in ("tree", "forest", "boosting") else
+                            {"tol": {"min": 0.001, "max": 0.04, "step": 0.001},
+                             ("alpha" if family == "network" else first):
+                                 {"min": 1, "max": 40, "step": 1}}},
+               "no_mapping": r15.choice(["svm", [("tree", {})], 5])}[form]
+        args["params"] = {family: bad[family]} if form == "value" else bad
+        known["asked"], branch = {}, f"params_wrong ({form})"
+    notes.append(f"fifteenth: profile {profile}; models={names}; {branch}"
+                 + "".join(f"; {k}={args[k]!r}" for k in ("max_iter", "folds", "params")
+                           if k in args))
+    return known
+
+
+def _settings(asked):
+    """Every combination of the values asked, the first parameter changing slowest."""
+    return [dict(zip(asked, row)) for row in itertools.product(*asked.values())]
+
+
 def twelfth_call(args):
     """What the twelfth series' call says (CP13 section 2): (valid, the families that must
     run in the fixed order, the cap). `valid` is False where the call is an InputError
@@ -1352,10 +1520,10 @@ def twelfth_call(args):
     if not isinstance(models, (list, tuple, set, frozenset)) or not models:
         return False, None, None
     for item in models:
-        if not isinstance(item, str) or item not in FAMILIES \
+        if not isinstance(item, str) or item not in ALL_FAMILIES \
                 or item not in CONFIG_COUNTS[profile]:
             return False, None, None
-    return True, [f for f in FAMILIES if f in models], int(cap)
+    return True, [f for f in ALL_FAMILIES if f in models], int(cap)
 
 
 def write_csv(case, path):
@@ -2009,7 +2177,9 @@ def _models_side(case, doc, families, cap):
     args = case["args"]
     profile = args.get("profile", "full")
     table = [m.get("config") for m in doc.get("models", [])]
-    want = [f"{f}-{i}" for f in families for i in range(CONFIG_COUNTS[profile][f])]
+    asked = case["oracle"].get("fifteenth", {}).get("asked", {})
+    want = [f"{f}-{i}" for f in families for i in range(
+        len(_settings(asked[f])) if f in asked else CONFIG_COUNTS[profile][f])]
     if table != want:
         yield ("the families that run are those named, in the fixed order, with their "
                "configurations (CP13 2.1; spec 4.1)", f"the models table is {table}; the call "
@@ -2039,17 +2209,72 @@ def _models_side(case, doc, families, cap):
     if stopped:
         message = stopped[0].get("message", "")
         named = CONFIG_NAME.findall(message)
-        capped = {m.get("config") for m in doc.get("models", []) if m.get("family") == "network"
-                  or (m.get("family") == "linear" and at(doc, "task.type") == "classification")}
+        # CP17: the lasso has a cap in both tasks, a ridge regression where its solver goes
+        # step by step, and the svm where the caller gave it one of its own
+        capped = {m.get("config") for m in doc.get("models", [])
+                  if m.get("family") in ("network", "lasso")
+                  or (m.get("family") == "linear" and (at(doc, "task.type") == "classification"
+                                                       or "solver" in asked.get("linear", {})))
+                  or (m.get("family") == "svm" and "max_iter" in asked.get("svm", {}))}
         numbers = [int(x) for x in re.findall(r"(?<![\d.\w-])\d+(?![\d.])", message)]
+        own_cap = all(n.startswith("svm-") for n in named)
         if len(stopped) != 1 or stopped[0].get("column") is not None or not named \
-                or any(n not in capped for n in named) or cap not in numbers \
+                or any(n not in capped for n in named) or (cap not in numbers and not own_cap) \
                 or "max_iter" not in message:
             yield ("at most one not_converged, column null, naming configurations of the "
                    "table that have a cap (a linear one of a classification, a network one), "
                    "with the cap in digits and the word max_iter (CP13 3.2, 5)",
                    f"{[w.get('message') for w in stopped]}; the table's capped configurations "
                    f"{sorted(capped)}")
+
+
+def _params_side(case, doc):
+    """What CP17 pins about one side's finished run from the call alone: the number of folds,
+    `input.params`, the settings each family ran, and `svm_rows_drawn`."""
+    known = case["oracle"].get("fifteenth", {"folds": 5, "asked": {}, "task": None})
+    want, asked, task = known["folds"], known["asked"], at(doc, "task.type")
+    folds = at(doc, "validation.folds") or []
+    counts = [at(doc, "input.folds"), at(doc, "validation.n_folds"), at(doc, "cv.n_folds"),
+              len(folds)] + [len(m.get("fold_scores", [])) for m in doc.get("models", [])]
+    if any(isinstance(c, bool) or c != want for c in counts):
+        yield ("the number of folds is the call's, 5 when none was said, wherever it is "
+               "written (spec 5.2)", f"{counts}; the call {want}")
+    said = at(doc, "input.params")
+    if task != known["task"] and any(set(p) & OF_ONE_TASK[f] for f, p in asked.items()):
+        yield ("a parameter the family does not have in the task decided is an InputError "
+               "(spec 2.8)", f"{asked} was asked of a {known['task']}; it returned a result of a "
+                             f"{task}")
+        return
+    if not isinstance(said, dict) or said != asked or list(said) != list(asked) \
+            or any(list(said[f]) != list(asked[f]) for f in asked):
+        yield ("input.params holds every value that ran for each parameter the call set, in the "
+               "fixed order, and {} when none was (spec 5.2)", f"{said!r}; the call {asked!r}")
+    for family, values in asked.items():
+        ran = [m.get("params") for m in doc.get("models", []) if m.get("family") == family]
+        wanted = _settings(values)
+        if ran != wanted or any(type(x[k]) is not type(y[k]) and not (
+                isinstance(x[k], (int, float)) and isinstance(y[k], int)
+                and k not in ("min_samples_leaf", "max_features", "max_samples"))
+                for x, y in zip(ran, wanted) for k in y):
+            yield ("a family the call sets parameters of runs every combination, the first "
+                   "parameter changing slowest (spec 2.8)", f"{family}: {ran}; expected {wanted}")
+    svm = [m for m in doc.get("models", []) if m.get("family") == "svm"]
+    told = [w for w in doc.get("warnings", []) if w.get("code") == "svm_rows_drawn"]
+    if svm and all(m.get("status") == "fitted" for m in svm):
+        least = min(m["params"].get("max_rows", 5000) for m in svm)
+        handed = max([f.get("training_rows", 0) for f in folds if f.get("scored")], default=0)
+        chosen = next((m for m in svm if m.get("chosen")), None)
+        if chosen is not None and row_counts(doc)["training"] > chosen["params"].get(
+                "max_rows", 5000):
+            least, handed = 0, 1
+        if len(told) != (1 if handed > least else 0) or any(w.get("column") is not None
+                                                            for w in told):
+            yield ("one svm_rows_drawn, column null, exactly when a fit of the svm was handed "
+                   "more rows than its max_rows (spec 4.1)",
+                   f"{[w.get('message') for w in told]}; the largest fold trains on {handed} "
+                   f"rows, the smallest max_rows is {least}")
+    elif told and not svm:
+        yield ("no svm_rows_drawn where no svm runs", f"{[w.get('message') for w in told]}")
 
 
 def check_side(case, out, data_dir):
@@ -2070,6 +2295,11 @@ def check_side(case, out, data_dir):
         bad("an invalid models or max_iter is an InputError before anything is loaded "
             "(CP13 2.1, 2.2)", f"models={args.get('models')!r}, max_iter="
                                f"{args.get('max_iter')!r}: it returned a result")
+        return wrong
+    if o.get("fifteenth", {}).get("wrong") and out.get("code") != "input_error":
+        bad("a wrong params or folds is an InputError before anything is loaded (spec 2.8)",
+            f"params={args.get('params')!r}, folds={args.get('folds', 5)!r}: "
+            f"{out.get('code') or 'it returned a result'}")
         return wrong
     if out["kind"] == "error":
         if not valid and out.get("code") != "input_error":
@@ -2115,6 +2345,8 @@ def check_side(case, out, data_dir):
     timed = scheme == "time_ordered"
     usable = ~o["y_missing"] & (~o["t_missing"] if o["declares_time"] else True)
     for name, text in _models_side(case, doc, families, cap):
+        bad(name, text)
+    for name, text in _params_side(case, doc):
         bad(name, text)
     for name, text in _roles_side(case, doc, frame, usable, given):
         bad(name, text)
@@ -2448,8 +2680,10 @@ def check_side(case, out, data_dir):
     fold_list = at(doc, "validation.folds")
     if isinstance(fold_list, list):
         unscored = sum(1 for f in fold_list if isinstance(f, dict) and f.get("scored") is False)
-        records = sum(count for (code, _), count in warning_counts(doc).items()
-                      if code == "fold_not_scored")
+        # CP17: with another number of folds the leak screen's own five are named too, in
+        # records that say so
+        records = sum(1 for w in doc.get("warnings", []) if w.get("code") == "fold_not_scored"
+                      and "leak screen" not in w.get("message", ""))
         if records != unscored:
             bad("one fold_not_scored record for each fold not scored (2.5; D72)",
                 f"{records} record(s) for {unscored} fold(s) not scored")
@@ -2676,13 +2910,13 @@ def check_side(case, out, data_dir):
         elif len(bypass) > 1:
             bad("at most one copies_rule_bypassed (CP12 11.1)", f"{len(bypass)} records")
         folds = at(doc, "validation.folds")
-        if isinstance(folds, list) and len(folds) == 5:
+        if isinstance(folds, list):
             valid = [f.get("validation_rows") for f in folds]
             if all(isinstance(v, int) for v in valid):
                 if sum(valid) != rows["training"] or any(
                         f.get("training_rows") != rows["training"] - f.get("validation_rows")
                         for f in folds):
-                    bad("the five validation parts are the training rows (step 7)", str(valid))
+                    bad("the validation parts are the training rows (step 7)", str(valid))
                 elif scheme == "random" and max(valid) - min(valid) > 1:
                     bad("fold sizes differ by at most one (step 7)", str(valid))
         # `duplicates="group"`: in a finished run no combination of the features that
@@ -2785,7 +3019,8 @@ EXACT = ["meta.tool", "meta.schema_version", "meta.profile", "meta.seed", "meta.
          "validation.timestamps_unique", "validation.n_holdout_without_previous",
          "headline.metric", "headline.baseline", "headline.interval_level", "headline.n_resamples",
          "headline.block_length", "cv.metric", "cv.greater_is_better", "cv.n_folds",
-         "cv.n_configurations", "limitations", "input.roles", "input.models", "input.max_iter"]
+         "cv.n_configurations", "limitations", "input.roles", "input.models", "input.max_iter",
+         "input.folds", "input.params"]
 # Warnings the table and the arguments alone decide, whatever rows a split picks.
 TABLE_CODES = {"date_column_undeclared", "values_coerced", "numeric_with_separators",
                "whole_number_regression_target", "blank_header", "infinite_values",
@@ -3201,6 +3436,9 @@ def main(argv=None):
     parser.add_argument("--twelfth", type=int, default=DEFAULT_TWELFTH,
                         help="tables of the twelfth pass's series, from 4,000,000: models and "
                              f"max_iter drawn from the seed (default {DEFAULT_TWELFTH})")
+    parser.add_argument("--fifteenth", type=int, default=DEFAULT_FIFTEENTH,
+                        help="tables of the fifteenth pass's series, from 5,000,000: params and "
+                             f"folds drawn from the seed (default {DEFAULT_FIFTEENTH})")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED,
                         help=f"the generator's seed (default {DEFAULT_SEED})")
     parser.add_argument("--only", default=None, help="table numbers, comma-separated")
@@ -3220,7 +3458,8 @@ def main(argv=None):
             else list(range(args.tables)) + [NINTH_FROM + i for i in range(args.ninth)] \
             + [TENTH_FROM + i for i in range(args.tenth)] \
             + [ELEVENTH_FROM + i for i in range(args.eleventh)] \
-            + [TWELFTH_FROM + i for i in range(args.twelfth)]
+            + [TWELFTH_FROM + i for i in range(args.twelfth)] \
+            + [FIFTEENTH_FROM + i for i in range(args.fifteenth)]
     except SystemExit as exc:
         if exc.code in (0, None):
             return EXIT_OK
@@ -3273,10 +3512,11 @@ def main(argv=None):
     ninth = sum(1 for k in numbers if NINTH_FROM <= k < TENTH_FROM)
     tenth = sum(1 for k in numbers if TENTH_FROM <= k < ELEVENTH_FROM)
     eleventh = sum(1 for k in numbers if ELEVENTH_FROM <= k < TWELFTH_FROM)
-    twelfth = sum(1 for k in numbers if k >= TWELFTH_FROM)
+    twelfth = sum(1 for k in numbers if TWELFTH_FROM <= k < FIFTEENTH_FROM)
+    fifteenth = sum(1 for k in numbers if k >= FIFTEENTH_FROM)
     print(f"generated tables: {len(numbers)} table(s) from seed {args.seed} ({ninth} of the "
           f"ninth pass's series, {tenth} of the tenth's, {eleventh} of the eleventh's, "
-          f"{twelfth} of the twelfth's), "
+          f"{twelfth} of the twelfth's, {fifteenth} of the fifteenth's), "
           f"{len(jobs)} worker run(s), "
           f"{args.jobs} at a time, under {work}")
     print(f"  package:   {package}\n  reference: {reference}")

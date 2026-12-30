@@ -3,9 +3,9 @@
 A fixture builder overwrites this file in its own copy with one value; every
 other line of the package stays the same.
 
-One hundred and seventy-nine faults in all: sixty-six the gate's self-test proves a
-check catches (F1 to F57, with the forms F6b, F6c, F6d, F7b, F7c, F7d, F8b, F12b and
-F14b), and one hundred and thirteen that only the test suite is relied on for (M1 to M113).
+Two hundred and six faults in all: seventy-six the gate's self-test proves a check
+catches (F1 to F67, with the forms F6b, F6c, F6d, F7b, F7c, F7d, F8b, F12b and F14b), and
+one hundred and thirty that only the test suite is relied on for (M1 to M130).
 
 "F1" .. "F10" the gate's failure modes (spec.md section 8). The gate's
               self-test proves a check catches each.
@@ -177,6 +177,26 @@ F14b), and one hundred and thirteen that only the test suite is relied on for (M
          same loop and the same inner tenth, but a pass is the best so far when the
          share of inner rows classed rightly is higher by more than 0.0001 (a
          classification only). On a rare class no pass beats the first
+"F58" .. "F67" the failure modes of the fifteenth pass (CP17, D108 to D111): the caller's
+              parameters and folds, the `lasso` and the `svm`, each with a gate run and a
+              check that names it.
+    F58  `params` is read and written to `input.params` and not applied: the family's
+         usual settings run
+    F59  the settings are listed in the models table and never reach the estimator, which
+         is fitted with the tool's defaults
+    F60  the end of a range is left out: 0.1 to 0.3 by 0.1 is two values, not three
+    F61  `folds` is written to `input.folds` and five folds run all the same
+    F62  the number of folds moves what it may not: the seed of the holdout depends on it
+         and the leak screen reads the caller's folds, so the same table has another
+         holdout, another verdict and another headline
+    F63  of the settings asked for, the one that does best on the holdout is taken: the
+         headline is the best of many tries on the rows it is scored on
+    F64  the `lasso` family is listed and a ridge penalty is fitted: no column is left out
+    F65  in a regression the svm's predictions are never turned back from the
+         standardised target
+    F66  a fit of the svm used a draw of its rows and nothing says so: no
+         `svm_rows_drawn` warning
+    F67  `params` sets a family that does not run, and it is dropped in silence
 "M1" .. "M51" small faults that no gate check is relied on to catch (D39, D46,
               D52, D57, D62 to D66, D69 to D76). They exist for the test
               suite: verify/mutation_check.py proves a test fails on each.
@@ -399,7 +419,8 @@ F14b), and one hundred and thirteen that only the test suite is relied on for (M
     M102 the network's regression target is standardised with the mean and
          deviation of every usable row, not of the rows of each fit (step 1)
     M103 `not_converged` names every configuration of a family that has a cap
-         (linear in a classification, network), whether or not its fits reached it
+         (linear in a classification, network; since CP17 lasso too), whether or not its
+         fits reached it
     M104 scikit-learn's `ConvergenceWarning` still reaches the caller's Python
          `warnings`
     M105 `default_family_left_out` is raised whenever `models` is passed, also
@@ -419,5 +440,36 @@ F14b), and one hundred and thirteen that only the test suite is relied on for (M
          warning is read, and the loop raises none
 "M113"        the small fault of the fourteenth pass (CP15, D99): linear algebra is
          given no limit on its threads
+"M114" .. "M130" small faults of the fifteenth pass (CP17, D108 to D111).
+    M114 a family's settings are laid out in the order the caller's mapping has its
+         parameters, not in the fixed order: the table, `input.params` and the tie-break
+         follow the caller's order
+    M115 a parameter the family does not have is dropped in silence, where it is an
+         `InputError`
+    M116 a value is handed to the estimator as it was given, whatever it is: a value the
+         parameter does not take fails its configurations in place of stopping the call
+    M117 `folds` takes 1 and `True`, and runs two folds
+    M118 the leak screen reads the caller's folds, not its own five: with two or with
+         twenty a column can be excluded that is not with five, or the other way about
+    M119 a parameter the family has only in the other task is dropped in silence once the
+         task is decided
+    M120 the lasso reads the target of a regression as it is: what `alpha` means depends
+         on the unit the target is written in
+    M121 the svm's target is standardised with the mean and deviation of every usable row,
+         not of the rows of each fit (step 1)
+    M122 the svm's draw of its rows takes no notice of the class: a rare class can be left
+         out of a fit
+    M123 the svm keeps the first `max_rows` rows of a fit, not a draw
+    M124 two classes' svm scores go through a logistic: where they are large it runs into 0
+         and 1, and rows in order become ties
+    M125 a value given twice for one parameter runs twice
+    M126 of more than a thousand settings the first thousand run, in silence
+    M127 the lasso keeps an iteration cap of 1000, whatever `max_iter` is
+    M128 `input.params` holds what the caller passed, a range as it was written, and not
+         the values that ran
+    M129 on the command line a parameter given twice keeps the last of the two, where it is
+         refused
+    M130 a line with no penalty (`linear.alpha` 0) is fitted by `Ridge`: where a category's
+         columns add up to the constant its weights are not determined and can be 1e14
 """
 BROKEN = None

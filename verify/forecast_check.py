@@ -1,4 +1,4 @@
-"""The gate of `forecast()` (spec 13; D94 to D98).
+"""The gate of `forecast()` (spec 13; D94 to D107, D108 to D112).
 
 It judges a package folder by its command line and its output files alone, on made series
 whose right answer is known by construction. The gate of `profile()` (`smoke_test.py`) is
@@ -122,6 +122,17 @@ def make_next_change(rng, n=400):
     return ["day", "price", "result", "step"], out
 
 
+def make_near_ahead(rng, n=160):
+    """The target is noise, and `early` is its next value read badly: close enough for the leak
+    screen to name it (a skill of 0.95 or so), too far for it to exclude it. So few rows that
+    the number the screen says moves with the folds it reads: on 20 seeds of 20, with two or
+    with ten in place of three."""
+    values = [rng.gauss(0, 1) for _ in range(n + 1)]
+    rows = [[day, round(values[i], 6), round(values[i + 1] + rng.gauss(0, 0.22), 6)]
+            for i, day in enumerate(_days(n))]
+    return ["day", "level", "early"], rows
+
+
 def make_zoned(rng, n=90):
     """The 30th of each month (the last of February) at midnight in India, as text."""
     rows, level = [], 50.0
@@ -199,7 +210,7 @@ def make_short_prices(rng, n=200):
 
 DATASETS = {"exact_line": make_exact_line, "seasonal": make_seasonal, "walk": make_walk,
             "same_day": make_same_day, "driver": make_driver, "look_ahead": make_look_ahead,
-            "next_change": make_next_change, "zoned": make_zoned,
+            "next_change": make_next_change, "near_ahead": make_near_ahead, "zoned": make_zoned,
             "two": make_two, "six": make_six, "short": make_short,
             "storms": make_storms, "steady": make_steady, "spread": make_spread,
             "short_prices": make_short_prices}
@@ -210,6 +221,10 @@ def dataset(name, base=SEED):
 
 
 # ------------------------------------------------------------ the runs
+
+def _said(*params):
+    return [word for text in params for word in ("--param", text)]
+
 
 RUNS = {
     "exact_line": ("exact_line", "sales", "month", ["--steps", "14", "--models", "linear,sarima"]),
@@ -236,6 +251,26 @@ RUNS = {
     "steady": ("steady", "price", "day", ["--steps", "1", "--models", "predalpha"]),
     "spread": ("spread", "gap", "day", ["--steps", "2", "--models", "predalpha"]),
     "short_prices": ("short_prices", "price", "day", ["--models", "linear,predalpha"]),
+    # The caller's parameters and folds (CP17; D108 to D112), last.
+    "asked": ("seasonal", "demand", "month",
+              ["--steps", "2", "--models", "linear,sarima", "--folds", "5",
+               *_said("linear.alpha=0.5:1.5:0.5", "sarima.p=1", "sarima.d=0:1:1", "sarima.q=0",
+                      "sarima.P=0", "sarima.D=1", "sarima.Q=1")]),
+    "asked_orders": ("seasonal", "demand", "month",
+                     ["--steps", "6", "--models", "sarima",
+                      *_said("sarima.p=1", "sarima.d=0", "sarima.q=0", "sarima.P=0", "sarima.D=1",
+                             "sarima.Q=1", "sarima.trend=c")]),
+    "near_ahead": ("near_ahead", "level", "day", ["--models", "linear"]),
+    "near_ahead_folds": ("near_ahead", "level", "day", ["--models", "linear", "--folds", "2"]),
+    "near_ahead_ten": ("near_ahead", "level", "day", ["--models", "linear", "--folds", "10"]),
+    "storms_asked": ("storms", "price", "day",
+                     ["--models", "predalpha",
+                      *_said("predalpha.memory_half_lives=60x250x1000,1000x4000,60",
+                             "predalpha.shrinkage=200")]),
+    "drawn": ("walk", "price", "day", ["--models", "svm",
+                                       *_said("svm.C=1", "svm.max_rows=100")]),
+    "drew_none": ("walk", "price", "day", ["--models", "svm", *_said("svm.C=1")]),
+    "unused": ("walk", "price", "day", ["--models", "linear", *_said("sarima.p=1")]),
 }
 
 
@@ -844,6 +879,152 @@ def left_out_and_only_when_named(ctx):
                 "run walk names linear and forest, and PredAlpha ran all the same")
 
 
+# ------------------------------------------------------------ what the caller sets (CP17)
+
+def _of_family(series, family):
+    return [m for m in series["models"] if m["family"] == family]
+
+
+@check("params.only_asked_run", ["asked"], catches=["P34"],
+       doc="the settings asked for run, every combination of them and no other, for a family of "
+           "profile() and for sarima")
+def only_asked_run(ctx):
+    result = Result(ctx, "asked")
+    series = result.series()
+    linear = [m["params"] for m in _of_family(series, "linear")]
+    ctx.require(linear == [{"alpha": 0.5}, {"alpha": 1.0}, {"alpha": 1.5}],
+                f"linear.alpha=0.5:1.5:0.5 ran {linear}")
+    orders = [(m["params"]["order"], m["params"]["seasonal_order"]) for m in _of_family(series, "sarima")]
+    ctx.require(orders == [([1, 0, 0], [0, 1, 1, 12]), ([1, 1, 0], [0, 1, 1, 12])],
+                f"p 1, d 0 to 1, q 0, P 0, D 1, Q 1 on a season of 12 ran {orders}")
+    said = result.doc["input"]["params"]
+    want = {"linear": {"alpha": [0.5, 1.0, 1.5]},
+            "sarima": {"p": [1], "d": [0, 1], "q": [0], "P": [0], "D": [1], "Q": [1]}}
+    ctx.require(said == want, f"input.params is {said}; the values that ran are {want}")
+
+
+@check("folds.as_asked", ["asked", "seasonal"], catches=["P35"],
+       doc="five folds where five are asked for, spread evenly between the first and the last of "
+           "the usual three, and the same rows held out")
+def folds_as_asked(ctx):
+    asked, usual = Result(ctx, "asked"), Result(ctx, "seasonal")
+    ends = asked.series()["cv"]["fold_training_rows"]
+    scored = {len(m["fold_skills"]) for m in asked.series()["models"] if m["status"] == "fitted"}
+    ctx.require(asked.doc["input"]["folds"] == 5 and len(ends) == 5 and scored == {5},
+                f"--folds 5: input.folds is {asked.doc['input']['folds']}, the folds end at {ends}, "
+                f"and the models have {scored} fold scores")
+    gaps = [b - a for a, b in zip(ends, ends[1:])]
+    ctx.require(min(gaps) > 0 and max(gaps) - min(gaps) <= 1, f"the folds end at {ends}")
+    cut = asked.series()["training_rows"]
+    ctx.require(ends[-1] + 2 <= cut, f"a fold reaches the holdout: {ends}, held out from {cut}")
+    ctx.require(cut == usual.series()["training_rows"] and usual.doc["input"]["folds"] == 3
+                and len(usual.series()["cv"]["fold_training_rows"]) == 3,
+                "with nothing said there are three folds and the same rows held out")
+
+
+@check("params.orders_fitted", ["asked_orders"], catches=["P36"],
+       doc="the SARIMA fitted is the one asked for: its forecast is that of statsmodels, given the "
+           "same orders and the same constant")
+def orders_fitted(ctx):
+    import warnings
+
+    from statsmodels.tsa.statespace.sarimax import SARIMAX
+
+    result = Result(ctx, "asked_orders")
+    series = result.series()
+    ctx.require(series["headline"]["model"] == "sarima-0",
+                f"{series['headline']['model']} was chosen on a series this SARIMA fits")
+    values = [v for _, v in result.values()]
+    centre = _mean(values)
+    spread = math.sqrt(_mean([(v - centre) ** 2 for v in values]))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        fitted = SARIMAX([(v - centre) / spread for v in values], order=(1, 0, 0),
+                         seasonal_order=(0, 1, 1, 12), trend="c").fit(disp=0, maxiter=1000)
+        theirs = [float(v) * spread + centre for v in fitted.forecast(6)]
+    for made, value in zip(result.forecast, theirs):
+        ctx.require(abs(float(made["forecast"]) - value) < 0.02 * spread,
+                    f"step {made['step']}: the tool says {made['forecast']}; statsmodels, with the "
+                    f"orders (1, 0, 0) and (0, 1, 1, 12) and a constant, says {value}")
+
+
+@check("folds.move_no_verdict", ["near_ahead", "near_ahead_folds", "near_ahead_ten"],
+       catches=["P37"],
+       doc="a column close to the next value is judged by the leak screen the same, by the same "
+           "number, whatever number of folds compares the models")
+def folds_move_no_verdict(ctx):
+    said = []
+    for name in ("near_ahead", "near_ahead_folds", "near_ahead_ten"):
+        result = Result(ctx, name)
+        said.append([(w["code"], w["message"]) for w in result.doc["warnings"]
+                     if w["column"] == "early"])
+        roles = {c["name"]: (c["role"], c["leak_rule"]) for c in result.doc["columns"]}
+        said[-1].append(roles["early"])
+    ctx.require(len(said[0]) > 1, "`early` is the next value with a little noise, and nothing "
+                                  "names it")
+    ctx.require(said[0] == said[1] == said[2],
+                f"with three folds the screen says {said[0]}; with two, {said[1]}; with ten, "
+                f"{said[2]}: it has folds of its own")
+
+
+@check("moves.settings_reach_it", ["storms_asked"], catches=["P38", "P40"],
+       doc="each setting of PredAlpha asked for is the one that runs, and how far is said by the one "
+           "whose sizes came closest on the rows before the holdout, never on the holdout")
+def settings_reach_it(ctx):
+    import numpy as np
+    from predalpha import PredAlpha, Settings
+
+    result, far, lines, values = _far(ctx, "storms_asked")
+    # On this series the last of the three is the best of them before the holdout and the
+    # worst on it, and the second the other way about.
+    lives = [(60.0, 250.0, 1000.0), (1000.0, 4000.0), (60.0,)]
+    ran = [m["params"] for m in _of_family(result.series(), "predalpha")]
+    ctx.require(ran == [{"shrinkage": 200.0, "memory_half_lives": list(v)} for v in lives],
+                f"the settings that ran are {ran}")
+    changes = np.array(_changes(values, "percent"))
+    cut = len(values) - math.ceil(len(values) / 4)
+    first = result.series()["cv"]["fold_training_rows"][0]
+    said, before = [], []
+    for pair in lives:
+        model = PredAlpha(["market"], questions=(),
+                          settings=Settings(shrinkage=200.0, memory_half_lives=pair))
+        sizes = []
+        for origin in range(len(values)):
+            if origin:
+                model.update(changes[origin - 1:origin])
+            sizes.append(float(model.forecast().scenarios.average(np.abs)[0]))
+        said.append(sizes)
+        before.append(float(_mean([(sizes[t] - abs(changes[t])) ** 2
+                                   for t in range(first - 1, cut - 1)])))
+    best = min(range(3), key=before.__getitem__)
+    ctx.require(far["model"] == f"predalpha-{best}",
+                f"how far is said by {far['model']}; before the holdout the sizes of predalpha-{best} "
+                f"came closest (mean squared errors {before})")
+    for line in lines:
+        row = int(line["row"])
+        ctx.require(_close(float(line["size"]), said[best][row - 1]),
+                    f"row {row}: the size written is {line['size']}; PredAlpha with the setting "
+                    f"{lives[best]} says {said[best][row - 1]}")
+
+
+@check("svm.rows_drawn_named", ["drawn", "drew_none"], catches=["P39"],
+       doc="a support vector machine that used a draw of its rows says so, and one that used them "
+           "all does not")
+def rows_drawn_named(ctx):
+    drawn, whole = Result(ctx, "drawn"), Result(ctx, "drew_none")
+    told = [w["message"] for w in drawn.doc["warnings"] if w["code"] == "svm_rows_drawn"]
+    ctx.require(len(told) == 1 and "100" in told[0] and "max_rows" in told[0],
+                f"600 rows, at most 100 of them in a fit, and the warnings that say so are {told}")
+    ctx.require("svm_rows_drawn" not in _codes(whole.doc), "every row was used, and a draw is named")
+
+
+@check("params.unused_stops", ["unused"], catches=["P41"],
+       doc="a parameter of a family that does not run stops the call")
+def unused_stops(ctx):
+    said = _stopped(ctx, "unused", "input_error")
+    ctx.require("sarima" in said and "models" in said, f"the message is {said[-300:]}")
+
+
 # ------------------------------------------------------------ the broken copies
 
 FAULTS = {
@@ -939,8 +1120,28 @@ FAULTS = {
             "            size = said.scenarios.average(np.abs)[0]\n",
             "            size = abs(said.change[0])\n"),
     "P33": ("how far is measured whether or not predalpha was named", "ahead.py",
-            '    if any(r["family"] == "predalpha" and r["status"] == "fitted" for r in records):\n',
-            "    if True:\n"),
+            "    if walks:\n",
+            '    walks = walks or {"predalpha-0": runner.walk()}\n    if walks:\n'),
+    # The caller's parameters and folds (CP17; D108 to D112).
+    "P34": ("params is written to input.params and not applied: the usual settings run", "series.py",
+            "    asked = asked or {}\n", "    asked = {}\n"),
+    "P35": ("folds is written to input.folds and three folds run all the same", "ahead.py",
+            "        plan = engine.make_plan(n, steps, used, folds)\n",
+            "        plan = engine.make_plan(n, steps, used)\n"),
+    "P36": ("the orders asked for are listed, and one that never changes is fitted", "sarima.py",
+            '        self.order = tuple(int(n) for n in params["order"])\n',
+            "        self.order = (0, 0, 1)\n"),
+    "P37": ("the leak screen reads the folds the caller asked for, not its own three", "series.py",
+            "_fold_ends(first, last, N_FOLDS))\n", "_fold_ends(first, last, n_folds))\n"),
+    "P38": ("of several settings of PredAlpha, the one that did best on the holdout says how far",
+            "ahead.py", "moves.closest_in_size(walks, plan.fold_ends[0], plan.cut)",
+            "moves.closest_in_size(walks, plan.cut, plan.n_rows)"),
+    "P39": ("a fit of the svm used a draw of its rows and nothing says so", "ahead.py",
+            "    if drawn is not None:\n", "    if False:\n"),
+    "P40": ("PredAlpha's settings are listed and never reach it", "moves.py",
+            "settings=Settings(**(given or {}))", "settings=Settings()"),
+    "P41": ("a parameter of a family that does not run is dropped in silence", "params.py",
+            "        if family not in families:\n", "        if False:\n"),
 }
 
 

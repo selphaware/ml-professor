@@ -1,0 +1,28 @@
+== P33 moves.left_out_and_only_when_named
+FAIL moves.left_out_and_only_when_named: how far is given for a series PredAlpha said nothing of
+GATE: FAIL (1 of 1 checks failed)
+== P34 params.only_asked_run
+FAIL params.only_asked_run: linear.alpha=0.5:1.5:0.5 ran [{'alpha': 1.0}, {'alpha': 0.01}, {'alpha': 100.0}]
+GATE: FAIL (1 of 1 checks failed)
+== P35 folds.as_asked
+FAIL folds.as_asked: --folds 5: input.folds is 5, the folds end at [112, 146, 180], and the models have {3} fold scores
+GATE: FAIL (1 of 1 checks failed)
+== P36 params.orders_fitted
+FAIL params.orders_fitted: last_season_and_trend was chosen on a series this SARIMA fits
+GATE: FAIL (1 of 1 checks failed)
+== P37 folds.move_no_verdict
+PASS folds.move_no_verdict
+GATE: PASS (1 checks)
+== P38 moves.settings_reach_it
+PASS moves.settings_reach_it
+GATE: PASS (1 checks)
+== P39 svm.rows_drawn_named
+FAIL svm.rows_drawn_named: 600 rows, at most 100 of them in a fit, and the warnings that say so are []
+GATE: FAIL (1 of 1 checks failed)
+== P40 moves.settings_reach_it
+FAIL moves.settings_reach_it: row 750: the size written is 0.012981059901156396; PredAlpha with the setting (60.0, 250.0) says 0.013513510356925596
+GATE: FAIL (1 of 1 checks failed)
+== P41 params.unused_stops
+wrote forecast.json, forecast.csv and backtest.csv to /home/claude/ml-professor/verify/artifacts/forecast/unused
+
+GATE: FAIL (1 of 1 checks failed)

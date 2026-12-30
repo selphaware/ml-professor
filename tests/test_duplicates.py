@@ -32,14 +32,18 @@ def test_duplicates_is_the_tenth_parameter_and_defaults_to_error():
                                  "out_dir", "n_jobs", "duplicates"]
     # D59, D90: the eleventh pass adds `roles` after `group_col`.
     # D59, D92: the twelfth adds `models` and `max_iter` after `roles`.
-    assert list(params)[10:] in ([], ["group_col"], ["group_col", "roles"],
-                                 ["group_col", "roles", "models", "max_iter"]), list(params)[10:]
+    # D59, D108, D111: the fifteenth adds `folds` and `params` after `max_iter`.
+    twelfth = ["group_col", "roles", "models", "max_iter"]
+    assert list(params)[10:] in ([], ["group_col"], ["group_col", "roles"], twelfth,
+                                 twelfth + ["folds", "params"]), list(params)[10:]
     if list(params)[10:11] == ["group_col"]:
         assert params["group_col"].default is None
     if list(params)[11:12] == ["roles"]:
         assert params["roles"].default is None
-    if list(params)[12:] == ["models", "max_iter"]:
+    if list(params)[12:14] == ["models", "max_iter"]:
         assert params["models"].default is None and params["max_iter"].default == 1000
+    if list(params)[14:] == ["folds", "params"]:
+        assert params["folds"].default == 5 and params["params"].default is None
     assert params["duplicates"].default == "error"
     assert params["duplicates"].kind is inspect.Parameter.POSITIONAL_OR_KEYWORD
 

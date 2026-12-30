@@ -225,13 +225,19 @@ def test_the_signature_keeps_its_eleven_parameters_and_their_defaults():
          "n_jobs", "duplicates", "group_col", "roles"],
         # D59, D92: the twelfth pass adds `models` and `max_iter` after `roles`.
         ["data", "target", "task", "time_col", "gap", "profile", "seed", "out_dir",
-         "n_jobs", "duplicates", "group_col", "roles", "models", "max_iter"]), list(params)
+         "n_jobs", "duplicates", "group_col", "roles", "models", "max_iter"],
+        # D59, D108, D111: the fifteenth adds `folds` and `params` after `max_iter`.
+        ["data", "target", "task", "time_col", "gap", "profile", "seed", "out_dir",
+         "n_jobs", "duplicates", "group_col", "roles", "models", "max_iter", "folds",
+         "params"]), list(params)
     assert params["time_col"].default is None
     assert params["group_col"].default is None
     if "roles" in params:
         assert params["roles"].default is None
     if "models" in params:
         assert params["models"].default is None and params["max_iter"].default == 1000
+    if "folds" in params:
+        assert params["folds"].default == 5 and params["params"].default is None
 
 
 def test_the_step_functions_take_what_they_are_given():

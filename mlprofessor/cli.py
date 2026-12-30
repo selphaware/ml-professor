@@ -9,10 +9,11 @@ import argparse
 import sys
 
 from mlprofessor import errors
+from mlprofessor import params as catalogue
 
 ROLES = ("feature", "excluded")
-FAMILIES = ("linear", "tree", "forest", "boosting", "network")
-FORECAST_FAMILIES = (*FAMILIES, "sarima", "predalpha")
+FAMILIES = tuple(catalogue.PROFILE)
+FORECAST_FAMILIES = tuple(catalogue.FORECAST)
 
 
 def _families(value, families=FAMILIES):
@@ -48,6 +49,42 @@ def _role(value):
         raise argparse.ArgumentTypeError(
             f"{value!r}: the role must be 'feature' or 'excluded'; got {role!r}")
     return column, role
+
+
+def _param(value):
+    """One `--param FAMILY.PARAMETER=VALUES`: `(family, parameter, value)`."""
+    try:
+        return catalogue.read_text(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None
+
+
+def _params(given, parser):
+    """The `--param` options as `{family: {parameter: value}}`, or None; one given twice is
+    refused."""
+    if not given:
+        return None
+    params = {}
+    for family, name, value in given:
+        if name in params.setdefault(family, {}):
+            parser.error(f"argument --param: {family}.{name} is given twice; give its values "
+                         "together, separated by commas")
+        params[family][name] = value
+    return params
+
+
+def _add_settings(run, folds, families):
+    """`--folds` and `--param`, which both commands take."""
+    run.add_argument("--folds", type=int, default=folds, metavar="N",
+                     help="how many cross-validation folds of the training rows compare the "
+                          f"models, 2 to 20 (default: {folds})")
+    run.add_argument("--param", action="append", type=_param, default=[],
+                     metavar="FAMILY.PARAMETER=VALUES",
+                     help="set a parameter of a family that runs (" + ", ".join(families)
+                          + "): one value, several (svm.C=0.1,1,10), or a range "
+                          "(forest.n_estimators=100:500:100 by steps, svm.gamma=0.001:1:x10 "
+                          "multiplied). Any number of times; every combination runs. The "
+                          "params command lists them")
 
 
 class _GivenOnce(argparse.Action):
@@ -129,14 +166,23 @@ def _build_parser():
                           "times. The value is cut at its last '='")
     run.add_argument("--models", type=_families, default=None, action=_GivenOnce,
                      metavar="NAME[,NAME...]",
-                     help="the model families that run, separated by commas: linear, "
-                          "tree, forest, boosting, network (default: the profile's own, "
+                     help="the model families that run, separated by commas: "
+                          + ", ".join(FAMILIES) + " (default: the profile's own, "
                           "linear,forest,boosting under full and linear,tree under fast). "
                           "fast has linear and tree only")
     run.add_argument("--max-iter", type=int, default=1000, metavar="N",
-                     help="the iteration cap of the logistic regression and the network "
-                          "(default: 1000)")
+                     help="the iteration cap of the logistic regression, the lasso and the "
+                          "network (default: 1000)")
+    _add_settings(run, 5, FAMILIES)
     _add_forecast(commands)
+    listing = commands.add_parser(
+        "params", help="list the parameters --param may set",
+        description="List every parameter --param may set: its default, the values it takes "
+                    "and what it does.")
+    listing.add_argument("--forecast", action="store_true",
+                         help="those of the forecast command (default: of profile)")
+    listing.add_argument("--family", default=None, choices=FORECAST_FAMILIES, metavar="NAME",
+                         help="one family alone")
     return parser
 
 
@@ -174,7 +220,9 @@ def _add_forecast(commands):
                           + ", ".join(FORECAST_FAMILIES)
                           + " (default: linear,forest,boosting,sarima)")
     run.add_argument("--max-iter", type=int, default=1000, metavar="N",
-                     help="the iteration cap of sarima and the network (default: 1000)")
+                     help="the iteration cap of the lasso, sarima and the network (default: "
+                          "1000)")
+    _add_settings(run, 3, FORECAST_FAMILIES)
     run.add_argument("--seed", type=int, default=0, metavar="N",
                      help="the random seed (default: 0)")
     run.add_argument("--n-jobs", type=int, default=-1, metavar="N",
@@ -187,9 +235,11 @@ def main(argv=None):
 
     parser = _build_parser()
     args = parser.parse_args(argv)
-    roles = _roles(args.role, parser)
+    if args.command == "params":
+        return _list_params(args)
+    roles, params = _roles(args.role, parser), _params(args.param, parser)
     if args.command == "forecast":
-        return _forecast(args, roles)
+        return _forecast(args, roles, params)
     time_col = False if args.no_time_order else args.time_col
     group_col = False if args.no_entities else args.group_col
     try:
@@ -198,7 +248,7 @@ def main(argv=None):
             gap=args.gap, profile=args.profile, seed=args.seed,
             out_dir=args.out, n_jobs=args.n_jobs, duplicates=args.duplicates,
             group_col=group_col, roles=roles, models=args.models,
-            max_iter=args.max_iter,
+            max_iter=args.max_iter, folds=args.folds, params=params,
         )
     except errors.ProfileError as exc:
         print(f"error: {exc.code}: {exc}", file=sys.stderr)
@@ -207,7 +257,28 @@ def main(argv=None):
     return 0
 
 
-def _forecast(args, roles):
+def _list_params(args):
+    """The params command: one block for each family, one line for each parameter."""
+    from mlprofessor import model_params
+
+    table = model_params(ahead=args.forecast)
+    if args.family is not None:
+        table = table[table["family"] == args.family]
+        if table.empty:
+            print(f"{args.family} belongs to the forecast command: add --forecast",
+                  file=sys.stderr)
+            return 2
+    tasks = {"any": "", "classification": " (classes)", "regression": " (numbers)"}
+    for family, rows in table.groupby("family", sort=False):
+        print(family)
+        for row in rows.to_dict("records"):
+            only = "" if args.forecast else tasks[row["task"]]
+            print(f"  {row['param']}{only} = {row['default']}: {row['what']} Takes "
+                  f"{row['takes']}.")
+    return 0
+
+
+def _forecast(args, roles, params):
     """The forecast command. Returns the exit code."""
     from mlprofessor import forecast
 
@@ -216,7 +287,7 @@ def _forecast(args, roles):
             args.data, args.target, args.time_col, steps=args.steps,
             season=False if args.no_season else args.season, group_col=args.group_col,
             roles=roles, models=args.models, max_iter=args.max_iter, seed=args.seed,
-            out_dir=args.out, n_jobs=args.n_jobs)
+            out_dir=args.out, n_jobs=args.n_jobs, folds=args.folds, params=params)
     except errors.ProfileError as exc:
         print(f"error: {exc.code}: {exc}", file=sys.stderr)
         return 3
@@ -246,6 +317,9 @@ def _forecast_summary(document, out_dir):
                       f"{_number(headline['skill_high'])})")
             lines.append(f"  skill {_number(headline['skill'])}{spread} with "
                          f"{headline['model']}: {_VERDICTS[headline['beats_simple_guess']]}")
+        setting = _setting_line(document, headline["model"], series["models"])
+        if setting is not None:
+            lines.append("  " + setting)
         for row in series["forecast"]:
             when = ("" if row["time"] is None
                     else " " + str(row["time"]).removesuffix("T00:00:00"))
@@ -285,6 +359,27 @@ def _how_far_lines(far):
 
 def _number(value):
     return "n/a" if value is None else f"{value:.6g}"
+
+
+def _setting_line(document, chosen, records):
+    """The setting the folds chose of a family the caller set parameters of, and of how many;
+    None for a family left at its usual settings, and for a simple guess."""
+    record = next(r for r in records if r["config"] == chosen)
+    family, setting = record["family"], dict(record["params"])
+    if family not in (document["input"].get("params") or {}):
+        return None
+    said = []
+    if "order" in setting:                      # a SARIMA, as its orders are usually written
+        *seasonal, season = setting.pop("seasonal_order")
+        said.append(f"{tuple(setting.pop('order'))}"
+                    + (f"{tuple(seasonal)} with a season of {season}" if season else ""))
+    said += [f"{name} {catalogue.shown(value)}" for name, value in setting.items()]
+    tried = []                                  # a forecast runs one setting with and without columns
+    for other in records:
+        if other["family"] == family and other["params"] not in tried:
+            tried.append(other["params"])
+    count = f"one of {len(tried)} tried for" if len(tried) > 1 else "as set for"
+    return f"setting: {', '.join(said)} ({count} {family})"
 
 
 def _rests_on_line(headline):
@@ -329,6 +424,9 @@ def _summary(document, out_dir):
         f"{headline['model']}; baseline {headline['baseline']} "
         f"{_number(headline['baseline_score'])}; skill {skill_text}",
     ]
+    setting = _setting_line(document, headline["model"], document["models"])
+    if setting is not None:
+        lines.append(setting)
     if headline.get("class_scores"):
         lines.append(_per_class_line(headline["class_scores"]))
     if headline["interval_method"] is None:

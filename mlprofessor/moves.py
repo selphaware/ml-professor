@@ -46,8 +46,8 @@ class Moves:
     """What PredAlpha said from every origin of one series. Entry t of each array was made
     from the rows up to t, and is about row t + 1; it is not a number before the warm-up."""
 
-    def __init__(self, y, cut):
-        from predalpha import PredAlpha
+    def __init__(self, y, cut, given=None):
+        from predalpha import PredAlpha, Settings
 
         self.y = np.asarray(y, dtype=float)
         self.kind = kind_of_change(self.y, cut)
@@ -58,7 +58,7 @@ class Moves:
         self.changes = changes_of(self.y, self.kind)
         n = len(self.y)
         self.said = np.full((n, 4), np.nan)     # expected change, size, low, high
-        model = PredAlpha(["market"], questions=())
+        model = PredAlpha(["market"], settings=Settings(**(given or {})), questions=())
         for origin in range(n):
             if origin:
                 model.update(self.changes[origin - 1:origin])
@@ -120,7 +120,21 @@ def simple_sizes(sizes):
     return guesses
 
 
-def how_far(moves, plan, rows, at, next_time, name, seed, interval, verdict):
+def closest_in_size(walks, first, cut):
+    """The name of the walk whose expected sizes came closest, in mean squared error, to the
+    sizes of the changes from row `first` up to row `cut`, all before the holdout; the first
+    among equals. `walks` is `{name: Moves}`."""
+    def error(moves):
+        origins = np.arange(first - 1, cut - 1)
+        if not moves.ready(origins):
+            return np.inf
+        return float(np.mean((moves.size[origins] - np.abs(moves.changes[origins])) ** 2))
+
+    return min(walks, key=lambda name: error(walks[name]))
+
+
+def how_far(moves, plan, rows, at, next_time, name, seed, interval, verdict,
+            config="predalpha-0"):
     """The record of `how_far` for one series, and the lines of `how_far.csv`; neither where
     PredAlpha said nothing of some holdout row. `at` gives the time of a row of the series as
     the output writes it.
@@ -151,7 +165,7 @@ def how_far(moves, plan, rows, at, next_time, name, seed, interval, verdict):
     group = order * N_GROUPS // len(held)
     last = plan.n_rows - 1
     record = {
-        "model": "predalpha-0", "change": moves.kind, "n_rows": len(held),
+        "model": config, "change": moves.kind, "n_rows": len(held),
         "skill": skill, "skill_low": between[0] if between else None,
         "skill_high": between[1] if between else None, "interval_level": 0.95,
         "interval_reason": reason, "beats_simple_guess": verdict(None, skill, between),
@@ -183,5 +197,5 @@ def how_far(moves, plan, rows, at, next_time, name, seed, interval, verdict):
     return record, lines
 
 
-__all__ = ["Moves", "how_far", "simple_sizes", "kind_of_change", "changes_of", "load",
+__all__ = ["Moves", "how_far", "closest_in_size", "simple_sizes", "kind_of_change", "changes_of", "load",
            "HOW_FAR_KEYS", "SIZE_GUESSES", "WARMUP", "LIMITATIONS"]

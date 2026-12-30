@@ -105,13 +105,14 @@ def read_time(values):
     return keys.astype("datetime64[ns]"), form
 
 
-def split_random(n_rows, classes=None, seed=0, groups=None):
+def split_random(n_rows, classes=None, seed=0, groups=None, n_folds=5):
     """Step 7, random scheme. Positions 0..n_rows-1; `classes` makes it stratified.
 
     The seed is in the range of `profile()` (D45). Text labels are compared without
     the white space round them, as the target is read everywhere (D46). `groups`,
     when given, holds one value per row, and the rows of one value stay together:
     on one side of the holdout, and in the validation part of one fold (D57).
+    `n_folds`: into how many folds the training rows are cut (CP17).
     """
     core._check_seed(seed)
     y = None
@@ -128,19 +129,20 @@ def split_random(n_rows, classes=None, seed=0, groups=None):
             raise E.GroupColumnError("groups must hold one value for each of the rows, "
                                      "none of them empty")
         split = core._split_grouped(np.unique(codes, return_inverse=True)[1], y,
-                                    classes is not None, int(seed))
+                                    classes is not None, int(seed), int(n_folds))
     else:
-        split = core._split_random(int(n_rows), y, classes is not None, int(seed))
+        split = core._split_random(int(n_rows), y, classes is not None, int(seed), int(n_folds))
     return {"training": split["train"], "holdout": split["holdout"],
             "folds": [{"training": np.sort(f["train"]), "validation": np.sort(f["valid"])}
                       for f in split["folds"]]}
 
 
-def split_time(keys, gap=0):
-    """Step 7, time-ordered scheme. Positions into `keys`, which may be in any order."""
+def split_time(keys, gap=0, n_folds=5):
+    """Step 7, time-ordered scheme. Positions into `keys`, which may be in any order.
+    `n_folds`: how many validation blocks (CP17)."""
     keys = np.asarray(keys)
     order = np.argsort(keys, kind="stable")
-    split = core._split_time(keys[order], int(gap))
+    split = core._split_time(keys[order], int(gap), int(n_folds))
     back = lambda part: np.sort(order[part])  # noqa: E731
     folds = []
     for fold in split["folds"]:

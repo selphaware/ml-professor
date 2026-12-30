@@ -1,0 +1,8 @@
+adult          1000: skill 0.73 in 0.7s (slowest 0.1s)  2000: skill 0.753 in 1.5s (slowest 0.3s)  5000: skill 0.769 in 5.1s (slowest 1.0s)  10000: skill 0.778 in 17.4s (slowest 3.4s)
+magic          1000: skill 0.791 in 0.5s (slowest 0.1s)  2000: skill 0.808 in 1.2s (slowest 0.2s)  5000: skill 0.828 in 4.2s (slowest 0.8s)  10000: skill 0.841 in 13.7s (slowest 2.5s)
+letter         1000: skill 0.949 in 2.4s (slowest 0.5s)  2000: skill 0.975 in 3.8s (slowest 0.7s)  5000: skill 0.992 in 7.6s (slowest 1.4s)  10000: skill 0.996 in 14.6s (slowest 2.7s)
+215_2dplanes   1000: skill 0.939 in 1.5s (slowest 0.4s)  2000: skill 0.945 in 4.7s (slowest 1.2s)  5000: skill 0.947 in 23.3s (slowest 6.5s)  10000: skill 0.948 in 93.6s (slowest 29.8s)
+344_mv         1000: skill 0.996 in 0.5s (slowest 0.1s)  2000: skill 0.996 in 1.0s (slowest 0.3s)  5000: skill 0.997 in 2.6s (slowest 0.9s)  10000: skill 0.997 in 6.3s (slowest 2.7s)
+537_houses     1000: skill 0.719 in 1.1s (slowest 0.2s)  2000: skill 0.735 in 2.9s (slowest 0.6s)  5000: skill 0.752 in 11.3s (slowest 2.6s)  10000: skill 0.762 in 34.9s (slowest 7.2s)
+574_house_16H  1000: skill 0.512 in 1.3s (slowest 0.4s)  2000: skill 0.543 in 3.6s (slowest 1.1s)  5000: skill 0.581 in 28.3s (slowest 10.0s)  10000: skill 0.598 in 95.4s (slowest 31.7s)
+564_fried      1000: skill 0.92 in 1.9s (slowest 0.5s)  2000: skill 0.94 in 6.4s (slowest 1.6s)  5000: skill 0.954 in 36.7s (slowest 11.2s)  10000: skill 0.957 in 93.7s (slowest 44.2s)

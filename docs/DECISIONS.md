@@ -2188,3 +2188,114 @@ and would have been cut off again).
 Consequence: `docs/measurements/CP16/reports/long_proofs_github.txt`. The forecast
 job takes about two hours and grows with every fault given to it: before it nears
 four, its faults are to be run in shards, as the mutation check's are.
+
+## D108 — 2026-12-29 — The caller sets a model's parameters, one value or many, and the folds choose among them (builds what D92 left open)
+Decision: The owner asked on 2026-12-29 for support vector machines, the lasso and
+ridge regression, random forests and gradient boosting "if not added already", for the
+caller "to enter all the parameters" of each model, for the number of cross-validation
+folds, and for hyper-parameter tuning over "possible values" or "the min and max values
+with intervals": the code and the package first, then the API, the site and the MCP. It
+was read back to him the same night and he was told what would be built unless he
+objected. (1) **`params`,** a mapping from a family to its parameters, each one value,
+several, or a range with a step to add or a factor to multiply by. (2) **Every
+combination runs,** in a fixed order, and none of the family's usual settings beside
+them; a family he says nothing of runs what it always ran. (3) **The headline stays
+what it was.** However many settings are asked for, the folds choose among them on the
+training rows and the chosen one is scored on the holdout once. No number of the
+holdout is shown for a setting that was not chosen. (4) What the request names and the
+tool had: the random forest is `forest`, gradient boosting is `boosting`, and ridge
+regression is what `linear` is for a number (for classes it is the logistic regression
+with the same penalty). They are not built twice under a second name; the documents and
+the site say what each is. (5) The same for `forecast()`, SARIMA's orders and
+PredAlpha's settings with it.
+Alternatives considered: a search that tries settings at random or in stages (it finds
+more on a large space, but what ran would be hard to say and to repeat; a grid is what
+was asked for); showing each setting's score on the holdout (the best of them would be
+read as the result, and it is not one: 10.15 F); a `ridge` family beside `linear` (the
+same model twice in one table, and a tie between them on every run).
+Consequence: spec 2.8, 4.1.1. Two more parameters of `profile()` and of `forecast()`,
+`input.params`, `--param`, and `model_params()` with a `params` command that list what
+may be set. Fitting time is the caller's: a hundred settings of a forest are five
+hundred forests.
+
+## D109 — 2026-12-29 — `lasso` and `svm` are families a caller names, and no defaults
+Decision: The lead's, under the owner's request, on measurements over 36 public tables
+(spec 10.15). (1) **Seven families,** in the fixed order `linear`, `lasso`, `tree`,
+`forest`, `boosting`, `svm`, `network`: each new one beside its nearest kin, and no
+older pair changed places. (2) **Neither is in a default set,** as the network is not
+(D92): no result that anyone has moves, and time is spent only by the caller who asks.
+Both under the full profile only. (3) **The lasso** is for a number and for classes
+(the logistic regression with the lasso's penalty). Its target is put on a spread of 1,
+so that a strength means the same on every table. (4) **The svm** is scikit-learn's
+`SVC` and `SVR`, six usual settings with the kernel `rbf`. **A fit uses at most 5,000
+rows,** drawn at random, since its time grows with their square or faster; the caller
+can raise the number, and one warning says when a draw was made. (5) **Its scores are
+not probabilities, and nothing says they are.** ROC AUC reads their order alone. They
+are written on a scale of 0 to 1 that keeps the machine's own order and its own
+turning point at one half.
+Alternatives considered: both ticked by default (the svm would add minutes to every
+full run and changed the choice for the better on few tables); `probability=True`, or
+calibration by cross-validation, for scores to be read as chances (deprecated, and two
+to four times the time, for a headline that does not read them); no limit on the rows
+(from 5,000 to 10,000 rows the skill rose by 0.007 and the time by two to four times);
+the lasso inside `linear` as a mixture of the two penalties (offered as well: `l1_ratio`
+of the logistic regression; but the lasso for a number is another estimator).
+Consequence: spec 4.1.2, 4.1.3. `models` takes seven names. On tables with columns that
+say nothing the lasso scored 0.04 to 0.05 above the `linear` family; elsewhere the two
+are alike.
+
+## D110 — 2026-12-29 — Which parameters may be set, how a value is said, and what is refused
+Decision: The lead's. (1) **The tool has a list of its own** (spec 4.1.1): every
+parameter of scikit-learn's estimators but those the tool sets itself (the seed, the
+threads, the iteration cap where `max_iter` is it), those that show in no result, and
+those that name a column by its place. A test holds the list to scikit-learn's
+signatures, so that a new parameter is seen at an upgrade. (2) **Every value is checked
+before anything is loaded,** against what the parameter takes, and refused with a
+message that says what it does take. (3) **What would be ignored is refused:** a
+parameter of a family that does not run, or of the other task. (4) **At most 200 values
+for one parameter and 1,000 settings in a call.** (5) A range is exact: 0.1 to 0.5 by
+0.1 is five values and ends in 0.5. (6) **`linear.alpha` 0, no penalty, is fitted by
+least squares** and not by `Ridge`, whose weights are not determined where a table has
+a category: measured at 1e14, with nonsense for a level it had not seen.
+Alternatives considered: handing anything on to scikit-learn (its message comes after
+minutes, names its own class, and an unknown name would fail every fold); a small list
+of the usual parameters (the owner asked for all of them); no limit on the settings (a
+slip of a step would ask for a million fits).
+Consequence: `mlprofessor/params.py`; an `InputError` for each of the above. A
+combination scikit-learn refuses is a configuration that failed, named, and the rest run.
+
+## D111 — 2026-12-29 — The number of folds compares models and moves nothing else
+Decision: The lead's. `folds`, 2 to 20, is how many parts the training rows are cut into
+to choose a configuration: 5 for `profile()` and 3 for `forecast()` when nothing is
+said. **It moves neither the holdout nor any verdict of the leak screen,** which reads
+its own five folds (three for a forecast) whatever the number is. So two runs of one
+table with different numbers are scored on the same rows, and a column is not excluded
+with one and kept with another.
+Alternatives considered: one number for both (a leak found with five folds could be a
+feature with two); leave-one-out and repeated folds (hours on a table of any size, for a
+choice between settings that a holdout then judges).
+Consequence: spec 2.8, step 7. `input.folds`. Where a short series has room for fewer
+folds than asked, `fewer_folds` says how many ran.
+
+## D112 — 2026-12-29 — The judge of the fifteenth pass
+Decision: The lead's. (1) The gate gains two datasets, eight runs and ten checks (F58 to
+F67): 92 checks, 76 broken copies. One check asserts a band, measured over 30 seeds; the
+rest count. The one that matters most, `params.chosen_by_folds`, tries sixty settings on
+a table that holds nothing: a copy that takes the setting that does best on the holdout
+is caught on every seed. (2) Seventeen small faults (M114 to M130) held by tests. (3)
+The battery gives the usual setting and the usual folds by name on every run, and three
+folds, and claims what may not move. (4) The generated tables gain a series of 200 with
+`params` and `folds` drawn at random, right and wrong: under time order the two builds
+must agree in every fold score of every family. (5) The forecast judge gains seven checks
+and eight broken copies (P34 to P41), and its tests eight smaller faults (Q51 to Q58).
+**What the series found on its first 2,200 tables:** two faults of the reference that
+were older than the pass, and one of both builds that was new (`linear.alpha` 0, D110).
+(a) Under the fast profile with `duplicates="group"` the reference asked whether the full
+profile would stop too without joining the rows that agree; corrected. (b) Where every
+column is excluded, the application said `no_features` and the reference, under
+`duplicates="group"`, `too_few_groups`; the spec was silent, and now says the first.
+Alternatives considered: comparing the two builds' svm under a random split (their rows
+differ there, as every family's do).
+Consequence: eleven older tests that pinned the parameters of a call, the keys of `input`
+or the commands there are, are loosened (D59). The self-test on GitHub's runners grows by ten copies and the
+forecast job by sixteen faults: their time limits are raised.

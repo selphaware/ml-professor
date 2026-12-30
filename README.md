@@ -1232,7 +1232,8 @@ scored on the holdout, once. So:
 
 **`folds`,** a whole number from 2 to 20, is 5 when you say nothing. More folds
 train each fit on more of the rows and compare the models more steadily, for more
-time. It changes neither the holdout nor what the leak screen reads, so two runs
+time. Under time order they differ: each fold trains on the rows before those it
+is scored on, so the first of many folds train on few. It changes neither the holdout nor what the leak screen reads, so two runs
 that differ in it are scored on the same rows. With a rare class, or few entities,
 many folds leave some without a class or too few entities to form: the first is
 named (`fold_not_scored`), the second stops the run.

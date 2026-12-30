@@ -678,8 +678,9 @@ number moves nothing else.** The holdout is the same rows, so two runs of one
 table with different `folds` are scored on the same rows. The leak screen
 reads the five folds of step 7 whatever `folds` is, so that a column is not
 excluded with one number and kept with another. More folds mean more rows to
-train on in each, more fits and, with a small class, folds that cannot be
-scored (`fold_not_scored`).
+train on in each (under time order fewer in the first ones: they train on one
+block of *n* + 1, two, and so on), more fits and, with a small class, folds that
+cannot be scored (`fold_not_scored`).
 
 **The headline stays what it was (D108).** However many settings the caller
 asks for, the folds choose among them, on the training rows, and the chosen

@@ -1,0 +1,14 @@
+svm_curve_alone  app   n=30 skill 0.7486..0.8312 mean 0.7863 sd 0.0219 | mean pred 972.25..1029.11 mean 1002.26 sd 13.773 | best cv 30/30 | models ['svm-0', 'svm-1', 'svm-2']
+svm_curve_alone  good  n=30 skill 0.7464..0.8199 mean 0.7765 sd 0.0204 | mean pred 976.69..1041.52 mean 1001.23 sd 13.834 | best cv 30/30 | models ['svm-0', 'svm-1', 'svm-2']
+svm_curve_alone  F65   n=30 skill -18.6936..-13.5325 mean -15.8957 sd 1.4141 | mean pred -0.09..0.16 mean 0.00 sd 0.056 | best cv 30/30 | models ['svm-1', 'svm-2']
+params_many      app   n=30 skill -0.1526..0.1607 mean -0.0233 sd 0.0818 | mean pred 0.43..0.56 mean 0.50 sd 0.029 | best cv 30/30 | models ['tree-0', 'tree-10', 'tree-13', 'tree-17', 'tree-20', 'tree-23', 'tree-24', 'tree-27']
+params_many      good  n=30 skill -0.3194..0.1745 mean -0.0522 sd 0.1184 | mean pred 0.41..0.56 mean 0.51 sd 0.031 | best cv 30/30 | models ['tree-0', 'tree-10', 'tree-17', 'tree-18', 'tree-24', 'tree-29', 'tree-30', 'tree-39']
+params_many      F63   n=30 skill -0.0667..0.3106 mean 0.1262 sd 0.1016 | mean pred 0.45..0.55 mean 0.51 sd 0.026 | best cv 0/30 | models ['tree-0', 'tree-10', 'tree-12', 'tree-14', 'tree-19', 'tree-21', 'tree-29', 'tree-32']
+svm_drawn        app   n=30 skill 0.6479..0.7645 mean 0.7098 sd 0.0325 | mean pred 971.81..1022.32 mean 1001.45 sd 11.531 | best cv 30/30 | models ['svm-0']
+svm_drawn        good  n=30 skill 0.6324..0.7422 mean 0.7024 sd 0.0295 | mean pred 977.27..1027.74 mean 999.12 sd 12.708 | best cv 30/30 | models ['svm-0']
+lasso_signal     app   n=30 skill 0.8010..0.8591 mean 0.8287 sd 0.0140 | mean pred -0.20..0.17 mean 0.01 sd 0.103 | best cv 30/30 | models ['lasso-0']
+   noise falls max 0.0 min 0.0 real min 0.27706890650209437
+lasso_signal     good  n=30 skill 0.8015..0.8617 mean 0.8288 sd 0.0153 | mean pred -0.25..0.24 mean 0.01 sd 0.102 | best cv 30/30 | models ['lasso-0']
+   noise falls max 1.1102230246251565e-16 min 0.0 real min 0.2689450206706059
+lasso_signal     F64   n=30 skill 0.8190..0.8915 mean 0.8484 sd 0.0168 | mean pred -0.26..0.25 mean 0.01 sd 0.117 | best cv 30/30 | models ['lasso-0']
+   noise falls max 0.0024092942541953377 min 3.2145597959054584e-06 real min 0.3408995236404223

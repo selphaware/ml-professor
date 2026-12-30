@@ -2,7 +2,7 @@
 
 This file is what the application is built from and what the tests are written
 against. It restates the owner's decisions (`docs/DECISIONS.md`, cited as D1 to
-D98) without changing them, pins every value they leave to this stage, and
+D112) without changing them, pins every value they leave to this stage, and
 defines the interface precisely enough to test without seeing the code.
 
 Words used throughout: **pinned** means part of the contract; **open** means
@@ -76,14 +76,15 @@ is the builder's.
 mlprofessor.profile(data, target, task="auto", time_col=None, gap=0,
                     profile="full", seed=0, out_dir=None, n_jobs=-1,
                     duplicates="error", group_col=None,
-                    roles=None, models=None,
-                    max_iter=1000) -> ProfileResult
+                    roles=None, models=None, max_iter=1000,
+                    folds=5, params=None) -> ProfileResult
 ```
 
-These fourteen parameters, in this order and with these defaults, are the
-whole signature (D49, D54, D57, D90, D92). The first ten are as they were
-before `group_col`, the first eleven as they were before `roles`, and the
-first twelve as they were before `models` and `max_iter`.
+These sixteen parameters, in this order and with these defaults, are the
+whole signature (D49, D54, D57, D90, D92, D108). The first ten are as they were
+before `group_col`, the first eleven as they were before `roles`, the
+first twelve as they were before `models` and `max_iter`, and the first
+fourteen as they were before `folds` and `params`.
 `None`, the default of `time_col` and of `group_col`, means "not said": D63
 changed what a call that leaves it there does, and not the signature.
 
@@ -101,8 +102,10 @@ changed what a call that leaves it there does, and not the signature.
 | `duplicates` | `"error"`, `"keep"` or `"group"` (D49, D57, D60). What happens, when there is no time column, to rows that are copies of one another (step 8a). `"error"`: the run stops once too many holdout rows have a copy among the training rows. `"keep"`: it goes ahead and the output says so. `"group"`: before the split, the rows that agree in every feature column are kept together, on one side of the holdout split and of every fold, whatever their target (step 7; D62). No combination of feature values is then on both sides of the split or in two folds, and the output says how many rows agreed with another. Under the time-ordered scheme it changes nothing. Any other value, a value that is not text among them (`True`, `None`), is an `InputError`. |
 | `group_col` | Name of the entity column, or `False`; `None` is "not said" (D57, D63). An entity is whatever several rows can belong to: a customer, a patient, a device, one series of a panel. A name: with no time column, the rows of one entity stay on one side of the holdout split and of every fold (step 7); with a time column the split is by time as ever, and each entity has its own previous value (step 11). The column is not a feature. `False`: the caller's statement that no rows belong together. `None`, passed or left as the default: nothing is said about entities, and the run stops, whatever the table holds: with `entities_undeclared` when time order was stated, and with `time_order_undeclared`, whose message then asks for both, when it was not (step 5; D63). What was passed is recorded in `input.group_col`. Any other value that is not text (`True`, a number) is an `InputError`, as is a `group_col` that equals `target` or `time_col`. |
 | `roles` | `None`, or a mapping (a `dict`, or any `collections.abc.Mapping`) from a column's name to `"feature"` or `"excluded"` (D76 point 5, D90). The caller's override of what step 5 and the leak screen of step 8 decide for that column. `"excluded"`: a column the rules make a feature is excluded, with the reason `excluded_by_caller`. `"feature"`: three rules of step 5 are not asked for the column (dates written as whole numbers, and the two identifier rules), and the leak screen does not exclude it; where the other rules of step 5 still exclude it the run stops with `role_override_refused` (step 5, "The caller's override"; step 8). `None` and an empty mapping say nothing and are the same call. What was passed is recorded in `input.roles`. An `InputError`: a `roles` that is neither `None` nor a mapping (a list of pairs, a text, a number, `True`); a key that is not a `str`; a value that is not exactly `"feature"` or `"excluded"` (any other text, `"Feature"` among them, or a value that is not text); a key that equals `target`, or that equals `time_col` or `group_col` when that argument names a column: those three roles are said by their own arguments. A key that is no column of the table is `column_not_found`. |
-| `models` | `None`, or a `list`, `tuple`, `set` or `frozenset` of family names: `linear`, `tree`, `forest`, `boosting`, `network` (D92; 4.1). The families that run are those it names, **in that fixed order whatever order they were passed in**; a name given more than once is one statement. `None` means the profile's default set, which is what it always was: `linear`, `forest`, `boosting` under `full`, and `linear`, `tree` under `fast`. Under `full` any of the five may be named; under `fast` only `linear` and `tree`. What ran is recorded in `input.models`, and a default family left out is named by one `default_family_left_out` warning (2.5). An `InputError`: a `models` that is neither `None` nor one of those four containers (a bare text such as `"linear"` is refused: it is not a list of names); an empty one; an item that is not a `str`; an item that is not exactly one of the five names, the case counting; and under `profile="fast"` an item that is `forest`, `boosting` or `network`, with a message that holds the name and the word `full`. Under the seam (2.6) the seam's families run whatever `models` holds, and `models` is still validated. |
-| `max_iter` | A positive whole number, default 1000: an `int` that is not a `bool`, or a numpy integer, of at least 1; anything else is an `InputError` (D75, D92). The iteration cap of every built-in model that iterates until it converges: the logistic regression of the `linear` family in a classification, where 1000 was fixed (D25), and the `network` family. It is not handed to ridge regression, which is solved directly and has no cap in effect, nor to trees and forests, which have no such setting, nor to `boosting`, whose own `max_iter` is its number of trees and stays on the pinned grid of 4.1. The leak screen is unchanged by it. The value is recorded in `input.max_iter`, and a fit that stops at the cap is named by one `not_converged` warning (2.5). |
+| `models` | `None`, or a `list`, `tuple`, `set` or `frozenset` of family names: `linear`, `lasso`, `tree`, `forest`, `boosting`, `svm`, `network` (D92, D109; 4.1). The families that run are those it names, **in that fixed order whatever order they were passed in**; a name given more than once is one statement. `None` means the profile's default set, which is what it always was: `linear`, `forest`, `boosting` under `full`, and `linear`, `tree` under `fast`. Under `full` any of the seven may be named; under `fast` only `linear` and `tree`. What ran is recorded in `input.models`, and a default family left out is named by one `default_family_left_out` warning (2.5). An `InputError`: a `models` that is neither `None` nor one of those four containers (a bare text such as `"linear"` is refused: it is not a list of names); an empty one; an item that is not a `str`; an item that is not exactly one of the seven names, the case counting; and under `profile="fast"` an item that is `lasso`, `forest`, `boosting`, `svm` or `network`, with a message that holds the name and the word `full`. Under the seam (2.6) the seam's families run whatever `models` holds, and `models` is still validated. |
+| `max_iter` | A positive whole number, default 1000: an `int` that is not a `bool`, or a numpy integer, of at least 1; anything else is an `InputError` (D75, D92). The iteration cap of every built-in model that iterates until it converges: the logistic regression of the `linear` family in a classification, where 1000 was fixed (D25), the `lasso` family in both tasks (D109), and the `network` family. It is not handed to ridge regression solved directly, which has no cap in effect; it is handed to a ridge regression that the caller's `params` gives a solver that goes step by step (`lsqr`, `sparse_cg`, `sag`, `saga`, `lbfgs`) or `positive` (2.8). Nor to trees and forests, which have no such setting, nor to `boosting`, whose own `max_iter` is its number of trees, nor to the `svm`, whose own `max_iter` is a parameter of its own, ten million steps unless the caller sets another (4.1.3). The leak screen is unchanged by it. The value is recorded in `input.max_iter`, and a fit that stops at the cap is named by one `not_converged` warning (2.5). |
+| `folds` | A whole number from 2 to 20, default 5: an `int` that is not a `bool`, or a numpy integer; anything else is an `InputError` (D108, D111). How many cross-validation folds of the training rows compare the configurations (steps 7 and 9). It moves nothing else: not the holdout, not what the leak screen reads, which has five folds of its own whatever `folds` is, and not a fit on the training rows. Recorded in `input.folds` (2.8). |
+| `params` | `None`, or a mapping from a model family to a mapping from one of its parameters to a value, several values or a range (D108, D110). A family the caller sets parameters of runs every combination of the values given and nothing of its usual settings; every other family runs its usual ones. 2.8 has the forms, the limits and every `InputError`. `None`, an empty mapping, and an empty mapping for a family say nothing. What ran is recorded in `input.params`. |
 
 **The four combinations (D63).** `time_col=False` and `group_col=False`: the
 random scheme. `time_col=False` and an entity column: the grouped scheme. A
@@ -134,6 +137,9 @@ python -m mlprofessor profile --data FILE.csv --target COLUMN --out FOLDER
        [--duplicates error|keep|group]
        [--role COLUMN=ROLE ...]
        [--models NAME[,NAME...]] [--max-iter N]
+       [--folds N] [--param FAMILY.PARAMETER=VALUES ...]
+
+python -m mlprofessor params [--forecast] [--family NAME]
 ```
 
 It is a thin wrapper: it calls `profile(...)` with `out_dir=FOLDER` and prints a
@@ -164,13 +170,41 @@ written with an equals sign after the option, `--role=-x=excluded`: `--role
 its `max_iter` (D92).** The family names are separated by commas, with no
 spaces: `--models linear,forest,network`. Refused when the command line is
 parsed, exit 2: an empty value, an empty item (`linear,,tree`), a name that
-is not one of the five (a space after a comma makes one), and `--models`
+is not one of the seven (a space after a comma makes one), and `--models`
 given twice on one command line, where the last would otherwise win in
-silence. A name given twice in one list is one statement. `forest`,
-`boosting` or `network` under `--profile fast` is the function's
+silence. A name given twice in one list is one statement. `lasso`, `forest`,
+`boosting`, `svm` or `network` under `--profile fast` is the function's
 `InputError`, exit 3. For `--max-iter`, a value that is not a whole number
 is refused at parsing, exit 2; a whole number below 1 is the function's
 `InputError`, exit 3.
+
+**`--folds N` is the function's `folds`, and `--param
+FAMILY.PARAMETER=VALUES`, any number of times, its `params` (D110).** The
+value is cut at its first equals sign, and what stands before it at its first
+dot: the family, then the parameter. VALUES is
+
+- one value: `svm.C=10`;
+- several, separated by commas with no spaces: `svm.C=0.1,1,10`;
+- a range: `MIN:MAX:STEP` goes up by STEP (`forest.n_estimators=100:500:100`),
+  and `MIN:MAX:xTIMES` is multiplied by TIMES (`svm.gamma=0.001:1:x10`).
+
+`none`, `true` and `false` in any case are Python's `None`, `True` and
+`False`; what reads as a whole number is one, what reads as another number is
+a float, and anything else is the text itself. The layers of a network are
+written `64x32`. Refused when the command line is parsed, exit 2: a value
+with no equals sign, no dot, no family, no parameter or nothing after the
+equals sign; an empty item; a range of other than three parts, or with a part
+that is no number; and one parameter given twice, whose values belong
+together in one list. Everything else is the function's `InputError`, exit 3:
+an unknown family or parameter, a value the parameter does not take, and a
+`--folds` outside 2 to 20. A `--folds` that is not a whole number is refused
+at parsing, exit 2.
+
+**`params` lists what `--param` may set,** one line for each parameter of
+each family: its name, its default, what it does and what it takes, from the
+one catalogue of 4.1.1. `--forecast` lists those of `forecast` (13), and
+`--family` one family; a family that only `forecast` has, without
+`--forecast`, exits 2. The wording is open.
 
 **One of each pair is needed (D63, D66).** With neither of a pair, the
 function's `None` is passed, and the run stops as the function does, with its
@@ -228,6 +262,11 @@ The summary's wording and layout are open. What it shows is pinned (D39, D46):
   against the rest (`headline.class_scores[].score`) written as the summary
   writes a score, the first in class order among equals. Nothing is added
   with two classes or in a regression.
+- **when the chosen configuration is of a family the caller's `params` set
+  (D110), one line that begins with `setting:`** and holds the name and the
+  value of each of its parameters (`models[].params`), written as `--param`
+  takes them, the family's name, and, when more than one setting of that
+  family ran, how many. No such line otherwise.
 
 **A value counts as shown when some number printed in the summary agrees with
 it to four significant digits (D46):** the printed number, read as a decimal
@@ -293,26 +332,26 @@ command line prints. The message says what was found and what the caller can do.
 
 | Class | `code` | Raised when |
 |---|---|---|
-| `InputError` | `input_error` | An argument has an invalid value, a `seed` outside 0 to 4,294,967,295 among them (D45); `out_dir` cannot be used (2.1); `data` is neither a DataFrame nor a path; the file is missing, empty, not valid UTF-8 or not parseable as CSV; data rows have more fields than the header; `gap` above 0 without a time column; `time_col` equals `target`; `time_col` is `True`; `group_col` is neither a name, `None` nor `False`; `group_col` equals `target` or `time_col`; an invalid `roles` (2.1; D90); an invalid `models` or `max_iter` (2.1; D92). |
+| `InputError` | `input_error` | An argument has an invalid value, a `seed` outside 0 to 4,294,967,295 among them (D45); `out_dir` cannot be used (2.1); `data` is neither a DataFrame nor a path; the file is missing, empty, not valid UTF-8 or not parseable as CSV; data rows have more fields than the header; `gap` above 0 without a time column; `time_col` equals `target`; `time_col` is `True`; `group_col` is neither a name, `None` nor `False`; `group_col` equals `target` or `time_col`; an invalid `roles` (2.1; D90); an invalid `models` or `max_iter` (2.1; D92); an invalid `folds` or `params` (2.1, 2.8; D108, D110), a parameter that the family does not have in the task the table turns out to be among them, which is raised after step 4. |
 | `ColumnNotFoundError` | `column_not_found` | `target`, `time_col` or `group_col` is not a column, or a key of `roles` is not: the message holds every key of `roles` that is no column (D90). When several of them are no column, which the message names is open. |
 | `DuplicateColumnsError` | `duplicate_columns` | Two columns have the same name (D22). A name that holds only white space is a name like any other: two header cells of one space each are two columns of the same name (D42). |
 | `TargetConstantError` | `target_constant` | The target has fewer than two distinct values among the usable rows. |
 | `TaskAmbiguousError` | `task_ambiguous` | `task="auto"` and the rule cannot decide (D4): since D88 a numeric target of 3 to 20 distinct values (step 4; D88 point 1). |
 | `TaskUnsupportedError` | `task_unsupported` | A declared task the target does not support: regression on a non-numeric target. Until D88 classification with other than two distinct values was one too; it is honoured for any number of classes from two (step 4; D88 point 1). A complex-number target is not numeric (step 4; D48). Also, whatever task was asked for: a target that holds whole numbers too large for 64 bits (D50), and a target whose values cannot be compared for equality, such as lists, dictionaries or sets, so that its distinct values cannot be counted (D53). |
 | `TimeColumnError` | `time_column_invalid` | The time column is not in an accepted form (D18). That includes a column of whole numbers too large for 64 bits (D50), a complex-number column, a datetime or ISO 8601 column holding a date that a nanosecond timestamp cannot hold, and a column of dates written `YYYYMMDD`, as numbers or as text, that also holds a value that is no date: the message names that value and the rows that hold it (step 3; D69, D72). |
-| `TooFewRowsError` | `too_few_rows` | Fewer than 100 usable rows; fewer than 10 usable rows of a class, of any of the classes when there are three or more, nothing being dropped or merged for the caller (step 6; D88 point 3); under time order, too few distinct timestamps to form the holdout and six blocks. |
+| `TooFewRowsError` | `too_few_rows` | Fewer than 100 usable rows; fewer than 10 usable rows of a class, of any of the classes when there are three or more, nothing being dropped or merged for the caller (step 6; D88 point 3); under time order, too few distinct timestamps to form the holdout and six blocks (one block more than `folds`, when that is more than five: step 7, D111). |
 | `FastProfileRowsError` | `fast_profile_too_few_rows` | Under `profile="fast"`, the row cap left rows out and the rows it kept are fewer than 100, or hold fewer than 10 of a class, **and the same call with `profile="full"` would get past that point and form its split** (step 6; D52, D53). The message names the cap and tells the caller to use `profile="full"`. When the full profile would stop too, this error is not raised: the error the full profile would raise is. It has a code of its own because no timestamp need be involved: it arises under the random scheme as well. |
 | `FastProfileError` | `fast_profile_too_few_timestamps` | Under `profile="fast"` with a time column, the rows kept by the row cap cannot form the split (the most recent timestamp alone is over the cap, or the rows kept hold too few distinct timestamps for the holdout and six blocks), **and the same call with `profile="full"` would get past the split** (D20, D46). The message tells the caller to use `profile="full"`. When the full profile would stop there too, this error is not raised: the error the full profile would raise is, `too_few_rows` or `gap_too_large` (step 7). |
 | `FastProfileGroupError` | `fast_profile_group_too_large` | Under `profile="fast"` with an entity column and no time column, when the row cap applies: one entity holds more rows than the cap, or the entities that each hold a quarter or more of the usable rows hold more than the cap together, **and the same call with `profile="full"` would get past its split** (step 6; D70, D72). The cap keeps whole entities and never leaves out one of a quarter or more of the rows, so it cannot be applied. The message names the cap and tells the caller to use `profile="full"`. When the full profile would stop too, this error is not raised: the error the full profile would raise is (`too_few_rows`, `too_few_groups`). It is the third code of the fast profile's family: the other two name something too few, and here the cap would have kept enough rows of another table. |
-| `GapError` | `gap_too_large` | The gap leaves fewer than six training timestamps, or no training rows before a validation block. |
+| `GapError` | `gap_too_large` | The gap leaves fewer than six training timestamps (one more than `folds`, when that is more than five: step 7, D111), or no training rows before a validation block. More folds make shorter blocks, so with more than five the message of this error, and that of `too_few_rows` under time order, says that fewer folds make longer ones. |
 | `FeatureNameCollisionError` | `feature_name_collision` | Two feature columns would give the preprocessed matrix a column of the same name (step 5; D37). The message names every column involved. |
-| `NoFeaturesError` | `no_features` | No column has the role feature after the leak screen. An error returns no column accounting, so the message carries it: the name of every excluded column and, for each, its reason as `columns[].reason` spells it (D39). |
+| `NoFeaturesError` | `no_features` | No column has the role feature after the leak screen, or already after step 5: then it is raised there, before the row cap and the split (D112). An error returns no column accounting, so the message carries it: the name of every excluded column and, for each, its reason as `columns[].reason` spells it (D39). |
 | `RoleOverrideError` | `role_override_refused` | `roles` names a column `"feature"` and the rules of step 5 that are still asked for it exclude it: every value missing, a date type, text in a date form, numbers with separators, a constant, free text or an unsupported type (step 5, "The caller's override"; D90). The message names every such column, in file order, each as Python's `repr` writes a text, with its reason as `columns[].reason` spells it. Nothing is written. |
 | `HoldoutCopiesError` | `holdout_copies_in_training` | With no time column and `duplicates` other than `"keep"`: more than 1% of the holdout rows, and at least 10 of them, have a copy among the training rows (step 8a; D49, D53). The message gives the count and the share, and says when each answer fits, in the fixed words of 5.4: `duplicates="keep"` first, then `duplicates="group"`, then removing the repeated rows (D62, D66). When a column was excluded as `datetime` (the caller having passed `time_col=False`), the message also names that column and `time_col`. With `duplicates="group"` it is raised only when the leak screen excluded a column after the rows that agree were put together, and then whenever a holdout row agrees with a training row in every feature that is left, whatever their targets and however few such rows there are (step 8a; D69, D72): the message names the excluded column or columns and tells the caller to remove them and run again. |
 | `TimeOrderUndeclaredError` | `time_order_undeclared` | `time_col` is `None`: nothing was said about time order, whatever the table holds and whatever was said about entities (step 5; D63). The message names the two ways on: `time_col` (`--time-col`) with a column's name, or `time_col=False` (`--no-time-order`). It names every column that would be excluded with the reason `datetime`, when there is one. And when `group_col` is `None` too, the same message asks for that statement as well, in the words of the next row: one message tells the caller everything that is missing. |
 | `EntitiesUndeclaredError` | `entities_undeclared` | Time order was stated (`time_col` is a name or `False`) and `group_col` is `None`: nothing was said about entities, whatever the table holds (step 5; D63). The message names the two ways on: `group_col` (`--group-col`) with a column's name, or `group_col=False` (`--no-entities`). Under a time column whose timestamps repeat, it says so. |
 | `GroupColumnError` | `group_column_invalid` | The entity column cannot be used as it is (D57): it is empty in a row that has a target (and, under time order, a time value); it holds values that cannot be compared for equality (lists, dictionaries, sets); or, in a regression under time order, two rows of one entity have the same timestamp. |
-| `TooFewGroupsError` | `too_few_groups` | With an entity column and no time column, or with `duplicates="group"` when rows agree in every feature: the rows split hold fewer than six units, or the holdout of step 7 leaves fewer than five for the folds (step 7; D57). |
+| `TooFewGroupsError` | `too_few_groups` | With an entity column and no time column, or with `duplicates="group"` when rows agree in every feature: the rows split hold fewer than six units, or the holdout of step 7 leaves fewer than five for the folds (step 7; D57); with more than five `folds`, fewer than one more than that number, or fewer than that number for the folds (D111). |
 | `OneClassError` | `one_class` | Classification with two classes, and the holdout or the training rows hold one class, or no fold can be scored. |
 | `ClassMissingError` | `class_missing` | Classification with three or more classes, and the holdout or the training rows hold no row of some class, or no fold holds every class in its training and its validation rows (step 7; D88 point 3). The message says which side, names the first such class in class order and, where more than one is missing there, how many, and says what would run: the table without the rows of that class, or with them merged into another class (section 11). `stages.class_roc_auc` raises it too (2.7). |
 | `AllModelsFailedError` | `all_models_failed` | Every configuration failed, during selection or after it was chosen (steps 9 and 10). The message carries each error text. |
@@ -339,7 +378,11 @@ row cap and of the split,
 `time_order_undeclared`; once the caller has passed `time_col=False` and a
 statement about entities, the copies error can follow, and its message names
 any date column (D58). And with both statements unsaid the error is
-`time_order_undeclared`, never `entities_undeclared`.
+`time_order_undeclared`, never `entities_undeclared`. **A table that step 5
+leaves without a feature stops at step 5** (D112), after the refusal of an
+override and before every error of the cap and of the split: with no feature
+there is nothing to say which rows agree, and an error about the split would
+hide the reason.
 
 **No input ends in an error that is not named (D52).** Whatever type a column
 has and whatever values it holds, in any role, `profile()` returns a result or
@@ -375,7 +418,7 @@ module only; they are always in the output.
 | `duplicate_rows` | `null` | The loaded table holds exact duplicate rows. They are kept. This warning is about the table as loaded, every column of it; whether the run may go ahead is decided by step 8a, on the split, and has the code below. |
 | `holdout_copies_kept` | `null` | Exactly one, with no time column and `duplicates="keep"`, when the rule of step 8a is met: more than 1% of the holdout rows, and at least 10 of them, have a copy among the training rows (D49, D53). It tells the caller that the headline may be inflated; the count and the share are in `validation`. Never otherwise: not below the rule, where the count is reported in `validation` and nothing more is said, not with `duplicates="error"` or `"group"`, and not under time order. |
 | `unsupported_type` | the column | One per column excluded with the reason `unsupported_type` (step 5, rule 7; D51), a column of whole numbers too large for 64 bits among them (D50). So that no column a caller meant as a feature is left out without a word: the code shows in the console summary like any other. |
-| `fold_not_scored` | `null` | Classification, and a fold's training or validation rows hold one class; with three or more classes, a fold whose training or validation rows lack a class, and the message says "its training or validation rows lack a class" (step 7; D88 point 3). **One record for each fold that is not scored (D72):** their number equals the number of `validation.folds[]` whose `scored` is false. |
+| `fold_not_scored` | `null` | Classification, and a fold's training or validation rows hold one class; with three or more classes, a fold whose training or validation rows lack a class, and the message says "its training or validation rows lack a class" (step 7; D88 point 3). **One record for each fold that is not scored (D72):** their number equals the number of `validation.folds[]` whose `scored` is false. **With another number of folds than five (D111),** the same is said of the leak screen's own five folds: one more record for each of those that is not read, whose message holds the words `leak screen`, and which the count above leaves out. |
 | `no_interval` | `null` | No interval could be computed on the score; `headline.interval_reason` says why. |
 | `skill_undefined` | `null` | Regression. Exactly one when `headline.skill` is null, because the headline baseline's squared error on the holdout is exactly zero (D36). Never otherwise: it is the code for a headline skill that has no value, and for nothing else (D42). The message states the reason. |
 | `no_skill_interval` | `null` | Regression. Exactly one when `headline.skill` is a number and `skill_low` and `skill_high` are null although the score has its interval (`interval_method` is not null): skill could be computed in fewer than half of the resamples (step 12; D42). Never otherwise: not when `headline.skill` is null, which `skill_undefined` covers, and not when there is no interval at all, which `no_interval` covers. The message states the reason. |
@@ -390,7 +433,9 @@ module only; they are always in the output.
 | `leak_screen_overridden` | the column | Exactly one for each column that `roles` names `"feature"` and that rule 1 or rule 2 of the leak screen would have excluded (step 8; D90). The column stays a feature and `columns[].leak_rule` holds the rule. The message holds the rule's name, `missing_by_class` or `predicts_target`, and the word `roles`. Such a column gets no `suspected_leak` and no `strong_single_column` warning. |
 | `copies_rule_bypassed` | `null` | Exactly one, when a column the caller forced in against rule 2a, 6a or 8b has hidden copies from the rule of step 8a (step 5, "A column forced in can hide copies"; D91): there is no time column; at least one feature is named by a `role_overridden` warning and at least one is not; the holdout rows that have a copy among the training rows, counted in the target and in every feature that no `role_overridden` warning names, number more than 1% of the holdout rows and at least 10; and the count of step 8a itself does not meet that rule. Under every value of `duplicates`. The message holds that count as a whole number in digits, the name of every such column as `repr` writes it, in file order, and the word `duplicates`. It changes no number and stops nothing: the headline of such a run is in part or in whole recall of rows the model has seen (11). Never otherwise. |
 | `default_family_left_out` | `null` | Exactly one, when the caller passed `models` and at least one family of the profile's default set is not among the families it names (D92). The message holds the name of every default family left out, in the fixed order of 4.1, and the word `models`. The headline of such a run measures fewer kinds of model than the tool's default, and a low score from it says less. Never when `models` is `None`; never when every default family of the profile is named, with or without others; never under the seam. |
-| `not_converged` | `null` | Exactly one, when at least one fit of at least one configuration ended because it reached `max_iter` without converging: any of its cross-validation fits, the final fit of the chosen configuration, or a fit of the fallback of D38 (step 9; D75, D92). The message holds the name of every such configuration, in the order of the models table, the cap as a whole number in digits, and the word `max_iter`. It changes nothing else: the fit's result is used as it is. **For the logistic regression the test is scikit-learn's own:** a `linear` configuration is named exactly when scikit-learn raised a `ConvergenceWarning` in one of its fits; its solver can also give up below the cap, when its line search fails, and that fit is named too, since nothing else would say it. **For the network the test is the tool's own count** (4.1; D93): a fit that made `max_iter` passes and that patience had not ended. The tool takes the warning from there, and **no `ConvergenceWarning` reaches the caller's Python `warnings` from any built-in fit.** At the default cap this is new on an old run: a table on which a logistic fit does not converge in 1,000 iterations finished in silence before D92 and carries this warning now. Never for `tree`, `forest`, `boosting` or ridge regression, which have no cap; never for a family supplied through the seam. |
+| `not_converged` | `null` | Exactly one, when at least one fit of at least one configuration ended because it reached `max_iter` without converging: any of its cross-validation fits, the final fit of the chosen configuration, or a fit of the fallback of D38 (step 9; D75, D92). The message holds the name of every such configuration, in the order of the models table, the cap as a whole number in digits, and the word `max_iter`. It changes nothing else: the fit's result is used as it is. **For the logistic regression the test is scikit-learn's own:** a `linear` configuration is named exactly when scikit-learn raised a `ConvergenceWarning` in one of its fits; its solver can also give up below the cap, when its line search fails, and that fit is named too, since nothing else would say it. **For the network the test is the tool's own count** (4.1; D93): a fit that made `max_iter` passes and that patience had not ended. **For the lasso, and for a ridge regression whose solver goes step by step, it is scikit-learn's own again; for the svm** it is whether libsvm ended at that family's own `max_iter`, ten million steps unless the caller's `params` say otherwise, and the message then says that the cap is the svm's own (4.1.2, 4.1.3; D109). The tool takes the warning from there, and **no `ConvergenceWarning` reaches the caller's Python `warnings` from any built-in fit.** At the default cap this is new on an old run: a table on which a logistic fit does not converge in 1,000 iterations finished in silence before D92 and carries this warning now. Never for `tree`, `forest`, `boosting` or a ridge regression solved directly, which have no cap; never for a family supplied through the seam. |
+
+| `svm_rows_drawn` | `null` | Exactly one, when at least one fit of the `svm` family used fewer rows than it was handed: a draw of at most its `max_rows` (4.1.3; D109). The message holds the rows of the largest fit that drew some, the most rows such a fit used, both as whole numbers in digits, and the word `max_rows`. It changes nothing: the machine is scored on the same rows as every other model. Never when every fit used every row, and never for another family. |
 
 ### 2.6 Seam for tests (D26)
 
@@ -408,7 +453,9 @@ with extensions.use(families=[...], steps=[...]):
   the duration of the block, under either profile, and whatever the caller's
   `models` holds (D92): `models` is still validated, `input.models` holds the
   seam's family names in their order, and neither `default_family_left_out`
-  nor `not_converged` is raised for them. It is a list of mappings
+  nor `not_converged` is raised for them. The caller's `folds` applies to them
+  as to any family; `params` is still validated and applies to none of them
+  (D108). It is a list of mappings
   `{"name": str, "grid": [params, ...], "make": callable}`. List order is the
   tie-break order; `grid[0]` is the family's default. Configurations are named
   `<name>-<index>`. `make(task, params, seed, n_jobs)` returns a new unfitted
@@ -496,8 +543,8 @@ Section 3 defines what each step does; this table defines only the call.
 | `column_roles(frame, target, time_col=None, group_col=None, roles=None)` | A DataFrame with the fourteen columns of `profile.json["columns"]` (5.2), one row per column of `frame` in order, as decided by step 5 alone: `leak_rule`, `shuffled_score`, `shuffled_skill` and `skill_fall` are null and `n_imputed` is 0 throughout, since the leak screen, imputation and the statement of step 12a come later. Usable rows are those with a target and, when `time_col` is given, a time value. `group_col`, when it names a column, gives that column the role `group` (D57). It returns no warnings and never stops for a statement that was not made: the warnings of step 5 (`values_coerced`, `infinite_values`, `numeric_with_separators`, `unsupported_type`) and the errors `time_order_undeclared` and `entities_undeclared` are raised by `profile()` and by the command line, and by no step function (D63). `time_col=None` here means only that no column has the role `time`. `roles` is the argument of 2.1 and is applied as step 5 applies it (D90): the records are those after the override, with no `role_overridden` warning returned. | `ColumnNotFoundError`; `InputError` for an invalid `roles`; `RoleOverrideError` for a refused override |
 | `decide_task(values, task="auto")` | `{"type", "decided_by", "n_distinct", "classes", "positive_class", "warnings"}` for the target values given. They are read as step 4 reads them: a text value without the white space round it (D46); missing ones are ignored, a text value of only white space among them (D48). `warnings` is a list of warning codes: `["whole_number_regression_target"]` or `[]`. With three or more classes `type` is `"classification"` and `positive_class` is `None` (D88 point 1). | `TargetConstantError`, `TaskAmbiguousError`, `TaskUnsupportedError`, `InputError` |
 | `read_time(values)` | `(keys, form)`. `keys` is a numpy array, one per value, that sorts in time order: `datetime64[ns]` with `NaT` for a missing value under the `datetime` and `iso8601` forms (in UTC if the values carried a zone), `float64` with NaN for a missing or infinite value under the `numeric` form. One exception under the `numeric` form (D50, D53): for whole numbers held exactly (step 3) of which at least one has a magnitude above 2⁵³, `keys` are exact 64-bit integers, of type `int64`, or `uint64` when the values came in an unsigned type, each equal to its value; as floats two of them could become one key. What `keys` holds for such a column that also has a missing value is open: a caller passes `split_time` the keys of usable rows only. Text of eight digits in which every value reads as a calendar date, `YYYYMMDD` (step 3; D66), gives the form `numeric` and `float64` keys equal to those numbers. A column of such dates, numbers or text, that also holds a value that is no date is not ordered: it raises (step 3; D69). `form` is as in `validation.time_form`. | `TimeColumnError` |
-| `split_random(n_rows, classes=None, seed=0, groups=None)` | `{"training", "holdout", "folds"}`: arrays of positions in 0..`n_rows`−1, each in increasing order; `folds` is a list of five `{"training", "validation"}`. `classes`, when given, is an array of `n_rows` labels with two or more distinct values and makes the split stratified on any number of classes (step 7; D88; until D88 two distinct values); text labels are compared without the white space round them, so `yes` and `yes ` are one label and the split is the one their stripped forms give (D46). `seed` is in the range of 2.1. `groups`, when given, holds one value for each row, none of them empty, read as an entity column is (step 5): the rows of one value stay together, on one side of the holdout and in the validation part of one fold, by the rule of step 7 for whole entities (D57, D64). The split depends on which rows share a value and on nothing else about the values: renaming them changes nothing. With `groups=None` the result is what it was before `groups` existed. | `InputError` for a seed outside 0 to 4,294,967,295 (D45); with `groups`: `GroupColumnError` for an empty value or a number of values other than `n_rows`, `TooFewGroupsError` (step 7) |
-| `split_time(keys, gap=0)` | `{"training", "gap", "holdout", "folds"}`: arrays of positions into `keys`, each in increasing order; `folds` is a list of five `{"training", "gap", "validation"}`, fold *k* validating on block *k*+1. `keys` is as returned by `read_time`, in any order, with no missing value. | `TooFewRowsError`, `GapError` |
+| `split_random(n_rows, classes=None, seed=0, groups=None, n_folds=5)` | `{"training", "holdout", "folds"}`: arrays of positions in 0..`n_rows`−1, each in increasing order; `folds` is a list of `n_folds` `{"training", "validation"}`, and `training` and `holdout` do not depend on `n_folds` (D111). `classes`, when given, is an array of `n_rows` labels with two or more distinct values and makes the split stratified on any number of classes (step 7; D88; until D88 two distinct values); text labels are compared without the white space round them, so `yes` and `yes ` are one label and the split is the one their stripped forms give (D46). `seed` is in the range of 2.1. `groups`, when given, holds one value for each row, none of them empty, read as an entity column is (step 5): the rows of one value stay together, on one side of the holdout and in the validation part of one fold, by the rule of step 7 for whole entities (D57, D64). The split depends on which rows share a value and on nothing else about the values: renaming them changes nothing. With `groups=None` the result is what it was before `groups` existed. | `InputError` for a seed outside 0 to 4,294,967,295 (D45); with `groups`: `GroupColumnError` for an empty value or a number of values other than `n_rows`, `TooFewGroupsError` (step 7) |
+| `split_time(keys, gap=0, n_folds=5)` | `{"training", "gap", "holdout", "folds"}`: arrays of positions into `keys`, each in increasing order; `folds` is a list of `n_folds` `{"training", "gap", "validation"}`, fold *k* validating on block *k*+1 of `n_folds` + 1. `training`, `gap` and `holdout` do not depend on `n_folds` (D111). `keys` is as returned by `read_time`, in any order, with no missing value. | `TooFewRowsError`, `GapError` |
 | `roc_auc(y, score)` | ROC AUC of `score` for labels `y` of 0 and 1 (1 is positive); ties share their average rank. | `OneClassError` |
 | `class_roc_auc(y, proba)` | For class codes `y` of 0 to *k*−1 and `proba` of shape (n, *k*), *k* ≥ 2: the list of *k* class values, in class order, the value of class *c* being the ROC AUC of column *c* of `proba` against "the row is of class *c*", ties sharing their average rank, exactly as `roc_auc` (D88 point 2). | `ClassMissingError` when some class 0 to *k*−1 has no row in `y`, or one class holds every row |
 | `roc_auc_ovr(y, proba)` | `float(numpy.mean(class_roc_auc(y, proba)))`: the mean of the class values, each class counting equally (D85 point 1, D88 point 2). | as `class_roc_auc` |
@@ -536,7 +583,116 @@ two rows having one label when they agree in every feature column (D62) or are
 of one entity, directly or through other rows. What the labels are does not matter. For the
 grouped scheme the properties of step 7 are pinned and the row numbers are
 not: a test may compare `profile()` with `split_random`, and may not expect
-particular rows.
+particular rows. With the caller's `folds` other than five the holdout rows are
+those calls', and the selection folds are those of the same calls with
+`n_folds=folds` (D111).
+
+### 2.8 The caller's parameters and folds (D108, D110, D111)
+
+```python
+mlprofessor.profile(table, "churned", time_col=False, group_col=False,
+                    models=["forest", "svm"], folds=10,
+                    params={"forest": {"n_estimators": [200, 500], "max_depth": None},
+                            "svm": {"C": {"min": 0.1, "max": 100, "times": 10}}})
+```
+
+**What `params` may hold.** Each key is a family that runs, and each value a
+mapping from the name of one of its parameters (4.1.1) to
+
+- **one value;**
+- **several,** as a list (a tuple, a `range` or an array of one dimension
+  too, except for a parameter whose value is itself a list, below);
+- **a range:** `{"min": a, "max": b, "step": s}`, the numbers a, a + s,
+  a + 2s, … that are not above b, or `{"min": a, "max": b, "times": t}`, the
+  numbers a, a·t, a·t², … that are not above b.
+
+The range's values are exact decimals: 0.1 to 0.5 by 0.1 is 0.1, 0.2, 0.3,
+0.4, 0.5, and not 0.30000000000000004, since each number is read as the
+decimal it is written as, whatever precision the caller's own program has set
+for Python's `decimal`. **b is one of them when a whole number of steps
+fits;** by `times` a product is rounded to twelve significant digits, a half
+going to the even digit, and one within a billionth of b counts as b. When a,
+b and the step (or the factor) are all whole numbers (of type `int`), so are
+the values, and each is exact.
+
+**Every combination runs (D108).** A family the caller sets at least one
+parameter of runs each combination of the values given, and none of its usual
+settings; a parameter that is not set has the tool's default (4.1.1). The
+combinations are laid out with the parameters in the fixed order of 4.1.1,
+whatever order the caller's mapping has them in, the first parameter changing
+slowest, each parameter's values in the order given: that is the order of the
+models table, and the tie-break order. A value given twice, equal and of one
+type once read, runs once. Every other family that runs has its usual
+settings (4.1). `models[].params` holds exactly the parameters the caller
+set, and for a usual setting what it always held.
+
+**How a value is read.** A parameter says what it takes: whole numbers within
+bounds, numbers within bounds, words, true or false, none, or a list (4.1.1).
+A bool is never a number. A number must be finite, and one beyond the reach of
+a 64-bit float (10 ** 400) is read as one that is not. Where a parameter takes
+whole numbers alone a float that is whole is read as one (100.0 is 100).
+**Where it takes both a count and a share of the rows or columns, the type
+tells them apart:** a whole number (1) is a count and stays one, and a float
+(1.0) is a share. Where it takes numbers alone a whole number is read as a
+float (`C` 1 is 1.0). A word counts by its case. A parameter whose value is
+itself a list (`hidden_layer_sizes`) takes one number, a text such as
+`"64x32"`, a tuple, or a list or an array inside the list of values; a bare
+list is several values, as for every parameter.
+
+**What is refused.** An `InputError` before anything is loaded:
+
+- a `params` that is neither `None` nor a mapping; a family's value that is
+  not a mapping;
+- a key that is no family (the case counting), and **a family that does not
+  run**, also one with an empty mapping: it is not among the caller's
+  `models`, or not in the profile's default set when none were named. The
+  message names the family and `models` (D110);
+- a name that the family has in neither task; the message lists the names it
+  has. The tool's own (`random_state`, `n_jobs`, a family's iteration cap
+  where the run's `max_iter` is it) are such names;
+- a value the parameter takes in neither task; an empty list; more than 200
+  values for one parameter;
+- a range with other keys than those above, or a part that is not a finite
+  number; `min` above `max`; a `step` not above 0; `times` not above 1, or
+  with a `min` not above 0; and a range for a parameter that takes no numbers
+  or a list;
+- **more than 1,000 settings** over all the families the caller set.
+
+Whatever a caller puts at any level of `params`, the call goes on or ends in
+this error, and never in one without a name. Of a `range` object no more
+numbers are looked at than it takes to refuse it.
+
+When `task` is `"auto"` and only one of the two tasks can take what was
+given (`C` is a name of the logistic regression, `alpha` of the ridge), the
+run goes on; when step 4 then decides the other task, the same `InputError`
+is raised right after it: after every error of steps 1 to 4 and before every
+later one. When `task` is declared, it is raised before anything is loaded.
+
+**A combination that scikit-learn itself refuses** (the solver `lbfgs` with
+an `l1_ratio` above 0) is a configuration that fails (step 9): it is in the
+models table with its error, named by `model_failed`, and the rest run.
+
+**`folds` (D111).** The training rows are cut into so many selection folds,
+in the way of step 7 for the scheme, and steps 9 and 12a read those. **The
+number moves nothing else.** The holdout is the same rows, so two runs of one
+table with different `folds` are scored on the same rows. The leak screen
+reads the five folds of step 7 whatever `folds` is, so that a column is not
+excluded with one number and kept with another. More folds mean more rows to
+train on in each (under time order fewer in the first ones: they train on one
+block of *n* + 1, two, and so on), more fits and, with a small class, folds that
+cannot be scored (`fold_not_scored`).
+
+**The headline stays what it was (D108).** However many settings the caller
+asks for, the folds choose among them, on the training rows, and the chosen
+one alone is scored on the holdout, once (steps 9 to 11). Trying many settings
+in one call is what the folds are for; trying them in many calls and keeping
+the best headline is choosing on the holdout (11).
+
+**`mlprofessor.model_params(ahead=False)`** returns the catalogue of 4.1.1 as
+a DataFrame with the columns `family`, `task` (`classification`,
+`regression`, or `any` where one row is right for both), `param`, `default`,
+`takes` and `what`, all text, in the fixed order; with `ahead=True` that of
+`forecast()` (13.11). Its wording is open.
 
 ---
 
@@ -1451,6 +1607,24 @@ where the quarters of the classes do not add up to the holdout is open, as
 it was with two (section 11: which rows land where). With two classes this
 is the split as it was, row for row.
 
+**The number of folds is the caller's (D111).** Wherever this step says five
+folds, it says so for the default. With `folds` = *n* the training rows are
+cut into *n* folds by the same rule under each scheme: *n* parts of the
+training rows here; the units dealt to *n* folds under the grouped scheme
+(property 4); *n* + 1 contiguous blocks under time order, fold *k*, from 1 to
+*n*, validating on block *k* + 1. **The holdout, the gap and the training
+rows are the same whatever *n* is,** and the leak screen of step 8 reads the
+five folds of the default whatever *n* is. So the run needs what both need:
+under the grouped scheme at least max(6, *n* + 1) units, and max(5, *n*)
+left once the holdout is taken; under time order at least max(6, *n* + 1)
+timestamps before the holdout, before the gap is taken and after. The errors
+are those of the default (`too_few_groups`, `too_few_rows`, `gap_too_large`),
+and the fast profile's (`fast_profile_...`) are raised under the same rule: only
+where the full profile would form both cuts. A fold of the screen's own five
+that cannot be read is named too, when *n* is not five (2.5,
+`fold_not_scored`); when none of them can be, or none of the *n*, the run stops
+as below.
+
 *No time column, and rows that belong together (grouped scheme; D57, D62,
 D64, D66).* The rows are split as whole **units**. A unit is:
 
@@ -1699,9 +1873,10 @@ A column that none of the three applies to stays a feature without comment. A
 column excluded by rule 1 is not measured, and no excluded column gets a
 `strong_single_column` warning.
 
-**The measurement.** Single-column skill is measured with the **selection
+**The measurement.** Single-column skill is measured with the **five
 folds of step 7** (D24; so under time order it respects time, and no holdout
-row is involved). In each fold the column is read on the fold's training rows
+row is involved), which are the selection folds unless the caller asks for
+another number of those (D111). In each fold the column is read on the fold's training rows
 and predicts its validation rows; the predictions of all folds are pooled,
 fold after fold, and skill is computed over the pooled rows. A fold that is
 not scored (step 7) takes no part.
@@ -2233,13 +2408,15 @@ predicts:
 The same preprocessing serves every model family. `n_imputed` of a feature is
 the number of its missing cells among the training and holdout rows.
 
-**9. Select by five folds inside the training rows (D8, D16, D88, D92).** The
+**9. Select by the folds inside the training rows, five by default (D8, D16,
+D88, D92, D111).** The
 iteration cap of every fit of this step and of the final fit is the caller's
 `max_iter` (2.1; 4.1 says which models it reaches), and a configuration one
 of whose fits here, in the final fit of step 10 or in the fallback of D38
 did not converge is named by the one `not_converged` warning (2.5). For
 each configuration of each family that runs (the caller's `models`, or the
-profile's default set: 2.1 and section 4.1), in family order then grid order,
+profile's default set: 2.1 and section 4.1), in family order then grid order
+(for a family the caller's `params` set, the order of 2.8),
 and for each scored fold: fit the preprocessing and the model on the fold's
 training rows, predict its validation rows, and score them: ROC AUC for
 classification, mean squared error for regression. `cv_mean` is the mean over
@@ -2265,7 +2442,7 @@ squared error over the validation rows of the scored folds: `largest_row_share`
 and `largest_row` of its record (step 11; D74).
 
 A configuration whose fit or prediction raises on a fold is recorded with
-status `failed`, the error text and a `model_failed` warning. All five of its
+status `failed`, the error text and a `model_failed` warning. All of its
 fold scores are null, and so are its `cv_mean`, its `cv_std` and its two
 largest-row values: it loses the scores of the folds it had got through.
 That is an accepted limit (D43): a first-pass test requires it, and D38
@@ -2276,7 +2453,7 @@ It is never dropped from the table and never chosen. All failing:
 **A configuration is failed in exactly the same way when a number it gives is
 not finite (D44):** a prediction for a fold's validation rows that is infinite
 or not-a-number, or a fold score that is. Status `failed`, an error text that
-says which, a `model_failed` warning, five null fold scores, a null `cv_mean`
+says which, a `model_failed` warning, every fold score null, a null `cv_mean`
 and `cv_std`, never chosen. A score that is not finite is never written as
 null beside the status `fitted`, and such a configuration can never be chosen.
 
@@ -2300,7 +2477,7 @@ lowest squared error. Ties go to the earlier family, then
 the earlier grid position. The first in the ranking is chosen.
 
 **Where the folds cannot choose, no choice is made (D74 point 6).** Under the
-grouped scheme the training rows and the validation rows of each of the five
+grouped scheme the training rows and the validation rows of each of the
 folds are counted; when some fold has fewer than 50 training rows and fewer
 training rows than validation rows, every fold is still scored and reported,
 the configurations are ranked in configuration order, and one
@@ -2309,7 +2486,7 @@ the configurations are ranked in configuration order, and one
 Read with the rest of this step, that sentence means:
 
 - the counts are `validation.folds[].training_rows` and `validation_rows`, of
-  all five folds, scored or not. The condition is on one fold: its training
+  all the folds, scored or not. The condition is on one fold: its training
   rows are fewer than 50 **and** fewer than its validation rows. One such
   fold is enough. It arises when one unit, or the units dealt to one fold,
   hold nearly all of the training rows (step 7, property 4): that fold trains
@@ -2320,7 +2497,7 @@ Read with the rest of this step, that sentence means:
   fold scores, and its first configuration is `linear-0` when that one did
   not fail during selection;
 - nothing else changes. Every fold is fitted and scored for every
-  configuration, as ever, and the leak screen reads the same five folds.
+  configuration, as ever, and the leak screen reads its five folds.
   `fold_scores`, `cv_mean`, `cv_std` and the largest-row values of every
   record are what was measured; `cv.chosen_mean` and `cv.chosen_std` are
   those of the configuration chosen, which need not have the best mean in
@@ -2361,7 +2538,11 @@ same way, and so on: the next best by `cv_mean`, or, where step 9 made no
 choice, the next in configuration order (D74). If
 none is left: `all_models_failed`, its message carrying each error text.
 
-The holdout plays no part in the choice. A configuration is passed over only
+The holdout plays no part in the choice, **however many settings the caller's
+`params` asks for (D108):** the best of many on the rows the headline is
+scored on is a headline made of luck. Of sixty settings of a tree on noise,
+the one that does best on the holdout scores +0.13 on average over 30 tables
+and the one the folds choose −0.05 (10.15). A configuration is passed over only
 for raising, never for its score, so the headline is not inflated by the
 fallback. A prediction that is not finite counts as raising because it depends
 on the model and the features alone, not on the holdout targets. A holdout
@@ -2947,11 +3128,13 @@ purpose is open.
 
 ## 4. Pinned values
 
-### 4.1 Model families and grids (D8, D16, D25, D88)
+### 4.1 Model families and grids (D8, D16, D25, D88, D92, D109)
 
-There are five built-in families (D92). Their fixed order, which is the order
-of the models table and the tie-break order wherever two of them run
-together, is `linear`, `tree`, `forest`, `boosting`, `network`. Which of them
+There are seven built-in families (D92, D109). Their fixed order, which is the
+order of the models table and the tie-break order wherever two of them run
+together, is `linear`, `lasso`, `tree`, `forest`, `boosting`, `svm`, `network`:
+the order there was, with each of the two of D109 put after its nearest kin,
+so that no two older families changed places. Which of them
 run is the caller's `models` (2.1); with none passed, the profile's default
 set, as it always was. Configuration names are `<family>-<index>`; index 0 is
 the family's default.
@@ -2960,19 +3143,23 @@ the family's default.
 `tree-0`. Only those two families may be named under it.
 
 **`profile="full"`**: by default `linear`, `forest` and `boosting`: 18
-configurations, 90 cross-validation fits. Any of the five may be named; with
-all five, 25 configurations and 125 fits (the limit was 8 per family, 24 and
-120, when there were three families; it is 8 per family and five families
-now).
+configurations, 90 cross-validation fits. Any of the seven may be named; with
+all seven and nothing set, 37 configurations and 185 fits. **The grids of the
+table are the usual settings:** what a family runs when the caller's `params`
+sets none of its parameters. A family the caller does set parameters of runs
+those settings and none of these (2.8).
 
 | Family | scikit-learn estimator | Fixed | Grid (index 0 first) |
 |---|---|---|---|
 | `linear`, classification | `LogisticRegression` | `max_iter=max_iter`, the caller's cap, 1000 by default (D75) | `C`: 1.0, 0.001, 0.01, 0.1, 10.0, 100.0 |
 | `linear`, regression | `Ridge` | | `alpha`: 1.0, 0.01, 0.1, 10.0, 100.0, 1000.0 |
+| `lasso`, classification (never a default; `full` only; 4.1.2) | `LogisticRegression` | `l1_ratio=1`, `solver="saga"`, `tol=0.001`, `max_iter=max_iter`, `random_state=seed` | `C`: 1.0, 0.01, 0.03, 0.1, 0.3, 10.0 |
+| `lasso`, regression | `Lasso`, on the target put on a mean of 0 and a deviation of 1 | `max_iter=max_iter`, `random_state=seed` | `alpha`: 0.01, 0.0001, 0.001, 0.003, 0.03, 0.1 |
 | `tree` (a default under `fast`; under `full` when named) | `DecisionTreeClassifier` / `Regressor` | `random_state=seed`; depth unlimited | none: the one configuration `tree-0` under either profile |
 | `forest`, classification | `RandomForestClassifier` | `n_estimators=100`, `random_state=seed`, `n_jobs=n_jobs` | (`min_samples_leaf`, `max_features`): (1, "sqrt"), (1, 1/3), (5, "sqrt"), (5, 1/3), (20, "sqrt"), (20, 1/3) |
 | `forest`, regression | `RandomForestRegressor` | as above | (1, 1/3), (1, "sqrt"), (5, 1/3), (5, "sqrt"), (20, 1/3), (20, "sqrt") |
 | `boosting` | `HistGradientBoostingClassifier` / `Regressor` | `early_stopping=False`, `random_state=seed` | (`max_leaf_nodes`, `learning_rate`, `max_iter`): (31, 0.1, 100), (31, 0.05, 300), (7, 0.1, 100), (7, 0.05, 300), (63, 0.1, 100), (63, 0.05, 300) |
+| `svm` (never a default; `full` only; 4.1.3) | `SVC` / `SVR`, on at most `max_rows` rows of the fit; in a regression on the target put on a mean of 0 and a deviation of 1 | `max_rows=5000`, no iteration cap | (`C`, `gamma`): (1.0, "scale"), (10.0, "scale"), (10.0, 0.1), (10.0, 0.01), (100.0, 0.01), (100.0, 0.001) |
 | `network` (never a default; `full` only) | `MLPClassifier` / `MLPRegressor`, trained a pass at a time by the tool's own loop (below; D93) | `solver="adam"`, `activation="relu"`, `learning_rate_init=0.01`, `random_state=seed`; scikit-learn's own early stopping is not used. The loop: an inner tenth held out, patience 30 passes, an improvement of more than 0.0001 in the inner loss, at most `max_iter` passes, the best pass kept | (`hidden_layer_sizes`, `alpha`): ((100,), 0.0001), ((100,), 0.01), ((32,), 0.0001), ((32,), 0.01), ((64, 32), 0.0001), ((64, 32), 0.01) |
 
 Every argument not listed is scikit-learn's default. The forest is at full
@@ -3061,14 +3248,217 @@ for each class against the rest; trees, forests and boosting take the classes
 as they are. Boosting fits one tree for each class in each iteration, so its
 cost grows with the number of classes; the others grow far less (section 9;
 10.12). No cap on the number of classes follows from it
-(D88 point 6).
+(D88 point 6). The `lasso` fits one multinomial model like the `linear`
+family; the `svm` fits one machine for each pair of classes (4.1.3).
+
+#### 4.1.1 Every parameter that may be set (D110)
+
+One table of the whole catalogue. The parameters of one family in one task
+stand in the fixed order in which settings are laid out (2.8), the rows of the
+other task left out. *Takes* is what is taken, and nothing else is: whole
+numbers within bounds, numbers within bounds, words, true or false, none.
+*Task* is empty where the parameter is the same in both. `model_params()` and
+the `params` command print it with a line on what each one does.
+
+| Family | Parameter | Task | Default | Takes |
+|---|---|---|---|---|
+| `linear` | `C` | classes | 1.0 | a number above 0 |
+| `linear` | `l1_ratio` | classes | 0.0 | a number from 0 to 1 |
+| `linear` | `solver` | classes | lbfgs | lbfgs, liblinear, newton-cg, newton-cholesky, sag or saga |
+| `linear` | `class_weight` | classes | none | balanced or none (every row counts the same) |
+| `linear` | `alpha` | numbers | 1.0 | a number of 0 or more |
+| `linear` | `solver` | numbers | auto | auto, cholesky, lbfgs, lsqr, sag, saga, sparse_cg or svd |
+| `linear` | `fit_intercept` |  | true | true or false |
+| `linear` | `positive` | numbers | false | true or false |
+| `linear` | `tol` |  | 0.0001 | a number of 0 or more |
+| `linear` | `intercept_scaling` | classes | 1.0 | a number above 0 |
+| `linear` | `dual` | classes | false | true or false |
+| `lasso` | `C` | classes | 1.0 | a number above 0 |
+| `lasso` | `class_weight` | classes | none | balanced or none (every row counts the same) |
+| `lasso` | `solver` | classes | saga | saga or liblinear |
+| `lasso` | `alpha` | numbers | 0.01 | a number of 0 or more |
+| `lasso` | `positive` | numbers | false | true or false |
+| `lasso` | `fit_intercept` |  | true | true or false |
+| `lasso` | `tol` | classes | 0.001 | a number of 0 or more |
+| `lasso` | `intercept_scaling` | classes | 1.0 | a number above 0 |
+| `lasso` | `selection` | numbers | cyclic | cyclic or random |
+| `lasso` | `tol` | numbers | 0.0001 | a number of 0 or more |
+| `tree` | `max_depth` |  | none | a whole number of 1 or more or none (no limit) |
+| `tree` | `min_samples_leaf` |  | 1 | a whole number of 1 or more or a share from 0 to 1, 0 and 1 left out |
+| `tree` | `max_features` |  | none | a whole number of 1 or more, a share from 0 to 1, 0 left out, sqrt, log2 or none (all of them) |
+| `tree` | `min_samples_split` |  | 2 | a whole number of 2 or more or a share from 0 to 1, 0 left out |
+| `tree` | `max_leaf_nodes` |  | none | a whole number of 2 or more or none (no limit) |
+| `tree` | `criterion` | classes | gini | gini, entropy or log_loss |
+| `tree` | `criterion` | numbers | squared_error | squared_error, absolute_error or poisson |
+| `tree` | `splitter` |  | best | best or random |
+| `tree` | `min_weight_fraction_leaf` |  | 0.0 | a number from 0 to 0.5 |
+| `tree` | `min_impurity_decrease` |  | 0.0 | a number of 0 or more |
+| `tree` | `ccp_alpha` |  | 0.0 | a number of 0 or more |
+| `tree` | `class_weight` | classes | none | balanced or none (every row counts the same) |
+| `forest` | `n_estimators` |  | 100 | a whole number of 1 or more |
+| `forest` | `max_depth` |  | none | a whole number of 1 or more or none (no limit) |
+| `forest` | `min_samples_leaf` |  | 1 | a whole number of 1 or more or a share from 0 to 1, 0 and 1 left out |
+| `forest` | `max_features` | classes | sqrt | a whole number of 1 or more, a share from 0 to 1, 0 left out, sqrt, log2 or none (all of them) |
+| `forest` | `max_features` | numbers | 1/3 | a whole number of 1 or more, a share from 0 to 1, 0 left out, sqrt, log2 or none (all of them) |
+| `forest` | `min_samples_split` |  | 2 | a whole number of 2 or more or a share from 0 to 1, 0 left out |
+| `forest` | `max_leaf_nodes` |  | none | a whole number of 2 or more or none (no limit) |
+| `forest` | `bootstrap` |  | true | true or false |
+| `forest` | `max_samples` |  | none | a whole number of 1 or more, a share from 0 to 1, 0 left out or none (as many as there are) |
+| `forest` | `criterion` | classes | gini | gini, entropy or log_loss |
+| `forest` | `criterion` | numbers | squared_error | squared_error, absolute_error or poisson |
+| `forest` | `min_weight_fraction_leaf` |  | 0.0 | a number from 0 to 0.5 |
+| `forest` | `min_impurity_decrease` |  | 0.0 | a number of 0 or more |
+| `forest` | `ccp_alpha` |  | 0.0 | a number of 0 or more |
+| `forest` | `class_weight` | classes | none | balanced, balanced_subsample or none (every row counts the same) |
+| `boosting` | `learning_rate` |  | 0.1 | a number above 0 |
+| `boosting` | `max_iter` |  | 100 | a whole number of 1 or more |
+| `boosting` | `max_leaf_nodes` |  | 31 | a whole number of 2 or more or none (no limit) |
+| `boosting` | `max_depth` |  | none | a whole number of 1 or more or none (no limit) |
+| `boosting` | `min_samples_leaf` |  | 20 | a whole number of 1 or more |
+| `boosting` | `l2_regularization` |  | 0.0 | a number of 0 or more |
+| `boosting` | `max_features` |  | 1.0 | a number from 0 to 1, 0 left out |
+| `boosting` | `max_bins` |  | 255 | a whole number from 2 to 255 |
+| `boosting` | `class_weight` | classes | none | balanced or none (every row counts the same) |
+| `boosting` | `loss` | numbers | squared_error | squared_error, absolute_error, gamma, poisson or quantile |
+| `boosting` | `quantile` | numbers | none | a number from 0 to 1, 0 and 1 left out or none (not used) |
+| `boosting` | `interaction_cst` |  | none | pairwise, no_interactions or none (any of them) |
+| `boosting` | `early_stopping` |  | false | true or false |
+| `boosting` | `validation_fraction` |  | 0.1 | a whole number of 1 or more or a share from 0 to 1, 0 and 1 left out |
+| `boosting` | `n_iter_no_change` |  | 10 | a whole number of 1 or more |
+| `boosting` | `tol` |  | 1e-07 | a number of 0 or more |
+| `svm` | `C` |  | 1.0 | a number above 0 |
+| `svm` | `kernel` |  | rbf | rbf, linear, poly or sigmoid |
+| `svm` | `gamma` |  | scale | a number above 0, scale or auto |
+| `svm` | `epsilon` | numbers | 0.1 | a number of 0 or more |
+| `svm` | `degree` |  | 3 | a whole number of 1 or more |
+| `svm` | `coef0` |  | 0.0 | a number |
+| `svm` | `class_weight` | classes | none | balanced or none (every row counts the same) |
+| `svm` | `max_rows` |  | 5000 | a whole number of 100 or more |
+| `svm` | `max_iter` |  | 10000000 | a whole number of 1 or more or none (no limit) |
+| `svm` | `tol` |  | 0.001 | a number above 0 |
+| `svm` | `shrinking` |  | true | true or false |
+| `network` | `hidden_layer_sizes` |  | 100 | whole numbers of 1 or more joined by x, such as 100 |
+| `network` | `alpha` |  | 0.0001 | a number of 0 or more |
+| `network` | `learning_rate_init` |  | 0.01 | a number above 0 |
+| `network` | `activation` |  | relu | relu, tanh, logistic or identity |
+| `network` | `solver` |  | adam | adam or sgd |
+| `network` | `batch_size` |  | auto | a whole number of 1 or more or auto |
+| `network` | `n_iter_no_change` |  | 30 | a whole number of 1 or more |
+| `network` | `tol` |  | 0.0001 | a number of 0 or more |
+| `network` | `validation_fraction` |  | 0.1 | a number from 0 to 1, 0 and 1 left out |
+| `network` | `shuffle` |  | true | true or false |
+| `network` | `beta_1` |  | 0.9 | a number from 0 to 1, 1 left out |
+| `network` | `beta_2` |  | 0.999 | a number from 0 to 1, 1 left out |
+| `network` | `epsilon` |  | 1e-08 | a number above 0 |
+| `network` | `learning_rate` |  | constant | constant, invscaling or adaptive |
+| `network` | `power_t` |  | 0.5 | a number of 0 or more |
+| `network` | `momentum` |  | 0.9 | a number from 0 to 1 |
+| `network` | `nesterovs_momentum` |  | true | true or false |
+
+**A parameter is scikit-learn's of the same name,** handed to the estimator
+as it is, with four exceptions that are the tool's own: the network's
+`n_iter_no_change`, `tol` and `validation_fraction` are those of the tool's
+loop (steps 2 and 4 of the network's fit, above), and `max_rows` is the
+svm's (4.1.3). Every default is what a fit was made with before D108.
+
+**A line with no penalty (`linear.alpha` 0) is not handed to `Ridge`.** The
+columns of a category add up to the constant, so many lines fit the rows
+equally well, and `Ridge` with an `alpha` of 0 can end at weights of 1e14: it
+then predicts nonsense for a level it has not seen, and other numbers with the
+columns in another order (10.15). The fit is `LinearRegression(fit_intercept,
+positive)`, the least squares of the smallest weights, whatever `solver` is.
+
+**What scikit-learn's estimators have and the tool does not take:**
+`random_state` (the run's `seed`), `n_jobs` (the run's), `max_iter` where the
+run's is the cap, `verbose` and `warm_start`; `oob_score`, `cache_size`,
+`copy_X` and `decision_function_shape`, which change no prediction;
+`break_ties`, which the tool's own scores make meaningless; `penalty` and
+`probability`, which scikit-learn has deprecated; `monotonic_cst` and
+`categorical_features`, which name columns of the matrix by their place;
+`precompute`; boosting's `scoring`; `loss` where one is all there is (boosting in a
+classification) or where it needs a target above 0 and the tool's is on a
+mean of 0 (the network in a regression); the l1 penalty's own `l1_ratio` and
+`dual` for the lasso; the network's own early stopping, which is not used, and
+`max_fun`. A test holds the catalogue to scikit-learn's signatures, so an
+upgrade that adds a parameter is seen.
+
+#### 4.1.2 The `lasso` family (D109)
+
+A penalty on the sum of the weights' sizes, which gives a column that adds
+nothing a weight of exactly 0. **Ridge regression is what the `linear` family
+is for a regression,** and its classification is the logistic regression with
+the same penalty: the lasso is that family's other half, and stands after it.
+One fit, on the same preprocessed matrix as every family:
+
+1. In a regression the target less its mean, over its standard deviation
+   (`numpy.std`, no correction; 0 read as 1), both of the rows of the fit. So
+   what `alpha` means does not depend on the unit the target is written in:
+   the same table in pounds and in pence gives the same choice, and an
+   `alpha` of 1 leaves no column in on any table. The predictions are turned
+   back, × the deviation + the mean, before anything reads them.
+2. `Lasso(alpha, ..., max_iter=max_iter, random_state=seed)`, or
+   `LogisticRegression(C, l1_ratio=1, ..., max_iter=max_iter,
+   random_state=seed)`.
+
+The tolerance of 0.001 in a classification is ten times scikit-learn's: at
+0.0001 the solver `saga` was stopped by the cap of 1,000 in 12 of 27 fits (nine
+public tables at three strengths), and at 0.001 in none, for a skill lower by
+less than 0.007 (10.15).
+
+#### 4.1.3 The `svm` family (D109)
+
+scikit-learn's support vector machines, on the same preprocessed matrix. One
+fit; two correct builds do exactly this, so that on the same rows they give
+the same numbers to the last few digits:
+
+1. **At most `max_rows` rows.** The time of a fit grows with the square of
+   its rows or faster. A fit handed more than `max_rows` uses a draw:
+   `rng = numpy.random.default_rng(seed)`; in a regression the first
+   `max_rows` of `rng.permutation(n)`; in a classification, for each class in
+   the order of its code, the first *m* of `rng.permutation` of that class's
+   rows, *m* being max(⌊`max_rows` × the class's rows ÷ *n*⌋, min(10, the
+   class's rows)). The rows drawn are fitted in the order they were handed.
+   One `svm_rows_drawn` warning says so (2.5). Every other family uses every
+   row, and the machine is scored on the same rows as they are.
+2. In a regression the target is put on a mean of 0 and a deviation of 1 over
+   the rows used, as for the lasso, so that `epsilon` and `C` mean the same
+   on every table; the predictions are turned back.
+3. `SVC` or `SVR` with the setting's parameters, and with `max_iter` at
+   10,000,000 unless the caller sets another number, or none for no limit. That
+   is libsvm's own limit on the steps of a fit, which scikit-learn takes out.
+   A fit that reaches it is used as it is and named (`not_converged`). Most
+   fits need thousands of steps and no usual setting came near it; but with
+   the linear kernel the steps grow with `C`, and a `tol` that 64-bit
+   arithmetic cannot reach has no last step at all. A fit stopped there scored
+   within 0.0004 of the full one (10.15 J).
+4. **A class's score is not a probability.** With two classes, *d* being
+   `decision_function` of the row, *p* = ½ (1 + *d* ÷ (1 + |*d*|)): one half
+   where the machine changes its answer, and in the machine's own order
+   everywhere, so that rows it tells apart are never tied. With three or more
+   classes, of the scores *d*ᵢ of `decision_function` (scikit-learn's one for
+   each class, from its votes over the pairs), *p*ᵢ = e^*d*ᵢ ÷ Σⱼ e^*d*ⱼ.
+   With two classes ROC AUC reads the order alone, so the headline is that of
+   the machine's own scores; with more the shares stand beside one another as
+   every family's do.
+   `predictions.csv` holds *p*, and it is not to be read as a chance (11).
+   scikit-learn's own `probability=True` is not used: it is deprecated, and
+   the calibration by cross-validation that takes its place needs five rows of
+   each class in every fit, took two to four times the time on ten public
+   tables, and changed the skill by less than 0.01, by nothing with two
+   classes (10.15).
+
+Fits of the svm run beside one another on `n_jobs` threads, each on one
+thread; the numbers are the same at any `n_jobs`.
 
 ### 4.2 Sizes and counts
 
 | Value | Pinned at |
 |---|---|
 | holdout share | 25%: ⌈*n*/4⌉ rows (random); the latest timestamps holding at least 25% (time); whole units holding at least 25% and less than 25% plus one unit, the unit of step 7, property 3 (grouped; D64) |
-| folds | 5; six blocks under time order |
+| folds | 5 by default, 2 to 20 (D111); under time order one block more than the folds. The leak screen: always 5 |
+| settings of one call | at most 1,000 over the families `params` sets, of at most 200 values for each parameter (2.8; D110) |
+| a product of a range by `times` | rounded to 12 significant digits; within a billionth of `max` it counts as `max` (2.8) |
+| rows of one svm fit | at most `max_rows`, 5,000 by default and never fewer than 100; of each class at least 10, or all it has (4.1.3) |
 | fast profile row cap | 2,000 |
 | resamples and shuffles | 1,000 (`full`), 200 (`fast`): the interval, the p-value, and the stand-in of step 12a's floor |
 | shuffles of each feature, or set of copies, for the statement of step 12a | 5, on a stream of their own (D77, D78 point 7) |
@@ -3230,6 +3620,8 @@ Top-level keys, all always present:
 | `roles` | object | the `roles` argument as passed (D90): each key a column's name, each value `"feature"` or `"excluded"`, the keys in the order of the table's columns whatever order they were passed in. `{}` when the caller passed `None` or an empty mapping. Always present. Each key and each value is plain text: in the result object as in the file it is of the exact type `str`, whatever subclass of `str` the caller passed (D91) |
 | `models` | array of strings | the names of the families whose configurations are in the models table, in table order (D92): the profile's default set when the caller passed none, the caller's families in the fixed order of 4.1 when `models` was passed, the seam's families under the seam. Always present |
 | `max_iter` | integer | the `max_iter` argument (D75, D92). Always present; 1000 when the caller passed none |
+| `folds` | integer | the `folds` argument (D108, D111). Always present; 5 when the caller passed none |
+| `params` | object | every value that ran for each parameter the caller's `params` set (D108, D110): `{family: {parameter: [values]}}`, the families and the parameters in the fixed order, a range as the numbers it is, each value once and as the estimator was handed it, a value that is itself a list as a list. `{}` when nothing was set. Always present. Under the seam, what was read, although no family of the seam's reads it |
 
 **`rows`**: a list of exactly these seven records `{item, count}`, in this
 order: `loaded`, `dropped_missing_target`, `dropped_missing_time`,
@@ -3272,7 +3664,7 @@ order: `loaded`, `dropped_missing_target`, `dropped_missing_time`,
 |---|---|---|
 | `scheme` | string | `random`, `grouped` or `time_ordered`. `grouped`: no time column, and the rows were split as whole units (step 7): an entity column was declared, or `duplicates="group"` found rows that agree in every feature (D57, D62) |
 | `holdout_share` | number | holdout ÷ (training + holdout + gap rows) |
-| `n_folds` | integer | 5 |
+| `n_folds` | integer | `input.folds` |
 | `stratified` | boolean | true for classification under the random and the grouped scheme |
 | `gap` | integer | |
 | `time_col` | string or null | the time column used, or null. Null when `input.time_col` is `false` |
@@ -3283,7 +3675,7 @@ order: `loaded`, `dropped_missing_target`, `dropped_missing_time`,
 | `n_train_timestamps` | integer or null | distinct training timestamps |
 | `n_holdout_timestamps` | integer or null | distinct holdout timestamps |
 | `timestamps_unique` | boolean or null | whether every timestamp holds one row. Since D74 the previous value does not depend on it (step 11) |
-| `folds` | list | five records `{fold, training_rows, validation_rows, gap_rows, scored}`, `fold` 1 to 5 |
+| `folds` | list | one record `{fold, training_rows, validation_rows, gap_rows, scored}` for each selection fold, `fold` from 1 to `n_folds` |
 | `caveat` | string or null | under the random scheme, the fixed caveat; under the grouped scheme, the fixed caveat of that scheme (5.4); null under time order |
 | `n_holdout_copies` | integer or null | under the random and the grouped scheme, the holdout rows that have a copy among the training rows (step 8a; D49); null under time order, where no count is made |
 | `holdout_copy_share` | number or null | `n_holdout_copies` ÷ the holdout rows; null under time order |
@@ -3342,7 +3734,7 @@ it is the headline baseline. A score of 0 is reported as it was measured.
 |---|---|---|
 | `metric` | string | `roc_auc` or `mse`; `roc_auc_ovr` with three or more classes (D88 point 2) |
 | `greater_is_better` | boolean | true for `roc_auc` and `roc_auc_ovr` |
-| `n_folds` | integer | 5 |
+| `n_folds` | integer | `input.folds` |
 | `n_scored_folds` | integer | |
 | `n_configurations` | integer | rows of the models table |
 | `chosen` | string | the chosen configuration |
@@ -3356,10 +3748,10 @@ it is the headline baseline. A score of 0 is reported as it was measured.
 |---|---|---|
 | `config` | string | `<family>-<index>` |
 | `family` | string | |
-| `params` | object | the grid arguments of this configuration |
+| `params` | object | the grid arguments of this configuration; of a family the caller's `params` set, exactly the parameters it set, each with this configuration's value (2.8) |
 | `status` | string | `fitted` or `failed`: failed when it raised, predicted a value that is not finite or scored a fold with a number that is not finite during selection (step 9), or raised or predicted a value that is not finite after it was chosen (step 10) |
 | `error` | string or null | the error text of a failed configuration |
-| `fold_scores` | list | five entries, a number or null. Null where the fold was not scored; all five null for a configuration that failed during selection. One that failed after it was chosen keeps the scores it had (D38) |
+| `fold_scores` | list | one entry for each selection fold, a number or null. Null where the fold was not scored; all null for a configuration that failed during selection. One that failed after it was chosen keeps the scores it had (D38) |
 | `cv_mean` | number or null | mean of the scored folds; null for a configuration that failed during selection, and for no other: a configuration with status `fitted` always has a finite `cv_mean` |
 | `cv_std` | number or null | their sample standard deviation; null with fewer than two, and for a configuration that failed during selection |
 | `chosen` | boolean | true for exactly one, which has status `fitted` |
@@ -3479,9 +3871,22 @@ it is the headline baseline. A score of 0 is reported as it was measured.
     exactly when the caller passed `models`, no seam is in force and a
     default family of the profile is not in `input.models` (D92).
 27. Every configuration that a `not_converged` warning names is in the
-    models table and is a `linear` configuration of a classification or a
-    `network` configuration; `input.max_iter` is a whole number of at least
-    1 (D75, D92).
+    models table and is a `linear` configuration of a classification, one of
+    a regression whose solver goes step by step, a `lasso` or a `network`
+    configuration, or an `svm` one;
+    `input.max_iter` is a whole number of at least 1 (D75, D92, D109).
+28. `input.folds`, `validation.n_folds`, `cv.n_folds`, the number of records
+    of `validation.folds` and the length of every `models[].fold_scores` are
+    one number, from 2 to 20. Under the random and the grouped scheme the
+    `validation_rows` of `validation.folds` add up to `rows.training` (D111).
+29. For every family that `input.params` names, the `params` of its records
+    in `models` are every combination of the values listed there, the first
+    parameter changing slowest; no other family is named in it, and every
+    other family's records are its usual settings (D108, D110).
+30. `svm_rows_drawn` is among the warnings, once, exactly when some fit of the
+    `svm` family was handed more rows than its `max_rows`: a scored fold's
+    `training_rows`, or `rows.training` when the chosen configuration is an
+    svm (D109).
 
 ### 5.4 Fixed texts
 
@@ -4425,6 +4830,87 @@ table to the families named; each of the others fails its own check alone
 among the eight. The check `output.complete` asks for `input.models` and
 `input.max_iter` as keys that must be present.
 
+**F58 to F67, the ten of the fifteenth pass (D108 to D112).** The caller's
+parameters and folds, the `lasso` and the `svm`: each a part of the pass
+half built. Two datasets, added last so that no seed before them moves:
+
+- `params_noise`: 480 rows, a classification of two classes drawn apart from
+  its six columns, each N(0, 1).
+- `svm_curve`: 1,200 rows, a regression. `x1`, `x2`, `n1` and `n2` are
+  N(0, 1), and `amount` is 1,000 + 250 × (0.65 *a* + 0.65 *b* + 0.4 ×
+  N(0, 1)), *a* being cos(2 × `x1`) and *b* |`x2`|, each less its mean and
+  over its deviation. Both are even, so a straight line has nothing to hold
+  on to.
+
+Every run is `--seed 0 --n-jobs 1 --no-time-order --no-entities`. The first
+five are fast runs of the per-edit gate; the three of the full profile are
+read by slow checks.
+
+| Run | Dataset | Profile | Arguments beside those |
+|---|---|---|---|
+| `params_grid` | `models_signal` | `fast` | `--models linear,tree --param linear.C=0.1:0.3:0.1 --param tree.max_depth=1,2 --param tree.min_samples_leaf=20:60:20` |
+| `params_stump` | `models_signal` | `fast` | `--models tree --param tree.max_depth=1` |
+| `folds_three` | `models_signal` | `fast` | `--models linear --folds 3` |
+| `params_many` | `params_noise` | `fast` | `--models tree --param tree.max_depth=1:6:1 --param tree.min_samples_leaf=1:46:5` |
+| `params_unused` | `models_signal` | `fast` | `--models linear --param tree.max_depth=2` |
+| `lasso_signal` | `signal_reg` | `full` | `--models lasso --param lasso.alpha=0.1` |
+| `svm_curve_alone` | `svm_curve` | `full` | `--models svm` |
+| `svm_drawn` | `svm_curve` | `full` | `--models svm --param svm.C=1 --param svm.max_rows=300` |
+
+| Id | The silent failure | Gate check | Run |
+|---|---|---|---|
+| F58 | `params` is written to `input.params` and not applied: the family's usual settings run, and the output says otherwise. | `params.only_asked_run` | `params_grid` |
+| F59 | The settings are listed in the models table and never reach the estimator, which is fitted with the tool's defaults. | `params.reach_the_model` | `params_stump` |
+| F60 | The end of a range is left out: 0.1 to 0.3 by 0.1 is two values, not three. | `params.range_ends_in` | `params_grid` |
+| F61 | `folds` is written to `input.folds` and five folds run all the same. | `folds.as_asked` | `folds_three` |
+| F62 | The number of folds moves what it may not: the holdout, and what the leak screen reads. | `folds.move_nothing_else` | `folds_three`, `models_only_linear` |
+| F63 | Of the settings asked for, the one that does best on the holdout is taken: the headline is the best of many tries on the rows it is scored on. | `params.chosen_by_folds` | `params_many` |
+| F64 | The `lasso` family is listed and a ridge penalty is fitted: no column is left out. | `lasso.leaves_columns_out` | `lasso_signal` |
+| F65 | In a regression the svm's predictions are never turned back from the standardised target. | `svm.learns_the_curve` | `svm_curve_alone` |
+| F66 | A fit of the svm used a draw of its rows and nothing says so: no `svm_rows_drawn` warning. | `svm.rows_drawn_named` | `svm_drawn` |
+| F67 | `params` sets a family that does not run, and it is dropped in silence. | `params.unused_stops` | `params_unused` |
+
+What each run must show:
+
+- `params.only_asked_run` (F58): in `params_grid` the models table is
+  `linear-0` to `linear-2` with `C` 0.1, 0.2 and 0.3, then `tree-0` to
+  `tree-5`, `max_depth` 1 with 20, 40 and 60 rows to a leaf and then 2 with
+  the same, and nothing else; `input.params` holds those values.
+- `params.range_ends_in` (F60): the same run's `C` is exactly `[0.1, 0.2,
+  0.3]`, and its `min_samples_leaf` three whole numbers.
+- `params.reach_the_model` (F59): in `params_stump` `y_pred` takes two
+  distinct values, both strictly between 0 and 1: the shares of the two
+  leaves of a tree of one question. A tree left to grow ends in leaves of one
+  class, and gives two values as well: 0 and 1.
+- `folds.as_asked` (F61): in `folds_three` every number of folds in the
+  output is 3, each configuration has three fold scores, and the validation
+  rows of the folds add up to the training rows.
+- `folds.move_nothing_else` (F62): `folds_three` and `models_only_linear`,
+  the same call with five folds, hold the same `predictions.csv`, byte for
+  byte, and the same record of every column.
+- `params.chosen_by_folds` (F63): `params_many` lists 60 fitted
+  configurations, and the one chosen is the first of those with the best
+  `cv_mean`. No band: over 30 data seeds the reference and the application
+  chose it on 30 of 30 and the broken copy on none.
+- `params.unused_stops` (F67): exit code 3, `input_error`, a message that
+  holds `tree` and `params`, and no `profile.json`.
+- `lasso.leaves_columns_out` (F64): in `lasso_signal` the headline's skill
+  falls by nothing (less than 1e-12) when `n1`, `n2` or `n3`, columns of
+  noise, is shuffled, and by more than 0.1 for `f1` and for `f2`.
+- `svm.learns_the_curve` (F65): `svm_curve_alone` lists the six usual
+  settings; the mean of `y_pred` lies between 935 and 1,065, beside a target
+  of mean 1,000; `headline.score` is the squared error the gate recomputes;
+  and skill is in the band of 10.1.
+- `svm.rows_drawn_named` (F66): `svm_drawn` carries exactly one
+  `svm_rows_drawn` warning, with a null column, that holds 900, 300 and
+  `max_rows`; `svm_curve_alone`, whose fits use every row, carries none.
+
+One of the ten asserts a band. F58 also fails `params.range_ends_in`,
+`params.reach_the_model`, `params.chosen_by_folds` and
+`svm.rows_drawn_named`, whose runs it leaves at their usual settings. The
+check `output.complete` asks for `input.folds` and `input.params`, 5 and `{}`
+where nothing was said.
+
 
 What each run must show follows from section 3, and the gate holds it by its
 own count wherever a count can be made:
@@ -4614,6 +5100,33 @@ one fault (`verify/mutation_check.py`; the switch is in the reference's
 | M111 | In a classification the inner tenth is drawn without regard to class: no `stratify` (D93; 4.1). | `test_guard_models.py::test_m111_the_inner_tenth_is_stratified`, `::test_m111_three_classes_keep_their_counts_in_the_inner_tenth` |
 | M112 | `not_converged` is never raised for the network: only scikit-learn's own warning is read, and the loop raises none (D93; 2.5). | `test_guard_models.py::test_m112_the_network_reaching_the_cap_is_named`, `::test_m112_a_regression_network_at_a_cap_of_3_is_named` |
 | M113 | Linear algebra is given no limit on its threads (D17, D99). | `test_profile_threads.py::test_the_first_call_of_a_process_is_held_like_the_next`, two tasks |
+
+| M114 | A family's settings are laid out in the order the caller's mapping has its parameters, not in the fixed order: the table, `input.params` and the tie-break follow the caller's order (D108; 2.8). | `test_params_argument.py::test_f58_every_combination_runs_and_nothing_else`, `::test_input_params_is_in_the_fixed_order_and_in_the_file` |
+| M115 | A parameter the family does not have is dropped in silence, where it is an `InputError` (D110; 2.8). | `test_params_argument.py::test_a_parameter_the_family_does_not_have_is_named_with_those_it_has`, `test_params_cli.py::test_what_no_family_takes_is_the_functions_own_error` |
+| M116 | A value is handed to the estimator as it was given, whatever it is: a value the parameter does not take fails its configurations in place of stopping the call (D110; 2.8). | `test_params_argument.py::test_a_value_the_parameter_does_not_take_is_refused_before_anything_is_loaded`, `::test_one_wrong_value_among_right_ones_is_refused` |
+| M117 | `folds` takes 1 and `True`, and runs two folds (D111; 2.1). | `test_folds.py::test_another_number_of_folds_is_refused_before_anything_is_loaded`, `test_params_cli.py::test_what_no_family_takes_is_the_functions_own_error` |
+| M118 | The leak screen reads the caller's folds, not its own five: a column's verdict depends on their number (D111; steps 7 and 8). | `test_folds.py::test_f62_the_leak_screen_reads_its_own_five_folds`, under each scheme |
+| M119 | A parameter the family has only in the other task is dropped in silence once the task is decided (D110; 2.8). | `test_params_argument.py::test_a_parameter_of_the_other_task_stops_the_run_once_the_task_is_known`, `::test_a_declared_task_refuses_before_anything_is_loaded` |
+| M120 | The lasso reads the target of a regression as it is: what `alpha` means depends on the unit the target is written in (D109; 4.1.2). | `test_lasso.py::test_m120_what_alpha_means_does_not_depend_on_the_targets_unit`, `::test_the_scored_predictions_are_those_of_scikit_learns_own_fit` |
+| M121 | The svm's target is standardised with the mean and deviation of every usable row, not of the rows of each fit: the holdout's targets reach a fitted step (D109; 4.1.3). | `test_svm.py::test_m121_the_target_is_put_on_the_spread_of_the_rows_of_each_fit`, `::test_f65_the_scored_predictions_are_those_of_scikit_learns_own_fit` |
+| M122 | The svm's draw of its rows takes no notice of the class: a rare class can be all but left out of a fit (D109; 4.1.3). | `test_svm.py::test_f66_a_fit_of_more_than_max_rows_uses_so_many_drawn_and_the_run_says_so`, two shares |
+| M123 | The svm keeps the first `max_rows` rows of a fit, not a draw (D109; 4.1.3). | `test_svm.py::test_m122_m123_the_draw_is_random_from_the_seed_and_a_regressions_too`, and the test above |
+| M124 | Two classes' svm scores go through a logistic: where they are large it runs into 0 and 1, and rows the machine tells apart become ties (D109; 4.1.3). | `test_svm.py::test_m124_rows_the_machine_tells_apart_are_never_tied`, `::test_f65_the_scored_predictions_are_those_of_scikit_learns_own_fit` |
+| M125 | A value given twice for one parameter runs twice (D108; 2.8). | `test_params_argument.py::test_the_ways_to_give_values_and_each_runs_once` |
+| M126 | Of more than a thousand settings the first thousand run, in silence (D110; 2.8). | `test_params_argument.py::test_at_most_two_hundred_values_and_a_thousand_settings` |
+| M127 | The lasso keeps an iteration cap of 1,000, whatever `max_iter` is (D109; 2.1). | `test_lasso.py::test_m127_the_runs_cap_is_its_cap_and_a_fit_that_stops_at_it_is_named`, both tasks |
+| M128 | `input.params` holds what the caller passed, a range as it was written, and not the values that ran (D110; 5.2). | `test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals`, `::test_input_params_is_in_the_fixed_order_and_in_the_file` |
+| M129 | On the command line a parameter given twice keeps the last of the two, where it is refused (D110; 2.2). | `test_params_cli.py::test_m129_a_parameter_given_twice_is_refused` |
+| M130 | A line with no penalty (`linear.alpha` 0) is fitted by `Ridge`: where a category's columns add up to the constant its weights are not determined, and can be 1e14 (4.1). | `test_params_reach.py::test_m130_a_line_with_no_penalty_is_the_least_squares_of_the_smallest_weights` |
+
+M114 to M130 were added with the fifteenth pass (D108 to D112): settings laid
+out, counted or recorded wrongly (M114, M125, M126, M128); an argument that is
+not refused (M115, M116, M117, M119, M129); the folds in a place they may not
+reach (M118); each step of the two new families done wrongly (M120 to
+M124, M127); and a value that is taken and must not be handed on as it is
+(M130). They have no file of guards of their own: each fails tests of the
+pass's files, named beside it, and so does each of F58 to F67
+(`plan/test-plan.md`).
 
 M99 to M108 were added with the twelfth pass (D92), each the plausible
 half-built form of one part of it: an order that follows the caller (M99);
@@ -5091,9 +5604,50 @@ grouped split a difference in either is listed and not compared, since each
 side fitted on the rows its own split took (11, "which rows land where").
 On each side alone the tool holds that an invalid call is an `input_error`
 and never a result, that the table is the call's families in the fixed
-order, and the two warnings' rules. The default is 1,500 tables: the 1,000,
-200 of the ninth pass's series and 100 each of the tenth's, the eleventh's
-and the twelfth's.
+order, and the two warnings' rules. The default was then 1,500 tables: the
+1,000, 200 of the ninth pass's series and 100 each of the tenth's, the
+eleventh's and the twelfth's.
+
+**The fifteenth pass in both tools (D112).** *The battery.* A run's `--param`
+and `--folds` are carried by every change. The five fast runs of the pass
+join with their conclusions, structural, no band; its three full-profile runs
+are left out, with the reason. Two changes are new, tried on every run where
+they apply, and change the call only: `usual_setting_stated` gives the fast
+profile's one linear setting by `--param` and the usual five folds by
+`--folds`, claiming the files of the unperturbed run but for `input.params`;
+and `three_folds` passes `--folds 3`, claiming the same stop on a run that
+stops, and on one that finishes that nothing a number of folds does not
+decide has moved: `input` but for `folds`, `task`, `rows`, `validation` but
+for its folds, `baselines`, every column's record but the three keys the
+model decides, the baseline of the headline, the holdout rows and `y_true`,
+and every warning but those of the folds and the models. **It claims nothing
+about skill:** the choice between two models may fall the other way. On every
+finished run of every pair the battery holds rules 28 and 29 of 5.3 by its
+own reading. That is 2,644 tool runs (56 runs and 2,588 pairs; 2,564 left out
+with a reason). The stated limits stay at nine pairs, and nothing is open.
+
+*The generated tables.* A series numbered from 5,000,000 (`--fifteenth N`, 200
+by default), so that no table below moves: the twelfth series' recipe for the
+table, with one to three of the seven families, the lasso and the svm more
+often than the others, and `params` and `folds` drawn from a stream of their
+own and aimed at each branch, right and wrong. Compared exactly:
+`input.folds`, `input.params` and the order of its keys, and with them all
+that the older series compare: under time order every fold score and every
+prediction of every family. Held on each side alone: a wrong `params` or
+`folds` is an `input_error`; rules 28, 29 and 30. The default is 1,700
+tables. **On 2,200 tables of two seeds the series found three things, two of
+them older than the pass.** (1) Under the fast profile, with an entity larger
+than the cap and `duplicates="group"`, the reference asked whether the full
+profile would stop with the entities alone, and not joined by the rows that
+agree as the full profile joins them (step 7), and so sent the caller to a
+profile that stops too: the application was right by step 6 and 2.4, and the
+reference is corrected. (2) Where the caller had excluded every column and
+passed `duplicates="group"`, the application said `no_features` and the
+reference `too_few_groups`, all rows agreeing in every one of no columns:
+the spec was silent, 2.4 now says the first, and the reference follows. (3)
+With `linear.alpha` 0 and a category in the table the two builds gave
+different numbers, and neither could be trusted: 4.1 says what a line with no
+penalty is (M130). With those put right, every table agrees (10.15).
 
 **Three outcome classes, and a fixed list for two of them (D73).** Each tool
 reports every pair, or table, in one of three outcome classes (not to be
@@ -5472,6 +6026,7 @@ from the reference's still lands inside. All bands are on `headline.skill`.
 | `network.learns_the_rings` | `network_rings`, full profile, `--models linear,network` (D92, D93) | 0.793 to 0.914 (0.852, 0.029), a network configuration chosen on all 30; the application 0.781 to 0.904 (0.856, 0.029), a network on all 30 | 0.72 to 0.99 | F54: −0.164 to +0.100, a linear configuration chosen on all 30 | 0.62 |
 | `network.noise` | `network_noise`, full profile, `--models network` (D92, D93) | −0.201 to +0.007 (−0.052, 0.037); the application −0.130 to +0.003 (−0.034, 0.026) | −0.22 to 0.12 | F55: −19.0 to −13.6 | 13.4 |
 | `network.rare_class` | `network_rare`, full profile, `--models network` (D93) | 0.308 to 0.672 (0.524, 0.089); the application 0.333 to 0.647 (0.499, 0.080) | 0.12 to 0.93 | F57: −0.457 to −0.103 on 28 seeds of 30, and 0.436 and 0.585 on the other 2 | **none on every seed**: 0.41 on 28 of 30 (10.14) |
+| `svm.learns_the_curve` | `svm_curve`, full profile, `--models svm` (D109) | 0.746 to 0.820 (0.777, 0.020); the application 0.749 to 0.831 (0.786, 0.022) | 0.68 to 0.87 | F65: −18.7 to −13.5 | 14.2 |
 
 `leak.near_leak_warned` asserts no score: on `near_leak` the headline is the
 near-copy itself (0.969 to 1.000 over 30 seeds, against 0.672 to 0.801 on
@@ -7122,6 +7677,136 @@ application 59 s). On the application, all cores of two, a full-profile run
 of the network alone on 1,500 rows by 20 columns: 13 s before D93 and 25 s
 after; on 20,000 rows 91 s and 87 s. To be measured on the owner's machine.
 
+### 10.15 Measured for the fifteenth pass (D108 to D112)
+
+Scripts, outputs and the notes that say what each proves:
+`docs/measurements/CP17/`. Measured on a two-core Linux machine with the
+pinned libraries, one thread a fit; the seconds are that machine's, under
+load. The public tables are 36 of the PMLB collection, 20 with a number and
+16 with classes to predict: at most 2,000 rows to fit, 60% of the table where
+that is fewer, and at most 3,000 others to score; columns standardised on the
+rows of the fit.
+
+**A. The svm's six usual settings** (`svm_grid.py`, `svm_fixed.py`,
+`svm_pick.txt`). 33 settings were scored on every table: four kernels,
+strengths from 0.01 to 100, and for `rbf` a `gamma` of 0.1 to 3 times
+`"scale"` or of 0.001, 0.01 and 0.1. `rbf` was best on 34 tables of the 36
+and is the only kernel of the usual settings. Against the best of all 33 on
+each table, the skill lost by the best of a few, on average:
+
+| Settings | Loss |
+|---|---|
+| `C` 1, 10, 100 at `"scale"` and a linear kernel | 0.0118 |
+| `C` 1 and 10 at `"scale"`, 10 and 100 at 0.01 | 0.0108 |
+| the six of 4.1: `C` 1 and 10 at `"scale"`, 10 at 0.1 and at 0.01, 100 at 0.01 and at 0.001 | 0.0026 |
+| the best six of `rbf` that hold `C` 1 at `"scale"` | 0.0024 |
+
+The six lost more than 0.01 on two tables, 0.062 at most, and took 1.7 seconds
+a table at the median and 4.1 at most.
+
+**B. What `max_rows` costs** (`svm_rows.txt`). Eight tables of 10,000 rows or
+more, the best of the six settings, at 1,000, 2,000, 5,000 and 10,000 rows:
+from 5,000 to 10,000 the skill rose by 0.000 to 0.017, 0.007 on average, and
+the time by a factor of 1.9 to 4.0, the slowest single fit from 11 to 44
+seconds. So 5,000 is the default, and a caller who has the time can raise it.
+
+**C. A machine's scores beside calibrated ones** (`svm_scale.txt`). Ten
+tables with classes, `C` 1: the svm as 4.1.3 step 4 has it against
+scikit-learn's `CalibratedClassifierCV` over five folds, which is what stands
+in the place of `probability=True`. With two classes the skill was the same to
+four decimals on all four tables; with three to 26 it moved by −0.010 to
++0.003. It took two to four times as long, and an eleventh table with a class
+of fewer than five rows could not be fitted at all. What calibration gives is
+a number to be read as a chance, and the headline does not read it.
+
+**D. The lasso's six usual settings and its tolerance** (`lasso_grid.py`,
+`lasso_pick.txt`, `saga_tol.txt`). Each table as it is, and again with 300
+rows and 40 columns of noise beside its own. The best of the six settings of
+4.1 lost 0.0012 skill at most against the best of eight. Against the best of
+the `linear` family's settings, by their skill on the rows left out:
+
+| Tables | Lasso less `linear`, on average | Lasso ahead on |
+|---|---|---|
+| 20 with a number, as they are | +0.0006 (−0.005 to +0.013) | 7 |
+| 16 with classes, as they are | −0.0004 (−0.012 to +0.014) | 8 |
+| the 20 with a number, 300 rows, 40 columns of noise added | +0.046 (+0.004 to +0.261) | 20 |
+| 15 with classes, the same | +0.043 (0.000 to +0.174) | 14 |
+
+So it is worth its place where a table has columns that say nothing, and is as
+good as the other where it has none. The solver `saga` at scikit-learn's
+tolerance of 0.0001 was stopped by the cap of 1,000 iterations in 12 of 27
+fits, and at 0.001 in none; the skill was then lower by 0.0064 at most, and
+moved by less than 0.001 in 18 of the 27.
+
+**E. The gate's new runs over 30 data seeds** (`bands.py`, `bands_30.txt`;
+tool seed 0, one thread), on the reference, on the application and on the
+copies a check is meant to catch:
+
+| Run | Reference | Application | Broken copy |
+|---|---|---|---|
+| `svm_curve_alone`, skill | 0.746 to 0.820 (0.777, 0.020) | 0.749 to 0.831 (0.786, 0.022) | F65: −18.7 to −13.5 |
+| `svm_curve_alone`, mean of `y_pred` | 977 to 1,042 (1,001, 13.8) | 972 to 1,029 (1,002, 13.8) | F65: −0.1 to 0.2 |
+| `params_many`, the chosen configuration has the best `cv_mean` | 30 of 30 | 30 of 30 | F63: 0 of 30 |
+| `lasso_signal`, the largest fall of `n1`, `n2`, `n3` | 1.1e-16 | 0 | F64: 0.000048 to 0.0024 |
+| `lasso_signal`, the smaller fall of `f1` and `f2` | 0.269 or more | 0.277 or more | |
+
+The two bands are the reference's mean ± 4.5 standard deviations, rounded
+outwards.
+
+**F. What choosing on the holdout would claim** (the same runs). In
+`params_many` the target is drawn apart from every column and 60 settings are
+tried. Chosen by the folds, the headline's skill was −0.05 on average over
+the 30 seeds in the reference and −0.02 in the application; with the setting
+that does best on the holdout (F63) it was +0.13, and up to +0.31, for a
+table that holds nothing.
+
+**G. The invariant.** With neither argument passed, the output is what it was
+but for `input.folds` and `input.params`: every fast run of the gate that
+existed before the pass on the application and on the reference
+(`compare_runs.py`), 16 calls under the full profile (`same_full.py`) and 5 of
+`forecast()` (`same_forecast.py`), against the code as it was.
+
+**H. The two builds against one another.** `differential.py` draws `params`
+and `folds` at random, right and wrong, on small tables under time order,
+where both hand a fit the same rows: of 750 calls 474 finished and 276
+stopped, and none disagreed, in a fold score, a prediction, an error's code or
+a key of the output. The generated tables of the pass's series: 2,200 of two
+seeds, every one agreeing once the three findings of 8.2 were put right.
+
+**I. A line with no penalty** (`ols.py`). On tables of 100 to 2,000 rows with
+three numbers and a category of 3 or 12 levels, one-hot, `Ridge(alpha=0)`
+ended at weights of up to 7e14: the same fit with the columns in another
+order predicted rows of the table's own kind up to 0.69 apart, on a target
+with a spread of about 1, and a row with a level it had not seen up to 7e14
+apart; its `svd` solver did no better. `LinearRegression` agreed with itself
+to 1e-13 in every case. Hence the rule of 4.1.
+
+**J. How many steps a fit of the svm takes** (`svm_steps.py`, `svm_stopped.py`,
+`svm_steps.txt`), on noisy tables of 20 columns, with no limit. The six usual
+settings took from 1,012 to 343,999, on 1,000 rows and on 5,000. With the
+linear kernel the steps grow with `C`: on 1,000 rows and two classes 49,405 at
+1, 407,035 at 10, 5 million at 100 and 100 million at 1,000; on 5,000 rows 20
+million at 100, and at 1,000 the fit had not ended in a minute. What a fit
+stopped early is worth, on three such fits:
+
+| Stopped at | Lower than the full fit, on 4,000 new rows |
+|---|---|
+| ten million steps | 0.0001 to 0.0004 |
+| one million | 0.03 to 0.14 |
+| a hundred thousand | 0.22 to 0.78 |
+
+Ten million is libsvm's own limit. Those three fits took 14, 33 and 39 seconds
+with it, and 25, 60 and 37 without.
+
+**K. Values nobody should give** (`odd_values.py`, `same_reading.py`). Every
+parameter of the catalogue was given 172 of them: numbers beyond a float or
+too long to be written out, fractions, decimals, texts, containers inside
+containers, arrays of no and of two dimensions, a `range` of a billion, ranges
+to beyond a float. All 43,344 calls end in an `InputError` or go on, and the two
+builds read these values, and 60,000 random values and ranges, the same. Until
+the lead's last reading before the release 28 of the 172 ended in an error of
+Python's own, and one, the billion, took all the memory there was.
+
 ## 11. What is open
 
 The builder decides these, and no test may pin them:
@@ -7654,10 +8339,8 @@ D92).**
   default set: that these families did poorly, not that the tool's usual
   range did. One `default_family_left_out` warning says so; the number is
   not changed and no second run is made.
-- **The settings of a family cannot be passed.** `models` chooses families;
-  each runs its pinned grid of 4.1 and its fixed settings. The owner asked
-  on 2026-12-16 for grids set by the caller, so that a range can be run: it
-  is on the roadmap and not decided (D92, alternatives; `docs/BACKLOG.md`).
+- **The settings of a family can be set since D108** (2.8); until then each
+  family ran its pinned grid alone.
 - **The highest headline among several runs has been chosen on the
   holdout.** The split does not depend on `models`, so runs of one table
   with different lists are scored on the same holdout rows, and picking the
@@ -7740,6 +8423,53 @@ D92).**
   `max_iter` is its number of trees, on the pinned grid.
 
 **Do not add a rule for one of these limits in a task that does not own it.**
+
+**The caller's parameters and folds, the lasso and the svm (D108 to D112).**
+
+- **The best headline of several calls has been chosen on the holdout,** as
+  it has among runs with different `models` (above). The holdout does not
+  depend on `params` or on `folds`, so changing a setting because the headline
+  was low, and calling again, is tuning on the holdout by hand. **Settings are
+  compared inside one call, as a list or a range, where the folds choose.**
+  The tool cannot see earlier calls and says nothing.
+- **Many settings flatter the folds, not the headline.** The best of a
+  thousand cross-validation means is too high, and the more so the more
+  settings there are: `cv.mean` and `models[].cv_mean` are for choosing. The
+  headline is of rows that took no part.
+- **More settings do not mean a better headline.** The folds can pick one that
+  did best by luck: on the noise of 10.15 the 60 settings changed nothing but
+  the spread. What a small table can choose among is small.
+- **A setting the caller names replaces the usual ones,** all of them: with
+  `{"boosting": {"learning_rate": 0.05}}` one configuration runs, on the
+  tool's defaults for the rest. To have the usual ones too, give their values.
+- **A caller's setting can be worse than useless,** and is run as asked: an
+  `alpha` of 1 or more leaves the lasso no column, and it then predicts the
+  mean. No rule judges a setting; its fold scores do.
+- **Which parameters are taken is the tool's list (4.1.1), not
+  scikit-learn's.** What the tool sets itself is not on it: the seed
+  (`random_state`), the threads (`n_jobs`), a family's iteration cap where the
+  run's `max_iter` is it; nor what no result shows (`verbose`, `warm_start`,
+  `oob_score`). Weights for single classes cannot be given by name.
+- **The svm's probabilities are none (4.1.3).** `p` is one half where the
+  machine changes its answer and orders the rows as the machine does; that
+  "0.8" is right four times in five is not claimed. The ROC AUC, the interval,
+  the p-value and the falls are of the order alone and stand.
+- **The svm uses at most 5,000 rows of a fit unless told otherwise,** drawn at
+  random, under time order too: not the latest ones. `svm_rows_drawn` says so.
+- **The svm is slow on a hard table.** Its time grows with the square of the
+  rows of a fit, with `C`, and with every pair of classes. A fit ends after ten
+  million steps at the latest (4.1.3), which on 5,000 rows is from half a
+  minute to several: a grid that reaches a `C` of 1,000 with the linear kernel
+  pays that for each such setting on each fold. `svm.max_iter` none takes the
+  limit away, and then such a fit may not end in any useful time. The full
+  profile alone has the family.
+- **The lasso's choice of columns is not a finding.** Of two columns that say
+  the same it keeps one, and which one can turn on a few rows.
+- **`folds` changes what is chosen, and so can change the headline,** by a
+  different model on the same holdout. It changes no row of the holdout and
+  no verdict of the leak screen. With many folds and a rare class most cannot
+  be scored; at least one must be.
+- **The network keeps its own inner tenth** (above) whatever `folds` is.
 
 **The caller's override of column roles (D76 point 5, D90, D91).**
 
@@ -7909,16 +8639,21 @@ figure on real data is believable.
 | D92 the caller chooses the model families; the network is one of them and no default (amends D8, D25 and D67; builds D75) | (1) `models` and `--models`, the five names and their fixed order, the default sets: 2.1, 2.2, 2.4, 2.6, 4.1, 5.2 (`input.models`), 5.3 (rule 26). (2) the network is not a default: 4.1. (3) `default_family_left_out`: 2.5. (4) `max_iter`, `--max-iter` and `not_converged`: 2.1, 2.2, 2.5, 3 (step 9, which names both), 4.1, 5.2 (`input.max_iter`), 5.3 (rule 27). (5) the `network` family and (6) its stopping rule: 4.1, 11. The failure modes F50 to F56 and the faults M99 to M108: 8, 8.1; the judge's other tools: 8.2; what was measured: 10.14; the stated limits: 11 |
 | D93 after the review of the network: it stops on the loss of its inner rows, in a loop of the tool's own (amends D92 points 5 and 6) | the loop, step by step, the inner tenth and why the rule reads the loss: 4.1; `not_converged` for the network by the tool's own count: 2.5, 4.1; `--models` given once: 2.2; the failure mode F57, its dataset and check: 8; M109 to M112: 8.1; what was measured: 10.1, 10.14; the stated limits (comparing runs, the inner tenth, small folds): 11 |
 | D94 to D98 predicting ahead: `forecast()`, up to five series, the other columns, SARIMA, how a forecast is judged | 13 |
+| D108 a caller's settings for a model, and the headline that stays what it was | `params`, every combination and nothing else, what the holdout decides (nothing): 2.1, 2.8, 3 (steps 9 and 10), 5.2, 5.3 (rule 29); the failure modes F58, F59, F60, F63 and M114, M125, M128: 8, 8.1; the same for `forecast()`: 13.11 |
+| D109 the `lasso` and the `svm`, families a caller names and no defaults | the fixed order of seven, their usual settings, one fit of each step by step: 4.1, 4.1.2, 4.1.3; `svm_rows_drawn`, `not_converged` for both: 2.5, 5.3 (rules 27 and 30); F64 to F66 and M120 to M124, M127: 8, 8.1; what was measured: 10.15; the stated limits: 11 |
+| D110 how a parameter is said, what each takes, and what is refused | one value, several, a range; the limits of 200 and 1,000: 2.8; every parameter: 4.1.1; `--param` and the `params` command: 2.2; F67 and M115, M116, M119, M126, M129: 8, 8.1 |
+| D111 the number of folds compares models and moves nothing else | `folds`: 2.1, 2.8, 3 (steps 7, 8 and 9), 5.2, 5.3 (rule 28); F61, F62, M117 and M118: 8, 8.1 |
+| D112 the judge of the pass | ten checks, sixteen small faults, the two other tools: 8, 8.1, 8.2; `forecast()`'s: 13.8 |
 | D103 to D106 the `predalpha` family of `forecast()`, named and never a default; what it is handed; how far the next row moves; its judge | 13.1, 13.5, 13.6, 13.8, 13.9, 13.10 |
 
-## 13. Predicting ahead: `forecast()` (D94 to D106)
+## 13. Predicting ahead: `forecast()` (D94 to D106, D108 to D112)
 
 ### 13.1 The function
 
 ```python
 mlprofessor.forecast(data, target, time_col, steps=1, season=None, group_col=None,
                      roles=None, models=None, max_iter=1000, seed=0, out_dir=None,
-                     n_jobs=-1)
+                     n_jobs=-1, folds=3, params=None)
 ```
 
 It returns a `ForecastResult`. `data`, `target`, `roles`, `max_iter`, `seed`,
@@ -7930,7 +8665,9 @@ It returns a `ForecastResult`. `data`, `target`, `roles`, `max_iter`, `seed`,
 | `steps` | a whole number, 1 to 60 | how many rows after the last one to predict |
 | `season` | `None`, `False`, or a whole number 1 to 60 | rows in one season; `False` or 1 is none; `None` takes the season usual for the spacing (13.3) |
 | `group_col` | `None`, `False` or a column's name | `None` and `False`: the table is one series. A name: the column that tells up to five apart |
-| `models` | `None` or a list, tuple or set of names | of `linear`, `tree`, `forest`, `boosting`, `network`, `sarima`, `predalpha`, run in that order whatever the order passed; `None` is `linear`, `forest`, `boosting`, `sarima`. `predalpha` (13.10) runs only where it is named (D103) |
+| `models` | `None` or a list, tuple or set of names | of `linear`, `lasso`, `tree`, `forest`, `boosting`, `svm`, `network`, `sarima`, `predalpha`, run in that order whatever the order passed; `None` is `linear`, `forest`, `boosting`, `sarima`. `predalpha` (13.10) runs only where it is named (D103), and so do `lasso` and `svm` (D109) |
+| `folds` | a whole number, 2 to 20 | how many selection folds choose the configuration (D111; 13.3) |
+| `params` | `None` or a mapping | the settings to try for each family (D108; 13.11) |
 
 Any other value is an `InputError` before anything is loaded.
 
@@ -7992,12 +8729,15 @@ a forecast starts from. The holdout's origins are every row from `cut - 1` to
 more steps than allow it stop the run with `steps_too_large`, which names the
 most.
 
-**The folds:** up to three, ending at the same distances between the first and
-the last. The last ends at 80% of the training rows, or earlier so that five
+**The folds:** three, or as many as `folds` asks for, ending at the same
+distances between the first and the last, each end once: a short series has room
+for fewer, and where the caller asked for another number than three a
+`fewer_folds` warning says how many. The last ends at 80% of the training rows, or earlier so that five
 origins lie after it; the first at half of them, or later where two seasons
 need it. A fold is fitted on the rows before its end and scored on every
 origin from its last row on whose steps all lie before the holdout, at up to
-six steps spread evenly from 1 to `steps`.
+six steps spread evenly from 1 to `steps`. The leak screen reads its own three
+folds, those of `folds` 3, whatever the number asked for (D111).
 
 ### 13.4 Skill
 
@@ -8039,14 +8779,17 @@ the best simple guess of that step (`steps`) says from the last row.
 
 In the order of the models table: the simple guesses; then each family named,
 its settings on the past values, then, where the table has a feature, the same
-settings with the columns (`linear-0`, ..., `linear-0-columns`, ...).
+settings with the columns (`linear-0`, ..., `linear-0-columns`, ...). These are
+the settings of a family the caller set no parameter of (13.11).
 
 | Family | Settings |
 |---|---|
 | `linear` | `alpha` 1, 0.01, 100 |
+| `lasso` | `alpha` 0.01, 0.001, 0.1 (D109) |
 | `tree` | scikit-learn's own |
 | `forest` | `min_samples_leaf` 1, 5, a third of the inputs at each split |
 | `boosting` | `max_leaf_nodes` 31, 7, learning rate 0.1, 100 trees |
+| `svm` | `C` 1, `gamma` `"scale"`; `C` 10, `gamma` 0.01; at most 5,000 rows a fit (D109) |
 | `network` | (32), `alpha` 0.01; (100), `alpha` 0.0001, trained as in 4.1 |
 | `sarima` | with a season *m*: (0,1,1)(0,1,1), (2,0,1), (0,1,1), (1,1,1), (1,0,0)(0,1,1), (1,1,1)(0,1,1), (2,0,1)(0,1,1), (1,0,1)(1,0,1); without: (2,0,1), (0,1,1), (1,1,1), (1,0,0), (2,1,2), (0,2,2) |
 | `predalpha` | one configuration, `predalpha-0`, with PredAlpha's own settings; it reads the past values alone (13.10) |
@@ -8059,7 +8802,7 @@ target the change from the origin to the step. With the columns, their values
 on the origin's row are prepared as in step 9, on the rows of the fit.
 
 **`sarima`** is statsmodels' `SARIMAX`, with a constant only where nothing is
-differenced, on the target standardised over the rows of the fit. A fit reads
+differenced unless `trend` says otherwise (13.11), on the target standardised over the rows of the fit. A fit reads
 the latest 1,000 of its rows, or twelve seasons where the season is above 24,
 and fails its configuration on fewer than its lags need. Its warnings do not
 reach the caller.
@@ -8098,7 +8841,8 @@ With an output folder, `forecast.json`, `forecast.csv` and `backtest.csv`; and
   one line for each origin and step of the holdout; the rows are zero-based
   positions in the table, `y_simple` the best simple guess at that step.
 - **`forecast.json`**: `meta` (with `kind` `forecast`), `input` (with
-  `time_zone`), `rows` (the
+  `time_zone`, `folds` as asked and `params` as they ran, `{}` where nothing was
+  set), `rows` (the
   six counts add up to `loaded`), `columns`, `headline` (`metric`
   `skill_over_simple_guess`; `skill`, the mean of the series'; `n_series`;
   `n_beats_simple_guess`), `series`, `warnings` (as in 5.2, and the series),
@@ -8117,7 +8861,8 @@ libraries a run computes with are loaded before their threads are limited
 Warnings of `forecast()` alone: `rows_without_target`, `uneven_spacing`,
 `season_not_used`, `older_rows_left_out`, `simple_guess_used`,
 `no_better_than_simple`, `refit_failed`, `no_dates_ahead`, `columns_decide`,
-`how_far_not_measured` (13.10).
+`how_far_not_measured` (13.10), `fewer_folds` (13.3). `svm_rows_drawn` and
+`not_converged` are as in 2.5, one of each for a series.
 `near_perfect_headline` is raised where any step has a skill of 0.98. Whole-number
 times are written as whole numbers.
 
@@ -8127,19 +8872,32 @@ times are written as whole numbers.
 mlprofessor forecast --data FILE.csv --target COLUMN --time-col COLUMN --out FOLDER
        [--steps N] [--season N | --no-season] [--group-col COLUMN]
        [--role COLUMN=ROLE]... [--models NAME[,NAME...]] [--max-iter N]
-       [--seed N] [--n-jobs N]
+       [--folds N] [--param FAMILY.NAME=VALUES]... [--seed N] [--n-jobs N]
+mlprofessor params --forecast [--family NAME]
 ```
 
-Exit codes as in 2.2.
+`--param` and the values it takes are those of 2.2. For each series whose chosen
+configuration is of a family the caller set parameters of, the summary has a line
+`  setting:` after the one of its skill: the setting, a SARIMA's orders as
+`(p, d, q)(P, D, Q)`, and out of how many. Exit codes as in 2.2.
 
 ### 13.8 The judge
 
-`verify/forecast_check.py` holds the twenty-two checks and the thirty-three broken
-copies (P1 to P33) that prove them; `--list` and `--matrix` print both. Its four
+`verify/forecast_check.py` holds the twenty-nine checks and the forty-one broken
+copies (P1 to P41) that prove them; `--list` and `--matrix` print both. Its four
 bands of the value were measured over 30 seeds (`docs/measurements/CP14/bands.txt`),
 and its four of how far likewise (`docs/measurements/CP16/bands.txt`; D106).
+**The seven checks of the fifteenth pass (D112)** assert no band. They ask that
+the settings in the models table are those the caller gave, in order (P34); that
+every configuration has as many fold scores as folds were asked for (P35); that
+the forecast of a SARIMA of a given order is the one statsmodels makes of it, by
+the judge's own fit (P36); that neither the holdout nor any verdict of the leak
+screen moves with the number of folds (P37); that a setting of PredAlpha reaches
+it, by the judge's own walk, and that `how_far` is of the setting whose sizes
+came closest before the holdout (P38, P40); that a fit on drawn rows is named
+(P39); and that `params` for a family that does not run stops the call (P41).
 `verify/forecast_mutations.py` runs the forecast tests on those copies and on
-fifty more (Q1 to Q50). A test that fails on the good copy is left out of the
+fifty-eight more (Q1 to Q58). A test that fails on the good copy is left out of the
 others, where it would seem to catch every fault.
 
 ### 13.9 Stated limits
@@ -8185,7 +8943,10 @@ others, where it would seem to catch every fault.
   settings are nearly equal the folds could choose another one there.
 - Columns known in advance (a holiday, a planned price) are read only on the
   starting row.
-- The limits of the `predalpha` family are in 13.10.
+- The limits of the `predalpha` family are in 13.10, and those of `params`,
+  `folds`, the lasso and the svm in 11: they hold here too. A forecast has fewer
+  rows to choose on than a table has, and many settings are the easier to choose
+  among by luck.
 
 ### 13.10 The `predalpha` family, and how far the next row moves (D103 to D106)
 
@@ -8216,14 +8977,17 @@ origin must be row 121 or later, so a series with no long season needs 326 rows.
 record is then `failed` with the reason, `model_failed` names it, `how_far` is null
 and no `how_far.csv` is written for that series.
 
-**`how_far`**, where `predalpha-0` was fitted in the folds, whichever configuration
-was used for the value. Every holdout row is predicted from the row before it,
+**`how_far`**, where a configuration of the family was fitted in the folds,
+whichever configuration was used for the value. With several settings (13.11) it is
+of the one whose expected sizes came closest, in mean squared error, to the sizes of
+the changes from the first fold's end to the last training row, the first among
+equals: the holdout has no part in that choice (D112). Every holdout row is predicted from the row before it,
 whatever `steps` is. Where PredAlpha said nothing of some holdout row, or of the row
 after the last, it is null all the same, with one `how_far_not_measured` warning.
 
 | Key | Holds |
 |---|---|
-| `model`, `change`, `n_rows` | `predalpha-0`; `percent` or `difference`; the holdout rows |
+| `model`, `change`, `n_rows` | the configuration, `predalpha-0` unless several were tried; `percent` or `difference`; the holdout rows |
 | `skill` | 1 minus the mean squared error of the size expected over that of the best simple guess of size on the same rows; null where that guess is exact |
 | `skill_low`, `skill_high`, `interval_level`, `interval_reason` | the interval of 13.4, at one step |
 | `beats_simple_guess` | `yes` where the interval lies above 0, `no` where the skill is not above 0 or has no value, else `unclear` |
@@ -8261,3 +9025,55 @@ steady series its range is not tested by a storm. Several series are walked apar
 though PredAlpha can read markets together. The low and high of `forecast.csv` are
 not PredAlpha's. It is early research and built for prices: nothing in a result is
 investment advice.
+
+### 13.11 The caller's parameters (D108, D110)
+
+`params` is what it is for `profile()` (2.8): the same ways to give a value,
+several or a range, the same order, the same limits of 200 values and 1,000
+settings, the same errors. A forecast is always a regression, so the parameters
+of the numbers' task are those there are: **for the seven families of 4.1 the
+table of 4.1.1,** with one difference in what is not set, the network's
+`hidden_layer_sizes` of (32) and `alpha` of 0.01, its first usual setting here.
+A configuration is run on the past values and, where the table has a feature,
+again with the columns.
+
+**`sarima`:**
+
+| Parameter | Default | Takes |
+|---|---|---|
+| `p` | 2, or 0 with a season | a whole number from 0 to 12 |
+| `d` | 0, or 1 with a season | a whole number from 0 to 2 |
+| `q` | 1 | a whole number from 0 to 12 |
+| `P` | 0 | a whole number from 0 to 2 |
+| `D` | 0, or 1 with a season | a whole number from 0 to 2 |
+| `Q` | 0, or 1 with a season | a whole number from 0 to 2 |
+| `trend` | auto | auto, n or c |
+| `enforce_stationarity` | true | true or false |
+| `enforce_invertibility` | true | true or false |
+
+The season's length is the series' own (13.3), not a parameter. `trend` `"c"`
+adds a constant, which on a series differenced once is a steady drift, and
+`"n"` none; `"auto"` is `"c"` where nothing is differenced and `"n"` elsewhere.
+A setting with a seasonal order on a series with no season fails, with the
+reason, and one of zeros runs. `models[].params` holds `order`,
+`seasonal_order` and what else was set. More lags cost time: on 500 hourly
+rows, a season of 24 and two folds, (1,1,1)(0,1,1) took 7 seconds and
+(2,1,2)(2,0,1) took 84 (`slow_sarima.txt`).
+
+**`predalpha`:** the numbers among PredAlpha's own settings, each with the
+library's default; their meaning is the library's
+(`mlprofessor.model_params(ahead=True)` has a line on each). What a setting
+does not allow PredAlpha itself refuses, and that configuration fails.
+
+| Parameter | Default | Takes |
+|---|---|---|
+| `shrinkage`, `size_shrinkage` | 400, 100 | a number above 0 |
+| `memory_half_lives`, `vol_half_lives` | 60, 250, 1000; 10, 60 | numbers above 0 joined by x |
+| `extra_shrinkages`, `lasso_penalties` | 1600, 6400; 1, 2, 4, 8 | numbers above 0 joined by x |
+| `drift_half_life`, `long_half_life`, `slow_half_life` | 1000, 1000, 250 | a number above 0 |
+| `move_cap` | 3 | a number above 0 |
+| `forecast_cap`, `published_cap` | 0.25, 1 | a number from 0 to 1, the ends left out; a number above 0 |
+| `house_share`, `tax`, `date_cap` | 0.5, 0.0002, 0.75 | a number from 0 to 1, 1 left out, and 0 but for `tax` |
+| `range_step` | 0.02 | a number above 0 |
+
+Each setting is one more walk through the whole series.

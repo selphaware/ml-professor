@@ -29,12 +29,14 @@ from pandas.api import types as pt
 from sklearn.ensemble import (HistGradientBoostingClassifier, HistGradientBoostingRegressor,
                               RandomForestClassifier, RandomForestRegressor)
 from sklearn.exceptions import ConvergenceWarning
-from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.linear_model import Lasso, LinearRegression, LogisticRegression, Ridge
 from sklearn.metrics import log_loss
 from sklearn.model_selection import KFold, StratifiedKFold, train_test_split
 from sklearn.neural_network import MLPClassifier, MLPRegressor
+from sklearn.svm import SVC, SVR
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
+from . import asked as A
 from . import errors as E
 from . import extensions
 from ._variant import BROKEN
@@ -131,9 +133,14 @@ THIRD = 1.0 / 3.0
 FOREST_LEAF = [1, 5, 20]
 BOOSTING_GRID = [(31, 0.1, 100), (31, 0.05, 300), (7, 0.1, 100), (7, 0.05, 300),
                  (63, 0.1, 100), (63, 0.05, 300)]
-# CP13 (D67, D75, D92): the five built-in families, in the order of the models table and
+# CP17: the usual settings of the two families that pass adds.
+LASSO_C = [1.0, 0.01, 0.03, 0.1, 0.3, 10.0]
+LASSO_ALPHA = [0.01, 0.0001, 0.001, 0.003, 0.03, 0.1]
+SVM_GRID = [(1.0, "scale"), (10.0, "scale"), (10.0, 0.1), (10.0, 0.01), (100.0, 0.01),
+            (100.0, 0.001)]
+# CP13 (D67, D75, D92), CP17: the built-in families, in the order of the models table and
 # of the tie-break; each profile's default set; the network's grid and fixed settings.
-FAMILY_ORDER = ("linear", "tree", "forest", "boosting", "network")
+FAMILY_ORDER = ("linear", "lasso", "tree", "forest", "boosting", "svm", "network")
 DEFAULT_FAMILIES = {"full": ("linear", "forest", "boosting"), "fast": ("linear", "tree")}
 FAST_FAMILIES = ("linear", "tree")
 MAX_ITER = 1000
@@ -265,6 +272,13 @@ MODEL_KEYS = ["config", "family", "params", "status", "error", "fold_scores",
               "cv_mean", "cv_std", "chosen", "largest_row_share", "largest_row"]
 
 
+def _as_said(value):
+    """A value as `--param` takes it: none, true, 64x32."""
+    if isinstance(value, (list, tuple)):
+        return "x".join(str(v) for v in value)
+    return str(value).lower() if value is None or isinstance(value, bool) else str(value)
+
+
 def summary(result):
     """Short plain-text account for the command line."""
     d = result.to_dict()
@@ -277,6 +291,14 @@ def summary(result):
         f"headline: skill {skill} ({h['metric']} {h['score']:.6g} against "
         f"{h['baseline']} {h['baseline_score']:.6g}), model {h['model']}",
     ]
+    # CP17: which setting the folds chose, of a family the caller set parameters of
+    family = h["model"].rsplit("-", 1)[0]
+    if family in d["input"]["params"]:
+        tried = [m for m in d["models"] if m["family"] == family]
+        setting = next(m["params"] for m in tried if m["config"] == h["model"])
+        lines.append("setting: " + ", ".join(f"{k} {_as_said(v)}" for k, v in setting.items())
+                     + (f" (one of {len(tried)} tried for {family})" if len(tried) > 1
+                        else f" (as set for {family})"))
     # D88 (2), contract 7.2: with three classes or more, the lowest and the highest class
     # (the first in class order among equals). M79: no such line
     if h.get("class_scores") and BROKEN != "M79":
@@ -318,7 +340,7 @@ def summary(result):
 
 def profile(data, target, task="auto", time_col=None, gap=0, profile="full", seed=0,
             out_dir=None, n_jobs=-1, duplicates="error", group_col=None, roles=None,
-            models=None, max_iter=MAX_ITER):
+            models=None, max_iter=MAX_ITER, folds=N_FOLDS, params=None):
     """Measure how predictable `target` is from the other columns of one table."""
     started = time.perf_counter()
     if task not in ("auto", "classification", "regression"):
@@ -358,6 +380,9 @@ def profile(data, target, task="auto", time_col=None, gap=0, profile="full", see
     # CP13 section 2: the caller's families and the iteration cap, before anything is loaded
     models = check_models(models, profile)
     max_iter = check_max_iter(max_iter)
+    # CP17: how many folds, and what is asked of each family's parameters
+    folds = A.check_folds(folds)
+    asked = A.check_params(params, models or DEFAULT_FAMILIES[profile], task)
     if out_dir is not None:
         _check_out_dir(out_dir)             # before anything is loaded (D39)
     threads = (os.cpu_count() or 1) if n_jobs == -1 else int(n_jobs)
@@ -366,7 +391,8 @@ def profile(data, target, task="auto", time_col=None, gap=0, profile="full", see
                                          user_api="blas"), \
             threadpoolctl.threadpool_limits(limits=threads, user_api="openmp"):
         doc, predictions = _run(data, target, task, time_col, int(gap), profile, int(seed), threads,
-                                duplicates, group_col, roles, models, max_iter)
+                                duplicates, group_col, roles, models, max_iter, folds, asked,
+                                params)
     doc["meta"]["timing"] = {"seconds": round(time.perf_counter() - started, 3)}
     if BROKEN == "F21":
         doc["meta"]["finished"] = time.time()
@@ -1375,27 +1401,32 @@ def _roles(df, usable, target, time_col, loaded=None, group_col=None, roles=None
                                    overruled=dict(overruled))
 
 
-def _split_time(keys, gap):
-    """Step 7 under time order (D7). `keys` is sorted. Returns index arrays."""
+def _split_time(keys, gap, n_folds=N_FOLDS):
+    """Step 7 under time order (D7). `keys` is sorted. Returns index arrays. CP17: the
+    folds are over one block more than there are folds; the holdout is the same."""
+    n_blocks = n_folds + 1
+    asked = f"; {n_folds} folds were asked for, and fewer make longer blocks" \
+        if n_folds > N_FOLDS else ""
     stamps, first, counts = np.unique(keys, return_index=True, return_counts=True)
     n, total = len(keys), len(stamps)
     h, held = total, 0
     while h > 0 and 4 * held < n:           # latest whole timestamps holding >= 25%
         h -= 1
         held += counts[h]
-    if h < N_BLOCKS:
+    if h < n_blocks:
         raise E.TooFewRowsError(f"{n} rows hold {total} distinct timestamps, too few to form "
-                                "the holdout and six training blocks")
-    if h - gap < N_BLOCKS:
-        raise E.GapError(f"gap={gap} leaves {max(h - gap, 0)} training timestamps; six blocks "
-                         "need at least six")
+                                f"the holdout and {n_blocks} training blocks{asked}")
+    if h - gap < n_blocks:
+        raise E.GapError(f"gap={gap} leaves {max(h - gap, 0)} training timestamps; {n_blocks} "
+                         f"blocks need at least one each{asked}")
     stamp_of_row = np.repeat(np.arange(total), counts)
-    blocks = np.array_split(np.arange(h - gap), N_BLOCKS)
+    blocks = np.array_split(np.arange(h - gap), n_blocks)
     folds = []
-    for k in range(1, N_BLOCKS):
+    for k in range(1, n_blocks):
         start = blocks[k][0]
         if start - gap < 1:
-            raise E.GapError(f"gap={gap} leaves no training rows before validation block {k + 1}")
+            raise E.GapError(f"gap={gap} leaves no training rows before validation block "
+                             f"{k + 1}{asked}")
         folds.append({
             "train": np.flatnonzero(stamp_of_row < start - gap),
             "valid": np.flatnonzero((stamp_of_row >= start) & (stamp_of_row <= blocks[k][-1])),
@@ -1412,7 +1443,20 @@ def _split_time(keys, gap):
     }
 
 
-def _fast_profile_stop(all_keys, gap, found):
+def _both_foldings(split_into, n_folds):
+    """CP17: the split with the caller's selection folds, and the five folds the leak screen
+    reads whatever the caller asks for. `split_into(k)` is the same draw with k folds. F62:
+    with another number of folds the holdout is drawn afresh, and the screen reads the folds
+    of that draw. M118: the screen reads the caller's folds. F61: five run whatever is asked."""
+    five = split_into(N_FOLDS)
+    if n_folds == N_FOLDS or BROKEN == "F61":
+        return five, five["folds"]
+    asked = split_into(n_folds)
+    split = dict(asked if BROKEN == "F62" else five, folds=asked["folds"])
+    return split, split["folds"] if BROKEN in ("F62", "M118") else five["folds"]
+
+
+def _fast_profile_stop(all_keys, gap, found, n_folds=N_FOLDS):
     """The error for a fast run whose capped rows cannot form the split (D20, D46).
 
     `all_keys` are the keys of every usable row, in time order: what the full
@@ -1424,7 +1468,7 @@ def _fast_profile_stop(all_keys, gap, found):
     if BROKEN == "M7":
         return E.TooFewRowsError(f"{found}")
     try:
-        _split_time(all_keys, gap)
+        _both_foldings(lambda k: _split_time(all_keys, gap, k), n_folds)
     except (E.TooFewRowsError, E.GapError) as exc:
         return type(exc)(f"{exc} (the fast profile kept fewer rows still: {found})")
     return E.FastProfileError(f"{found}. Every usable row together can form the split: "
@@ -1432,7 +1476,7 @@ def _fast_profile_stop(all_keys, gap, found):
 
 
 def _fast_rows_stop(found, y_usable, classes, all_keys, gap, groups_usable=None,
-                    seed=0):
+                    seed=0, n_folds=N_FOLDS):
     """The error for a fast run whose capped rows are too few to profile (D52, D53).
 
     The rows the cap kept are fewer than `MIN_ROWS`, or hold fewer than
@@ -1451,12 +1495,13 @@ def _fast_rows_stop(found, y_usable, classes, all_keys, gap, groups_usable=None,
         return E.TooFewRowsError(f"{under} (the fast profile kept fewer rows still: {found})")
     if all_keys is not None:
         try:
-            _split_time(all_keys, gap)
+            _both_foldings(lambda k: _split_time(all_keys, gap, k), n_folds)
         except (E.TooFewRowsError, E.GapError) as exc:
             return type(exc)(f"{exc} (the fast profile kept fewer rows still: {found})")
     elif groups_usable is not None:
         try:
-            _split_grouped(groups_usable, y_usable, classification, seed)
+            _both_foldings(lambda k: _split_grouped(groups_usable, y_usable, classification,
+                                                    seed, k), n_folds)
         except E.TooFewGroupsError as exc:
             return type(exc)(f"{exc} (the fast profile kept fewer rows still: {found})")
     return E.FastProfileRowsError(
@@ -1647,7 +1692,7 @@ def _cap_groups(groups, seed):
     return np.flatnonzero(kept[groups])
 
 
-def _split_grouped(groups, y, classification, seed):
+def _split_grouped(groups, y, classification, seed, n_folds=N_FOLDS):
     """Step 7 for whole entities (D57). `groups` holds one whole number per row, 0..G-1.
 
     No entity has rows on both sides of the holdout, and within the training
@@ -1678,11 +1723,11 @@ def _split_grouped(groups, y, classification, seed):
     groups = pd.factorize(np.asarray(groups))[0]
     sizes = np.bincount(groups)
     n_groups = len(sizes)
-    if n_groups < MIN_GROUPS:
+    if n_groups < n_folds + 1:
         raise E.TooFewGroupsError(
             f"the rows hold {n_groups} entit{'y' if n_groups == 1 else 'ies'}; at least "
-            f"{MIN_GROUPS} are needed, one for the holdout and one for each of the "
-            f"{N_FOLDS} folds")
+            f"{n_folds + 1} are needed, one for the holdout and one for each of the "
+            f"{n_folds} folds")
     rng = np.random.default_rng([seed, 7])
     # D88 (5): with three classes or more `y` holds codes 0..k-1, and there is one
     # stratum for each class, drawn in class order
@@ -1739,43 +1784,44 @@ def _split_grouped(groups, y, classification, seed):
         too_large += [(int(sizes[g]), total, bool(held[g])) for g in members.tolist()
                       if 4 * int(sizes[g]) >= total]
         orders[s] = members[~held[members]]
-    if int((~held).sum()) < N_FOLDS:
+    if int((~held).sum()) < n_folds:
         raise E.TooFewGroupsError(
             f"with a quarter of the rows held out as whole entities, {int((~held).sum())} "
             f"entit{'y is' if int((~held).sum()) == 1 else 'ies are'} left for training; "
-            f"the {N_FOLDS} folds need at least {N_FOLDS}")
+            f"the {n_folds} folds need at least {n_folds}")
     if BROKEN == "M15":                     # the folds are cut through the entities
         train, holdout = np.flatnonzero(~held[groups]), np.flatnonzero(held[groups])
-        cuts = StratifiedKFold(N_FOLDS, shuffle=True, random_state=seed).split(train, y[train]) \
-            if classification else KFold(N_FOLDS, shuffle=True, random_state=seed).split(train)
+        cuts = StratifiedKFold(n_folds, shuffle=True, random_state=seed).split(train, y[train]) \
+            if classification else KFold(n_folds, shuffle=True, random_state=seed).split(train)
         return {"train": train, "gap": np.array([], dtype=int), "holdout": holdout,
                 "folds": [{"train": train[a], "valid": train[b], "gap_rows": 0}
                           for a, b in cuts], "too_large": too_large}
-    load = np.zeros(N_FOLDS, dtype="int64")
+    load = np.zeros(n_folds, dtype="int64")
     for s in strata:
-        own = np.zeros(N_FOLDS, dtype="int64")
+        own = np.zeros(n_folds, dtype="int64")
         for g in orders[s][rng.permutation(len(orders[s]))].tolist():
-            k = min(range(N_FOLDS), key=lambda f: (own[f], load[f], f))
+            k = min(range(n_folds), key=lambda f: (own[f], load[f], f))
             fold_of[g], own[k], load[k] = k, own[k] + sizes[g], load[k] + sizes[g]
     row_fold = fold_of[groups]
     train, holdout = np.flatnonzero(row_fold >= 0), np.flatnonzero(held[groups])
     folds = [{"train": np.flatnonzero((row_fold >= 0) & (row_fold != k)),
-              "valid": np.flatnonzero(row_fold == k), "gap_rows": 0} for k in range(N_FOLDS)]
+              "valid": np.flatnonzero(row_fold == k), "gap_rows": 0} for k in range(n_folds)]
     return {"train": train, "gap": np.array([], dtype=int), "holdout": holdout, "folds": folds,
             "too_large": too_large}
 
 
-def _split_random(n, y, classification, seed):
-    """Step 7 with no time column (D6)."""
+def _split_random(n, y, classification, seed, n_folds=N_FOLDS):
+    """Step 7 with no time column (D6). F62: the holdout depends on the number of folds."""
     strat = y if classification else None
     n_holdout = -(-n // 4)
-    train, holdout = train_test_split(np.arange(n), test_size=n_holdout, random_state=seed,
+    drawn = (seed + abs(n_folds - N_FOLDS)) % 2**32 if BROKEN == "F62" else seed
+    train, holdout = train_test_split(np.arange(n), test_size=n_holdout, random_state=drawn,
                                       shuffle=True, stratify=strat)
     train, holdout = np.sort(train), np.sort(holdout)
     if classification:
-        cuts = StratifiedKFold(N_FOLDS, shuffle=True, random_state=seed).split(train, y[train])
+        cuts = StratifiedKFold(n_folds, shuffle=True, random_state=seed).split(train, y[train])
     else:
-        cuts = KFold(N_FOLDS, shuffle=True, random_state=seed).split(train)
+        cuts = KFold(n_folds, shuffle=True, random_state=seed).split(train)
     folds = [{"train": train[a], "valid": train[b], "gap_rows": 0} for a, b in cuts]
     return {"train": train, "gap": np.array([], dtype=int), "holdout": holdout, "folds": folds}
 
@@ -1899,10 +1945,12 @@ class _Network:
     fit is handed to each pass and the tenth is scored after it was trained on; M111 the
     tenth is drawn without regard to class."""
 
-    def __init__(self, classification, hidden_layer_sizes, alpha, seed, max_iter,
-                 every_target=None):
+    def __init__(self, classification, params, seed, max_iter, every_target=None):
         self.classification = classification
-        self.hidden_layer_sizes, self.alpha = tuple(hidden_layer_sizes), alpha
+        # CP17: every parameter of the network is the caller's to set; three are the loop's
+        self.given = dict(params, hidden_layer_sizes=tuple(params["hidden_layer_sizes"]))
+        self.patience, self.least, self.inner = (
+            self.given.pop(k) for k in ("n_iter_no_change", "tol", "validation_fraction"))
         self.seed = None if BROKEN == "F56" else seed
         self.max_iter, self.every_target = max_iter, every_target
         self.stopped_at_cap = False
@@ -1919,13 +1967,11 @@ class _Network:
             y = (np.asarray(y, dtype="float64") - self.mean_) / self.scale_
         stratify = y if self.classification and BROKEN != "M111" else None
         x_train, x_inner, y_train, y_inner = train_test_split(                # step 2
-            x, y, test_size=0.1, random_state=self.seed, stratify=stratify)
+            x, y, test_size=self.inner, random_state=self.seed, stratify=stratify)
         if BROKEN == "M110":
             x_train, y_train = x, y
         cls = MLPClassifier if self.classification else MLPRegressor          # step 3
-        self.model = cls(hidden_layer_sizes=self.hidden_layer_sizes, alpha=self.alpha,
-                         solver="adam", activation="relu", learning_rate_init=0.01,
-                         random_state=self.seed)
+        self.model = cls(random_state=self.seed, **self.given)
         classes = np.unique(y) if self.classification else None
         best, kept, waited, passes, by_patience = None, None, 0, 0, False
         for _ in range(self.max_iter):                                       # step 4
@@ -1937,7 +1983,7 @@ class _Network:
             if self.classification and BROKEN == "F57":
                 # F57: the share of inner rows classed rightly, higher by more than 0.0001
                 score = float(np.mean(self.model.predict(x_inner) == y_inner))
-                better = math.isfinite(score) and (best is None or score - best > 0.0001)
+                better = math.isfinite(score) and (best is None or score - best > self.least)
                 loss = score
             else:
                 if self.classification:
@@ -1945,14 +1991,14 @@ class _Network:
                                           labels=classes))
                 else:
                     loss = float(np.mean((self.model.predict(x_inner) - y_inner) ** 2))
-                better = math.isfinite(loss) and (best is None or best - loss > 0.0001)
+                better = math.isfinite(loss) and (best is None or best - loss > self.least)
             if better:
                 best, waited = loss, 0
                 kept = ([c.copy() for c in self.model.coefs_],
                         [b.copy() for b in self.model.intercepts_])
             else:
                 waited += 1
-                if waited >= 30:
+                if waited >= self.patience:
                     by_patience = True
                     break
         if kept is None:                                                     # step 5
@@ -1972,7 +2018,98 @@ class _Network:
         return standard if BROKEN == "F55" else standard * self.scale_ + self.mean_
 
 
-def _families(profile, classification, models=None, max_iter=MAX_ITER, every_target=None):
+def _plain_params(asked):
+    """`input.params`: a value that is a list is written as one."""
+    return {family: {name: ([A.as_written(v) for v in values] if isinstance(values, list)
+                            else values) for name, values in given.items()}
+            for family, given in asked.items()}
+
+
+class _OnSpreadOne:
+    """CP17: a regression fitted on the target less its mean, over its deviation (0 read as
+    1), both of the fit's rows; its predictions are turned back. M120: the target as it is.
+    M121: the mean and deviation of `every_target`. F65: never turned back."""
+
+    def __init__(self, model, every_target=None):
+        self.model, self.every_target = model, every_target
+
+    def fit(self, x, y):
+        y = np.asarray(y, dtype="float64")
+        source = y if self.every_target is None else np.asarray(self.every_target, "float64")
+        self.mean_, self.scale_ = float(np.mean(source)), float(np.std(source)) or 1.0
+        self.model.fit(x, (y - self.mean_) / self.scale_)
+        return self
+
+    def predict(self, x):
+        out = np.asarray(self.model.predict(x), dtype="float64")
+        return out if BROKEN == "F65" and isinstance(self.model, SVR) \
+            else out * self.scale_ + self.mean_
+
+
+class _Svm:
+    """CP17: scikit-learn's SVC or SVR on at most `max_rows` rows of the fit, drawn from
+    `default_rng(seed)`: `permutation` of the rows of each class in class order, the first
+    ones kept (the class's share of `max_rows`, rounded down, and ten or all it has at the
+    least), in the order they were handed. `drew` is (rows handed, rows used) or None.
+    M122: drawn without regard to class. M123: the first rows, not a draw. M124: two classes'
+    scores through a logistic, which runs into 0 and 1 where they are large."""
+
+    def __init__(self, classification, params, seed, every_target=None):
+        self.classification, self.seed = classification, seed
+        self.params, self.every_target = dict(params), every_target
+        self.max_rows, self.cap = self.params.pop("max_rows"), self.params.pop("max_iter")
+        self.drew = None
+
+    def _drawn(self, y):
+        n = len(y)
+        if n <= self.max_rows:
+            return np.arange(n)
+        rng = np.random.default_rng(self.seed)
+        if BROKEN == "M123":
+            return np.arange(self.max_rows)
+        if not self.classification or BROKEN == "M122":
+            return np.sort(rng.permutation(n)[:self.max_rows])
+        parts = []
+        for c in sorted(set(np.asarray(y).tolist())):
+            own = np.flatnonzero(y == c)
+            parts.append(rng.permutation(own)[:max(self.max_rows * len(own) // n,
+                                                   min(10, len(own)))])
+        return np.sort(np.concatenate(parts))
+
+    def fit(self, x, y):
+        x, y = np.asarray(x, dtype="float64"), np.asarray(y)
+        at = self._drawn(y)
+        self.drew = (len(y), len(at)) if len(at) < len(y) else None
+        cls = SVC if self.classification else SVR
+        self.machine = cls(max_iter=self.cap or -1, **self.params)
+        self.model = self.machine if self.classification \
+            else _OnSpreadOne(self.machine, self.every_target)
+        self.model.fit(x[at], y[at])
+        return self
+
+    def predict(self, x):
+        return self.model.predict(np.asarray(x, dtype="float64"))
+
+    def predict_proba(self, x):
+        score = np.asarray(self.machine.decision_function(np.asarray(x, dtype="float64")))
+        if score.ndim == 1:
+            yes = 1 / (1 + np.exp(-np.clip(score, -700, 700))) if BROKEN == "M124" \
+                else (1 + score / (1 + np.abs(score))) / 2
+            return np.column_stack([1 - yes, yes])
+        raised = np.exp(score - score.max(axis=1, keepdims=True))
+        return raised / raised.sum(axis=1, keepdims=True)
+
+
+def _no_feature_error(records):
+    """`no_features`, its message naming every excluded column with its reason (D39)."""
+    excluded = "; ".join(f"{r['name']} ({r['reason']})" for r in records
+                         if r["role"] == "excluded")
+    return E.NoFeaturesError("no usable feature column is left. Excluded, with the reason "
+                             "for each: " + (excluded or "none"))
+
+
+def _families(profile, classification, models=None, max_iter=MAX_ITER, every_target=None,
+              asked=None):
     """D8, D16, CP13: families in tie-break order, each with its grid (default first).
 
     `models` is the caller's list of names, already checked and in the fixed order, or
@@ -1986,29 +2123,60 @@ def _families(profile, classification, models=None, max_iter=MAX_ITER, every_tar
     if custom is not None and not (BROKEN == "M108" and models is not None):
         return [dict(f, custom=True) for f in custom]
     cap = MAX_ITER if BROKEN == "M101" else max_iter
+    asked = asked or {}
+
+    def filled(family, params):
+        """Every parameter of the family: the setting's own, over the tool's defaults. F59:
+        the setting is listed, and the defaults are what is fitted."""
+        given = {} if BROKEN == "F59" and family in asked else params
+        return {**A.KNOBS[family][0 if classification else 1], **given}
 
     def linear(task, params, seed, n_jobs):
+        params = filled("linear", params)
         if classification:
-            return LogisticRegression(C=params["C"], max_iter=cap)
-        return Ridge(alpha=params["alpha"])
+            return LogisticRegression(max_iter=cap, random_state=seed, **params)
+        # CP17: with no penalty, the least squares of the smallest weights (4.1). M130: `Ridge`
+        # is handed an alpha of 0, whose weights are not determined where a category is one-hot
+        if params["alpha"] == 0 and BROKEN != "M130":
+            return LinearRegression(fit_intercept=params["fit_intercept"],
+                                    positive=params["positive"])
+        # CP17: solved directly it has no cap; a solver that goes step by step has
+        steps = params["positive"] or params["solver"] not in ("auto", "cholesky", "svd")
+        return Ridge(max_iter=cap if steps else None, random_state=seed, **params)
+
+    def lasso(task, params, seed, n_jobs):
+        params, own_cap = filled("lasso", params), 1000 if BROKEN == "M127" else cap
+        if classification:
+            if BROKEN == "F64":             # listed, and a ridge penalty is fitted
+                return LogisticRegression(C=params["C"], max_iter=own_cap)
+            return LogisticRegression(l1_ratio=1.0, max_iter=own_cap, random_state=seed,
+                                      **params)
+        if BROKEN == "F64":
+            return Ridge(alpha=params["alpha"])
+        model = Lasso(max_iter=own_cap, random_state=seed, **params)
+        return model if BROKEN == "M120" else _OnSpreadOne(model)
 
     def tree(task, params, seed, n_jobs):
         cls = DecisionTreeClassifier if classification else DecisionTreeRegressor
-        return cls(random_state=seed)
+        return cls(random_state=seed, **filled("tree", params))
 
     def forest(task, params, seed, n_jobs):
         cls = RandomForestClassifier if classification else RandomForestRegressor
-        return cls(n_estimators=100, random_state=seed, n_jobs=n_jobs, **params)
+        return cls(random_state=seed, n_jobs=n_jobs, **filled("forest", params))
 
     def boosting(task, params, seed, n_jobs):
         cls = HistGradientBoostingClassifier if classification \
             else HistGradientBoostingRegressor
-        return cls(early_stopping=False, random_state=seed, **params)
+        return cls(random_state=seed, **filled("boosting", params))
+
+    def svm(task, params, seed, n_jobs):
+        return _Svm(classification, filled("svm", params), seed,
+                    every_target if BROKEN == "M121" else None)
 
     def network(task, params, seed, n_jobs):
         if BROKEN == "F54":                 # listed, and never really fitted
             return LogisticRegression(max_iter=cap) if classification else Ridge()
-        return _Network(classification, params["hidden_layer_sizes"], params["alpha"], seed,
+        return _Network(classification, filled("network", params), seed,
                         max_iter, every_target if BROKEN == "M102" else None)
 
     linear_grid = [{"C": c} for c in LINEAR_C] if classification \
@@ -2016,15 +2184,24 @@ def _families(profile, classification, models=None, max_iter=MAX_ITER, every_tar
     first, second = ("sqrt", THIRD) if classification else (THIRD, "sqrt")
     grids = {
         "linear": linear_grid[:1] if profile == "fast" else linear_grid,
+        "lasso": [{"C": c} for c in LASSO_C] if classification
+        else [{"alpha": a} for a in LASSO_ALPHA],
         "tree": [{}],
         "forest": [{"min_samples_leaf": leaf, "max_features": mf}
                    for leaf in FOREST_LEAF for mf in (first, second)],
         "boosting": [{"max_leaf_nodes": a, "learning_rate": b, "max_iter": c}
                      for a, b, c in BOOSTING_GRID],
+        "svm": [{"C": c, "gamma": g} for c, g in SVM_GRID],
         "network": [{"hidden_layer_sizes": list(h), "alpha": a} for h, a in NETWORK_GRID],
     }
-    makers = {"linear": linear, "tree": tree, "forest": forest, "boosting": boosting,
-              "network": network}
+    # CP17: a family the caller asks something of runs every combination of the values
+    # given, and nothing of its usual settings. F58: recorded, and the usual ones run.
+    for name, values in asked.items():
+        if BROKEN != "F58":
+            grids[name] = [{k: A.as_written(v) for k, v in setting.items()}
+                           for setting in A.settings_of(values)]
+    makers = {"linear": linear, "lasso": lasso, "tree": tree, "forest": forest,
+              "boosting": boosting, "svm": svm, "network": network}
     names = DEFAULT_FAMILIES[profile] if models is None or BROKEN == "F50" else models
     return [{"name": name, "grid": grids[name], "make": makers[name]} for name in names]
 
@@ -2040,7 +2217,7 @@ def _families_of(models):
 
 
 def _fit_predict(family, model, x_fit, y_fit, x_new, classification, frames=None, n_classes=2,
-                 stopped=None):
+                 stopped=None, drawn=None):
     """Fit on one set of rows, predict another. Forests predict on one thread.
 
     CP13 3.2: a built-in fit that ends at its iteration cap says so with scikit-learn's
@@ -2076,6 +2253,8 @@ def _fit_predict(family, model, x_fit, y_fit, x_new, classification, frames=None
         if getattr(model, "stopped_at_cap", False) and stopped is not None \
                 and BROKEN != "M112":
             stopped.append(True)
+        if drawn is not None and getattr(model, "drew", None):
+            drawn.append(model.drew)
         if hasattr(model, "estimators_") and hasattr(model, "n_jobs"):
             model.set_params(n_jobs=1)      # summing trees across threads is not order-stable
     # What the model hands back is read here, inside the caller's `try`: one number
@@ -3095,7 +3274,8 @@ def _missing_cells(series):
 
 
 def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicates="error",
-         group_col=None, roles=None, models=None, max_iter=MAX_ITER):
+         group_col=None, roles=None, models=None, max_iter=MAX_ITER, n_folds=N_FOLDS,
+         asked=None, params_said=None):
     warnings = []
     roles = roles or {}
     chosen_families = models            # CP13: the caller's families, or None
@@ -3198,6 +3378,11 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                   "classes.",
                   target)
 
+    # CP17: params that this task cannot take, known only now
+    asked = (asked or {}).get(task, {})
+    if isinstance(asked, E.InputError):
+        raise asked
+
     # 5. column roles that need no target
     records, prepared, override = _roles(df, usable, target, time_col, loaded, group_name, roles)
 
@@ -3292,6 +3477,10 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     if override["refused"]:
         # CP12 section 3: after the two statements, before the collision rule
         raise role_override_error(override["refused"])
+    if not prepared:
+        # Step 5 (CP17): nothing is a feature, so nothing says which rows agree or how to
+        # split; asked before the cap and the split, whose errors would hide the reason
+        raise _no_feature_error(records)
     # Two features may not give the matrix one name (D37). Judged here, on every
     # level of the usable rows, so the answer does not depend on the cap, the
     # seed or the rows a fit happens to see.
@@ -3301,6 +3490,31 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
          if by_name[name]["kind"] == "categorical"})
     if clashes:
         raise _collision_error(clashes)
+
+    def units_of(part):
+        """The rows `part` (positions in the loaded table) as whole units: the
+        declared entities, joined under `duplicates="group"` with the sets of rows
+        that agree in every feature column (D57, D62). None when every row stands
+        alone. Also the number of rows that agree with another, or None if not
+        asked."""
+        found = None
+        if groups_all is not None:
+            found = np.unique(groups_all[part], return_inverse=True)[1]
+        same_features = None
+        if duplicates == "group":
+            # D62: rows that agree in every feature column of step 5. The target
+            # plays no part. F12: it does, as built in the fifth pass.
+            # in every feature. M94: and in a column the caller excluded
+            columns = compared_columns(BROKEN == "M94")
+            copy_of = _row_keys(columns, y_work_all if BROKEN == "F12" else None, part)
+            same_features = int((np.bincount(copy_of)[copy_of] > 1).sum())
+            if same_features and BROKEN != "M22":     # M22: found, counted, and not used
+                found = copy_of if found is None else _clusters([copy_of, found])
+            if BROKEN == "M25":
+                # M25: the sets are right, and the count still reads the target
+                counted = _row_keys(columns, y_work_all, part)
+                same_features = int((np.bincount(counted)[counted] > 1).sum())
+        return found, same_features
 
     # 6. the fast profile's row cap; rows are put in time order here
     rows = np.flatnonzero(usable)
@@ -3328,7 +3542,10 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                 under = _under_floor(y_rows, classes) if classification else None
                 if under:
                     raise E.TooFewRowsError(under)
-                _split_grouped(whole, y_rows, classification, seed)     # its own error
+                # the full profile's units: the entities, joined under duplicates="group"
+                full_units = units_of(rows)[0]
+                _both_foldings(lambda k: _split_grouped(full_units, y_rows, classification,
+                                                        seed, k), n_folds)      # its own error
             if int(sizes.max()) > FAST_ROW_CAP:
                 found = (f"one entity of the column {group_name!r} holds {int(sizes.max())} of "
                          f"the {len(rows)} usable rows "
@@ -3402,7 +3619,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
             f"the fast profile's cap of {FAST_ROW_CAP} rows {kept_too_few}",
             y_work_all[usable_rows], classes if classification else None,
             keys_all[usable_rows] if time_col is not None else None, gap,
-            groups_all[usable_rows] if groups_all is not None else None, seed)
+            units_of(usable_rows)[0] if time_col is None else None, seed, n_folds)
     if too_few:
         raise E.TooFewRowsError(too_few)
 
@@ -3412,41 +3629,16 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     if time_ordered and BROKEN != "F7":
         keys = keys_all[rows]
         try:
-            split = _split_time(keys, gap)
+            split, screen_split = _both_foldings(lambda k: _split_time(keys, gap, k), n_folds)
         except E.TooFewRowsError as exc:
             if not capped:
                 raise
             # The cap left too few timestamps. Say "use the full profile" only when
             # the full profile would get past this step (D46).
             raise _fast_profile_stop(keys_all[usable_rows], gap,
-                                     f"under the fast profile's cap of {FAST_ROW_CAP}, {exc}") \
-                from exc
+                                     f"under the fast profile's cap of {FAST_ROW_CAP}, {exc}",
+                                     n_folds) from exc
     else:
-        def units_of(part):
-            """The rows `part` (positions in the loaded table) as whole units: the
-            declared entities, joined under `duplicates="group"` with the sets of rows
-            that agree in every feature column (D57, D62). None when every row stands
-            alone. Also the number of rows that agree with another, or None if not
-            asked."""
-            found = None
-            if groups_all is not None:
-                found = np.unique(groups_all[part], return_inverse=True)[1]
-            same_features = None
-            if duplicates == "group":
-                # D62: rows that agree in every feature column of step 5. The target
-                # plays no part. F12: it does, as built in the fifth pass.
-                # in every feature. M94: and in a column the caller excluded
-                columns = compared_columns(BROKEN == "M94")
-                copy_of = _row_keys(columns, y_work_all if BROKEN == "F12" else None, part)
-                same_features = int((np.bincount(copy_of)[copy_of] > 1).sum())
-                if same_features and BROKEN != "M22":     # M22: found, counted, and not used
-                    found = copy_of if found is None else _clusters([copy_of, found])
-                if BROKEN == "M25":
-                    # M25: the sets are right, and the count still reads the target
-                    counted = _row_keys(columns, y_work_all, part)
-                    same_features = int((np.bincount(counted)[counted] > 1).sum())
-            return found, same_features
-
         if not time_ordered:
             units, n_same_features = units_of(rows)
             if n_same_features and BROKEN != "M22":
@@ -3458,15 +3650,17 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                       + ("" if BROKEN == "M37" else ". " + GROUP_MEASURES))
         if units is not None and BROKEN != "F10":
             try:
-                split = _split_grouped(units, y, classification, seed)
+                split, screen_split = _both_foldings(
+                    lambda k: _split_grouped(units, y, classification, seed, k), n_folds)
             except E.TooFewGroupsError as exc:
                 if not capped:
                     raise
                 # The cap left too few entities. Say "use the full profile" only when
                 # the full profile would form its split (D52, D57).
                 try:
-                    _split_grouped(units_of(usable_rows)[0], y_work_all[usable_rows],
-                                   classification, seed)
+                    _both_foldings(
+                        lambda k: _split_grouped(units_of(usable_rows)[0], y_work_all[usable_rows],
+                                                 classification, seed, k), n_folds)
                 except E.TooFewGroupsError as full:
                     raise full from None        # the full profile would stop too: its error
                 message = (f"the fast profile's cap of {FAST_ROW_CAP} rows kept too few "
@@ -3474,7 +3668,8 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                            "use profile='full'")
                 raise E.FastProfileRowsError(message) from exc
         else:
-            split = _split_random(len(rows), y, classification, seed)   # F7: shuffled regardless
+            split, screen_split = _both_foldings(       # F7: shuffled regardless
+                lambda k: _split_random(len(rows), y, classification, seed, k), n_folds)
         grouped = units is not None             # F10: said, and not done
         for size, total, is_holdout in split.get("too_large", []):
             found = (f"One unit of {size} rows holds {100 * size / total:.1f}% of the {total} "
@@ -3526,7 +3721,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                        if len(lacking) > 1 else "")
                     + ". What would run: the table without the rows of that class, or with "
                     "them merged into another class")
-        for fold in split["folds"]:
+        for fold in [*split["folds"], *screen_split]:
             # contract 2.6: a fold is scored when both of its parts hold every class. M76:
             # its validation rows need not
             fold["scored"] = (len(np.unique(y[fold["train"]])) == k
@@ -3535,17 +3730,20 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
         if len(np.unique(y[holdout])) < 2 or len(np.unique(y[train])) < 2:
             raise E.OneClassError("the holdout or the training rows hold a single class, so "
                                   "ROC AUC cannot be computed")
-        for fold in split["folds"]:
+        for fold in [*split["folds"], *screen_split]:
             fold["scored"] = (len(np.unique(y[fold["train"]])) == 2
                               and len(np.unique(y[fold["valid"]])) == 2)
     else:
-        for fold in split["folds"]:
+        for fold in [*split["folds"], *screen_split]:
             fold["scored"] = True
     unscored = [i + 1 for i, f in enumerate(split["folds"]) if not f["scored"]]
-    if len(unscored) == len(split["folds"]) and multi:
+    screen_unread = [] if n_folds == N_FOLDS else \
+        [i + 1 for i, f in enumerate(screen_split) if not f["scored"]]
+    nothing_read = len(unscored) == len(split["folds"]) or len(screen_unread) == N_FOLDS
+    if nothing_read and multi:
         raise E.ClassMissingError("no fold holds every class in its training and its "
                                   "validation rows, so no configuration can be scored")
-    if len(unscored) == len(split["folds"]):
+    if nothing_read:
         raise E.OneClassError("every fold holds a single class in its training or validation rows")
     if unscored and BROKEN == "M38":             # M38: one record for the run
         _warn(warnings, "fold_not_scored",
@@ -3557,6 +3755,10 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                   "scored" if multi else
                   f"fold {k} holds a single class in its training or its validation rows "
                   "and was not scored")
+    for k in screen_unread:                     # CP17: said of the screen's own folds too
+        _warn(warnings, "fold_not_scored",
+              f"the leak screen's own fold {k} of {N_FOLDS} lacks a class in its training or "
+              "its validation rows, and no column is read on it")
     used = np.concatenate([train, holdout])
     for name, values in prepared.items():
         # counted over the rows that reach a model. M13: over every loaded row
@@ -3659,7 +3861,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
         # M9, and M16 for a panel: the screen forgets the previous-value baseline
         screen_prev = None if BROKEN == "M9" or (BROKEN == "M16" and by_entity) else prev
         # D74: rows whose target is wildly off are set aside from the whole screen
-        screen_folds, _, every_row, median = _screen_folds(y, train, split["folds"],
+        screen_folds, _, every_row, median = _screen_folds(y, train, screen_split,
                                                            screen_prev, by_entity,
                                                            classification)
         by_its_levels = {}
@@ -3786,10 +3988,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                   "leaves it out. If it stands for a missing value, replace it with an empty "
                   "cell", name)
     if not prepared:
-        excluded = "; ".join(f"{r['name']} ({r['reason']})" for r in records
-                             if r["role"] == "excluded")
-        raise E.NoFeaturesError("no usable feature column is left. Excluded, with the reason "
-                                "for each: " + (excluded or "none"))
+        raise _no_feature_error(records)
 
     # Copies of a holdout row among the training rows (D49, D53). Not under time
     # order: there rows at different times are different observations, and rows at
@@ -3918,7 +4117,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     # 9. select by five folds inside the training rows, preprocessing refitted in each
     n_classes = len(classes) if classification else 2
     families = _families(profile, classification, chosen_families, max_iter,
-                         y[np.concatenate([train, holdout])])
+                         y[np.concatenate([train, holdout])], asked)
     seam = extensions.active()["families"] is not None
     # CP13 3.1: one warning when the caller's `models` leaves out a family of the profile's
     # default set, never under the seam. F51: never raised. M105: raised whenever `models`
@@ -3935,6 +4134,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
               "the tool's default, and a low score from it says less. Pass models=None "
               "(leave out --models) for the profile's default set")
     stopped_at_cap = set()          # CP13 3.2: positions in `models` of a fit that hit the cap
+    drawn = []                      # CP17: (rows handed, rows used) of each fit that drew some
     fold_data = [matrices(f["train"], f["valid"]) if f["scored"] else None
                  for f in split["folds"]]
     models, makers = [], []
@@ -3958,7 +4158,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                     model = family["make"](task, params, seed, n_jobs)
                     guess = finite(_fit_predict(family, model, mats[0], mats[3],
                                                 mats[1], classification, mats[2], n_classes,
-                                                stopped),
+                                                stopped, drawn),
                                    len(fold["valid"]))
                 except Exception as exc:
                     failed = f"{type(exc).__name__}: {exc}"
@@ -4045,6 +4245,22 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     # The holdout plays no part in the choice.
     fit_rows = np.concatenate([train, holdout]) if BROKEN == "F1" else train
     x_fit, x_holdout, frames, y_fit = matrices(fit_rows, holdout, final=True)
+
+    def on_the_holdout(i):
+        """F63 only: how well configuration i does on the holdout, more being better."""
+        family, params = makers[i]
+        try:
+            guess = finite(_fit_predict(family, family["make"](task, params, seed, n_jobs),
+                                        x_fit, y_fit, x_holdout, classification, frames,
+                                        n_classes), len(holdout))
+        except Exception:
+            return -math.inf
+        return _ovr(truth, guess) if multi else _auc(truth, guess) if classification \
+            else -_mse(truth, guess)
+    # F63 (CP17): of all the settings the caller asked for, the one that does best on the
+    # holdout is taken, so the headline is the best of many
+    if BROKEN == "F63":
+        ranked = sorted(ranked, key=lambda i: (-on_the_holdout(i), i))
     chosen = pred = chosen_model = chosen_family = None
     for i in ranked:
         family, params = makers[i]
@@ -4052,7 +4268,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
         try:
             model = family["make"](task, params, seed, n_jobs)
             pred = finite(_fit_predict(family, model, x_fit, y_fit, x_holdout,
-                                       classification, frames, n_classes, stopped),
+                                       classification, frames, n_classes, stopped, drawn),
                           len(holdout))
         except Exception as exc:            # recorded, never dropped, and never the headline
             if stopped:
@@ -4072,8 +4288,8 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     # never raised. M103: every configuration of a family that has a cap is named.
     if BROKEN == "M103" and not seam:
         stopped_at_cap = {i for i, m in enumerate(models)
-                          if m["family"] == "network" or (m["family"] == "linear"
-                                                          and classification)}
+                          if m["family"] in ("lasso", "network")
+                          or (m["family"] == "linear" and classification)}
     if stopped_at_cap and BROKEN != "F52":
         names = [models[i]["config"] for i in sorted(stopped_at_cap)]
         _warn(warnings, "not_converged",
@@ -4082,6 +4298,14 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
               f"{max_iter} (max_iter), or, for a logistic regression, earlier where its solver "
               "gave up. The fit's result is used as it is. A larger max_iter (--max-iter) "
               "lets it run longer")
+    # CP17: one warning when a fit of the svm used a draw of its rows. F66: never raised.
+    if drawn and BROKEN != "F66":
+        used_most = sorted({used for _, used in drawn})
+        _warn(warnings, "svm_rows_drawn",
+              f"svm: a fit was handed up to {max(handed for handed, _ in drawn)} rows and used "
+              f"at most {used_most[-1]} of them, drawn at random: its time grows with the square "
+              "of its rows, or faster. The other families used every row. max_rows, under svm "
+              "in params, sets how many it may use")
     if chosen is None:
         raise all_failed()
     chosen["chosen"] = True
@@ -4390,7 +4614,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     validation = {
         "scheme": "time_ordered" if time_ordered else "grouped" if grouped else "random",
         "holdout_share": len(holdout) / (len(train) + len(holdout) + n_gap),
-        "n_folds": N_FOLDS, "stratified": bool(classification and not time_ordered),
+        "n_folds": n_folds, "stratified": bool(classification and not time_ordered),
         "gap": gap, "time_col": time_col, "time_form": time_form,
         "train_end": show(split["train_end"]) if time_ordered else None,
         "holdout_start": show(split["holdout_start"]) if time_ordered else None,
@@ -4436,7 +4660,12 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
                   # the caller's list, whatever ran), and the iteration cap
                   "models": list(chosen_families) if BROKEN == "F50" and chosen_families
                   else _families_of(models),
-                  "max_iter": max_iter},
+                  "max_iter": max_iter,
+                  # CP17: the number of folds, and every value that ran, as plain data (M128:
+                  # what was passed, a range as a range)
+                  "folds": n_folds,
+                  "params": _plain_params(params_said if BROKEN == "M128" and params_said
+                                          else asked)},
         "rows": [{"item": k, "count": v} for k, v in row_items],
         "columns": records,
         "task": {"type": task, "decided_by": decided_by, "n_distinct": n_distinct,
@@ -4447,8 +4676,9 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
         "headline": headline,
         "baselines": baselines,
         "cv": {"metric": metric if multi else "roc_auc" if classification else "mse",
-               "greater_is_better": bool(classification), "n_folds": N_FOLDS,
-               "n_scored_folds": N_FOLDS - len(unscored), "n_configurations": len(models),
+               "greater_is_better": bool(classification), "n_folds": n_folds,
+               "n_scored_folds": len(split["folds"]) - len(unscored),
+               "n_configurations": len(models),
                "chosen": chosen["config"], "chosen_mean": chosen["cv_mean"],
                "chosen_std": chosen["cv_std"], **cv_largest},
         # F6c: a family none of whose configurations was chosen is left out of the table

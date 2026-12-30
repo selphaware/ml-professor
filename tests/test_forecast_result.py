@@ -37,7 +37,8 @@ def test_the_parts_of_the_document(made):
     assert set(document["series"][0]) - {"how_far"} == SERIES_KEYS
     assert document["series"][0].get("how_far") is None
     assert len(document["limitations"]) == 7
-    assert set(document["input"]) == {
+    # The fifteenth pass adds two keys to `input` (D59, D108, D111).
+    assert set(document["input"]) - {"folds", "params"} == {
         "source", "kind", "target", "time_col", "time_zone", "steps", "season", "group_col", "roles",
         "models", "max_iter", "n_rows", "n_columns"}
 

@@ -1079,6 +1079,61 @@
       "brief": "D103 to D106; spec 13.1, 13.5, 13.6, 13.8, 13.10. Built in one session, as the passes since the tenth were.",
       "gate_checks": [],
       "tests": ["tests/test_forecast_moves.py"]
+    },
+    {
+      "id": "T99",
+      "title": "The argument `params`, `--param`, and the list of what may be set: one value, several or a range for a model's parameters, every combination run, and the folds choosing among them",
+      "tier": "complex",
+      "why_tier": "It decides which configurations are compared, and must leave the holdout out of that choice however many there are.",
+      "depends_on": ["T98"],
+      "writes": ["mlprofessor/__init__.py", "mlprofessor/cli.py", "mlprofessor/listing.py", "mlprofessor/models.py", "mlprofessor/params.py", "mlprofessor/pipeline.py", "mlprofessor/result.py"],
+      "brief": "D108, D110; spec 2.1, 2.2, 2.4, 2.8, 4.1.1, 5.2, 5.3 (rule 29). A family the caller sets a parameter of runs every combination of the values given, in the fixed order, and none of its usual settings. Every value is checked before anything is loaded; what would be ignored is refused. THE FOLDS CHOOSE, AND THE CHOSEN SETTING ALONE IS SCORED ON THE HOLDOUT, ONCE. `linear.alpha` 0 is fitted by least squares, never by `Ridge` (M130). WITH NEITHER ARGUMENT PASSED EVERY RUN STAYS WHAT IT IS but for two keys, `input.folds` and `input.params` (D108, D111).",
+      "gate_checks": ["params.only_asked_run", "params.range_ends_in", "params.reach_the_model", "params.chosen_by_folds", "params.unused_stops"],
+      "tests": ["tests/test_params_argument.py", "tests/test_params_cli.py", "tests/test_params_reach.py", "tests/test_params_listing.py"]
+    },
+    {
+      "id": "T100",
+      "title": "The argument `folds` and `--folds`: how many folds compare the models, and nothing else moved by it",
+      "tier": "complex",
+      "why_tier": "The folds decide which rows a fit is trained and judged on; the holdout and the leak screen may not move with their number.",
+      "depends_on": ["T99"],
+      "writes": ["mlprofessor/__init__.py", "mlprofessor/cli.py", "mlprofessor/leakage.py", "mlprofessor/pipeline.py", "mlprofessor/split.py", "mlprofessor/stages.py"],
+      "brief": "D111; spec 2.1, 2.8, steps 7, 8 and 9, 5.3 (rule 28). 2 to 20, 5 when nothing is said. THE LEAK SCREEN READS ITS OWN FIVE FOLDS WHATEVER THE NUMBER. WITH NEITHER ARGUMENT PASSED EVERY RUN STAYS WHAT IT IS but for two keys, `input.folds` and `input.params` (D108, D111).",
+      "gate_checks": ["folds.as_asked", "folds.move_nothing_else"],
+      "tests": ["tests/test_folds.py"]
+    },
+    {
+      "id": "T101",
+      "title": "The families `lasso` and `svm`, for a number and for classes, named by the caller and in no default set",
+      "tier": "complex",
+      "why_tier": "Two families whose regression target is rescaled with statistics that must come from the rows of each fit, and one that draws the rows it uses.",
+      "depends_on": ["T100"],
+      "writes": ["mlprofessor/models.py", "mlprofessor/pipeline.py", "mlprofessor/svm.py"],
+      "brief": "D109; spec 4.1, 4.1.2, 4.1.3, 2.5 (`svm_rows_drawn`), 5.3 (rules 27 and 30). Both under the full profile only, after their nearest kin in the fixed order. THE STATISTICS ARE THOSE OF THE ROWS OF EACH FIT. An svm's score is no probability and is written on a scale that keeps the machine's own order. WITH NEITHER ARGUMENT PASSED EVERY RUN STAYS WHAT IT IS but for two keys, `input.folds` and `input.params` (D108, D111).",
+      "gate_checks": ["lasso.leaves_columns_out", "svm.learns_the_curve", "svm.rows_drawn_named"],
+      "tests": ["tests/test_lasso.py", "tests/test_svm.py"]
+    },
+    {
+      "id": "T102",
+      "title": "forecast(): `params` and `folds`, the lasso and the svm, SARIMA's orders and PredAlpha's settings",
+      "tier": "complex",
+      "why_tier": "It decides which rows choose a forecast's model, and which walk of PredAlpha the result speaks for.",
+      "depends_on": ["T101"],
+      "writes": ["mlprofessor/__init__.py", "mlprofessor/ahead.py", "mlprofessor/cli.py", "mlprofessor/moves.py", "mlprofessor/sarima.py", "mlprofessor/series.py"],
+      "brief": "D108 to D112; spec 13.1, 13.3, 13.5 to 13.8, 13.10, 13.11. THE HOLDOUT HAS NO PART IN CHOOSING, the walk that says how far among the rest. With neither argument passed a forecast is what it was but for two keys of `input`. Its judge is verify/forecast_check.py (seven checks, P34 to P41) and verify/forecast_mutations.py (Q51 to Q58).",
+      "gate_checks": [],
+      "tests": ["tests/test_forecast_params.py"]
+    },
+    {
+      "id": "T103",
+      "title": "The README and the PyPI page on setting a model's parameters; the judge's two other tools clean on the build, with nothing listed as open",
+      "tier": "complex",
+      "why_tier": "No code is expected if T99 to T102 did their work; the two tools try the pass's runs, two changes on every run and a new series of tables, which no single test was written for.",
+      "depends_on": ["T102"],
+      "writes": ["README.md", "PYPI.md", "examples/", "mlprofessor/__init__.py", "mlprofessor/cli.py", "mlprofessor/listing.py", "mlprofessor/models.py", "mlprofessor/params.py", "mlprofessor/pipeline.py", "mlprofessor/result.py"],
+      "brief": "D112; spec 8, 8.1, 8.2, 11. README.md gains a section headed exactly `## Setting a model's parameters`, after `## Choosing the models` and before `## Predicting ahead`; its command runs as written and prints the summary shown. NOTHING IS OPEN, AND NOTHING IS ADDED TO THE STATED LIMITS OF THE TWO TOOLS. A disagreement of the generated tables is a finding: spec.md says which side is right.",
+      "gate_checks": [],
+      "tests": ["tests/test_readme_pass15.py", "tests/test_judge_tools_pass15.py"]
     }
   ]
 }

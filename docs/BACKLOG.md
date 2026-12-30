@@ -47,9 +47,11 @@ runs only when named, under D92.
    (D76; built as the eleventh pass, CP12, under D90 and D91), and a small
    scikit-learn neural network family together with the caller's `max_iter`
    and the caller's choice of families (D67, D75; built as the twelfth
-   pass, CP13, under D92). Next, by the owner's request of 2026-12-16 and
-   not yet decided: grids and settings of a family set by the caller, so
-   that a range of them can be run (D92, alternatives).
+   pass, CP13, under D92). Then predicting ahead (D94 to D107; passes
+   thirteen to fourteen, CP14 to CP16), and grids and settings of a family
+   set by the caller, with the number of folds, the lasso and support vector
+   machines (the owner's requests of 2026-12-16 and 2026-12-29; built as the
+   fifteenth pass, CP17, under D108 to D112).
 2. Feature engineering on one table.
 3. Several datasets and joins, with cross-table aggregate features.
 4. Deep learning with Keras or PyTorch, including sequence models.
@@ -414,8 +416,8 @@ is left:
 ## Proposed after the twelfth pass, not decided (2026-12-16)
 
 1. **Settings and grids of a family set by the caller,** so that a range of
-   them can be run (the owner's request; D92, alternatives). One design for
-   every family's grid, with a cap on the number of configurations.
+   them can be run (the owner's request; D92, alternatives). Built as the
+   fifteenth pass (D108 to D112).
 2. **A warning for a network fit that never learned** (the second review of
    the twelfth pass, `docs/reviews/pass12-independent-review.md`). On a rare
    class the network's final fit can keep one of its first passes, and the
@@ -442,4 +444,17 @@ is left:
 4. **Two seasons at once** (a day and a week in hourly data).
 5. **A second implementation of `forecast()`** for the generated-table test, if
    a fault gets past `verify/forecast_check.py` (D98).
+
+## Proposed with the fifteenth pass, not decided (2026-12-30)
+
+1. **A cap on a fit of the svm that does not end.** None is set unless the caller
+   sets `svm.max_iter` (spec 11). A cap high enough never to touch a usual setting,
+   with `not_converged` naming the fit, would end a run that nothing else does.
+2. **A search in stages** for more settings than a grid can hold: few rows first and
+   the best of them on more. What ran would then depend on the data (D108,
+   alternatives).
+3. **The metric the folds choose by,** said by the caller: average precision on a
+   rare class, the absolute error where a few rows carry the squares.
+4. **A model's scores as chances:** calibration on the folds, for every family alike,
+   where the caller asks for it (spec 4.1.3, 10.15 C).
 

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from mlprofessor import errors, models, moves, sarima, uncertainty
+from mlprofessor import params as catalogue
 from mlprofessor.preprocess import Preprocessor
 
 MIN_ROWS = 40               # usable rows of a series
@@ -22,6 +23,7 @@ MIN_INTERVAL_ORIGINS = 30
 MIN_BLOCKS = 4              # stretches of the holdout, each as long as a block, an interval needs
 N_RESAMPLES = 1000
 RANGE_LEVEL = 0.8
+N_FOLDS = 3                 # selection folds, unless the caller asks for another number
 MIN_STRETCHES = 10          # as long as the step, for a range read off the errors' own ranks
 EXACT = 1e-9
 
@@ -29,14 +31,16 @@ SIMPLE = "simple"
 PAST, PAST_AND_COLUMNS = "past values", "past values and columns"
 _BOOTSTRAP_STREAM = 7
 
-# The settings of the families that read the past as a table, index 0 first.
+# The usual settings of the families that read the past as a table, index 0 first.
 _GRIDS = {
     "linear": [{"alpha": 1.0}, {"alpha": 0.01}, {"alpha": 100.0}],
+    "lasso": [{"alpha": 0.01}, {"alpha": 0.001}, {"alpha": 0.1}],
     "tree": [{}],
     "forest": [{"min_samples_leaf": 1, "max_features": 1 / 3},
                {"min_samples_leaf": 5, "max_features": 1 / 3}],
     "boosting": [{"max_leaf_nodes": 31, "learning_rate": 0.1, "max_iter": 100},
                  {"max_leaf_nodes": 7, "learning_rate": 0.1, "max_iter": 100}],
+    "svm": [{"C": 1.0, "gamma": "scale"}, {"C": 10.0, "gamma": 0.01}],
     "network": [{"hidden_layer_sizes": [32], "alpha": 0.01},
                 {"hidden_layer_sizes": [100], "alpha": 0.0001}],
 }
@@ -53,6 +57,7 @@ class Plan:
     fold_ends: tuple        # each fold trains on the rows before its end
     fold_steps: tuple       # the steps the folds score
     n_lags: int             # past values a model reads, the latest among them
+    screen_ends: tuple      # the leak screen's own three folds, whatever the caller asks for
 
     @property
     def holdout_origins(self):
@@ -83,16 +88,22 @@ def season_fits(n_rows, steps, season):
     return 2 * season + 2 <= _latest_fold_end(cut, steps)
 
 
-def make_plan(n_rows, steps, season):
-    """The latest quarter is the holdout; three folds expand inside the rows before it."""
+def _fold_ends(first, last, n_folds):
+    """`n_folds` ends spread evenly from `first` to `last`, each once."""
+    return tuple(sorted({first + (last - first) * i // (n_folds - 1) for i in range(n_folds)}))
+
+
+def make_plan(n_rows, steps, season, n_folds=N_FOLDS):
+    """The latest quarter is the holdout; the folds, three unless the caller asks for
+    another number, expand inside the rows before it."""
     cut = n_rows - (-(-n_rows // 4))
     last = _latest_fold_end(cut, steps)
     first = min(max(cut // 2, MIN_FIT_ROWS, 2 * season + 2 if season > 1 else 0), last)
-    ends = tuple(sorted({first, (first + last) // 2, last}))
+    ends = _fold_ends(first, last, n_folds)
     spread = np.linspace(1, steps, min(steps, SELECTION_STEPS)).round().astype(int)
     lags = min(max(USUAL_LAGS, season + 1), first - steps - MIN_PAIRS)
     return Plan(n_rows, cut, steps, season, ends, tuple(int(h) for h in np.unique(spread)),
-                max(1, lags))
+                max(1, lags), _fold_ends(first, last, N_FOLDS))
 
 
 def simple_guesses(y, origins, steps, end, season):
@@ -194,31 +205,35 @@ class Past:
         self._ready.clear()
 
 
-def configurations(families, season, has_columns, max_iter):
+def configurations(families, season, has_columns, max_iter, asked=None):
     """Every configuration in the order of the models table: the simple guesses, then each
-    family's settings on the past alone, then the same settings with the columns."""
+    family's settings on the past alone, then the same settings with the columns. A family
+    in `asked` (`{family: {parameter: values}}`) runs every combination of those values."""
+    asked = asked or {}
     guesses = ["last_value", "drift", "training_mean"]
     if season > 1:
         guesses += ["last_season", "last_season_and_trend"]
     configs = [{"config": name, "family": SIMPLE, "params": {"guess": name}, "inputs": PAST}
                for name in guesses]
-    makers = {f["name"]: f["make"]
-              for f in models.builtin_families(models.REGRESSION, "full", models.FAMILY_NAMES,
-                                               max_iter)}
     for family in families:
+        given = [models.written(s) for s in catalogue.settings(asked.get(family, {}))]
         if family == "sarima":
+            grid = (sarima.asked_grid(asked[family], season) if family in asked
+                    else sarima.grid(season))
             configs += [{"config": f"sarima-{i}", "family": family, "params": params,
-                         "inputs": PAST} for i, params in enumerate(sarima.grid(season))]
+                         "inputs": PAST} for i, params in enumerate(grid)]
             continue
         if family == "predalpha":
-            configs.append({"config": "predalpha-0", "family": family, "params": {},
-                            "inputs": PAST})
+            configs += [{"config": f"predalpha-{i}", "family": family, "params": params,
+                         "inputs": PAST} for i, params in enumerate(given)]
             continue
+        maker = models.Maker(family, max_iter, catalogue.FORECAST)
+        grid = given if family in asked else _GRIDS[family]
         for inputs in (PAST, PAST_AND_COLUMNS)[:2 if has_columns else 1]:
             tail = "" if inputs == PAST else "-columns"
             configs += [{"config": f"{family}-{i}{tail}", "family": family,
-                         "params": dict(params), "inputs": inputs, "make": makers[family]}
-                        for i, params in enumerate(_GRIDS[family])]
+                         "params": dict(params), "inputs": inputs, "make": maker}
+                        for i, params in enumerate(grid)]
     return configs
 
 
@@ -231,13 +246,18 @@ class Forecaster:
         self.past = Past(self.y, plan.n_lags, columns, kinds)
         self.seed, self.n_jobs, self.max_iter = seed, n_jobs, max_iter
         self.reached_cap = set()
-        self._walk = None
+        self.drew_rows = {}     # {configuration: (most rows handed to a fit, most it used)}
+        self._walks = {}
 
-    def walk(self):
-        """PredAlpha's one walk through the series, made when first asked for."""
-        if self._walk is None:
-            self._walk = moves.Moves(self.y, self.plan.cut)
-        return self._walk
+    def walk(self, config=None):
+        """PredAlpha's one walk through the series with one setting (its usual one when none
+        is given), made when first asked for."""
+        config = config or {"config": "predalpha-0", "params": {}}
+        if config["config"] not in self._walks:
+            given = {name: tuple(v) if isinstance(v, list) else v
+                     for name, v in config["params"].items()}
+            self._walks[config["config"]] = moves.Moves(self.y, self.plan.cut, given)
+        return self._walks[config["config"]]
 
     def predict(self, config, end, origins, steps):
         """`(origins, steps)` predictions from one fit on the rows before `end`, each from
@@ -248,7 +268,7 @@ class Forecaster:
             return guesses[config["params"]["guess"]]
         if config["family"] == "predalpha":
             # It learns row by row, so each origin has its own state and `end` fits nothing.
-            out = self.walk().values(origins, steps)
+            out = self.walk(config).values(origins, steps)
         elif config["family"] == "sarima":
             model = sarima.Sarima(config["params"], self.max_iter).fit(self.y[:end])
             if model.stopped_at_cap:
@@ -264,6 +284,11 @@ class Forecaster:
                                            self.seed, self.n_jobs)
                 if models.fit_reaching_cap(estimator, fit_x, change):
                     self.reached_cap.add(config["config"])
+                left_out = getattr(estimator, "rows_left_out", 0)
+                if left_out:
+                    handed, used = self.drew_rows.get(config["config"], (0, 0))
+                    self.drew_rows[config["config"]] = (max(handed, len(change)),
+                                                        max(used, len(change) - left_out))
                 out[:, k] = (models.predict_values(estimator, new_x, models.REGRESSION)
                              + self.y[origins])
         if not np.all(np.isfinite(out)):

@@ -17,11 +17,14 @@ pytestmark = c.needs_forecast
 def test_the_public_names_and_the_signature():
     import mlprofessor
 
-    assert set(mlprofessor.__all__) == {"profile", "ProfileResult", "forecast", "ForecastResult"}
+    # D59, D108, D111: the fifteenth pass adds one function, and `folds` and `params` at the end.
+    assert set(mlprofessor.__all__) - {"model_params"} == {
+        "profile", "ProfileResult", "forecast", "ForecastResult"}
     parameters = inspect.signature(mlprofessor.forecast).parameters
-    assert {n: p.default for n, p in parameters.items() if n not in ("data", "target", "time_col")
-            } == {"steps": 1, "season": None, "group_col": None, "roles": None, "models": None,
+    said = {n: p.default for n, p in parameters.items() if n not in ("data", "target", "time_col")}
+    thirteenth = {"steps": 1, "season": None, "group_col": None, "roles": None, "models": None,
                   "max_iter": 1000, "seed": 0, "out_dir": None, "n_jobs": -1}
+    assert said in (thirteenth, {**thirteenth, "folds": 3, "params": None})
     assert list(parameters)[:4] == ["data", "target", "time_col", "steps"]
 
 

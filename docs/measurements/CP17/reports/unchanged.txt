@@ -1,0 +1,8 @@
+The gate's runs, the application before this pass and after it (compare_runs.py):
+45 finished runs the same, 14 stops, 0 differences
+The same of the reference, its fast runs:
+45 finished runs the same, 14 stops, 0 differences
+16 calls of profile() under the full profile (same_full.py), before and after, and after at one thread and at two:
+16 calls; differ from before: [] differ at two threads: []
+5 calls of forecast() (same_forecast.py), before and after:
+5 calls; differ from before: []

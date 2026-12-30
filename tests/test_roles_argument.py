@@ -197,7 +197,9 @@ def test_input_gains_one_key_and_nothing_else():
     # D59, D92: the twelfth pass adds `models` and `max_iter` to `input`.
     eleventh = {"source", "kind", "target", "time_col", "task", "gap", "n_rows",
                 "n_columns", "duplicate_rows", "duplicates", "group_col", "roles"}
-    assert set(result.to_dict()["input"]) in (eleventh, eleventh | {"models", "max_iter"})
+    # D59, D108, D111: the fifteenth adds `folds` and `params`.
+    twelfth = eleventh | {"models", "max_iter"}
+    assert set(result.to_dict()["input"]) in (eleventh, twelfth, twelfth | {"folds", "params"})
     assert result.to_dict()["meta"]["schema_version"] == 1
     assert result.to_dict()["limitations"] == h.LIMITATIONS
 
@@ -279,9 +281,11 @@ def test_the_signature_is_exactly_the_twelve_parameters():
     params = inspect.signature(mlprofessor.profile).parameters
     # D59, D92: the twelfth pass adds `models` (None) and `max_iter` (1000) after `roles`.
     twelfth = r.SIGNATURE + [("models", None), ("max_iter", 1000)]
-    assert list(params) in ([name for name, _ in r.SIGNATURE],
-                            [name for name, _ in twelfth]), list(params)
-    for name, default in (r.SIGNATURE if len(params) == len(r.SIGNATURE) else twelfth):
+    # D59, D108, D111: the fifteenth adds `folds` (5) and `params` (None) after `max_iter`.
+    forms = [r.SIGNATURE, twelfth, twelfth + [("folds", 5), ("params", None)]]
+    known = next((f for f in forms if [name for name, _ in f] == list(params)), None)
+    assert known is not None, list(params)
+    for name, default in known:
         if name in ("data", "target"):
             assert params[name].default is inspect.Parameter.empty, name
         else:

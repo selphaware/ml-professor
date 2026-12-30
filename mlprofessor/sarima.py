@@ -8,6 +8,8 @@ from contextlib import contextmanager
 
 import numpy as np
 
+from mlprofessor import params as catalogue
+
 MAX_FIT_ROWS = 1000     # the latest rows of a fit; the time of a fit grows with them
 LONG_SEASON = 24        # above it, and with the season: the latest twelve seasons
 MIN_SPARE_ROWS = 10     # rows a fit needs beyond its lags and its parameters
@@ -44,6 +46,22 @@ def grid(season):
             for order, seasonal in rows]
 
 
+def asked_grid(values, season):
+    """The settings of `{parameter: values}` for a series, as the models table writes them.
+    An order the caller did not give is that of the family's first usual setting."""
+    specs = catalogue.FORECAST["sarima"]["regression"]
+    usual = {p.name: p.seasonal if season > 1 else p.default for p in specs
+             if p.seasonal is not None}
+    rows = []
+    for setting in catalogue.settings(values):
+        orders = {**usual, **{n: v for n, v in setting.items() if n in usual}}
+        seasonal = [orders[n] for n in "PDQ"]
+        rows.append({"order": [orders[n] for n in "pdq"],
+                     "seasonal_order": [*seasonal, season if any(seasonal) and season > 1 else 0],
+                     **{n: v for n, v in setting.items() if n not in usual}})
+    return rows
+
+
 class Sarima:
     """One SARIMA configuration. The series is standardised over the rows of the fit."""
 
@@ -51,15 +69,23 @@ class Sarima:
         self.order = tuple(int(n) for n in params["order"])
         self.seasonal_order = tuple(int(n) for n in params["seasonal_order"])
         self.max_iter = int(max_iter)
+        if any(self.seasonal_order[:3]) and self.seasonal_order[3] < 2:
+            raise ValueError("P, D and Q are of a season, and this series has none; set season, "
+                             "or leave them at 0")
         # A constant only where nothing is differenced: elsewhere it is a fixed trend.
         differenced = self.order[1] + self.seasonal_order[1] > 0
-        self.trend = "n" if differenced else "c"
+        self.trend = params.get("trend", "auto")
+        if self.trend == "auto":
+            self.trend = "n" if differenced else "c"
+        self.enforced = {name: bool(params.get(name, True))
+                         for name in ("enforce_stationarity", "enforce_invertibility")}
 
     def _model(self, values, simple_differencing):
         from statsmodels.tsa.statespace.sarimax import SARIMAX
 
         return SARIMAX(values, order=self.order, seasonal_order=self.seasonal_order,
-                       trend=self.trend, simple_differencing=simple_differencing)
+                       trend=self.trend, simple_differencing=simple_differencing,
+                       **self.enforced)
 
     def rows_needed(self):
         p, d, q = self.order
@@ -118,4 +144,4 @@ class Sarima:
         return out * self.scale_ + self.mean_
 
 
-__all__ = ["Sarima", "grid", "load", "MAX_FIT_ROWS"]
+__all__ = ["Sarima", "grid", "asked_grid", "load", "MAX_FIT_ROWS"]

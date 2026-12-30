@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mlprofessor"
-version = "0.1.0a6"
+version = "0.1.0a7"
 description = "Measures how predictable one target column of one table is, on rows no fitted step has seen, and predicts it ahead in time."
 readme = "PYPI.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Selphaware" }]
 requires-python = ">=3.12,<3.13"
-keywords = ["machine learning", "profiling", "predictability", "tabular data", "validation", "leakage", "forecasting", "sarima", "predalpha", "volatility"]
+keywords = ["machine learning", "profiling", "predictability", "tabular data", "validation", "leakage", "forecasting", "sarima", "predalpha", "volatility", "hyperparameter tuning", "cross-validation"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",

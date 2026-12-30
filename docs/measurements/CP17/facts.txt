@@ -1,0 +1,12 @@
+settings 33 best kernel {'rbf': 34, 'linear': 2} tables 36 {'number': 20, 'classes': 16}
+six: mean loss 0.0026 max 0.0623 above 0.01: 2
+number [{'alpha': 0.01}, {'alpha': 0.0001}, {'alpha': 0.001}, {'alpha': 0.003}, {'alpha': 0.03}, {'alpha': 0.1}]
+  tables 40 loss mean 0.0 max 3e-05
+  plain 20 lasso minus linear mean 0.0006 min -0.005 max 0.0134 lasso ahead on 7
+  noise 20 lasso minus linear mean 0.0463 min 0.0035 max 0.2606 lasso ahead on 20
+classes [{'C': 1.0}, {'C': 0.01}, {'C': 0.03}, {'C': 0.1}, {'C': 0.3}, {'C': 10.0}]
+  tables 31 loss mean 5e-05 max 0.00117
+  plain 16 lasso minus linear mean -0.0004 min -0.0118 max 0.0142 lasso ahead on 8
+  noise 15 lasso minus linear mean 0.043 min -0.0 max 0.1739 lasso ahead on 14
+saga 27 capped {'0.0001': 12, '0.001': 0} lower by at most 0.006399999999999961 higher by at most 0.0007000000000000339 within .001: 18
+F64 largest fall per seed: min 4.8289410015778245e-05 max 0.0024092942541953377 30

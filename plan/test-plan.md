@@ -7593,3 +7593,52 @@ holds to null in a run that names no `predalpha`.
 
 **Not tested:** PredAlpha's own arithmetic, which its repository proves; the coverage
 of its range on new values, which is measured there and reported here as `inside`.
+
+## The fifteenth pass: a caller's parameters and folds, the lasso and the svm (D108 to D112; spec 2.8, 4.1.1 to 4.1.3, 13.11)
+
+Built in one session (CP17), tasks T99 to T103. Helpers in `tests/cp17_helpers.py`: `Fits` keeps, for
+every fit the tool makes, the estimator's own parameters, its matrix and its target, seen from outside.
+
+| File | What it proves |
+|---|---|
+| `test_params_argument.py` (T99) | One value, several, a list of any kind, a range by a step and by a factor, with exact decimals and both ends; whole numbers and shares told apart; every combination in the fixed order, each value once; what is refused, before a file that does not exist is looked for; a parameter of the other task, with the task declared and with the task decided; 200 values and 1,000 settings, and one more of each; `input.params`; thirty values nobody should give, each refused by name or taken, a `range` of a billion among them; a range's values whatever the caller's own `decimal` holds; whole numbers multiplied exactly |
+| `test_params_reach.py` (T99) | For each family and task, a setting that sets everything reaches every fit and nothing else moves; with nothing set each fit is made as it always was; forty settings on noise are chosen by the folds and never by the holdout; a combination scikit-learn refuses fails alone; a line with no penalty is the least squares by hand, a category in the table (M130) |
+| `test_params_cli.py` (T99) | `--param` and `--folds` against the function; the forms that cannot be read, exit 2; the function's own errors, exit 3; the `setting:` line |
+| `test_params_listing.py` (T99) | `model_params()` and `params`: the catalogue is scikit-learn's signatures less the list of spec 4.1.1, its defaults are what a fit is made with, and every value it says it takes is taken. Not run on the judge's reference, which has no such list |
+| `test_folds.py` (T100) | So many folds under each scheme; the holdout, the predictions and every column's record the same whatever the number; the screen's own five; too few units or timestamps for so many, or a gap that leaves a short first fold nothing, and that the message says what helps |
+| `test_lasso.py` (T101) | The scored predictions are scikit-learn's own fit, on the standardised target; a column of noise is left out; the unit of the target does not matter; the cap |
+| `test_svm.py` (T101) | The scored predictions are scikit-learn's own machine's, for two classes, for five and for a number; the scale's order, turning point and ties; which rows are drawn, how many of each class, from the seed; the warning; no support vectors; its own limit of steps, and that a fit that could never end does |
+| `test_forecast_params.py` (T102) | The same for `forecast()`; a SARIMA of given orders and a constant is statsmodels' own; PredAlpha's settings reach it, and how far is said by the one closest before the holdout; folds that do not fit; the summary; the same thirty values |
+| `test_readme_pass15.py` (T103) | The README's two commands print what it shows; its Python lines are the same call; each row of its table of ways to give a value means the same in both; the parameters it names exist |
+| `test_judge_tools_pass15.py` (T103) | The battery and the generated tables exit 0 |
+
+The failure modes and the small faults are listed with their tests in spec 8.1 (M114 to M130). F58 to F67:
+
+| Failure mode | Test |
+|---|---|
+| F58 | `test_params_argument.py::test_f58_every_combination_runs_and_nothing_else` |
+| F59 | `test_params_reach.py::test_f59_everything_set_reaches_every_fit_and_nothing_else_moves` |
+| F60 | `test_params_argument.py::test_f60_a_range_holds_its_ends_and_exact_decimals` |
+| F61, F62 | `test_folds.py`, the tests that name them |
+| F63 | `test_params_reach.py::test_f63_of_many_settings_the_folds_choose_never_the_holdout` |
+| F64 | `test_lasso.py`, the test that names it |
+| F65, F66 | `test_svm.py`, the tests that name them |
+| F67 | `test_params_argument.py`, a family that does not run |
+
+**Eleven older tests are loosened (D59).** Ten accept what their pass was built with or the two new
+parameters and the two new keys of `input`: `test_skeleton.py::test_profile_signature_and_defaults`,
+`test_duplicates.py::test_duplicates_is_the_tenth_parameter_and_defaults_to_error`,
+`test_groups_random.py::test_profile_has_eleven_parameters`,
+`test_statements.py::test_the_signature_keeps_its_eleven_parameters_and_their_defaults`,
+`test_roles_argument.py::test_the_signature_is_exactly_the_twelve_parameters` and
+`::test_input_gains_one_key_and_nothing_else`,
+`test_models_argument.py::test_the_signature_is_exactly_the_fourteen_parameters` and
+`::test_input_gains_two_keys_and_nothing_else`,
+`test_forecast_arguments.py::test_the_public_names_and_the_signature` and
+`test_forecast_result.py::test_the_parts_of_the_document`. An eleventh,
+`test_readme.py::test_every_command_names_things_that_exist`, held every command of the README to the
+options of `profile` or of `forecast`; it knows `params` too. And one helper, `test_readme_examples._forced`,
+leaves a command that names `lasso` or `svm` to its own profile, as it leaves the network's.
+
+**Not tested:** what scikit-learn makes of each parameter, which its own project proves; that a parameter
+which only saves time leaves the numbers alone; the time a run takes.

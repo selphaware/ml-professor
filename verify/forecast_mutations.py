@@ -155,6 +155,31 @@ SMALL = {
             '"beats_simple_guess": verdict(None, skill, (skill, skill) if skill else None),'),
     "Q50": ("how far is given where PredAlpha said nothing of a held-out row", "moves.py",
             "    if not moves.ready(np.arange(plan.cut - 1, plan.n_rows)):\n", "    if False:\n"),
+    # The caller's parameters and folds (CP17; D108 to D112).
+    "Q51": ("a series with no room for the folds asked for does not say so", "ahead.py",
+            "        if folds != engine.N_FOLDS and len(plan.fold_ends) < folds:\n", "        if False:\n"),
+    "Q52": ("a SARIMA order the caller leaves out is 0, not the usual one", "sarima.py",
+            "        orders = {**usual, ", "        orders = {**dict.fromkeys(usual, 0), "),
+    "Q53": ("the constant the caller asks for is not handed on", "sarima.py",
+            '        self.trend = params.get("trend", "auto")\n', '        self.trend = "auto"\n'),
+    "Q54": ("SARIMA is always kept stationary, whatever the caller says", "sarima.py",
+            "        self.enforced = {name: bool(params.get(name, True))\n",
+            "        self.enforced = {name: True\n"),
+    "Q55": ("the settings asked for run on the past alone, and the usual ones with the columns",
+            "series.py", '                         "params": dict(params), "inputs": inputs, "make": maker}\n'
+            "                        for i, params in enumerate(grid)]\n",
+            '                         "params": dict(params), "inputs": inputs, "make": maker}\n'
+            "                        for i, params in enumerate(grid if inputs == PAST else "
+            "_GRIDS[family])]\n"),
+    "Q56": ("the summary does not say which setting was chosen", "cli.py",
+            '            lines.append("  " + setting)\n', "            pass\n"),
+    "Q57": ("input.params holds a range as it was written, not the values that ran", "ahead.py",
+            '            "params": catalogue.plain_values(asked), "n_rows": len(frame),\n',
+            '            "params": {f: {n: [v[0]] for n, v in p.items()} for f, p in asked.items()}, '
+            '"n_rows": len(frame),\n'),
+    "Q58": ("how far names the first setting of PredAlpha, whichever said it", "ahead.py",
+            "            engine.skill_interval, _verdict, config=said_by)\n",
+            "            engine.skill_interval, _verdict)\n"),
 }
 
 

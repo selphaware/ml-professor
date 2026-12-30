@@ -93,6 +93,30 @@ profile's default set is missing, naming each and the word models; at most one
 `not_converged`, every configuration it names in the table and of a family with a cap,
 holding the cap and the word max_iter.
 
+Since the fifteenth pass (CP17, D108 to D112) a run may carry `--param
+FAMILY.PARAMETER=VALUES`, any number of times, and `--folds N`: every change carries them
+along. Five runs of that pass join with their conclusions, structural, no band:
+`params_grid` (three settings of the linear model and six of the tree, in the fixed order),
+`params_stump` (one tree of depth 1: two distinct predictions), `folds_three` (three folds
+everywhere, linear-0 alone), `params_many` (sixty trees on noise: the chosen one has the
+best mean over the folds) and the stop of `params_unused` (`input_error`, naming tree and
+params). Its three full-profile runs are left out, with their reason: `lasso` and `svm` are
+families of the full profile only. Two changes of the pass change the call only, and claim
+only what cannot move: `usual_setting_stated` gives the fast profile's one linear setting by
+`--param` and the usual five folds by `--folds` (the files of the unperturbed run but for
+`input.params` and `meta.timing`, predictions.csv byte for byte); and `three_folds` passes
+`--folds 3` (on a run that stops, the same stop, since every stop of the gate's fast runs
+comes before the folds are cut or whatever their number; on one that finishes, what no
+number of folds decides is the unperturbed run's: input but for `folds` and `source`, task,
+rows, every column's record but what the headline's model decides, the split but for its
+folds, baselines, the headline's baseline, the holdout rows and y_true of predictions.csv,
+and every warning but `FOLD_WARNINGS`; no claim on skill). On every finished run the judge
+holds what the pass added to the output (`u_params`): `input.folds` is the call's number, 5
+when none, and so are `validation.n_folds`, `cv.n_folds`, the folds listed and each
+configuration's fold scores; `input.params` is `{}` when nothing was set, and otherwise each
+family named in it ran every combination of the values it lists, the first parameter
+changing slowest, and every other family its usual settings.
+
     python verify/battery.py <package folder> [--only run[:change],...]
                              [--jobs N] [--list] [--json FILE] [--work FOLDER]
 
@@ -153,10 +177,11 @@ Exit codes
 
 Four things to know.
 
-- It is not part of the gate, and no gate check runs it: since the twelfth pass it
-  starts 2,354 processes (51 gate runs as they are and 2,303 pairs; 2,287 pairs are
+- It is not part of the gate, and no gate check runs it: since the fifteenth pass it
+  starts 2,644 processes (56 gate runs as they are and 2,588 pairs; 2,564 pairs are
   left out, each with its reason; nine pairs are stated limits), and, for the pairs whose
-  skill is outside the band, more of the judge's own. The eleventh pass and its review
+  skill is outside the band, more of the judge's own. The twelfth pass left it at 2,354
+  (51 runs and 2,303 pairs). The eleventh pass and its review
   left it at 2,098 (48 runs and 2,050 pairs). The 304 tool runs of the twelfth pass's
   selection (its three runs with every change, and its three changes on every run) were
   timed on a two-core machine with other work on it (2026-12-16; see CP13). The tenth pass left it at
@@ -193,6 +218,7 @@ import argparse
 import copy
 import datetime
 import importlib.util
+import itertools
 import json
 import math
 import os
@@ -411,6 +437,14 @@ RUNSPEC = {
     "models_cap_one": dict(claims=["cap_one"], num="f1"),
     # `--models linear,network` under the fast profile: refused before anything is loaded.
     "models_fast_network": dict(stop="input_error", mentions=["network", "full"], num="f1"),
+    # Added with the fifteenth pass (CP17, D108 to D112): the caller's parameters
+    # (`--param`) and folds (`--folds`), which every change carries along. Structural.
+    "params_grid": dict(claims=["params_grid"], num="f1"),
+    "params_stump": dict(claims=["stump"], num="f1"),
+    "folds_three": dict(claims=["only_linear"], num="f1"),
+    "params_many": dict(claims=["chosen_by_folds"], num="n1"),
+    # `--param tree.max_depth=2` with `--models linear`: refused before anything is loaded.
+    "params_unused": dict(stop="input_error", mentions=["tree", "params"], num="f1"),
 }
 # Runs of the gate that are left out, and why.
 LEFT_OUT_RUNS = {
@@ -465,6 +499,16 @@ LEFT_OUT_RUNS = {
     "network_rare_alone": "full profile: the battery takes the fast runs of the gate, and the "
                           "network is a family of the full profile only (CP13 2.1); the "
                           "gate's slow check carries its conclusion, a measured band",
+    # The fifteenth pass (CP17): the three runs of the lasso and the svm.
+    "lasso_signal": "full profile: the battery takes the fast runs of the gate, and the lasso is "
+                    "a family of the full profile only (spec 4.1); the gate's slow check "
+                    "carries its conclusion, a fall of exactly 0 for each column of noise",
+    "svm_curve_alone": "full profile: the battery takes the fast runs of the gate, and the svm is "
+                       "a family of the full profile only (spec 4.1); the gate's slow check "
+                       "carries its conclusion, a measured band",
+    "svm_drawn": "full profile: the battery takes the fast runs of the gate, and the svm is a "
+                 "family of the full profile only (spec 4.1); the gate's slow check carries its "
+                 "conclusion, the warning that names a draw",
 }
 
 
@@ -510,6 +554,19 @@ def parse_models(extra):
     return models, cap
 
 
+def parse_params(extra):
+    """The `--param` of a gate run, as written, and its `--folds` as written or None (CP17)."""
+    params, folds, words = [], None, iter(extra)
+    for word in words:
+        if word == "--param":
+            params.append(next(words))
+        elif word == "--folds":
+            folds = next(words)
+    return params, folds
+
+
+# CP17: every family in the fixed order of the models table.
+FAMILY_ORDER = ["linear", "lasso", "tree", "forest", "boosting", "svm", "network"]
 # CP13: the fast profile's default set, in the fixed order of the models table, and the
 # warning codes whose presence or text depends on which configurations ran (compared by
 # `one_family_left_out` on neither side). Every other warning is about the table, the
@@ -518,6 +575,9 @@ FAST_DEFAULT = ["linear", "tree"]
 MODEL_WARNINGS = {"default_family_left_out", "not_converged", "model_failed",
                   "largest_row_dominates", "near_perfect_headline",
                   "shuffled_score_not_computed"}
+# CP17: those, and the ones that say how the folds or a choice between models went
+# (compared by `three_folds` on neither side).
+FOLD_WARNINGS = MODEL_WARNINGS | {"fold_not_scored", "selection_not_made"}
 CONFIG_NAME = re.compile(r"(?<![\w-])([a-z]+-\d+)(?![\w-])")
 
 
@@ -545,6 +605,8 @@ class Case:
         self.role_from_base = None              # `feature_named_feature`: chosen on the base
         # CP13: the caller's families and iteration cap, carried by every change
         self.models, self.max_iter = parse_models(extra)
+        # CP17: the caller's parameters and folds, carried by every change
+        self.params, self.folds = parse_params(extra)
         self.stop_any = ()                      # named errors a finished base's pair may end in
         info = RUNSPEC[run]
         self.info = info
@@ -621,6 +683,10 @@ class Case:
             words += ["--models", ",".join(self.models)]
         if self.max_iter is not None:
             words += ["--max-iter", str(self.max_iter)]
+        for said in self.params:                # CP17
+            words += ["--param", said]
+        if self.folds is not None:
+            words += ["--folds", str(self.folds)]
         return words
 
     # what the table holds, for the changes
@@ -2195,6 +2261,56 @@ CHANGES.update({
 })
 
 
+# --------------------------------------- the changes of the fifteenth pass --
+# Added with CP17 (D108 to D112): the caller's parameters and folds. Each changes the call
+# only, and claims only what cannot move.
+
+def ch_usual_setting_stated(case, rng):
+    if case.params or case.folds is not None:
+        return ("the run passes --param or --folds already: stating the usual ones in their "
+                "place would change what runs, not state it")
+    if case.info.get("malformed"):
+        return "the table cannot be read, so its task, which the parameter's name needs, is unknown"
+    # `C` in a classification, `alpha` in a regression, 1 in both: the fast profile's one
+    # setting of the linear model
+    case.params = ["linear.alpha=1" if case.regression() else "linear.C=1.0"]
+    case.folds = "5"
+    if not _stops(case):
+        case.extra.append(("identical_files", "input.params", None))
+    _same(case, f"`--param {case.params[0]} --folds 5` states what runs with nothing said: the "
+                "files are those of the unperturbed run but for input.params and meta.timing, "
+                "predictions.csv byte for byte")
+    return None
+
+
+def ch_three_folds(case, rng):
+    if case.folds is not None:
+        return "the run passes --folds already"
+    case.folds = "3"
+    if _stops(case):
+        _same(case, "`--folds 3` changes how the training rows are cut to compare models, and "
+                    "no stop of the gate's fast runs depends on it")
+        return None
+    case.stop_any = ("all_models_failed", "non_finite_score")
+    case.claims = []        # the choice between two models may fall the other way: no band
+    case.extra.append(("unmoved_but_folds",))
+    case.kind = "structure"
+    case.must = ("`--folds 3` on a fast run that finishes: the run finishes, with three folds "
+                 "everywhere (`u_params`), and what no number of folds decides is the "
+                 "unperturbed run's: input but for folds and source, task, rows, every column's "
+                 "role, kind, reason, leak_rule, counts and single_column_skill, validation but "
+                 "for its folds, baselines, the baseline of the headline and its score, the "
+                 "holdout rows and y_true of predictions.csv, and every warning but "
+                 + ", ".join(sorted(FOLD_WARNINGS)) + ". No claim on skill")
+    return None
+
+
+CHANGES.update({
+    "usual_setting_stated": ch_usual_setting_stated,
+    "three_folds": ch_three_folds,
+})
+
+
 def build_pairs(only=None):
     """Every pair in scope, and every pair left out with its reason."""
     wanted = [w.strip() for w in (only or "").split(",") if w.strip()]
@@ -2442,7 +2558,7 @@ class Judge:
             return self.fails
         for name in ("u_rows", "u_columns", "u_headline", "u_statements", "u_random_counts",
                      "u_copies", "u_bypass", "u_finite", "u_largest_row", "u_rests_on",
-                     "u_models"):
+                     "u_models", "u_params"):
             self.claim(name, getattr(self, name))
         for name in c.claims:
             head, _, arg = name.partition(":")
@@ -2744,8 +2860,7 @@ class Judge:
                      f"input.models is {given!r}; the models table holds the families "
                      f"{families}, in table order")
         if c.models is not None:
-            want = [f for f in ("linear", "tree", "forest", "boosting", "network")
-                    if f in c.models]
+            want = [f for f in FAMILY_ORDER if f in c.models]
             self.require(given == want, f"input.models is {given!r}; the call named "
                                         f"{c.models}, so {want} in the fixed order")
         cap = self.at("input.max_iter")
@@ -2770,7 +2885,7 @@ class Judge:
         if stopped:
             message = stopped[0]["message"]
             named = CONFIG_NAME.findall(message)
-            capped = {m["config"] for m in self.at("models") if m["family"] == "network"
+            capped = {m["config"] for m in self.at("models") if m["family"] in ("network", "lasso")
                       or (m["family"] == "linear" and self.at("task.type") == "classification")}
             numbers = [int(x) for x in re.findall(r"(?<![\d.\w-])\d+(?![\d.])", message)]
             self.require(named and all(n in table and n in capped for n in named)
@@ -2780,6 +2895,49 @@ class Judge:
                          f"a configuration of the table {table} with a cap (a linear one of a "
                          f"classification, or a network one), and the message must hold the "
                          f"cap {cap} and the word max_iter (CP13 3.2, 5)")
+
+    def u_params(self):
+        """CP17, on every finished run: the call's number of folds, 5 when none, is
+        `input.folds`, `validation.n_folds`, `cv.n_folds`, the folds listed and the length of
+        each configuration's fold scores. `input.params` is `{}` when nothing was set;
+        otherwise it names the families the call set, and each of them ran every combination
+        of the values it lists, the first parameter changing slowest. A family it does not
+        name ran the fast profile's own settings."""
+        c = self.c
+        want = int(c.folds) if c.folds is not None else 5
+        counts = {"input.folds": self.at("input.folds"),
+                  "validation.n_folds": self.at("validation.n_folds"),
+                  "cv.n_folds": self.at("cv.n_folds"),
+                  "validation.folds": len(self.at("validation.folds"))}
+        counts.update({m["config"]: len(m["fold_scores"]) for m in self.at("models")})
+        wrong = {k: v for k, v in counts.items() if v != want or isinstance(v, bool)}
+        self.require(not wrong, f"the call asked for {want} folds; found {wrong}")
+        said = self.at("input.params")
+        named = sorted({p.partition(".")[0] for p in c.params}, key=FAMILY_ORDER.index)
+        self.require(isinstance(said, dict) and list(said) == named,
+                     f"input.params is {said!r}; the call set {c.params}, so it holds "
+                     f"{named or 'nothing'}")
+        given = {}
+        for text in c.params:
+            family, _, name = text.partition("=")[0].partition(".")
+            given.setdefault(family, set()).add(name)
+        for family, names in given.items():
+            self.require(set(said[family]) == names,
+                         f"input.params[{family!r}] is {said[family]!r}; the call set "
+                         f"{sorted(names)}")
+        task = self.at("task.type")
+        usual = {"linear": [{"C": 1.0} if task == "classification" else {"alpha": 1.0}],
+                 "tree": [{}]}
+        for family in dict.fromkeys(m["family"] for m in self.at("models")):
+            table = [m["params"] for m in self.at("models") if m["family"] == family]
+            if family in said:
+                values = said[family]
+                rows = [dict(zip(values, row)) for row in itertools.product(*values.values())]
+            else:
+                rows = usual[family]
+            self.require(table == rows, f"the {family} settings in the models table are {table}; "
+                                        f"{'input.params lists' if family in said else 'usual'}: "
+                                        f"{rows}")
 
     def u_finite(self):
         self.require(not self.r["bad_numbers"], f"profile.json holds {self.r['bad_numbers']}")
@@ -3037,6 +3195,8 @@ class Judge:
         for doc in (mine, theirs):
             doc["meta"].pop("timing", None)
             doc["input"].pop("source", None)
+            if key == "input.params":           # CP17: stated here, `{}` there, by design
+                doc["input"].pop("params", None)
         moved = [k for k in sorted(set(mine) | set(theirs)) if mine.get(k) != theirs.get(k)]
         if "input" in moved:
             moved[moved.index("input")] = "input (" + ", ".join(
@@ -3051,6 +3211,68 @@ class Judge:
         same = (self.r["out"] / "predictions.csv").read_bytes() == \
             (base["out"] / "predictions.csv").read_bytes()
         self.require(same, "predictions.csv is not byte for byte the unperturbed run's")
+
+    # ---- the fifteenth pass (CP17): the caller's parameters and folds
+    def c_params_grid(self):
+        table = [m["config"] for m in self.at("models")]
+        want = [f"linear-{i}" for i in range(3)] + [f"tree-{i}" for i in range(6)]
+        self.require(table == want and self.at("input.params") == {
+            "linear": {"C": [0.1, 0.2, 0.3]},
+            "tree": {"max_depth": [1, 2], "min_samples_leaf": [20, 40, 60]}},
+            f"the models table is {table}, input.params {self.at('input.params')!r}")
+
+    def c_stump(self):
+        distinct = {guess for _, _, guess in self.r["predictions"]}
+        self.require(len(distinct) <= 2, f"y_pred takes {len(distinct)} distinct values; a tree "
+                                         "of depth 1 gives at most two")
+
+    def c_chosen_by_folds(self):
+        table = self.at("models")
+        means = [m["cv_mean"] for m in table if m["cv_mean"] is not None]
+        first = next(m["config"] for m in table if m["cv_mean"] == max(means))
+        self.require(len(table) == 60 and self.at("headline.model") == first,
+                     f"{self.at('headline.model')} was chosen of {len(table)} settings; the best "
+                     f"mean over the folds is {max(means)}, first reached by {first}")
+
+    def x_unmoved_but_folds(self):
+        """`three_folds`: what no number of folds decides is the unperturbed run's."""
+        base = self.base
+        self.require(base is not None and base.get("finished"),
+                     "the unperturbed run did not finish, so there is nothing to compare with")
+        mine, theirs = self.r["doc"], base["doc"]
+
+        def without(part, *keys):
+            return [{k: v for k, v in doc[part].items() if k not in keys}
+                    for doc in (mine, theirs)]
+        moved = []
+        for part, keys in (("input", ("folds", "source")), ("validation", ("n_folds", "folds"))):
+            a, b = without(part, *keys)
+            if a != b:
+                moved.append(f"{part} (" + ", ".join(k for k in sorted(set(a) | set(b))
+                                                     if a.get(k) != b.get(k)) + ")")
+        for part in ("task", "rows", "baselines"):
+            if mine.get(part) != theirs.get(part):
+                moved.append(part)
+        # what a column's shuffle does to the headline depends on the model chosen
+        of_the_model = ("shuffled_score", "shuffled_skill", "skill_fall")
+        cols = [[{k: v for k, v in col.items() if k not in of_the_model}
+                 for col in doc["columns"]] for doc in (mine, theirs)]
+        if cols[0] != cols[1]:
+            moved.append("columns (" + ", ".join(x["name"] for x, y in zip(*cols) if x != y)
+                         + ")")
+        for key in ("metric", "baseline", "baseline_score"):
+            if mine["headline"].get(key) != theirs["headline"].get(key):
+                moved.append(f"headline.{key}")
+        warn = [sorted((w["code"], str(w["column"]), w["message"]) for w in doc["warnings"]
+                       if w["code"] not in FOLD_WARNINGS) for doc in (mine, theirs)]
+        if warn[0] != warn[1]:
+            moved.append("warnings (" + "; ".join(
+                f"{code} {col}" for code, col, _ in sorted(set(warn[0]) ^ set(warn[1]))) + ")")
+        rows = [[(p, t) for p, t, _ in r["predictions"]] for r in (self.r, base)]
+        if rows[0] != rows[1]:
+            moved.append("the holdout rows or y_true of predictions.csv")
+        self.require(not moved, "moved against the unperturbed run, where only the number of "
+                                "folds changed: " + "; ".join(moved[:8]))
 
     def x_unmoved_but_models(self):
         """`one_family_left_out`: what no family decides is the unperturbed run's."""
@@ -3489,8 +3711,11 @@ class Judge:
                          f"the fold that validates on it trains on fewer than {floor} and on "
                          f"fewer than it validates on; the folds are {shape}")
         unscored = [f for f in folds if not f["scored"]]
-        self.require(len(self.warned("fold_not_scored")) == len(unscored),
-                     f"{len(self.warned('fold_not_scored'))} `fold_not_scored` warning(s) for "
+        # CP17: the leak screen's own five folds are named apart, where the call asked for
+        # another number
+        told = [w for w in self.warned("fold_not_scored") if "leak screen" not in w["message"]]
+        self.require(len(told) == len(unscored),
+                     f"{len(told)} `fold_not_scored` warning(s) for "
                      f"{len(unscored)} fold(s) not scored")
         if self.at("task.type") == "regression":
             self.require(not unscored, f"fold(s) {[f['fold'] for f in unscored]} of a "
@@ -4171,6 +4396,9 @@ CHANGE_WORDS = {
                          "in an order other than the fixed one",
     "cap_stated": "the call passes --max-iter 1000, the default cap",
     "one_family_left_out": "the call passes --models linear: the tree is left out",
+    "usual_setting_stated": "the call passes --param linear.C=1.0 (linear.alpha=1 in a regression) "
+                            "and --folds 5: what runs with nothing said",
+    "three_folds": "the call passes --folds 3",
     "identifier_forced_in": "a column `counter_forced` counting 1 to n in file order is added, "
                             "and the call gives `--role counter_forced=feature`",
 }

@@ -8,6 +8,7 @@ import pandas as pd
 from threadpoolctl import threadpool_limits
 
 from mlprofessor import errors, leakage, models, moves, pipeline, sarima
+from mlprofessor import params as catalogue
 from mlprofessor import series as engine
 from mlprofessor.columns import assign_roles, check_roles, check_roles_found, refusal_error
 from mlprofessor.columns import roles_in_column_order
@@ -26,7 +27,7 @@ MAX_SCREEN_STEPS = 12
 NEAR_PERFECT = 0.98
 COLUMNS_DECIDE = 0.25       # skill over the folds that the other columns add to the past
 THREADS_FROM_ROWS = 2000    # below it, starting threads takes longer than they save
-FAMILIES = ("linear", "tree", "forest", "boosting", "network", "sarima", "predalpha")
+FAMILIES = (*models.FAMILY_NAMES, "sarima", "predalpha")
 DEFAULT_FAMILIES = ("linear", "forest", "boosting", "sarima")
 ROWS_ITEMS = ("loaded", "dropped_missing_target", "dropped_missing_time", "dropped_row_cap",
               "training", "holdout")
@@ -55,7 +56,7 @@ def check_models(names):
 
 
 def check_arguments(data, target, time_col, steps, season, group_col, roles, models_arg,
-                    max_iter, seed, out_dir, n_jobs):
+                    max_iter, seed, out_dir, n_jobs, folds=engine.N_FOLDS):
     """`InputError` for any argument outside spec 13.1, before anything is loaded."""
     if not isinstance(time_col, str):
         raise errors.InputError(
@@ -71,8 +72,14 @@ def check_arguments(data, target, time_col, steps, season, group_col, roles, mod
             f"number of rows from 1 (none) to {MAX_SEASON}; got {season!r}.")
     # The arguments shared with profile() follow its own rules.
     pipeline.check_arguments(data, target, "regression", time_col, 0, "full", seed, out_dir,
-                             n_jobs, "error", group_col, roles, None, max_iter)
+                             n_jobs, "error", group_col, roles, None, max_iter, folds)
     check_models(models_arg)
+
+
+def check_params(params, families):
+    """`params` read, `{family: {parameter: values}}`; a forecast is always a regression."""
+    return catalogue.check(params, families, (models.REGRESSION,),
+                           catalogue.FORECAST)[models.REGRESSION]
 
 
 def _warning(code, message, column=None, series=None):
@@ -219,8 +226,8 @@ def _screen(features, kinds, missing, y, plan, seed):
         if y[:cut].min() > 0:
             changes += [(later / start - 1.0, True) for start in starts]
         folds = [{"training": np.arange(end - step), "validation": np.arange(end - step, len(rows))}
-                 for end in plan.fold_ends]
-        judged = np.arange(plan.fold_ends[0] - step, len(rows))
+                 for end in plan.screen_ends]
+        judged = np.arange(plan.screen_ends[0] - step, len(rows))
         level = min(guesses, key=lambda guess: float(np.mean((guess - later)[judged] ** 2)))
         table = features[names].iloc[rows].reset_index(drop=True)
         readings = [("value", later, level)] + [
@@ -325,10 +332,10 @@ def _columns_decide(name, configs, records, chosen, kinds, warnings):
 
 
 def _forecast_series(name, y, rows, local, form, spacing, plan, decided_by, columns, kinds,
-                     families, seed, n_jobs, max_iter, warnings):
+                     families, asked, seed, n_jobs, max_iter, warnings):
     """Choose, judge once on the holdout, refit on every row and predict. Returns the
     record of `series`, the lines of the backtest and those of `how_far.csv` (or None)."""
-    configs = engine.configurations(families, plan.season, bool(kinds), max_iter)
+    configs = engine.configurations(families, plan.season, bool(kinds), max_iter, asked)
     runner = engine.Forecaster(y, plan, columns, kinds, seed, n_jobs, max_iter)
     origins, steps = plan.holdout_origins, plan.all_steps
     actual = engine.truth(y, origins, steps)
@@ -407,10 +414,14 @@ def _forecast_series(name, y, rows, local, form, spacing, plan, decided_by, colu
             "every column was known on the date of its row.", series=name))
     capped = [r["config"] for r in records if r["config"] in runner.reached_cap]
     if capped:
+        where = pipeline.cap_words([c for c in capped if not c.startswith("svm-")],
+                                   any(c.startswith("svm-") for c in capped), max_iter)
         warnings.append(_warning(
             "not_converged", f"{', '.join(capped)}{_of(name)}: at least one fit stopped without "
-            f"converging, at the cap of max_iter={max_iter} iterations or earlier; its result "
-            "is used as it is.", series=name))
+            f"converging, {where}; its result is used as it is.", series=name))
+    drawn = pipeline.rows_drawn_warning(runner.drew_rows)
+    if drawn is not None:
+        warnings.append(_warning(drawn["code"], drawn["message"], series=name))
 
     def at(position):
         return stamp(local[position], form)
@@ -454,10 +465,14 @@ def _forecast_series(name, y, rows, local, form, spacing, plan, decided_by, colu
         "y_true": actual.reshape(-1), "y_pred": predicted.reshape(-1),
         "y_simple": simple.reshape(-1)}, columns=BACKTEST_KEYS)
     record["how_far"], far = None, None
-    if any(r["family"] == "predalpha" and r["status"] == "fitted" for r in records):
+    walks = {c["config"]: runner.walk(c) for c, r in zip(configs, records)
+             if r["family"] == "predalpha" and r["status"] == "fitted"}
+    if walks:
+        # With several settings, those whose sizes came closest before the holdout.
+        said_by = moves.closest_in_size(walks, plan.fold_ends[0], plan.cut)
         record["how_far"], far = moves.how_far(
-            runner.walk(), plan, rows, at, spacing["times"][0], name, seed,
-            engine.skill_interval, _verdict)
+            walks[said_by], plan, rows, at, spacing["times"][0], name, seed,
+            engine.skill_interval, _verdict, config=said_by)
         if far is None:
             warnings.append(_warning(
                 "how_far_not_measured", f"PredAlpha said nothing of some held-out rows"
@@ -480,7 +495,7 @@ def _refuse_text(values, target):
 
 
 def _run(data, target, time_col, steps, season, group_arg, caller_roles, families, defaults,
-         max_iter, seed, n_jobs):
+         max_iter, folds, asked, seed, n_jobs):
     loaded, info = load_table(data)
     dtypes = {name: str(loaded[name].dtype) for name in loaded.columns}
     frame = read_number_columns(loaded)
@@ -570,8 +585,13 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
                 "count as neighbours.", column=time_col, series=name))
         spacing["times"] = _next_times(name, spacing, steps, form, time_col, warnings)
         rows = usable[positions]
+        plan = engine.make_plan(n, steps, used, folds)
+        if folds != engine.N_FOLDS and len(plan.fold_ends) < folds:
+            warnings.append(_warning(
+                "fewer_folds", f"{n} rows{_of(name)} have room for {len(plan.fold_ends)} "
+                f"selection fold(s), not the {folds} asked for.", series=name))
         parts.append({"name": name, "y": y, "rows": rows, "local": local[positions],
-                      "spacing": spacing, "plan": engine.make_plan(n, steps, used),
+                      "spacing": spacing, "plan": plan,
                       "decided_by": decided_by,
                       "features": features.iloc[rows].reset_index(drop=True)})
 
@@ -595,7 +615,7 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
             record, backtest, far = _forecast_series(
                 part["name"], part["y"], part["rows"], part["local"], form, part["spacing"],
                 part["plan"], part["decided_by"], part["features"][list(kinds)], kinds,
-                families, seed, threads, max_iter, warnings)
+                families, asked, seed, threads, max_iter, warnings)
         records.append(record)
         backtests.append(backtest)
         fars.append(far)
@@ -614,7 +634,8 @@ def _run(data, target, time_col, steps, season, group_arg, caller_roles, familie
             "time_col": time_col, "time_zone": zone, "steps": int(steps),
             "season": season if season is None or season is False else int(season),
             "group_col": group_arg, "roles": roles_in_column_order(frame, caller_roles),
-            "models": list(families), "max_iter": int(max_iter), "n_rows": len(frame),
+            "models": list(families), "max_iter": int(max_iter), "folds": folds,
+            "params": catalogue.plain_values(asked), "n_rows": len(frame),
             "n_columns": int(frame.shape[1]),
         },
         "rows": [{"item": item, "count": rows[item]} for item in ROWS_ITEMS],
@@ -655,12 +676,14 @@ def _load_libraries(families):
 
 
 def run(data, target, time_col, steps=1, season=None, group_col=None, roles=None,
-        models_arg=None, max_iter=models.DEFAULT_MAX_ITER, seed=0, out_dir=None, n_jobs=-1):
+        models_arg=None, max_iter=models.DEFAULT_MAX_ITER, seed=0, out_dir=None, n_jobs=-1,
+        folds=engine.N_FOLDS, params=None):
     """`forecast()` itself: see spec 13."""
     check_arguments(data, target, time_col, steps, season, group_col, roles, models_arg,
-                    max_iter, seed, out_dir, n_jobs)
+                    max_iter, seed, out_dir, n_jobs, folds)
     caller_roles = check_roles(roles, target, time_col, group_col)
     families = check_models(models_arg)
+    asked = check_params(params, families)
     jobs = pipeline.resolve_n_jobs(n_jobs)
     started = time.perf_counter()
     _load_libraries(families)
@@ -668,7 +691,8 @@ def run(data, target, time_col, steps=1, season=None, group_col=None, roles=None
             np.errstate(over="ignore", invalid="ignore", divide="ignore"):
         document, backtest, far = _run(data, target, time_col, int(steps), season, group_col,
                                   caller_roles, families,
-                                  models_arg is not None, int(max_iter), int(seed), jobs)
+                                  models_arg is not None, int(max_iter), int(folds), asked,
+                                  int(seed), jobs)
     document["meta"]["n_jobs"] = jobs
     document["meta"]["timing"] = {"seconds": round(time.perf_counter() - started, 3)}
     result = ForecastResult(document, backtest, far)

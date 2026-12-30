@@ -1,0 +1,19 @@
+raised linear regression solver 'lbfgs' ValueError 'lbfgs' solver can be used only when positive=True. Please use another solver.
+moves nothing here: linear regression tol ['0.0', '0.37', '12.5']
+raised boosting classification validation_fraction 1 ValueError The test_size = 1 should be greater or equal to the number of classes = 2
+raised boosting classification validation_fraction 0.001 ValueError The test_size = 1 should be greater or equal to the number of classes = 2
+raised boosting classification validation_fraction 0.999 ValueError With n_samples=240, test_size=0.999 and train_size=None, the resulting train set will be empty. Adjust any of the aforementioned p
+moves nothing here: boosting classification tol ['0.0', '0.37', '12.5']
+raised boosting regression loss 'quantile' TypeError quantile must be an instance of float, not NoneType.
+raised boosting regression quantile None TypeError quantile must be an instance of float, not NoneType.
+raised boosting regression validation_fraction 0.999 ValueError With n_samples=240, test_size=0.999 and train_size=None, the resulting train set will be empty. Adjust any of the aforementioned p
+moves nothing here: boosting regression tol ['0.0', '0.37', '12.5']
+moves nothing here: svm classification shrinking ['True', 'False']
+moves nothing here: svm regression shrinking ['True', 'False']
+moves nothing here: network classification n_iter_no_change ['1', '7']
+raised network classification validation_fraction 0.001 ValueError The test_size = 1 should be greater or equal to the number of classes = 2
+raised network classification validation_fraction 0.999 ValueError With n_samples=240, test_size=0.999 and train_size=None, the resulting train set will be empty. Adjust any of the aforementioned p
+moves nothing here: network classification validation_fraction ['0.001', '0.37', '0.999']
+moves nothing here: network regression n_iter_no_change ['1', '7']
+raised network regression validation_fraction 0.999 ValueError With n_samples=240, test_size=0.999 and train_size=None, the resulting train set will be empty. Adjust any of the aforementioned p
+476 fits, 0 wrong

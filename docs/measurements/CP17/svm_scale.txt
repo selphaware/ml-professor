@@ -1,0 +1,11 @@
+letter               k=26 ovr of pairs 0.9547  its softmax 0.9537 (0.5s)  one against the rest 0.9467, sigmoid shared out 0.9487 softmax 0.9596 (1.0s)  calibrated 0.9531 (1.3s)  right: predict 0.813 argmax softmax 0.815 rest 0.788 calibrated 0.816
+satimage             k=6  ovr of pairs 0.9516  its softmax 0.9478 (0.2s)  one against the rest 0.9625, sigmoid shared out 0.9639 softmax 0.9645 (0.4s)  calibrated 0.9486 (0.4s)  right: predict 0.892 argmax softmax 0.892 rest 0.888 calibrated 0.893
+segmentation         k=7  ovr of pairs 0.9716  its softmax 0.9703 (0.0s)  one against the rest 0.9737, sigmoid shared out 0.9757 softmax 0.9840 (0.1s)  calibrated 0.9733 (0.2s)  right: predict 0.937 argmax softmax 0.937 rest 0.915 calibrated 0.937
+vehicle              k=4  ovr of pairs 0.8054  its softmax 0.8002 (0.0s)  one against the rest 0.8150, sigmoid shared out 0.8301 softmax 0.8347 (0.0s)  calibrated 0.7906 (0.1s)  right: predict 0.723 argmax softmax 0.723 rest 0.690 calibrated 0.723
+vowel                k=11 ovr of pairs 0.9836  its softmax 0.9857 (0.0s)  one against the rest 0.9761, sigmoid shared out 0.9762 softmax 0.9776 (0.1s)  calibrated 0.9835 (0.1s)  right: predict 0.894 argmax softmax 0.902 rest 0.838 calibrated 0.894
+waveform_40          k=3  ovr of pairs 0.9252  its softmax 0.9399 (0.3s)  one against the rest 0.9283, sigmoid shared out 0.9295 softmax 0.9284 (0.6s)  calibrated 0.9377 (0.7s)  right: predict 0.857 argmax softmax 0.857 rest 0.857 calibrated 0.857
+wine_quality_white   k=7 calibrated: ValueError: Requesting 5-fold cross-validation but provided less than 5 examples for at least one class.
+churn                k=2  own score 0.7982 (0.1s)  calibrated 0.7982 (0.4s)  answers yes: own 0.075 predict 0.075 calibrated 0.102 truth 0.148
+adult                k=2  own score 0.7110 (0.2s)  calibrated 0.7110 (0.5s)  answers yes: own 0.827 predict 0.827 calibrated 0.816 truth 0.763
+phoneme              k=2  own score 0.7982 (0.1s)  calibrated 0.7982 (0.4s)  answers yes: own 0.275 predict 0.275 calibrated 0.266 truth 0.308
+spambase             k=2  own score 0.9491 (0.2s)  calibrated 0.9491 (0.5s)  answers yes: own 0.367 predict 0.367 calibrated 0.369 truth 0.394

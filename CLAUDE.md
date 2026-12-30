@@ -3,7 +3,7 @@
 A Python package, `mlprofessor`, that measures how predictable one target
 column of one table is, and predicts one column of numbers ahead in time
 (`forecast()`, "Predicting ahead", below). The contract is `spec.md`. The decisions behind it are
-`docs/DECISIONS.md` (D1 to D107). The build order is `plan/tasks.json`; what the
+`docs/DECISIONS.md` (D1 to D112). The build order is `plan/tasks.json`; what the
 tests prove is `plan/test-plan.md`. The method and the table of common failures
 are in the skill `mlprofessor-build`.
 
@@ -32,8 +32,8 @@ variant in shards of twelve, the whole battery, the whole generated-table
 test, and the forecast judge with its self-test and its faults against the
 tests. Run it by hand (Actions > Long proofs > Run workflow, all of them or
 one); it also runs on a pull request that changes the workflow. Its suite
-leaves out only the six `tests/test_judge_tools*.py` files, because it runs
-those two tools directly, once instead of six times. It publishes nothing.
+leaves out only the seven `tests/test_judge_tools*.py` files, because it runs
+those two tools directly, once instead of seven times. It publishes nothing.
 On 2026-12-12, with the tenth pass and D89 in place, every job passed: the
 suite 2,368 tests; the gate 67 checks; the self-test 51 broken copies and 67
 pairs; the mutation check 132 variants; the battery 1,718 pairs holding, 7
@@ -53,8 +53,9 @@ copies and 83 of 83 faults seen by the tests
 (`docs/measurements/CP16/reports/long_proofs_github.txt`). **They no longer
 finish within 50 minutes:** that run took 13 minutes for the suite, 40 for the
 battery, up to 75 for a mutation shard, 2 hours 5 minutes for the forecast job
-(its limit is 240 minutes: D107) and 3 hours 39 minutes for the self-test. Not run there: `loop/run_loop.py doctor`,
-which is about the owner's machine.
+(its limit is 240 minutes: D107) and 3 hours 39 minutes for the self-test. Since the fifteenth pass the faults of
+`forecast()` run in shards of their own, twenty to a job. Not run there:
+`loop/run_loop.py doctor`, which is about the owner's machine.
 
 One gate check alone: add `--only <check id>`. The per-edit run adds `--fast`,
 which leaves out the slow checks (`--list` marks them); they run when you finish. A gate failure
@@ -186,6 +187,34 @@ rows, or the large ones do not fit under it together, the run stops with
 `fast_profile_group_too_large` and sends the caller to the full profile; when
 the full profile would stop too, its own error is raised. For entity columns
 only: under `duplicates="group"` the cap is a sample of rows.
+
+**The caller sets a model's parameters and the number of folds (D108 to D112; spec 2.8).**
+`params` maps a family that runs to its parameters, each one value, several, or a range
+(`{"min": 0.1, "max": 100, "times": 10}`; `--param svm.C=0.1:100:x10`). Every combination
+runs, in the catalogue's fixed order (`params.py`; spec 4.1.1), and none of that family's
+usual settings. `folds`, 2 to 20, is how many folds compare the configurations: 5, and 3 in
+`forecast()`, when nothing is said. The rules nothing may bend:
+
+1. **The folds choose, and the chosen setting alone is scored on the holdout, once,** however
+   many are asked for. No number of the holdout is written for another setting (F63).
+2. **`folds` moves neither the holdout nor any verdict of the leak screen,** which reads its
+   own five folds (three in a forecast) whatever the number (F62, M118, P37).
+3. **Every value is checked before anything is loaded, and what would be ignored is refused:**
+   a family that does not run, a parameter of the other task, a value it does not take (F67,
+   M115, M116, M119). At most 200 values for one parameter and 1,000 settings. Whatever a value
+   is, it is refused by name or taken: never an error of Python's own (`cp17_helpers.ODD`).
+4. **With neither passed every run is what it was,** but for `input.folds` and `input.params`.
+5. A parameter is scikit-learn's of the same name. The exceptions are the tool's own: the
+   network's three of its loop, `svm.max_rows`, and **`linear.alpha` 0, which is fitted by
+   least squares and never by `Ridge`** (M130: weights of 1e14 beside a category).
+
+**`lasso` and `svm` are families the caller names, never defaults (D109; spec 4.1.2, 4.1.3).**
+The fixed order is `linear`, `lasso`, `tree`, `forest`, `boosting`, `svm`, `network`; ridge
+regression is `linear` in a regression, and is not built twice. Both put a regression's target
+on the mean and the spread of the rows of each fit (M120, M121). A fit of the svm uses at most
+5,000 rows, drawn at random, within each class (`svm_rows_drawn` says so; M122, M123). **Its
+scores are not probabilities:** they are written between 0 and 1 in the machine's own order and
+never through a logistic, which would tie rows it tells apart (M124).
 
 **Two readings are pinned as the application has them (D72):** one
 `fold_not_scored` warning for each fold not scored, and `input.duplicate_rows`
@@ -372,17 +401,17 @@ warning beside `role_overridden` (its message does not say `excluded`), and
 the message of `time_order_undeclared` still names it. An override never
 silences what the tool says about the caller's own statement.
 
-**The caller chooses the model families (D92).** `models` is `None` or a
+**The caller chooses the model families (D92, D109).** `models` is `None` or a
 list, tuple or set of family names (`--models NAME[,NAME...]`): `linear`,
-`tree`, `forest`, `boosting`, `network`. The families that run are those
+`lasso`, `tree`, `forest`, `boosting`, `svm`, `network`. The families that run are those
 named, **in that fixed order whatever order was passed**; `None` is the
 profile's default set, which is what it always was (`linear`, `forest`,
 `boosting` under `full`; `linear`, `tree` under `fast`). Under `full` any of
-the five may be named (`tree` is the one configuration `tree-0`; all five
-are 25 configurations); under `fast` only `linear` and `tree`. An invalid
+the seven may be named (`tree` is the one configuration `tree-0`; all seven
+are 37 configurations); under `fast` only `linear` and `tree`. An invalid
 `models` is an `InputError` before anything is loaded: another type (a bare
 text is refused), empty, an item that is not text, a name that is not one of
-the five, or `forest`, `boosting` or `network` under `fast`. **A default
+the seven, or any but `linear` and `tree` under `fast`. **A default
 family left out is named:** one `default_family_left_out` warning, never
 when `models` is `None` or names every default family. `input.models` holds
 the families of the models table, in table order. Under the seam the seam's
@@ -390,9 +419,9 @@ families run whatever `models` holds.
 
 **The iteration cap is the caller's, and a fit that stops at it is named
 (D75, D92).** `max_iter` (`--max-iter N`) is a whole number of at least 1,
-default 1000, handed to the logistic regression and to the network and to
-nothing else: boosting's own `max_iter` is its number of trees and stays on
-the grid. When any fit of any configuration ends at the cap, in the folds,
+default 1000, handed to the logistic regression, the lasso and the network and
+to nothing else: boosting's own `max_iter` is its number of trees and the
+svm's its own cap, libsvm's ten million steps by default, and both are parameters of theirs. When any fit of any configuration ends at the cap, in the folds,
 the final fit or the fallback, one `not_converged` warning names every such
 configuration in table order and the cap; the fit's result is used as it
 is. **No `ConvergenceWarning` reaches the caller's Python `warnings` from a
@@ -429,8 +458,7 @@ holdout:** families are compared inside one run, by naming them together,
 where the folds choose. The inner tenth is drawn without regard to time
 order or entities; it decides when a fit stops and which pass is kept, and
 no reported score. Where a fold trains on a handful of rows the network
-cannot run. The settings of a family cannot be passed by the caller in this
-version. **On a rare class the network alone can still score far below the
+cannot run. **On a rare class the network alone can still score far below the
 default set, always too low and never too high:** the inner tenth of the
 final fit holds about 7.5% of the class's rows, so a class of about 100
 rows or fewer leaves under ten to stop on (with 2% of 2,000 rows, worse
@@ -454,8 +482,8 @@ task that does not own it:** each needs its decision first. Multiclass
 classification (D85) is built, with the tenth pass (D88), a caller's
 override of column roles (D76 point 5) with the eleventh (D90), and the
 caller's choice of families, `max_iter` and the network family (D67, D75)
-with the twelfth (D92). Grids set by the caller are on the roadmap and are
-not built.
+with the twelfth (D92), and a caller's settings and folds, the lasso and the
+svm with the fifteenth (D108 to D112).
 
 **No input ends in an error that is not named (D50 to D52).** Whatever type a
 column has and whatever it holds, in any role, the run ends in a result or in
@@ -472,7 +500,7 @@ the same named error as in a usable row; an infinite float in an object
 target is a missing target; and no `ProfileResult` can be made from a
 document that holds a float that is not finite, in any part of it.
 
-## Predicting ahead (D94 to D106; spec 13)
+## Predicting ahead (D94 to D106, D108 to D112; spec 13)
 
 `mlprofessor.forecast(data, target, time_col, steps=1, ...)` predicts the next
 `steps` rows of a column of numbers and measures how good such predictions were
@@ -531,9 +559,15 @@ choice, scores), `sarima`, `moves` (the `predalpha` family and how far), `spacin
    `forecast.csv` are never PredAlpha's. It is of the next row, whatever `steps` is.
    The gain over a good simple guess is small, and the result must go on saying so.
 
-The judge is `verify/forecast_check.py`: twenty-two checks, thirty-three broken
-copies (P1 to P33), its own `--selftest`. `verify/forecast_mutations.py` runs
-`tests/test_forecast_*.py` against those copies and fifty more (Q1 to Q50). Both
+13. **`params` and `folds` are `profile()`'s (D108; spec 13.11),** with SARIMA's orders and
+   PredAlpha's settings beside the seven families. An order left out is that of the first
+   usual setting. With several settings of PredAlpha, how far is said by the one whose sizes
+   came closest **before** the holdout (P38). Where a series has no room for the folds asked
+   for, `fewer_folds` says how many ran.
+
+The judge is `verify/forecast_check.py`: twenty-nine checks, forty-one broken
+copies (P1 to P41), its own `--selftest`. `verify/forecast_mutations.py` runs
+`tests/test_forecast_*.py` against those copies and fifty-eight more (Q1 to Q58). Both
 hold the broken line as text: **when a line they name changes, they stop with a
 harness error, and the fault is brought up to date in the same change.** There is
 no second implementation of `forecast()`: the battery, the generated tables and
@@ -548,7 +582,7 @@ forecast tests out.
 | Part of `profile.json` | Holds | On `ProfileResult` |
 |---|---|---|
 | `meta` | tool, schema version, profile, seed, `n_jobs`, library versions, `timing` | `to_dict()` |
-| `input` | source, kind, target, `time_col` as passed (a name or `false`, never null: D63), task requested, gap, rows, columns, duplicate rows, the `duplicates` argument (D49), `group_col` as passed (a name or `false`, never null: D63), `roles` as passed, in the table's column order, `{}` when nothing was passed (D90), `models`, the families of the models table in table order, and `max_iter`, the iteration cap, 1000 when none was passed (D92) | `to_dict()` |
+| `input` | source, kind, target, `time_col` as passed (a name or `false`, never null: D63), task requested, gap, rows, columns, duplicate rows, the `duplicates` argument (D49), `group_col` as passed (a name or `false`, never null: D63), `roles` as passed, in the table's column order, `{}` when nothing was passed (D90), `models`, the families of the models table in table order, and `max_iter`, the iteration cap, 1000 when none was passed (D92); `folds`, 5 when none was passed, and `params`, every value that ran for each parameter the caller set, `{}` when none was (D108, D111) | `to_dict()` |
 | `rows` | seven counts: loaded, four `dropped_` reasons, training, holdout | `.rows` |
 | `columns` | one record per input column: role (`target`, `time`, `group`, `feature`, `excluded`), kind, reason (`excluded_by_caller` for a column the caller excluded: D90), leak rule (also set for a feature the caller kept against the screen: D90), `shuffled_score`, `shuffled_skill` and `skill_fall` (null for a column that reached no model: D77), four counts (`n_infinite` also counts feature values too large for the tree models, above 3.4028234663852886e+38: D48; and the infinite cells of the target and of the time column: D57). `dtype` is the type as loaded: `object` for an object column read as numbers (D51) | `.columns` |
 | `task` | type (`classification` for any number of classes: D88), decided by rule or declared, distinct values, classes, positive class (null with three classes or more: D88; a text target is read without the white space round it: D46; a class value is written as a boolean, a number or text: D53) | `to_dict()` |
@@ -631,6 +665,16 @@ forecast tests out.
 | F55 | in a regression the network's predictions are never turned back from the standardised target (D92) | network.noise |
 | F56 | the network ignores the seed: two identical calls differ (D92) | network.deterministic |
 | F57 | the network's stopping rule reads accuracy on its inner rows, not the loss: on a rare class it keeps the weights of its first pass (D93) | network.rare_class |
+| F58 | `params` is recorded and not applied: the family's usual settings run (D108) | params.only_asked_run |
+| F59 | the settings are listed in the models table and never reach the estimator (D108) | params.reach_the_model |
+| F60 | the end of a range is left out: 0.1 to 0.3 by 0.1 is two values (D110) | params.range_ends_in |
+| F61 | `folds` is recorded and five folds run all the same (D111) | folds.as_asked |
+| F62 | the number of folds moves the holdout and what the leak screen reads (D111) | folds.move_nothing_else |
+| F63 | of the settings asked for, the one that does best on the holdout is taken (D108) | params.chosen_by_folds |
+| F64 | the `lasso` is listed and a ridge penalty is fitted: no column is left out (D109) | lasso.leaves_columns_out |
+| F65 | in a regression the svm's predictions are never turned back from the standardised target (D109) | svm.learns_the_curve |
+| F66 | a fit of the svm used a draw of its rows and nothing says so (D109) | svm.rows_drawn_named |
+| F67 | `params` sets a family that does not run, and it is dropped in silence (D110) | params.unused_stops |
 
 F6b, F6c, F6d, F7b, F7c, F7d, F8b, F12b and F14b are the other forms of F6,
 F7, F8, F12 and F14, each with a broken copy of the reference of its own (D46,
@@ -644,12 +688,14 @@ F2 are also named by a check of that pass. F43 to F49 are the parts of the
 eleventh pass, the caller's override of column roles, each half built in a
 broken copy (D90, D91). F50 to F56 are the parts of the twelfth pass, the
 caller's choice of families, the cap and the network, each half built in a
-broken copy (D92), and F57 is the stopping rule its review replaced (D93). F23 to F28 are the faults the judge's two other tools found on their first
+broken copy (D92), and F57 is the stopping rule its review replaced (D93). F58 to F67 are
+the parts of the fifteenth pass, a caller's settings and folds, the lasso and
+the svm (D108 to D112). F23 to F28 are the faults the judge's two other tools found on their first
 run (D73), each with a broken copy, a gate run and a check of its own (D74).
 **Every check in this table is seen to fail on the broken copy of the mode it
 names**, in every run of the gate's self-test (`verify/smoke_test.py
---selftest`: sixty-six broken copies and 82 pairs of a check and its mode,
-among 82 checks; it takes about 26 minutes, measured before the tenth pass), which
+--selftest`: seventy-six broken copies and 92 pairs of a check and its mode,
+among 92 checks; it takes hours: "The long proofs on GitHub", above), which
 prints the table that proves it and fails if one pair is missing. The nine
 pairs of the tenth pass were first proven by hand on a two-core machine;
 the self-test then passed with them on GitHub's runners (2026-12-12, D89):
@@ -840,7 +886,7 @@ the holdout, where skill has no value and must be reported as null. Each is
 seen to fail on another mode's broken copy in every self-test: its list of
 checks never seen to fail is empty.
 
-## The judge's two other tools (D56, D71, D72, D73, D74, D76, D77, D78, D80, D81, D85, D88, D90, D92)
+## The judge's two other tools (D56, D71, D72, D73, D74, D76, D77, D78, D80, D81, D85, D88, D90, D92, D112)
 
 Neither is part of the gate, so neither runs on an edit. Each has its own
 command, the gate's exit codes, and writes under `verify/artifacts/` only.
@@ -943,6 +989,14 @@ python verify/generated_tables.py mlprofessor
   names is compared exactly under time order, where both sides fit the same
   rows, and listed, not compared, elsewhere. Nothing is added to the open
   list.
+- **A caller's settings and folds (D112).** A gate run's `--param` and `--folds` are
+  carried by every change. Five fast runs of the fifteenth pass join the battery, and
+  two changes are tried on every run: `usual_setting_stated` gives the usual setting and
+  the usual folds by name and claims the same files, and `three_folds` claims that nothing
+  a number of folds does not decide has moved. That is 2,644 tool runs. The generated
+  tables gain a series numbered from 5,000,000 (`--fifteenth N`, 200 by default) with a
+  `params` and a `folds` drawn from the seed, right and wrong: 1,700 tables by default.
+  Nothing is added to either list.
 - **One extreme cell.** The battery's claim for it (D74): skill in the run's
   band; or the result names the row or the value, and the same call on the
   table without the named rows is in the band. The judge makes that second
@@ -957,7 +1011,8 @@ python verify/generated_tables.py mlprofessor
   ratchet, so neither can be strict while the build is under way. For the
   tenth pass the strict test is `tests/test_judge_tools_pass10.py`, owned by
   T84, for the eleventh `tests/test_judge_tools_pass11.py`, owned by T89,
-  and for the twelfth `tests/test_judge_tools_pass12.py`, owned by T94. The tenth pass was built in one session (D88), so it has no list of owned
+  for the twelfth `tests/test_judge_tools_pass12.py`, owned by T94,
+  and for the fifteenth `tests/test_judge_tools_pass15.py`, owned by T103. The tenth pass was built in one session (D88), so it has no list of owned
   failures: the three older files are as the ninth pass left them
   (`tests/test_judge_tools.py` and `tests/test_judge_tools_pass8.py`
   accepting, `tests/test_judge_tools_pass9.py` strict), and all four ask for
@@ -1092,6 +1147,7 @@ suite, each in the way that can see it:
 | M111 | in a classification the network's inner tenth is drawn without regard to class (D93) | `test_guard_models.py::test_m111_the_inner_tenth_is_stratified` |
 | M112 | `not_converged` is never raised for the network: its own count of passes is not read (D93) | `test_guard_models.py::test_m112_the_network_reaching_the_cap_is_named` |
 | M113 | linear algebra is given no limit on its threads (D17, D99) | `test_profile_threads.py::test_the_first_call_of_a_process_is_held_like_the_next` |
+| M114 to M130 | the small faults of the fifteenth pass (D108 to D112): settings laid out, counted or recorded wrongly, an argument that is not refused, the folds where they may not reach, each step of the lasso and the svm done wrongly, `linear.alpha` 0 handed to `Ridge` | spec 8.1 has each with its tests, in `test_params_*.py`, `test_folds.py`, `test_lasso.py` and `test_svm.py` |
 
 A guard that fails means the application is wrong, not the test. Three more
 tests of that kind hold what was decided and the application already does:
@@ -1102,11 +1158,12 @@ is never skipped, before a header of two columns as before one of three
 (`test_guard_header_lines.py`, which fails on F6d).
 
 The mutation check runs the whole suite against the reference and against
-each of one hundred and seventy-nine variants of it: the sixty-six of the table
-above and M1 to M113. The good reference must fail nothing, and every variant
+each of two hundred and six variants of it: the seventy-six of the table
+above and M1 to M130. The good reference must fail nothing, and every variant
 at least one test. It leaves out `tests/test_judge_tools.py` and each pass's
-own file of that kind (`_pass8`, `_pass9`, `_pass10`, `_pass11`, `_pass12`), which run the judge's two other
-tools on the application. `--only` runs some cases alone. In the session of
+own file of that kind (`_pass8`, `_pass9`, `_pass10`, `_pass11`, `_pass12`, `_pass15`), which run the judge's two other
+tools on the application, and the tests of what the reference does not have: `forecast()`,
+and the list of what may be set. `--only` runs some cases alone. In the session of
 the tenth pass it was run on the good reference and the 19 new variants
 (none of 2,327 tests fails on the good one; each variant fails at least
 one); the whole check then passed on GitHub's runners (2026-12-12, D89),
@@ -1125,7 +1182,11 @@ tests), after D93: the good reference fails none, and each variant fails
 between 3 and 60, the guards named for it among them
 (`docs/measurements/CP13/reports/mini_mutation.txt`); the whole check then
 passed on GitHub's runners (2026-12-29), in fifteen shards: each of the 179
-variants fails at least one test, and the good reference none of 2,899.
+variants fails at least one test, and the good reference none of 2,899. In the
+session of the fifteenth pass the twenty-seven new variants (F58 to F67, M114 to
+M130) and the good reference were run against the pass's own test files (333
+tests): the good reference fails none, and each variant at least one
+(`docs/measurements/CP17/reports/mini_mutation.txt`).
 
 Eleven of these faults were each held by one test until the seventh pass (M1,
 M5, M6, M8, M10, M11, M12, M17, M21, M23, M28). Each has a second, by another
@@ -1172,7 +1233,10 @@ pinned the signature, each now accepting it as built for its pass or with
 profile, which leaves a command that names `forest`, `boosting` or
 `network` to run as written. `tests/test_models_argument.py` pins the
 fourteen. The thirteenth pass loosens one (D59, D94): the README test that held
-every command to the options of `profile` holds each to its own command's.
+every command to the options of `profile` holds each to its own command's. The
+fifteenth pass loosens eleven (D59, D108, D111), those that pinned the parameters of a
+call, the keys of `input`, the public names or the commands there are, and one helper;
+`plan/test-plan.md` names each.
 
 **The type matrix (D52).** `tests/test_type_matrix.py` runs `profile()` on
 about 800 small tables: every kind of pandas column (each integer and float
@@ -1277,8 +1341,8 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
 ## Code conventions
 
 - Modular code: one concern per module (`load`, `columns`, `task`, `split`,
-  `metrics`, `preprocess`, `models`, `leakage`, `uncertainty`, `pipeline`,
-  `result`, `cli`; for `forecast()` `ahead`, `series`, `sarima`, `moves`, `spacing`,
+  `metrics`, `preprocess`, `models`, `svm`, `params` (what may be set, and how it is
+  read), `listing` (the list of it), `leakage`, `uncertainty`, `pipeline`, `result`, `cli`; for `forecast()` `ahead`, `series`, `sarima`, `moves`, `spacing`,
   `forecast_result`), with `stages.py` and `extensions.py` as thin facades.
 - PEP 8. Short docstrings rather than long ones. Names that say which rows a
   thing holds (`train_rows`, `holdout_rows`), never just `data`.
@@ -1290,9 +1354,9 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
 - Do not edit the harness: `verify/`, `plan/`, `spec.md`, `CLAUDE.md`,
   `tests/`, `loop/`, `.claude/`. If a check, a test or the spec looks wrong,
   stop and say so plainly, with the evidence. Never widen a band.
-- `verify/reference/` is the judge's own fixture, with one hundred and
-  seventy-nine deliberate faults wired into it (sixty-six the gate catches,
-  one hundred and thirteen only the tests are relied on for). It is not a starting point: do not copy from it.
+- `verify/reference/` is the judge's own fixture, with two hundred and six
+  deliberate faults wired into it (seventy-six the gate catches,
+  one hundred and thirty only the tests are relied on for). It is not a starting point: do not copy from it.
 - `verify/battery.py` and `verify/generated_tables.py` are the judge's too.
   Run them; never edit them, and never add a pair or a finding to their lists.
 - Application code never mentions the gate, the tests or the loop.

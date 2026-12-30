@@ -1,0 +1,86 @@
+How many steps a fit of the support vector machine needs, with no limit (60 seconds each at most).
+Noisy tables of 20 columns; one core of a shared two-core machine; scikit-learn 1.9.1.
+class rbf gamma scale C 1 n 1000:    0.02 s,       1012 steps, 22.42 us a step, ended itself, 813 vectors
+class rbf gamma scale C 10 n 1000:    0.04 s,       4924 steps, 8.36 us a step, ended itself, 810 vectors
+class rbf gamma scale C 100 n 1000:    0.07 s,       6030 steps, 11.98 us a step, ended itself, 809 vectors
+class rbf gamma scale C 1000 n 1000:    0.08 s,       6030 steps, 12.93 us a step, ended itself, 809 vectors
+class rbf gamma scale C 100000 n 1000:    0.06 s,       6030 steps, 10.22 us a step, ended itself, 809 vectors
+class rbf gamma scale C 1 n 5000:    0.55 s,       4689 steps, 117.40 us a step, ended itself, 3638 vectors
+class rbf gamma scale C 10 n 5000:    1.31 s,      29473 steps, 44.39 us a step, ended itself, 3628 vectors
+class rbf gamma scale C 100 n 5000:    2.36 s,      63296 steps, 37.34 us a step, ended itself, 3470 vectors
+class rbf gamma scale C 1000 n 5000:    2.01 s,      64023 steps, 31.40 us a step, ended itself, 3460 vectors
+class rbf gamma scale C 100000 n 5000:    1.93 s,      64023 steps, 30.22 us a step, ended itself, 3460 vectors
+class rbf gamma 0.01 C 1 n 1000:    0.02 s,        648 steps, 28.82 us a step, ended itself, 777 vectors
+class rbf gamma 0.01 C 10 n 1000:    0.02 s,       2845 steps, 8.28 us a step, ended itself, 715 vectors
+class rbf gamma 0.01 C 100 n 1000:    0.07 s,      21336 steps, 3.42 us a step, ended itself, 675 vectors
+class rbf gamma 0.01 C 1000 n 1000:    0.30 s,      76049 steps, 3.92 us a step, ended itself, 648 vectors
+class rbf gamma 0.01 C 100000 n 1000:    0.34 s,      90511 steps, 3.75 us a step, ended itself, 644 vectors
+class rbf gamma 0.01 C 1 n 5000:    0.41 s,       3210 steps, 127.87 us a step, ended itself, 3600 vectors
+class rbf gamma 0.01 C 10 n 5000:    0.53 s,      14235 steps, 37.13 us a step, ended itself, 3362 vectors
+class rbf gamma 0.01 C 100 n 5000:    1.60 s,     113280 steps, 14.11 us a step, ended itself, 3253 vectors
+class rbf gamma 0.01 C 1000 n 5000:   13.00 s,     904861 steps, 14.37 us a step, ended itself, 3051 vectors
+class rbf gamma 0.01 C 100000 n 5000: not ended in 60 s
+class linear C 1 n 1000:    0.04 s,      49405 steps, 0.90 us a step, ended itself, 729 vectors
+class linear C 10 n 1000:    0.22 s,     407035 steps, 0.55 us a step, ended itself, 730 vectors
+class linear C 100 n 1000:    2.03 s,    4956883 steps, 0.41 us a step, ended itself, 729 vectors
+class linear C 1000 n 1000:   28.66 s,   99634104 steps, 0.29 us a step, ended itself, 730 vectors
+class linear C 100000 n 1000: not ended in 60 s
+class linear C 1 n 5000:    0.92 s,     141888 steps, 6.49 us a step, ended itself, 3578 vectors
+class linear C 10 n 5000:    4.11 s,    1324209 steps, 3.10 us a step, ended itself, 3580 vectors
+class linear C 100 n 5000:   35.59 s,   20382322 steps, 1.75 us a step, ended itself, 3580 vectors
+class linear C 1000 n 5000: not ended in 60 s
+class linear C 100000 n 5000: not ended in 60 s
+number rbf gamma scale C 1 n 1000:    0.06 s,       1677 steps, 35.83 us a step, ended itself, 894 vectors
+number rbf gamma scale C 10 n 1000:    0.09 s,       6309 steps, 14.05 us a step, ended itself, 918 vectors
+number rbf gamma scale C 100 n 1000:    0.07 s,       7023 steps, 10.18 us a step, ended itself, 917 vectors
+number rbf gamma scale C 1000 n 1000:    0.10 s,       7023 steps, 13.96 us a step, ended itself, 917 vectors
+number rbf gamma scale C 100000 n 1000:    0.08 s,       7023 steps, 10.90 us a step, ended itself, 917 vectors
+number rbf gamma scale C 1 n 5000:    0.70 s,       8605 steps, 80.97 us a step, ended itself, 4539 vectors
+number rbf gamma scale C 10 n 5000:    2.74 s,      51293 steps, 53.47 us a step, ended itself, 4569 vectors
+number rbf gamma scale C 100 n 5000:    6.68 s,     101014 steps, 66.10 us a step, ended itself, 4639 vectors
+number rbf gamma scale C 1000 n 5000:    5.65 s,     102147 steps, 55.33 us a step, ended itself, 4636 vectors
+number rbf gamma scale C 100000 n 5000:    5.72 s,     102147 steps, 55.95 us a step, ended itself, 4636 vectors
+number rbf gamma 0.01 C 1 n 1000:    0.03 s,        854 steps, 30.68 us a step, ended itself, 901 vectors
+number rbf gamma 0.01 C 10 n 1000:    0.04 s,       6627 steps, 6.73 us a step, ended itself, 907 vectors
+number rbf gamma 0.01 C 100 n 1000:    0.27 s,      45986 steps, 5.78 us a step, ended itself, 915 vectors
+number rbf gamma 0.01 C 1000 n 1000:    1.10 s,     160352 steps, 6.87 us a step, ended itself, 908 vectors
+number rbf gamma 0.01 C 100000 n 1000:    1.37 s,     198661 steps, 6.89 us a step, ended itself, 913 vectors
+number rbf gamma 0.01 C 1 n 5000:    0.59 s,       4599 steps, 129.37 us a step, ended itself, 4545 vectors
+number rbf gamma 0.01 C 10 n 5000:    1.29 s,      28995 steps, 44.50 us a step, ended itself, 4526 vectors
+number rbf gamma 0.01 C 100 n 5000:   11.14 s,     343999 steps, 32.39 us a step, ended itself, 4549 vectors
+number rbf gamma 0.01 C 1000 n 5000: not ended in 60 s
+number rbf gamma 0.01 C 100000 n 5000: not ended in 60 s
+number linear C 1 n 1000:    0.09 s,      68314 steps, 1.34 us a step, ended itself, 914 vectors
+number linear C 10 n 1000:    0.56 s,     609760 steps, 0.93 us a step, ended itself, 913 vectors
+number linear C 100 n 1000:    5.52 s,   10667456 steps, 0.52 us a step, ended itself, 912 vectors
+number linear C 1000 n 1000:   46.78 s,   88883889 steps, 0.53 us a step, ended itself, 910 vectors
+number linear C 100000 n 1000: not ended in 60 s
+number linear C 1 n 5000:    2.46 s,     159578 steps, 15.42 us a step, ended itself, 4570 vectors
+number linear C 10 n 5000:   13.03 s,    1768884 steps, 7.36 us a step, ended itself, 4569 vectors
+number linear C 100 n 5000: not ended in 60 s
+number linear C 1000 n 5000: not ended in 60 s
+number linear C 100000 n 5000: not ended in 60 s
+
+The two usual settings that are not above.
+class rbf gamma 0.1 C 10 n 1000:    0.03 s,       2526 steps, 12.83 us a step, ended itself, 945 vectors
+class rbf gamma 0.001 C 100 n 1000:    0.02 s,       3510 steps, 6.70 us a step, ended itself, 737 vectors
+class rbf gamma 0.1 C 10 n 5000:    1.34 s,      18139 steps, 73.98 us a step, ended itself, 4274 vectors
+class rbf gamma 0.001 C 100 n 5000:    0.60 s,      18395 steps, 32.74 us a step, ended itself, 3520 vectors
+number rbf gamma 0.1 C 10 n 1000:    0.04 s,       2327 steps, 17.80 us a step, ended itself, 912 vectors
+number rbf gamma 0.001 C 100 n 1000:    0.07 s,       7301 steps, 9.06 us a step, ended itself, 911 vectors
+number rbf gamma 0.1 C 10 n 5000:    1.73 s,      19955 steps, 86.53 us a step, ended itself, 4525 vectors
+number rbf gamma 0.001 C 100 n 5000:    1.10 s,      34536 steps, 31.94 us a step, ended itself, 4537 vectors
+
+What a fit that is stopped is worth, beside the same fit with no limit.
+class C 1000 n 1000 cap        -1:   24.7 s,   67055620 steps, score on new rows 0.7234, correlation with the full fit 1.0000
+class C 1000 n 1000 cap  10000000:   14.0 s,   10000000 steps, score on new rows 0.7230, correlation with the full fit 0.9996
+class C 1000 n 1000 cap   1000000:    5.1 s,    1000000 steps, score on new rows 0.6151, correlation with the full fit 0.4027
+class C 1000 n 1000 cap    100000:    0.5 s,     100000 steps, score on new rows 0.4109, correlation with the full fit -0.2437
+number C 1000 n 1000 cap        -1:   59.5 s,  117832120 steps, score on new rows 0.2098, correlation with the full fit 1.0000
+number C 1000 n 1000 cap  10000000:   32.8 s,   10000000 steps, score on new rows 0.2094, correlation with the full fit 0.9939
+number C 1000 n 1000 cap   1000000:   11.9 s,    1000000 steps, score on new rows 0.0735, correlation with the full fit 0.5923
+number C 1000 n 1000 cap    100000:    1.3 s,     100000 steps, score on new rows -0.5662, correlation with the full fit 0.8163
+class C 100 n 5000 cap        -1:   37.4 s,   13484381 steps, score on new rows 0.7414, correlation with the full fit 1.0000
+class C 100 n 5000 cap  10000000:   39.1 s,   10000000 steps, score on new rows 0.7413, correlation with the full fit 1.0000
+class C 100 n 5000 cap   1000000:   27.0 s,    1000000 steps, score on new rows 0.7072, correlation with the full fit 0.8653
+class C 100 n 5000 cap    100000:    2.9 s,     100000 steps, score on new rows 0.5207, correlation with the full fit 0.0904

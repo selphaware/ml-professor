@@ -5,42 +5,72 @@ returns a new unfitted estimator. The same shape serves the built-in families
 and those given through `extensions.use`.
 """
 import warnings
+from contextlib import contextmanager
 from numbers import Integral
 
 import numpy as np
 
 from mlprofessor import errors, extensions
+from mlprofessor import params as catalogue
+from mlprofessor.svm import SupportVectors
 
 CLASSIFICATION = "classification"
 REGRESSION = "regression"
 
-# The built-in families, in the order of the models table and of the tie-break (CP13).
-FAMILY_NAMES = ("linear", "tree", "forest", "boosting", "network")
+# The built-in families, in the order of the models table and of the tie-break (CP13, CP17).
+FAMILY_NAMES = catalogue.FAMILIES
 DEFAULT_FAMILIES = {"full": ("linear", "forest", "boosting"), "fast": ("linear", "tree")}
 FAST_FAMILIES = ("linear", "tree")
 DEFAULT_MAX_ITER = 1000
+# scikit-learn's solvers of a ridge regression that go step by step, up to a cap.
+STEPWISE_RIDGE = ("lbfgs", "lsqr", "sag", "saga", "sparse_cg")
 
 
-class _CappedMaker:
-    """The `make` of a built-in family that iterates up to a cap: hands on `max_iter`."""
+class ScaledTarget:
+    """A regression fitted on the target put on a mean of 0 and a spread of 1 over the rows of
+    the fit, so that one setting means the same on every table; its predictions are turned
+    back."""
 
-    def __init__(self, build, max_iter):
-        self.build = build
-        self.max_iter = max_iter
+    def __init__(self, estimator):
+        self.estimator = estimator
 
-    def __call__(self, task, params, seed, n_jobs):
-        return self.build(task, params, seed, n_jobs, self.max_iter)
+    def fit(self, X, y):
+        values = np.asarray(y, dtype=float).reshape(-1)
+        self.mean_ = float(np.mean(values))
+        self.scale_ = float(np.std(values)) or 1.0
+        self.estimator.fit(X, (values - self.mean_) / self.scale_)
+        return self
+
+    def predict(self, X):
+        return np.asarray(self.estimator.predict(X), dtype=float) * self.scale_ + self.mean_
 
 
-def _make_linear(task, params, seed, n_jobs, max_iter=DEFAULT_MAX_ITER):
-    from sklearn.linear_model import LogisticRegression, Ridge
+# Each `_make` is handed every parameter of the catalogue: the caller's, or its default.
+
+def _make_linear(task, params, seed, n_jobs, max_iter):
+    from sklearn.linear_model import LinearRegression, LogisticRegression, Ridge
 
     if task == CLASSIFICATION:
-        return LogisticRegression(max_iter=max_iter, **params)
-    return Ridge(**params)
+        return LogisticRegression(max_iter=max_iter, random_state=seed, **params)
+    if params["alpha"] == 0:
+        # No penalty. A category's columns add up to the constant, so many lines fit equally
+        # well: this takes the smallest, where `Ridge` can end at weights of 1e14.
+        return LinearRegression(fit_intercept=params["fit_intercept"],
+                                positive=params["positive"])
+    # Solved directly it has no cap; a solver the caller names that goes step by step has.
+    stepwise = params["solver"] in STEPWISE_RIDGE or params["positive"]
+    return Ridge(max_iter=max_iter if stepwise else None, random_state=seed, **params)
 
 
-def _make_tree(task, params, seed, n_jobs):
+def _make_lasso(task, params, seed, n_jobs, max_iter):
+    from sklearn.linear_model import Lasso, LogisticRegression
+
+    if task == CLASSIFICATION:
+        return LogisticRegression(l1_ratio=1.0, max_iter=max_iter, random_state=seed, **params)
+    return ScaledTarget(Lasso(max_iter=max_iter, random_state=seed, **params))
+
+
+def _make_tree(task, params, seed, n_jobs, max_iter):
     from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
     if task == CLASSIFICATION:
@@ -48,7 +78,7 @@ def _make_tree(task, params, seed, n_jobs):
     return DecisionTreeRegressor(random_state=seed, **params)
 
 
-def _make_forest(task, params, seed, n_jobs):
+def _make_forest(task, params, seed, n_jobs, max_iter):
     """A forest fitted with `n_jobs` threads and predicting on one."""
     from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 
@@ -63,26 +93,24 @@ def _make_forest(task, params, seed, n_jobs):
             self.n_jobs = 1
             return super().predict_proba(X)
 
-    return _Forest(n_estimators=100, random_state=seed, n_jobs=n_jobs, **params)
+    return _Forest(random_state=seed, n_jobs=n_jobs, **params)
 
 
-def forest_maker():
-    """The `make` of the built-in forest family: its shuffles are predicted side by side."""
-    return _make_forest
-
-
-def _make_boosting(task, params, seed, n_jobs):
+def _make_boosting(task, params, seed, n_jobs, max_iter):
     from sklearn.ensemble import (HistGradientBoostingClassifier,
                                   HistGradientBoostingRegressor)
 
     cls = (HistGradientBoostingClassifier if task == CLASSIFICATION
            else HistGradientBoostingRegressor)
-    return cls(random_state=seed, early_stopping=False, **params)
+    return cls(random_state=seed, **params)
 
 
-NETWORK_PATIENCE = 30
-NETWORK_MIN_IMPROVEMENT = 0.0001
-NETWORK_INNER_SHARE = 0.1
+def _make_svm(task, params, seed, n_jobs, max_iter):
+    return SupportVectors(task, params, seed)
+
+
+# The parameters of the network that are the tool's own loop's, not scikit-learn's.
+NETWORK_LOOP = ("n_iter_no_change", "tol", "validation_fraction")
 
 
 class _Network:
@@ -104,15 +132,16 @@ class _Network:
         from sklearn.neural_network import MLPClassifier, MLPRegressor
 
         cls = MLPClassifier if self.task == CLASSIFICATION else MLPRegressor
-        return cls(hidden_layer_sizes=tuple(int(n) for n in self.params["hidden_layer_sizes"]),
-                   alpha=self.params["alpha"], solver="adam", activation="relu",
-                   learning_rate_init=0.01, random_state=self.seed)
+        given = {name: value for name, value in self.params.items() if name not in NETWORK_LOOP}
+        given["hidden_layer_sizes"] = tuple(int(n) for n in given["hidden_layer_sizes"])
+        return cls(random_state=self.seed, **given)
 
     def fit(self, X, y):
         from sklearn.metrics import log_loss
         from sklearn.model_selection import train_test_split
 
         classify = self.task == CLASSIFICATION
+        patience, least_gain, inner_share = (self.params[name] for name in NETWORK_LOOP)
         target = np.asarray(y)
         if not classify:
             values = np.asarray(target, dtype=float).reshape(-1)
@@ -121,7 +150,7 @@ class _Network:
             self.scale_ = 1.0 if deviation == 0 else deviation
             target = (values - self.mean_) / self.scale_
         x_train, x_inner, y_train, y_inner = train_test_split(
-            X, target, test_size=NETWORK_INNER_SHARE, random_state=self.seed,
+            X, target, test_size=inner_share, random_state=self.seed,
             stratify=target if classify else None)
         network = self._estimator()
         classes = np.unique(target) if classify else None
@@ -133,15 +162,14 @@ class _Network:
             else:
                 network.partial_fit(x_train, y_train)
                 loss = float(np.mean((network.predict(x_inner) - y_inner) ** 2))
-            if np.isfinite(loss) and (best_loss is None
-                                      or best_loss - loss > NETWORK_MIN_IMPROVEMENT):
+            if np.isfinite(loss) and (best_loss is None or best_loss - loss > least_gain):
                 best_loss = loss
                 kept = ([c.copy() for c in network.coefs_],
                         [b.copy() for b in network.intercepts_])
                 waited = 0
             else:
                 waited += 1
-                if waited == NETWORK_PATIENCE:
+                if waited == patience:
                     patience_ended = True
                     break
         if kept is None:
@@ -161,15 +189,47 @@ class _Network:
         return standardised * self.scale_ + self.mean_
 
 
-def _make_network(task, params, seed, n_jobs, max_iter=DEFAULT_MAX_ITER):
+def _make_network(task, params, seed, n_jobs, max_iter):
     """The network of CP13 section 4, trained by the tool's own loop."""
     return _Network(task, params, seed, max_iter)
 
 
-# The grids of spec 4.1, index 0 (the family's default) first.
+BUILDERS = {"linear": _make_linear, "lasso": _make_lasso, "tree": _make_tree,
+            "forest": _make_forest, "boosting": _make_boosting, "svm": _make_svm,
+            "network": _make_network}
+
+
+class Maker:
+    """The `make` of a built-in family: the settings given, over the catalogue's defaults."""
+
+    def __init__(self, family, max_iter, of=None):
+        self.family = family
+        self.max_iter = max_iter
+        self.of = of or catalogue.PROFILE
+
+    def __call__(self, task, params, seed, n_jobs):
+        every = {**catalogue.defaults(self.family, task, self.of), **params}
+        return BUILDERS[self.family](task, every, seed, n_jobs, self.max_iter)
+
+
+def fits_side_by_side(make):
+    """Whether the family's fits run beside one another: each takes one thread, and long."""
+    return getattr(make, "family", None) == "svm"
+
+
+def predicts_side_by_side(make):
+    """Whether the family's predictions of the shuffled holdout run beside one another."""
+    return getattr(make, "family", None) in ("forest", "svm")
+
+
+# The usual settings of spec 4.1, index 0 (the family's default) first.
 _LINEAR_GRID = {
     CLASSIFICATION: (("C",), [(1.0,), (0.001,), (0.01,), (0.1,), (10.0,), (100.0,)]),
     REGRESSION: (("alpha",), [(1.0,), (0.01,), (0.1,), (10.0,), (100.0,), (1000.0,)]),
+}
+_LASSO_GRID = {
+    CLASSIFICATION: (("C",), [(1.0,), (0.01,), (0.03,), (0.1,), (0.3,), (10.0,)]),
+    REGRESSION: (("alpha",), [(0.01,), (0.0001,), (0.001,), (0.003,), (0.03,), (0.1,)]),
 }
 _FOREST_GRID = {
     CLASSIFICATION: [(1, "sqrt"), (1, 1 / 3), (5, "sqrt"), (5, 1 / 3), (20, "sqrt"), (20, 1 / 3)],
@@ -177,6 +237,8 @@ _FOREST_GRID = {
 }
 _BOOSTING_GRID = [(31, 0.1, 100), (31, 0.05, 300), (7, 0.1, 100),
                   (7, 0.05, 300), (63, 0.1, 100), (63, 0.05, 300)]
+_SVM_GRID = [(1.0, "scale"), (10.0, "scale"), (10.0, 0.1), (10.0, 0.01), (100.0, 0.01),
+             (100.0, 0.001)]
 # `hidden_layer_sizes` is held as a list of whole numbers, as `models[].params` writes it.
 _NETWORK_GRID = [([100], 0.0001), ([100], 0.01), ([32], 0.0001), ([32], 0.01),
                  ([64, 32], 0.0001), ([64, 32], 0.01)]
@@ -187,37 +249,45 @@ def _grid(names, rows):
     return [dict(zip(names, row)) for row in rows]
 
 
-def builtin_families(task, profile, names=None, max_iter=DEFAULT_MAX_ITER):
+def usual_settings(family, task, profile="full"):
+    """The settings a family runs when the caller sets none of its parameters."""
+    if family == "linear":
+        rows = _grid(*_LINEAR_GRID[task])
+        return rows[:1] if profile == "fast" else rows
+    if family == "lasso":
+        return _grid(*_LASSO_GRID[task])
+    if family == "forest":
+        return _grid(("min_samples_leaf", "max_features"), _FOREST_GRID[task])
+    if family == "boosting":
+        return _grid(("max_leaf_nodes", "learning_rate", "max_iter"), _BOOSTING_GRID)
+    if family == "svm":
+        return _grid(("C", "gamma"), _SVM_GRID)
+    if family == "network":
+        return [{"hidden_layer_sizes": list(sizes), "alpha": alpha}
+                for sizes, alpha in _NETWORK_GRID]
+    return [{}]
+
+
+def written(setting):
+    """One setting as the models table writes it: a value that is a list as a list."""
+    return {name: list(value) if isinstance(value, tuple) else value
+            for name, value in setting.items()}
+
+
+def builtin_families(task, profile, names=None, max_iter=DEFAULT_MAX_ITER, asked=None):
     """The built-in families named by `names` (the profile's default set when None), in
-    the fixed order of `FAMILY_NAMES`, whatever order `names` is in."""
+    the fixed order of `FAMILY_NAMES`, whatever order `names` is in. A family in `asked`
+    (`{family: {parameter: values}}`) runs every combination of those values, and the others
+    their usual settings."""
     if profile not in DEFAULT_FAMILIES:
         raise NotImplementedError(f"the {profile!r} profile's families are not built yet")
     wanted = set(DEFAULT_FAMILIES[profile] if names is None else names)
-    linear_make = _CappedMaker(_make_linear, max_iter)
-    if profile == "fast":
-        linear_default = {"C": 1.0} if task == CLASSIFICATION else {"alpha": 1.0}
-        available = {
-            "linear": {"name": "linear", "grid": [linear_default], "make": linear_make},
-            "tree": {"name": "tree", "grid": [{}], "make": _make_tree},
-        }
-    else:
-        available = {
-            "linear": {"name": "linear", "grid": _grid(*_LINEAR_GRID[task]),
-                       "make": linear_make},
-            "tree": {"name": "tree", "grid": [{}], "make": _make_tree},
-            "forest": {"name": "forest", "grid": _grid(("min_samples_leaf", "max_features"),
-                                                       _FOREST_GRID[task]),
-                       "make": _make_forest},
-            "boosting": {"name": "boosting",
-                         "grid": _grid(("max_leaf_nodes", "learning_rate", "max_iter"),
-                                       _BOOSTING_GRID),
-                         "make": _make_boosting},
-            "network": {"name": "network",
-                        "grid": [{"hidden_layer_sizes": list(sizes), "alpha": alpha}
-                                 for sizes, alpha in _NETWORK_GRID],
-                        "make": _CappedMaker(_make_network, max_iter)},
-        }
-    return [available[name] for name in FAMILY_NAMES if name in wanted and name in available]
+    allowed = FAST_FAMILIES if profile == "fast" else FAMILY_NAMES
+    asked = asked or {}
+    return [{"name": name, "make": Maker(name, max_iter),
+             "grid": ([written(s) for s in catalogue.settings(asked[name])] if name in asked
+                      else usual_settings(name, task, profile))}
+            for name in FAMILY_NAMES if name in wanted and name in allowed]
 
 
 def seam_in_force():
@@ -225,13 +295,13 @@ def seam_in_force():
     return extensions.current_overrides()["families"] is not None
 
 
-def active_families(task, profile, names=None, max_iter=DEFAULT_MAX_ITER):
-    """The families in force: those of `extensions.use` when given, whatever `names`
-    holds; else the built-in families `names` chooses (the profile's when None)."""
+def active_families(task, profile, names=None, max_iter=DEFAULT_MAX_ITER, asked=None):
+    """The families in force: those of `extensions.use` when given, whatever `names` and
+    `asked` hold; else the built-in families `names` chooses (the profile's when None)."""
     override = extensions.current_overrides()["families"]
     if override is not None:
         return [dict(family) for family in override]
-    return builtin_families(task, profile, names, max_iter)
+    return builtin_families(task, profile, names, max_iter, asked)
 
 
 def check_models(names, profile):
@@ -274,9 +344,20 @@ def check_max_iter(max_iter):
     return int(max_iter)
 
 
+@contextmanager
+def convergence_warnings_held_back():
+    """No `ConvergenceWarning` reaches the caller's `warnings` inside the block. For fits on
+    several threads, which cannot each hold back their own: the filters are the process's."""
+    from sklearn.exceptions import ConvergenceWarning
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", ConvergenceWarning)
+        yield
+
+
 def fit_reaching_cap(estimator, X, y):
     """Fit `estimator` on `(X, y)`. Returns whether the fit did not converge: for an
-    estimator that keeps its own count (`stopped_at_cap`, the network) that count;
+    estimator that says so itself (`stopped_at_cap`: the network, the svm) its own word;
     otherwise scikit-learn's `ConvergenceWarning`, at the iteration cap or, for a line
     search that fails, earlier. No `ConvergenceWarning` reaches the caller's
     `warnings`; every other warning goes where it went."""
@@ -297,7 +378,7 @@ def fit_reaching_cap(estimator, X, y):
         estimator.fit(X, y)
     own_count = getattr(estimator, "stopped_at_cap", None)
     if own_count is not None:
-        # The network's own count of passes decides; its warnings name nothing.
+        # What the estimator says of itself decides; its warnings name nothing.
         return bool(own_count)
     return bool(caught)
 

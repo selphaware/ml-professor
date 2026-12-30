@@ -1,0 +1,51 @@
+Every parameter of the catalogue given each of 172 odd values (odd_values.py).
+
+The application, and the reference (which has no forecast() and so fewer parameters):
+app 252 parameters by task 172 values 43344 tried
+raw: 0 kinds, of 0 values
+ref 153 parameters by task 172 values 26316 tried
+raw: 0 kinds, of 0 values
+
+The application as it was before (without the range of a billion, which took all the memory):
+app 252 parameters by task 171 values 43092 tried
+  1000000000000000000000000000 ... 00000000000000000000          OverflowError: int too large to convert to float  | 103 parameters, e.g. linear.classification.C
+  -100000000000000000000000000 ... 00000000000000000000          OverflowError: int too large to convert to float  | 103 parameters, e.g. linear.classification.C
+  <int whose repr raises ValueError>                             OverflowError: int too large to convert to float  | 103 parameters, e.g. linear.classification.C
+  Fraction(1000000000000000000 ... 0000000000000000, 1)          OverflowError: integer division result too large for a float  | 181 parameters, e.g. linear.classification.C
+  (1, (2, 3))                                                    ValueError: setting an array element with a sequence. The requested array has an inhomogeneous shape a  | 245 parameters, e.g. linear.classification.C
+  (100000000000000000000000000 ... 000000000000000000,)          OverflowError: int too large to convert to float  | 103 parameters, e.g. linear.classification.C
+  (1, 100000000000000000000000 ... 0000000000000000000)          OverflowError: int too large to convert to float  | 82 parameters, e.g. linear.classification.C
+  [100000000000000000000000000 ... 0000000000000000000]          OverflowError: int too large to convert to float  | 103 parameters, e.g. linear.classification.C
+  {'min': 1, 'max': 1000000000 ... 00000000, 'step': 1}          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 178 parameters, e.g. linear.classification.C
+  {'min': 1, 'max': 1000000000 ... 0000000000000000000}          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 178 parameters, e.g. linear.classification.C
+  {'min': 1, 'max': 1000000000 ... 000000, 'times': 10}          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 178 parameters, e.g. linear.classification.C
+  {'min': -1000000000000000000 ... 0000000000000000000}          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 178 parameters, e.g. linear.classification.C
+  {'min': 1, 'max': 3, 'step': ... 0000000000000000000}          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 178 parameters, e.g. linear.classification.C
+  {'min': 1, 'max': 3, 'times' ... 0000000000000000000}          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 178 parameters, e.g. linear.classification.C
+  <dict whose repr raises ValueError>                            TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 178 parameters, e.g. linear.classification.C
+  {'min': Fraction(1, 3), 'max': 1, 'step': Fraction(1, 3)}      TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 178 parameters, e.g. linear.classification.C
+  {'min': Fraction(10000000000 ... 'max': 1, 'step': 1}          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 178 parameters, e.g. linear.classification.C
+  <int whose repr raises ValueError>                             ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_dig  | 77 parameters, e.g. linear.classification.solver
+  [[1, 10000000000000000000000 ... 000000000000000000]]          OverflowError: int too large to convert to float  | 3 parameters, e.g. network.classification.hidden_layer_sizes
+  [array(5)]                                                     TypeError: iteration over a 0-d array  | 7 parameters, e.g. network.classification.hidden_layer_sizes
+  array(5)                                                       TypeError: iteration over a 0-d array  | 7 parameters, e.g. network.classification.hidden_layer_sizes
+  array(0.5)                                                     TypeError: iteration over a 0-d array  | 7 parameters, e.g. network.classification.hidden_layer_sizes
+  array('rbf', dtype='<U3')                                      TypeError: iteration over a 0-d array  | 7 parameters, e.g. network.classification.hidden_layer_sizes
+  array(None, dtype=object)                                      TypeError: iteration over a 0-d array  | 7 parameters, e.g. network.classification.hidden_layer_sizes
+  1000000000000000000000000000 ... 00000000000000000000          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 3 parameters, e.g. predalpha.regression.memory_half_lives
+  -100000000000000000000000000 ... 00000000000000000000          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 3 parameters, e.g. predalpha.regression.memory_half_lives
+  1000000000000000000000000000000                                TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 3 parameters, e.g. predalpha.regression.memory_half_lives
+  -1000000000000000000000000000000                               TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 3 parameters, e.g. predalpha.regression.memory_half_lives
+  <int whose repr raises ValueError>                             TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 3 parameters, e.g. predalpha.regression.memory_half_lives
+  18446744073709551616                                           TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 3 parameters, e.g. predalpha.regression.memory_half_lives
+  Fraction(1, 3)                                                 TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 3 parameters, e.g. predalpha.regression.memory_half_lives
+  Fraction(1000000000000000000 ... 0000000000000000, 1)          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 3 parameters, e.g. predalpha.regression.memory_half_lives
+  Fraction(1, 1000000000000000 ... 0000000000000000000)          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 3 parameters, e.g. predalpha.regression.memory_half_lives
+  (100000000000000000000000000 ... 000000000000000000,)          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 3 parameters, e.g. predalpha.regression.memory_half_lives
+  (1, 100000000000000000000000 ... 0000000000000000000)          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 4 parameters, e.g. predalpha.regression.memory_half_lives
+  [[1, 10000000000000000000000 ... 000000000000000000]]          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 4 parameters, e.g. predalpha.regression.memory_half_lives
+  [100000000000000000000000000 ... 0000000000000000000]          TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coe  | 3 parameters, e.g. predalpha.regression.memory_half_lives
+raw: 37 kinds, of 28 values
+
+What both builds read of those values and of 60,000 random values and ranges (same_reading.py):
+86316 readings, 65671 of them refused; 0 read otherwise by the other build

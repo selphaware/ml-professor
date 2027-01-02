@@ -28,7 +28,7 @@ def _section(heading=HEADING):
 
 def _command(section, holding):
     found = [line for line in section.splitlines()
-             if line.startswith("python -m mlprofessor") and holding in line]
+             if line.startswith("python -m predictable_professor") and holding in line]
     assert len(found) == 1, found
     return shlex.split(found[0])[3:]
 
@@ -95,7 +95,7 @@ def test_the_python_lines_are_the_same_call(tmp_path):
 
 
 def test_each_way_to_give_a_value_means_the_same_in_python_and_on_the_command_line():
-    from mlprofessor import params as P
+    from predictable_professor import params as P
 
     lines = [line for line in _section().splitlines() if line.startswith("| ") and "`{" in line]
     assert len(lines) == 6
@@ -117,7 +117,7 @@ def test_each_way_to_give_a_value_means_the_same_in_python_and_on_the_command_li
 
 
 def test_what_it_says_of_the_limits_is_so():
-    from mlprofessor import params as P
+    from predictable_professor import params as P
 
     text = " ".join(_section().split())
     assert "at most 200 values for a parameter and 1,000 settings" in text
@@ -126,7 +126,7 @@ def test_what_it_says_of_the_limits_is_so():
 
 
 def test_the_parameters_it_names_are_those_there_are():
-    from mlprofessor import params as P
+    from predictable_professor import params as P
 
     rows = [line for line in _section().splitlines() if re.match(r"\| `\w+` \| `", line)]
     assert [re.match(r"\| `(\w+)`", r).group(1) for r in rows] == list(P.FAMILIES)
@@ -139,7 +139,7 @@ def test_the_parameters_it_names_are_those_there_are():
 
 def test_the_commands_that_list_the_parameters_run():
     for command in ("params --family svm", "params"):
-        assert f"python -m mlprofessor {command}\n" in _section()
+        assert f"python -m predictable_professor {command}\n" in _section()
         done = h.run_cli(command.split(), as_given=True)
         assert done.returncode == 0 and "max_rows" in done.stdout, done.stderr
     assert "params --forecast" in _section("## Predicting ahead")
@@ -148,7 +148,7 @@ def test_the_commands_that_list_the_parameters_run():
 
 
 def test_the_models_table_has_a_row_for_each_family_with_its_count():
-    from mlprofessor import models
+    from predictable_professor import models
 
     text = _section("## Choosing the models")
     rows = re.findall(r"^\| `(\w+)` \| (.*?) \| (\d+)(?: \(`tree-0`\))? \| (.*?) \|$", text, re.M)
@@ -163,7 +163,7 @@ def test_the_models_table_has_a_row_for_each_family_with_its_count():
                  "support vector machine"):
         assert word in said, word
     assert "not probabilities" in said and "at most 5,000 rows" in said and "svm_rows_drawn" in said
-    from mlprofessor import params as P
+    from predictable_professor import params as P
     assert P.defaults("svm", t.CLF)["max_rows"] == 5000
 
 
@@ -173,7 +173,7 @@ def test_the_options_table_has_a_row_for_each_option():
         assert len([x for x in lines if x.startswith(f"| `{option}` |")]) == 1, option
 
 
-@pytest.mark.skipif(not hasattr(__import__("mlprofessor"), "forecast"), reason="no forecast()")
+@pytest.mark.skipif(not hasattr(__import__("predictable_professor"), "forecast"), reason="no forecast()")
 def test_the_forecast_example_prints_what_the_readme_shows(tmp_path):
     section = _section("## Predicting ahead")
     command = _command(section, "sarima.p=0:2:1")

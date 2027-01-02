@@ -1,7 +1,7 @@
 """The documented seam (spec.md, "Seam for tests").
 
     with extensions.use(families=[...], steps=[...]):
-        result = mlprofessor.profile(...)
+        result = predictable_professor.profile(...)
 
 families: a list of {"name": str, "grid": [params, ...], "make": callable}.
     They replace the profile's own families while the block is active.

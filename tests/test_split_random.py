@@ -16,7 +16,7 @@ def _check_increasing(a):
 
 @pytest.mark.parametrize("n", [100, 101, 103, 400])
 def test_holdout_and_training_partition_rows(n):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     s = stages.split_random(n, seed=0)
     train, hold = _arr(s["training"]), _arr(s["holdout"])
@@ -34,7 +34,7 @@ def _labels(n_a, n_b, seed=0):
 
 @pytest.mark.parametrize("n_a,n_b", [(100, 100), (360, 40), (183, 20)])
 def test_stratified_holdout(n_a, n_b):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     classes = _labels(n_a, n_b)
     n = n_a + n_b
@@ -48,7 +48,7 @@ def test_stratified_holdout(n_a, n_b):
 
 @pytest.mark.parametrize("stratified", [False, True])
 def test_folds_partition_training_rows(stratified):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     n = 203
     classes = _labels(163, 40) if stratified else None
@@ -77,7 +77,7 @@ def test_folds_partition_training_rows(stratified):
 
 
 def test_same_seed_same_split_other_seed_other_split():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     a = stages.split_random(200, seed=7)
     b = stages.split_random(200, seed=7)
@@ -89,7 +89,7 @@ def test_same_seed_same_split_other_seed_other_split():
 
 
 def test_holdout_is_drawn_at_random():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     n = 400
     hold = _arr(stages.split_random(n, seed=0)["holdout"])
@@ -100,7 +100,7 @@ def test_holdout_is_drawn_at_random():
 @pytest.mark.parametrize("stratified", [False, True])
 def test_f1_no_fold_training_part_holds_a_holdout_row(stratified):
     """F1: the selection folds never reach into the holdout."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     n = 240
     classes = _labels(150, 90) if stratified else None

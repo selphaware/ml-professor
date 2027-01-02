@@ -78,7 +78,7 @@ def test_f3_headline_is_chosen_configuration_on_the_holdout(full_runs, task):
 
 
 def test_same_result_at_one_and_two_jobs(full_runs, tmp_path):
-    import mlprofessor
+    import predictable_professor
 
     h.stated_profile(full_runs["reg_csv"], "y", profile="full", n_jobs=2, seed=0,
                         out_dir=tmp_path / "two")
@@ -92,8 +92,8 @@ def test_same_result_at_one_and_two_jobs(full_runs, tmp_path):
 
 
 def test_n_jobs_minus_one_records_cpu_count():
-    import mlprofessor
-    from mlprofessor import extensions
+    import predictable_professor
+    from predictable_professor import extensions
 
     with extensions.use(families=[h.family("rec", h.Log())]):
         res = h.stated_profile(h.clf_frame(150, seed=3), "y", profile="fast", n_jobs=-1)

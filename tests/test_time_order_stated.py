@@ -22,7 +22,7 @@ def _table(as_text=False, seed=701):
 @pytest.mark.parametrize("as_text", [False, True], ids=["datetime", "iso_text"])
 def test_a_date_column_and_no_word_about_time_stops_the_run(as_text, tmp_path):
     """F7d: a table with a date column and nothing said about time order stops at step 5."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     log = h.Log()
     out = tmp_path / "out"
@@ -79,7 +79,7 @@ def test_a_declared_time_column_lets_other_date_columns_be_excluded():
 @pytest.mark.parametrize("kw", [{"time_col": True}, {"time_col": False, "gap": 2}],
                          ids=["true", "false_with_gap"])
 def test_values_of_time_col_that_are_refused(kw):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     err = g.raised(_table(), families=[h.family("rec", h.Log())], **kw)
     assert isinstance(err, errors.InputError), f"{type(err).__name__}: {err}"
@@ -93,7 +93,7 @@ def _seen_twice():
 
 
 def test_the_date_error_comes_before_the_copies_error():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = _seen_twice()
     n = len(frame)

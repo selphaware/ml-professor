@@ -1,7 +1,7 @@
 """Shared helpers of the fifth pass (CP6). Builds on `mlp_helpers`,
 `cp3_helpers` and `cp5_helpers`; holds no test.
 
-Nothing here imports `mlprofessor` at module level: each test imports the
+Nothing here imports `predictable_professor` at module level: each test imports the
 application inside its own body.
 """
 import numpy as np

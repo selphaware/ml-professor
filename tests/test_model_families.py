@@ -32,7 +32,7 @@ def params_match(actual, expected):
 
 
 def _profile(frame, **kw):
-    import mlprofessor
+    import predictable_professor
 
     args = {"n_jobs": 1, "seed": 0, "profile": "full"}
     args.update(kw)
@@ -58,7 +58,7 @@ def test_full_families_in_order_with_defaults(full_runs, task):
 
 def test_f6_failing_family_is_recorded_not_dropped():
     """F6: a configuration that raises stays in the table, failed, with its error and a warning."""
-    from mlprofessor import extensions
+    from predictable_professor import extensions
 
     log = h.Log()
     fams = [h.family("broken", log, h.FailingEstimator, grid=[{"k": 1}, {"k": 2}]),
@@ -81,7 +81,7 @@ def test_f6_failing_family_is_recorded_not_dropped():
 
 
 def test_every_family_failing_raises():
-    from mlprofessor import errors, extensions
+    from predictable_professor import errors, extensions
 
     fams = [h.family("broken", h.Log(), h.FailingEstimator),
             h.family("also_broken", h.Log(), h.FailingEstimator)]
@@ -96,7 +96,7 @@ def _configs(frame, **kw):
 
 
 def test_extensions_use_scopes_restores_and_nests():
-    from mlprofessor import extensions
+    from predictable_professor import extensions
 
     frame = h.clf_frame(200, seed=3)
     fam_a = h.family("a", h.Log())

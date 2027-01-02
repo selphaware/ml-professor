@@ -10,8 +10,8 @@ import math
 
 import numpy as np
 
-from mlprofessor import metrics
-from mlprofessor.errors import NonFiniteScoreError
+from predictable_professor import metrics
+from predictable_professor.errors import NonFiniteScoreError
 
 INTERVAL_LEVEL = 0.95
 MIN_BLOCK_TIMESTAMPS = 30

@@ -120,7 +120,7 @@ def test_under_time_order_it_changes_nothing():
 
 
 def test_copies_that_appear_when_the_leak_screen_excludes_a_column_stop_the_run():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = _doubled()
     frame["leak"] = frame["y"] + 0.001 * np.arange(len(frame))
@@ -130,7 +130,7 @@ def test_copies_that_appear_when_the_leak_screen_excludes_a_column_stop_the_run(
 
 
 def test_the_default_message_names_the_third_value():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = _doubled()
     err = g.raised(frame, families=p.flat_family(h.Log(), len(frame)))
@@ -141,7 +141,7 @@ def test_the_default_message_names_the_third_value():
 @pytest.mark.parametrize("value", ["groups", "GROUP", "", None, True],
                          ids=["groups", "GROUP", "empty", "None", "True"])
 def test_other_values_are_refused(value):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     err = g.raised(h.clf_frame(120, seed=1107), families=[h.family("rec", h.Log())],
                    duplicates=value)

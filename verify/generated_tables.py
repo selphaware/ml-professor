@@ -14,8 +14,8 @@ side departs from the spec, or the spec does not say.
            [--only i,j] [--jobs N]
            [--json FILE] [--keep] [--describe]
 
-`<package folder>` is the folder `mlprofessor` to judge. The reference defaults to
-verify/reference/mlprofessor. Without options: tables 0 to 999 of seed 20261122,
+`<package folder>` is the folder `predictable_professor` to judge. The reference defaults to
+verify/reference/predictable_professor. Without options: tables 0 to 999 of seed 20261122,
 the first 200 of the ninth pass's series, tables 1,000,000 to 1,000,199, and the
 first 100 of the tenth pass's series, tables 2,000,000 to 2,000,099, the first 100
 of the eleventh pass's series, tables 3,000,000 to 3,000,099, the first 100 of the
@@ -39,7 +39,7 @@ Exit codes
 
 One table again, and what it is:
 
-    python verify/generated_tables.py mlprofessor --seed S --only N --keep
+    python verify/generated_tables.py predictable_professor --seed S --only N --keep
     python verify/generated_tables.py --seed S --only N --describe
 
 The same seed and number give the same table, from now on: the generator is not
@@ -277,7 +277,7 @@ exact copy of the target that stays a feature, on either side, fails the tool.
 Everything this tool writes goes under verify/artifacts/generated/, which the
 loop's snapshot of the judge leaves out. It writes nowhere else, and no cache
 file. Each side runs in worker processes of its own, since both packages are
-named `mlprofessor`; that is also why this is no test of the suite. The loop runs
+named `predictable_professor`; that is also why this is no test of the suite. The loop runs
 it through tests/test_judge_tools.py once a pass's last task is reached (D72).
 """
 from __future__ import annotations
@@ -1604,11 +1604,11 @@ def csv_path(data_dir, number):
 def worker(parent, seed, numbers, out_root, data_dir, side):
     """Run the tables `numbers` through the package under `parent`; one JSON file each."""
     sys.path.insert(0, str(parent))
-    import mlprofessor
-    from mlprofessor import errors
-    home = Path(mlprofessor.__file__).resolve().parent
+    import predictable_professor
+    from predictable_professor import errors
+    home = Path(predictable_professor.__file__).resolve().parent
     if home.parent != Path(parent).resolve():
-        raise SystemExit(f"imported mlprofessor from {home}, not from {parent}")
+        raise SystemExit(f"imported predictable_professor from {home}, not from {parent}")
     for number in numbers:
         case = make_table(seed, number)
         data = str(csv_path(data_dir, number)) if case["kind"] == "csv" else case["frame"]
@@ -1617,7 +1617,7 @@ def worker(parent, seed, numbers, out_root, data_dir, side):
             shutil.rmtree(out)
         record, started = {"number": number}, time.perf_counter()
         try:
-            mlprofessor.profile(data, out_dir=str(out), **case["args"])
+            predictable_professor.profile(data, out_dir=str(out), **case["args"])
         except errors.ProfileError as exc:
             record.update(kind="error", code=str(exc.code), error_class=type(exc).__name__,
                           message=str(exc))
@@ -3404,7 +3404,7 @@ def table_class(findings):
 
 def again(package, reference, seed, number):
     """The call that makes one table again and runs both sides on it."""
-    default = HERE / "reference" / "mlprofessor"
+    default = HERE / "reference" / "predictable_professor"
     other = "" if reference == default else f" --reference {reference}"
     return (f"python verify/generated_tables.py {package}{other} --seed {seed} "
             f"--only {number} --keep")
@@ -3419,9 +3419,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="generated_tables.py",
         description="Generated tables: a package against the reference implementation.")
-    parser.add_argument("package", nargs="?", help="the package folder to judge (mlprofessor)")
+    parser.add_argument("package", nargs="?", help="the package folder to judge (predictable_professor)")
     parser.add_argument("--reference", default=None,
-                        help="the reference's package folder (default verify/reference/mlprofessor)")
+                        help="the reference's package folder (default verify/reference/predictable_professor)")
     parser.add_argument("--tables", type=int, default=DEFAULT_TABLES,
                         help=f"tables 0 to N-1 (default {DEFAULT_TABLES})")
     parser.add_argument("--ninth", type=int, default=DEFAULT_NINTH,
@@ -3478,11 +3478,11 @@ def main(argv=None):
         print("HARNESS ERROR: no package folder given")
         return EXIT_HARNESS
     package = Path(args.package).resolve()
-    default_reference = HERE / "reference" / "mlprofessor"
+    default_reference = HERE / "reference" / "predictable_professor"
     reference = Path(args.reference).resolve() if args.reference else default_reference
     for folder in (package, reference):
-        if not (folder / "__init__.py").is_file() or folder.name != "mlprofessor":
-            print(f"HARNESS ERROR: {folder} is not a package folder named mlprofessor")
+        if not (folder / "__init__.py").is_file() or folder.name != "predictable_professor":
+            print(f"HARNESS ERROR: {folder} is not a package folder named predictable_professor")
             return EXIT_HARNESS
     if args.jobs < 1 or not numbers:
         print("HARNESS ERROR: --jobs must be at least 1, and there must be a table to run")

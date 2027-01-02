@@ -91,7 +91,7 @@ jobs:
       - name: The gate, slow checks included
         run: |
           set -o pipefail
-          python verify/smoke_test.py mlprofessor 2>&1 | tee gate.txt
+          python verify/smoke_test.py predictable_professor 2>&1 | tee gate.txt
       - name: Summary
         if: always()
         run: |
@@ -212,7 +212,7 @@ jobs:
       - name: Every pair holds, or is a stated limit
         run: |
           set -o pipefail
-          python -u verify/battery.py mlprofessor --jobs 4 --json battery.json 2>&1 | tee battery.txt
+          python -u verify/battery.py predictable_professor --jobs 4 --json battery.json 2>&1 | tee battery.txt
       - name: Summary
         if: always()
         run: |
@@ -240,7 +240,7 @@ jobs:
       - name: The package and the reference agree on every table
         run: |
           set -o pipefail
-          python -u verify/generated_tables.py mlprofessor --jobs 4 --json tables.json 2>&1 | tee tables.txt
+          python -u verify/generated_tables.py predictable_professor --jobs 4 --json tables.json 2>&1 | tee tables.txt
       - name: Summary
         if: always()
         run: |
@@ -268,7 +268,7 @@ jobs:
       - name: The gate on the package
         run: |
           set -o pipefail
-          python verify/forecast_check.py mlprofessor 2>&1 | tee forecast.txt
+          python verify/forecast_check.py predictable_professor 2>&1 | tee forecast.txt
       - name: Each check seen to fail on its broken copy
         run: |
           set -o pipefail

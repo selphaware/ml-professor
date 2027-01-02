@@ -2,7 +2,7 @@
 D74, D78 point 8).
 
 Each test runs one script of `verify/` from the repo root in a process of its own, on
-the package `mlprofessor`, with `--json FILE` (FILE in a temporary folder of the
+the package `predictable_professor`, with `--json FILE` (FILE in a temporary folder of the
 session). Until D74 each test asserted that its tool exits 0. Since D74 the judge
 asserts rules the application of the pass before does not have yet, so each test
 accepts exit 0, or exit 1 when every pair (every table) that fails is one the pass
@@ -29,7 +29,7 @@ _RUNS = {}
 
 def run_tool(script, timeout, tmp_path_factory):
     """`(exit code, report, last lines)` of one tool run with `--json`, on the package
-    `mlprofessor`, from the repo root. The report is None when the tool wrote none. The
+    `predictable_professor`, from the repo root. The report is None when the tool wrote none. The
     tool is run once in a session, whichever test asks first."""
     if script not in _RUNS:
         report = tmp_path_factory.mktemp("judge_tools") / (Path(script).stem + ".json")
@@ -37,7 +37,7 @@ def run_tool(script, timeout, tmp_path_factory):
                if k not in ("PYTHONPATH", "PYTHONSTARTUP", "PYTHONHOME")}
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         proc = subprocess.run(
-            [h.PYTHON, "-B", script, "mlprofessor", "--json", str(report)],
+            [h.PYTHON, "-B", script, "predictable_professor", "--json", str(report)],
             cwd=str(h.REPO_ROOT), env=env, capture_output=True, text=True, timeout=timeout,
         )
         printed = (proc.stdout or "") + (proc.stderr or "")

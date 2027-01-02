@@ -197,7 +197,7 @@ def test_it_is_excluded_named_and_handed_to_no_step():
 
 
 def test_it_is_named_when_nothing_is_said_and_by_the_copies_stop():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = e.planted(_days(5581), [e.SENTINEL], share=0.30, seed=81)
     err = s.raised(frame, families=[h.family("rec", h.Log())])
@@ -257,7 +257,7 @@ def _time_column_with_sentinel(form, seed, n_sentinel=37, n_zero=0):
 
 
 def _assert_names_the_sentinel(err, count=37):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     assert type(err) is errors.TimeColumnError, (type(err), str(err))
     assert err.code == "time_column_invalid"
@@ -300,7 +300,7 @@ def test_the_time_column_is_judged_over_every_value_whatever_its_row():
 
 @pytest.mark.parametrize("form", FORMS)
 def test_read_time_refuses_it_too(form):
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     frame, _ = _time_column_with_sentinel(form, seed=5631 + FORMS.index(form))
     with pytest.raises(errors.ProfileError) as caught:

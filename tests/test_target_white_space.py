@@ -31,7 +31,7 @@ def _model_fits(log):
 
 
 def test_a_target_written_with_stray_white_space_has_two_classes():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     frame = h.clf_frame(n=240, seed=21, labels=("no", "yes"))
     clean = [str(v) for v in frame["y"]]
@@ -100,7 +100,7 @@ def _table_with_blank_targets():
 
 @pytest.mark.parametrize("source", ["dataframe", "csv"])
 def test_a_target_cell_of_only_white_space_is_a_missing_target(tmp_path, source):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     frame = _table_with_blank_targets()
     if source == "csv":
@@ -128,7 +128,7 @@ def test_a_target_cell_of_only_white_space_is_a_missing_target(tmp_path, source)
 
 
 def test_decide_task_reads_text_without_the_white_space_round_it():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     values = pd.Series(["yes", "yes ", "no", " no", "  ", "\tyes", None] * 10, dtype=object)
     decided = stages.decide_task(values)
@@ -140,7 +140,7 @@ def test_decide_task_reads_text_without_the_white_space_round_it():
 
 
 def test_split_random_compares_text_labels_without_white_space():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     rng = np.random.default_rng(24)
     labels = np.where(rng.random(200) < 0.3, "yes", "no").astype(object)

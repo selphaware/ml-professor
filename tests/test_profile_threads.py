@@ -1,7 +1,7 @@
 """The first `profile()` of a process is held to the threads of every later one (D17, D99).
 
 A limit on threads reaches only the libraries that are loaded when it is set. `import
-mlprofessor` loads NumPy's linear algebra and not SciPy's, which the linear models use, nor
+predictable_professor` loads NumPy's linear algebra and not SciPy's, which the linear models use, nor
 OpenMP, which the trees use. So each case needs a new process, and one whose libraries would
 take several threads. The threads themselves are read, as the run's limit ends: on most tables,
 and on some processors, four threads give the numbers of one.
@@ -17,7 +17,7 @@ import mlp_helpers as h
 
 SCRIPT = """
 import json, sys
-import mlprofessor, numpy as np, pandas as pd, threadpoolctl
+import predictable_professor, numpy as np, pandas as pd, threadpoolctl
 
 seen, leave = [], threadpoolctl.threadpool_limits.__exit__
 
@@ -34,7 +34,7 @@ table["y"] = y if sys.argv[1] == "regression" else np.where(y > 0, "a", "b")
 threads, documents = [], []
 for _ in range(2):
     before = len(seen)
-    document = mlprofessor.profile(table, "y", time_col=False, group_col=False,
+    document = predictable_professor.profile(table, "y", time_col=False, group_col=False,
                                    profile="fast", n_jobs=1).to_dict()
     document["meta"].pop("timing")
     threads.append(seen[before])

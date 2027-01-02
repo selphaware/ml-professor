@@ -130,7 +130,7 @@ def rows_of(frame, result):
 def matrices(frame, fit_rows, rows, target="y"):
     """The matrix a fit on `fit_rows` is handed for each of the two row sets, by the build's
     own preprocessing (`stages.Preprocessor`); every column numeric."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     names = [c for c in frame.columns if c != target]
     prep = stages.Preprocessor({name: "numeric" for name in names}).fit(frame.iloc[fit_rows][names])

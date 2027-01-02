@@ -11,7 +11,7 @@ import cp7_helpers as s
 import cp17_helpers as t
 from test_params_reach import OWN, SET, TOOLS
 
-import mlprofessor
+import predictable_professor
 
 # What scikit-learn's estimators have and the tool does not hand on, each for its reason
 # (spec 4.1.1): the tool's own (the seed, the cores, the cap of the run, what is printed,
@@ -32,7 +32,7 @@ HANDED_ON_HERE = {"svm": {"max_iter"}, "boosting": {"max_iter", "early_stopping"
 
 @pytest.fixture(scope="module")
 def tables():
-    return {ahead: mlprofessor.model_params(ahead=ahead) for ahead in (False, True)}
+    return {ahead: predictable_professor.model_params(ahead=ahead) for ahead in (False, True)}
 
 
 def test_the_table_has_a_row_for_each_parameter_of_each_family(tables):
@@ -73,7 +73,7 @@ def test_it_lists_what_scikit_learns_estimator_has_and_nothing_else(family, task
 
 def test_every_default_it_names_is_taken_and_is_what_runs():
     """Each default handed back is one setting, and the fits made with it are the usual ones."""
-    from mlprofessor import listing
+    from predictable_professor import listing
 
     data = listing.as_data()
     for family in ("linear", "tree", "svm"):
@@ -90,7 +90,7 @@ def test_every_default_it_names_is_taken_and_is_what_runs():
 
 
 def test_the_plain_data_is_json_and_holds_every_setting_that_runs():
-    from mlprofessor import listing
+    from predictable_professor import listing
 
     for ahead in (False, True):
         data = listing.as_data(ahead)

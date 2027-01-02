@@ -86,7 +86,7 @@ def _twelve_stamps(seed=8201):
 @pytest.mark.parametrize("gap", [0, 1, 2])
 def test_the_step_function_gives_the_mean_of_the_timestamp_before(gap):
     """`stages.previous_value` at repeated keys: the mean target of the timestamp before."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     y, keys = _twelve_stamps()
     assert len(set(keys.tolist())) == 12 and len(keys) > 12
@@ -102,7 +102,7 @@ def test_the_step_function_gives_the_mean_of_the_timestamp_before(gap):
 
 def test_the_step_function_is_unchanged_at_unique_keys():
     """At unique keys the previous value is the target of the row `gap + 1` before."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     keys = np.array([40.0, 10.0, 60.0, 20.0, 50.0, 30.0])
     y = np.array([4.5, 1.5, 6.5, 2.5, 5.5, 3.5])

@@ -8,7 +8,7 @@ from contextlib import contextmanager
 
 import numpy as np
 
-from mlprofessor import params as catalogue
+from predictable_professor import params as catalogue
 
 MAX_FIT_ROWS = 1000     # the latest rows of a fit; the time of a fit grows with them
 LONG_SEASON = 24        # above it, and with the season: the latest twelve seasons

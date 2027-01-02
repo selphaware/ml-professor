@@ -141,7 +141,7 @@ def test_f53_the_fast_profile_never_drops_a_family_in_silence(tmp_path):
 def test_before_loading_means_before_every_error_of_steps_1_to_5():
     """An invalid `models` beside a path that does not exist, a target that is no column,
     and both statements unsaid: the error is the argument's."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     bad = ["linear", "nope"]
     err = m.raised("/nonexistent/folder/no_such_table.csv", models=bad, **SAID)
@@ -402,9 +402,9 @@ def test_under_the_seam_max_iter_is_recorded():
 
 def test_the_signature_is_exactly_the_fourteen_parameters():
     """Section 2: `models` and `max_iter` after `roles`, defaults `None` and 1000."""
-    import mlprofessor
+    import predictable_professor
 
-    params = inspect.signature(mlprofessor.profile).parameters
+    params = inspect.signature(predictable_professor.profile).parameters
     # D59, D108, D111: the fifteenth pass adds `folds` (5) and `params` (None) after them.
     known = m.SIGNATURE + ([("folds", 5), ("params", None)] if len(params) == 16 else [])
     assert list(params) == [name for name, _ in known]

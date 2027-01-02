@@ -26,7 +26,7 @@ def _names_a_baseline(error):
 
 
 def test_error_class_and_code():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     assert issubclass(errors.NonFiniteScoreError, errors.ProfileError)
     assert errors.NonFiniteScoreError.code == "non_finite_score"
@@ -52,7 +52,7 @@ EXTREME = ["largest_double_at_row_5", "largest_double_at_row_395", "target_times
 @pytest.mark.parametrize("case", EXTREME)
 def test_extreme_target_stops_with_one_named_error_before_any_fit(tmp_path, case, time_col):
     """A target too large for squared error stops with `non_finite_score`, naming the baseline, before any fit."""
-    from mlprofessor.errors import NonFiniteScoreError
+    from predictable_professor.errors import NonFiniteScoreError
 
     frame = _extreme(case)
     assert np.isfinite(frame["y"].to_numpy()).all()
@@ -85,7 +85,7 @@ def test_extreme_target_through_the_command_line(tmp_path):
 
 def test_a_target_cell_that_spoils_only_the_folds_stops_before_any_fit(tmp_path):
     """A cell of 1e155 in a training block leaves both holdout baselines finite; the leak screen must stop the run."""
-    from mlprofessor.errors import NonFiniteScoreError
+    from predictable_professor.errors import NonFiniteScoreError
 
     frame = k.reg_table(400, seed=42)
     frame.loc[120, "y"] = 1e155
@@ -145,7 +145,7 @@ def test_a_fold_score_that_is_not_finite_fails_the_configuration():
 
 
 def test_every_fold_score_not_finite_is_all_models_failed(tmp_path):
-    from mlprofessor.errors import AllModelsFailedError
+    from predictable_professor.errors import AllModelsFailedError
 
     frame = h.reg_frame(n=240, seed=43)
     out = tmp_path / "out"
@@ -158,7 +158,7 @@ def test_every_fold_score_not_finite_is_all_models_failed(tmp_path):
 
 def test_a_holdout_score_that_is_not_finite_stops_the_run_without_a_fallback(tmp_path):
     """A finite holdout prediction whose score is not finite stops the run; the next configuration is not tried."""
-    from mlprofessor.errors import NonFiniteScoreError
+    from predictable_professor.errors import NonFiniteScoreError
 
     frame = h.reg_frame(n=240, seed=45)
     sound = _sound_values(frame, 46)
@@ -290,7 +290,7 @@ def test_feature_values_too_large_for_the_tree_models_are_read_as_missing():
 
 
 def test_column_roles_count_too_large_values_with_the_infinite_ones():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     roles = stages.column_roles(_big_table(), "y")
     by_name = {r["name"]: r for r in h.records(roles)}
@@ -301,7 +301,7 @@ def test_column_roles_count_too_large_values_with_the_infinite_ones():
 
 
 def test_preprocessor_reads_infinite_and_too_large_cells_as_missing():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     frame = pd.DataFrame({"a": [1.0, 2.0, 3.0, 4.0, 1e200, np.inf, -1e39]})
     prep = stages.Preprocessor({"a": "numeric"}).fit(frame)
@@ -317,9 +317,9 @@ def test_preprocessor_reads_infinite_and_too_large_cells_as_missing():
 # ----------------------------------------------- a complex target (D48)
 
 def test_a_complex_target_is_not_numeric():
-    import mlprofessor
-    from mlprofessor import stages
-    from mlprofessor.errors import TaskUnsupportedError, TooFewRowsError
+    import predictable_professor
+    from predictable_professor import stages
+    from predictable_professor.errors import TaskUnsupportedError, TooFewRowsError
 
     many = pd.Series(np.arange(40) + 2j)
     with pytest.raises(TaskUnsupportedError):
@@ -337,11 +337,11 @@ def test_a_complex_target_is_not_numeric():
     frame["y"] = frame["y"].to_numpy() + 0.5j
     assert frame["y"].dtype.kind == "c"
     with pytest.raises(TaskUnsupportedError):
-        mlprofessor.profile(frame, "y", task="regression", **h.FAST)
+        predictable_professor.profile(frame, "y", task="regression", **h.FAST)
     # D59, D88 (3): 160 classes of one row each stop at the class floor of step 6, which
     # comes after the two statements, so the call now makes them.
     with pytest.raises(TooFewRowsError) as caught:
-        mlprofessor.profile(frame, "y", task="auto", time_col=False, group_col=False, **h.FAST)
+        predictable_professor.profile(frame, "y", task="auto", time_col=False, group_col=False, **h.FAST)
     assert "160 of the 160 classes" in str(caught.value), str(caught.value)
 
 
@@ -349,8 +349,8 @@ def test_a_complex_target_is_not_numeric():
 
 def test_a_target_on_a_very_large_scale_gives_finite_numbers_or_the_named_error():
     """At 1e80 a run may finish with finite numbers or stop with `non_finite_score`; never a null, never all_models_failed."""
-    import mlprofessor
-    from mlprofessor.errors import NonFiniteScoreError
+    import predictable_professor
+    from predictable_professor.errors import NonFiniteScoreError
 
     frame = h.reg_frame(n=240, seed=52)
     frame["y"] = frame["y"] * 1e80

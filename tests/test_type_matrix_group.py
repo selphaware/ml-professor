@@ -63,8 +63,8 @@ CASE_IDS = _case_ids()
 
 @pytest.mark.parametrize("case", CASE_IDS)
 def test_a_result_or_a_named_error_as_the_entity_column(case, tmp_path):
-    from mlprofessor import errors
-    import mlprofessor
+    from predictable_professor import errors
+    import predictable_professor
 
     parts = case.split("-")
     kind, extreme, timed = parts[0], parts[2], parts[-1] == "timed"

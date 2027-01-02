@@ -17,7 +17,7 @@ def _has(args, *flags):
 
 def test_every_readme_command_states_both_and_runs_as_written(tmp_path):
     commands = rx._profile_commands(rx._readme())
-    assert commands, "the README shows at least one `-m mlprofessor profile` command"
+    assert commands, "the README shows at least one `-m predictable_professor profile` command"
     for k, args in enumerate(commands):
         assert _has(args, "--time-col", "--no-time-order"), f"command {k}: {args}"
         assert _has(args, "--group-col", "--no-entities"), f"command {k}: {args}"

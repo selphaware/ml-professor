@@ -7,8 +7,8 @@ import mlp_helpers as h
 
 
 def _run(frame, target="y", families=None, steps=None, seed=0, **kw):
-    import mlprofessor
-    from mlprofessor import extensions
+    import predictable_professor
+    from predictable_professor import extensions
 
     args = dict(h.FAST)
     args.update(kw)
@@ -23,7 +23,7 @@ def _iso(ts):
 def test_scheme_follows_time_col():
     frame = h.time_frame(200, seed=1, task="classification")
     log = h.Log()
-    from mlprofessor import errors
+    from predictable_professor import errors
     try:
         plain_result = _run(frame, families=[h.family("rec", log)])
     except errors.ProfileError as exc:
@@ -76,7 +76,7 @@ def test_fixture_csv_with_iso_time_column():
 
 def test_f7_run_uses_split_time_of_usable_keys():
     """F7: the run's holdout, gap and folds are split_time of the usable rows' keys."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     frame = h.time_frame(240, seed=3)
     frame.loc[[5, 17, 33], "y"] = np.nan
@@ -173,7 +173,7 @@ def test_fast_cap_keeps_whole_timestamps_in_a_panel():
 
 
 def test_wide_panel_under_fast_raises():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     rng = np.random.default_rng(8)
     when = np.repeat(h.dates(30).to_numpy(), 300)
@@ -185,7 +185,7 @@ def test_wide_panel_under_fast_raises():
 
 def test_f7_day_first_time_column_stops():
     """F7: a day-first date is never guessed at."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = h.time_frame(150, seed=9)
     frame["date"] = frame["date"].dt.strftime("%d/%m/%Y")
@@ -196,7 +196,7 @@ def test_f7_day_first_time_column_stops():
 def test_date_column_undeclared():
     frame = h.time_frame(160, seed=10)
     frame["day_text"] = frame["date"].dt.strftime("%Y-%m-%d")
-    from mlprofessor import errors
+    from predictable_professor import errors
     try:
         res = _run(frame, families=[h.family("rec", h.Log())])
     except errors.ProfileError as exc:
@@ -253,7 +253,7 @@ def test_panel_uses_training_mean_and_flags_persistence(persistent):
     means = frame.groupby("date")["y"].mean().to_numpy()[:45]
     r = h.lag1_autocorr(means)
     assert (r > 0.8) if persistent else (r < 0.3)
-    from mlprofessor import errors
+    from predictable_professor import errors
     try:
         res = _run(frame, families=[h.family("rec", h.Log())], time_col="date")
     except errors.ProfileError as exc:

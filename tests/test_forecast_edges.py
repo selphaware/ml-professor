@@ -12,7 +12,7 @@ pytestmark = c.needs_forecast
 
 
 def _spacing(stamps, form="datetime"):
-    from mlprofessor.spacing import read_spacing
+    from predictable_professor.spacing import read_spacing
 
     keys = pd.DatetimeIndex(stamps).to_numpy("datetime64[ns]") if form == "datetime" else stamps
     return read_spacing(keys, form)

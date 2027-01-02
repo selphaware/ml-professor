@@ -26,21 +26,21 @@ ERRORS = [
 
 
 def test_package_surface_exists():
-    import mlprofessor
-    from mlprofessor import errors, extensions
+    import predictable_professor
+    from predictable_professor import errors, extensions
 
-    assert callable(mlprofessor.profile)
-    assert isinstance(mlprofessor.ProfileResult, type)
+    assert callable(predictable_professor.profile)
+    assert isinstance(predictable_professor.ProfileResult, type)
     assert callable(extensions.use)
-    stages = importlib.import_module("mlprofessor.stages")
+    stages = importlib.import_module("predictable_professor.stages")
     assert inspect.ismodule(stages)
     assert issubclass(errors.ProfileError, Exception)
 
 
 def test_profile_signature_and_defaults():
-    import mlprofessor
+    import predictable_professor
 
-    params = inspect.signature(mlprofessor.profile).parameters
+    params = inspect.signature(predictable_professor.profile).parameters
     expected = [
         ("data", inspect.Parameter.empty),
         ("target", inspect.Parameter.empty),
@@ -78,7 +78,7 @@ def test_profile_signature_and_defaults():
 
 @pytest.mark.parametrize("name,code", ERRORS)
 def test_error_classes_and_codes(name, code):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     cls = getattr(errors, name)
     assert issubclass(cls, errors.ProfileError)

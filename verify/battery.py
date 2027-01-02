@@ -120,9 +120,9 @@ changing slowest, and every other family its usual settings.
     python verify/battery.py <package folder> [--only run[:change],...]
                              [--jobs N] [--list] [--json FILE] [--work FOLDER]
 
-    python verify/battery.py mlprofessor                     the build
-    python verify/battery.py mlprofessor --only messy        one run, every change
-    python verify/battery.py mlprofessor --only day_numbers:ymd_sentinel_0
+    python verify/battery.py predictable_professor                     the build
+    python verify/battery.py predictable_professor --only messy        one run, every change
+    python verify/battery.py predictable_professor --only day_numbers:ymd_sentinel_0
     python verify/battery.py --list                          every pair, and every
                                                              pair left out, with why
 
@@ -197,7 +197,7 @@ Four things to know.
   reached, and the lead runs it by hand before a review (D72). A builder runs
   it, or the pairs of one run, when a task changes a rule of steps 1 to 8.
 - The tool is run as the gate runs it: a new process for each table,
-  `python -m mlprofessor profile ...` from the package's parent, fast profile,
+  `python -m predictable_professor profile ...` from the package's parent, fast profile,
   seed 0, one core. The datasets, the bands and the arithmetic are the gate's
   own (verify/smoke_test.py, loaded as a module): nothing is asserted that the
   judge cannot recompute from the two files and the source. A borrowed band is
@@ -2364,7 +2364,7 @@ def launch(case, package, work):
     data = work / "data" / f"{label}.csv"
     out = work / "runs" / package_label(package) / label
     write_table(data, case.text().encode("utf-8"))
-    cmd = [sys.executable, "-B", "-m", "mlprofessor", "profile", "--data", str(data),
+    cmd = [sys.executable, "-B", "-m", "predictable_professor", "profile", "--data", str(data),
            "--target", case.target, "--out", str(out), "--profile", "fast", "--seed", "0",
            "--n-jobs", "1"] + case.args()
     result = {"label": label, "data": data, "out": out, "attempts": 0}
@@ -4426,7 +4426,7 @@ def main(argv=None):
             pass
     parser = argparse.ArgumentParser(description="The perturbation battery (D71): does a "
                                                  "conclusion survive a small change?")
-    parser.add_argument("package", nargs="?", help="the package folder `mlprofessor`")
+    parser.add_argument("package", nargs="?", help="the package folder `predictable_professor`")
     parser.add_argument("--only", default=None, help="run, run:change or :change, comma-separated")
     parser.add_argument("--jobs", type=int, default=32, help="tool runs side by side (default 32)")
     parser.add_argument("--list", action="store_true", help="print every pair and stop")
@@ -4488,8 +4488,8 @@ def run_battery(args):
     if not args.package:
         raise HarnessError("no package folder given")
     package = Path(args.package).resolve()
-    if package.name != "mlprofessor" or not (package / "__main__.py").is_file():
-        raise HarnessError(f"{package} is not a package folder named mlprofessor with a "
+    if package.name != "predictable_professor" or not (package / "__main__.py").is_file():
+        raise HarnessError(f"{package} is not a package folder named predictable_professor with a "
                            "__main__.py")
     if args.jobs < 1:
         raise HarnessError("--jobs must be at least 1")

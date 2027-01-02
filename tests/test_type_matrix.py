@@ -627,8 +627,8 @@ def _assert_result(result, names, out):
 
 @pytest.mark.parametrize("case", CASE_IDS)
 def test_a_result_or_a_named_error(case, tmp_path):
-    from mlprofessor import errors
-    import mlprofessor
+    from predictable_professor import errors
+    import predictable_professor
 
     kind, role, extreme = case.split("-")
     with warnings.catch_warnings():

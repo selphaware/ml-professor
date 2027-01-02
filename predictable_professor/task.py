@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from mlprofessor import errors
+from predictable_professor import errors
 
 TASKS = ("auto", "classification", "regression")
 MIN_DISTINCT_REGRESSION = 21
@@ -138,7 +138,7 @@ def decide_task(values, task="auto", rows=None):
             f"task must be one of {', '.join(TASKS)}; got {task!r}.")
 
     # load reads targets through this module, so it is imported here.
-    from mlprofessor.load import beyond_64_bits, read_numbers
+    from predictable_professor.load import beyond_64_bits, read_numbers
 
     values = read_numbers(values)
     if beyond_64_bits(values):

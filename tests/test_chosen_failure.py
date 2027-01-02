@@ -153,7 +153,7 @@ def test_holdout_rows_reach_one_configuration_at_a_time():
 
 def test_every_configuration_failing_after_selection_raises_all_models_failed(tmp_path):
     """Every configuration failing after the choice is `all_models_failed`, carrying each error text."""
-    from mlprofessor.errors import AllModelsFailedError
+    from predictable_professor.errors import AllModelsFailedError
 
     frame, values = _table()
     holdout, training = _split_rows(frame, values)

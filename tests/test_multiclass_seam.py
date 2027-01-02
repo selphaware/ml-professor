@@ -1,6 +1,6 @@
 """T79: the seam with three or more classes (CP11 contract sections 3.2, 3.3; spec 2.6).
 
-A family supplied through `mlprofessor.extensions` returns `predict_proba` of shape
+A family supplied through `predictable_professor.extensions` returns `predict_proba` of shape
 (rows, k), column i the probability of class code i; any other shape, or a value that is
 not finite, fails that configuration. `fit` is handed a Series of codes 0..k-1.
 
@@ -93,8 +93,8 @@ def test_a_value_that_is_not_finite_fails_the_configuration():
 
 
 def test_with_only_a_short_family_every_configuration_fails():
-    import mlprofessor
-    from mlprofessor import errors
+    import predictable_professor
+    from predictable_professor import errors
 
     frame = m.kclass_frame(500, seed=105)
     err = m.raised(frame, families=[m.wrap_family("short", h.Log(), 3, width=2)], **SAID)

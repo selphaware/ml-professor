@@ -35,7 +35,7 @@ def _flat(frame):
 
 
 def test_error_class_and_code():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     assert issubclass(errors.FastProfileRowsError, errors.ProfileError)
     assert errors.FastProfileRowsError.code == CODE
@@ -43,7 +43,7 @@ def test_error_class_and_code():
 
 
 def _assert_fast_rows_error(err):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     assert type(err) is errors.FastProfileRowsError, f"{type(err).__name__}: {err}"
     assert err.code == CODE

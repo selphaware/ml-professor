@@ -21,15 +21,15 @@ def _duplicate_names_csv(path):
 
 @pytest.mark.parametrize("seed", list(TOO_LARGE.values()), ids=list(TOO_LARGE))
 def test_a_seed_above_the_range_is_an_input_error_before_anything_is_loaded(tmp_path, seed):
-    import mlprofessor
-    from mlprofessor import stages
-    from mlprofessor.errors import DuplicateColumnsError, InputError
+    import predictable_professor
+    from predictable_professor import stages
+    from predictable_professor.errors import DuplicateColumnsError, InputError
 
     dup = _duplicate_names_csv(tmp_path / "dup.csv")
     with pytest.raises(DuplicateColumnsError):
         stages.load_table(dup)
     with pytest.raises(InputError):
-        mlprofessor.profile(dup, "y", seed=seed, **h.FAST)
+        predictable_professor.profile(dup, "y", seed=seed, **h.FAST)
 
     log = h.Log()
     out = tmp_path / "out"
@@ -41,8 +41,8 @@ def test_a_seed_above_the_range_is_an_input_error_before_anything_is_loaded(tmp_
 
 
 def test_the_largest_seed_runs_and_the_next_one_is_refused():
-    import mlprofessor
-    from mlprofessor.errors import InputError
+    import predictable_professor
+    from predictable_professor.errors import InputError
 
     frame = h.reg_frame(n=160, seed=32)
     first = h.stated_profile(frame, "y", seed=LARGEST_SEED, **h.FAST)
@@ -54,7 +54,7 @@ def test_the_largest_seed_runs_and_the_next_one_is_refused():
     assert h.plain(doc_a) == h.plain(doc_b)
 
     with pytest.raises(InputError):
-        mlprofessor.profile(frame, "y", seed=LARGEST_SEED + 1, **h.FAST)
+        predictable_professor.profile(frame, "y", seed=LARGEST_SEED + 1, **h.FAST)
 
 
 def test_command_line_refuses_a_seed_out_of_range(tmp_path):
@@ -73,8 +73,8 @@ def test_command_line_refuses_a_seed_out_of_range(tmp_path):
 
 @pytest.mark.parametrize("seed", [2**32, -1], ids=["two_to_the_32", "minus_one"])
 def test_split_random_refuses_a_seed_out_of_range(seed):
-    from mlprofessor import stages
-    from mlprofessor.errors import InputError
+    from predictable_professor import stages
+    from predictable_professor.errors import InputError
 
     with pytest.raises(InputError):
         stages.split_random(120, None, seed)

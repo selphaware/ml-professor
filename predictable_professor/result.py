@@ -7,7 +7,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from mlprofessor.errors import NonFiniteScoreError
+from predictable_professor.errors import NonFiniteScoreError
 
 ROWS_ITEMS = [
     "loaded", "dropped_missing_target", "dropped_missing_time", "dropped_gap",

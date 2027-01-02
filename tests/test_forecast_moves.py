@@ -36,9 +36,9 @@ def test_predalpha_is_a_family_to_name_and_never_a_default():
 
 def test_profile_has_no_predalpha():
     """It predicts the next row of a series: `profile()` measures rows against columns."""
-    import mlprofessor
+    import predictable_professor
 
-    c.stopped("input_error", mlprofessor.profile, c.walk(60), "y", time_col="day",
+    c.stopped("input_error", predictable_professor.profile, c.walk(60), "y", time_col="day",
               group_col=False, models=["predalpha"])
 
 
@@ -122,7 +122,7 @@ def test_nothing_later_reaches_an_earlier_forecast():
 
 
 def test_values_further_ahead_carry_the_expected_change_on():
-    from mlprofessor import series as engine
+    from predictable_professor import series as engine
 
     for kind, percent in (("prices", True), ("gaps", False)):
         table, _ = m.made(kind)
@@ -143,7 +143,7 @@ def test_values_further_ahead_carry_the_expected_change_on():
 
 def test_the_backtest_of_a_chosen_predalpha_is_its_own(monkeypatch):
     """Where the folds choose it, the values written are the walk's, from the last row too."""
-    from mlprofessor import series as engine
+    from predictable_professor import series as engine
 
     table = m.prices(420, seed=3)
     monkeypatch.setattr(engine, "ranking", lambda records: [
@@ -206,7 +206,7 @@ def test_a_series_that_stands_still_is_left_out():
 # ------------------------------------------------------------ how far, from its own file
 
 def test_the_simple_guesses_of_size_are_those_of_pandas():
-    from mlprofessor import moves
+    from predictable_professor import moves
 
     rng = np.random.default_rng(5)
     sizes = np.abs(rng.normal(size=400)) * np.where(np.arange(400) % 90 < 30, 3.0, 1.0)
@@ -264,8 +264,8 @@ def _walk_like(sizes, said, low=None, high=None):
 
 
 def _how_far(walk):
-    from mlprofessor import ahead, moves
-    from mlprofessor import series as engine
+    from predictable_professor import ahead, moves
+    from predictable_professor import series as engine
 
     n = len(walk.y)
     plan = engine.make_plan(n, 1, 1)
@@ -281,7 +281,7 @@ def test_the_verdict_on_size_needs_the_whole_interval_above_zero():
     assert perfect["skill"] == pytest.approx(1.0) and perfect["beats_simple_guess"] == "yes"
     assert perfect["skill_low"] > 0 and perfect["rmse"] == 0.0
     # Said as the best simple guess says: no skill, and "no".
-    from mlprofessor import moves
+    from predictable_professor import moves
 
     guesses = moves.simple_sizes(sizes)
     for key in moves.SIZE_GUESSES:
@@ -302,8 +302,8 @@ def test_the_verdict_on_size_needs_the_whole_interval_above_zero():
 
 
 def test_where_it_said_nothing_of_a_held_out_row_how_far_is_not_measured(monkeypatch):
-    from mlprofessor import ahead, moves
-    from mlprofessor import series as engine
+    from predictable_professor import ahead, moves
+    from predictable_professor import series as engine
 
     sizes = np.full(400, 1.0)
     silent = _walk_like(sizes, sizes)
@@ -385,13 +385,13 @@ def test_the_command_takes_the_name_and_says_how_far(tmp_path):
     data, out = tmp_path / "prices.csv", tmp_path / "out"
     m.prices(420).to_csv(data, index=False)
     done = subprocess.run(
-        [sys.executable, "-m", "mlprofessor", "forecast", "--data", str(data), "--target", "y",
+        [sys.executable, "-m", "predictable_professor", "forecast", "--data", str(data), "--target", "y",
          "--time-col", "day", "--models", "predalpha", "--n-jobs", "1", "--out", str(out)],
         capture_output=True, text=True, cwd=h.REPO_ROOT if hasattr(h, "REPO_ROOT") else None)
     assert done.returncode == 0, done.stderr
     assert "how far (predalpha), next row: skill" in done.stdout
     assert "how_far.csv" in done.stdout and (out / "how_far.csv").is_file()
-    helped = subprocess.run([sys.executable, "-m", "mlprofessor", "forecast", "--help"],
+    helped = subprocess.run([sys.executable, "-m", "predictable_professor", "forecast", "--help"],
                             capture_output=True, text=True,
                             cwd=h.REPO_ROOT if hasattr(h, "REPO_ROOT") else None)
     assert "predalpha" in helped.stdout

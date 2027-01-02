@@ -1,7 +1,7 @@
 """Shared helpers of the fourth pass (CP5). Builds on `mlp_helpers`,
 `cp3_helpers` and `cp4_helpers`; holds no test.
 
-Nothing here imports `mlprofessor` at module level: each test imports the
+Nothing here imports `predictable_professor` at module level: each test imports the
 application inside its own body.
 """
 import math
@@ -55,14 +55,14 @@ def raised(frame, target="y", families=None, steps=None, as_called=False, **kw):
     is. `as_called=True` returns the error of the call as written, and makes no
     second call.
     """
-    import mlprofessor
-    from mlprofessor import errors, extensions
+    import predictable_professor
+    from predictable_professor import errors, extensions
 
     args = dict(h.FAST)
     args.update(kw)
     try:
         with extensions.use(families=families, steps=steps):
-            result = mlprofessor.profile(frame, target, **args)
+            result = predictable_professor.profile(frame, target, **args)
     except errors.ProfileError as exc:
         more = {} if as_called else h.missing_statements(exc.code, args)
         if not more:
@@ -73,7 +73,7 @@ def raised(frame, target="y", families=None, steps=None, as_called=False, **kw):
                     f"(rows {h.rows_of(result)})")
     try:
         with extensions.use(families=families, steps=steps):
-            mlprofessor.profile(frame, target, **{**args, **more})
+            predictable_professor.profile(frame, target, **{**args, **more})
     except errors.ProfileError as exc:
         return exc
     return asked

@@ -10,7 +10,7 @@ here a second time, in plain arithmetic (`list_by_hand`, `floor_by_hand`,
 `standin_half_width`, `against_by_pairs`, `against_by_means`), so that a test compares
 the application with them.
 
-Nothing here imports `mlprofessor` at module level.
+Nothing here imports `predictable_professor` at module level.
 """
 import math
 

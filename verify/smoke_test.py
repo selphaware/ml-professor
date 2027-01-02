@@ -1,7 +1,7 @@
 """The Predictable Professor gate (phase 1), built on gatekit.
 
-Deliverable: the package folder `mlprofessor`. The gate runs it the way a user
-would, `python -m mlprofessor profile ...` with the working directory set to
+Deliverable: the package folder `predictable_professor`. The gate runs it the way a user
+would, `python -m predictable_professor profile ...` with the working directory set to
 the folder's parent, in a new process per dataset, and reads the two files the
 tool writes. One check drives the Python function instead.
 
@@ -160,7 +160,7 @@ a build, verify/artifacts/selftest_runs/<fixture>/<run>/ for the self-test, so
 that a self-test never overwrites the files a builder is told to read (D46).
 
 Usage
-    python verify/smoke_test.py mlprofessor [--only id,id] [--fast] [--json]
+    python verify/smoke_test.py predictable_professor [--only id,id] [--fast] [--json]
     python verify/smoke_test.py --selftest | --list | --matrix
 """
 import csv
@@ -317,10 +317,10 @@ class ProvenGate(Gate):
         return unproved
 
 
-gate = ProvenGate("mlprofessor")
+gate = ProvenGate("predictable_professor")
 
 HERE = Path(__file__).resolve().parent
-REFERENCE = HERE / "reference" / "mlprofessor"
+REFERENCE = HERE / "reference" / "predictable_professor"
 PARALLEL = 16                # tool runs side by side, each single-threaded (D72)
 # Seconds between process starts. Measured on this machine on 2026-11-15, when the
 # interpreter's base and standard library sat on A:, a drive mapped to a loopback
@@ -1761,7 +1761,7 @@ def expected_time_split(stamps, gap=0, cap=FAST_CAP):
 API_SCRIPT = r'''
 import json, sys
 import pandas as pd
-import mlprofessor
+import predictable_professor
 
 def plain(value):
     if isinstance(value, dict):
@@ -1777,7 +1777,7 @@ def plain(value):
     return value
 
 data, target, out = sys.argv[1:4]
-result = mlprofessor.profile(data, target=target, profile="fast", seed=0, out_dir=out, n_jobs=1,
+result = predictable_professor.profile(data, target=target, profile="fast", seed=0, out_dir=out, n_jobs=1,
                              time_col=False, group_col=False)
 result.to_json(out + "/via_to_json.json")
 frames = {}
@@ -2098,7 +2098,7 @@ def _launch(ctx, name):
     if extra == "api":
         cmd = [python, "-c", API_SCRIPT, str(data), target, str(out)]
     else:
-        cmd = [python, "-m", "mlprofessor", "profile", "--data", str(data), "--target", target,
+        cmd = [python, "-m", "predictable_professor", "profile", "--data", str(data), "--target", target,
                "--out", str(out), "--profile", profile, "--seed", "0",
                "--n-jobs", str(n_jobs)] + list(extra)
     shown = " ".join(["python"] + cmd[1:2] + (["<script>"] if extra == "api" else []) +
@@ -2373,10 +2373,10 @@ def prepare(ctx):
         ctx.state["fatal"] = (f"the package folder {deliverable} does not exist yet, so there is "
                               "nothing to run. Build the package (spec.md, 'Interface')")
         return
-    if deliverable.name != "mlprofessor":
-        ctx.harness_error(f"the deliverable must be a folder named mlprofessor, got {deliverable}")
+    if deliverable.name != "predictable_professor":
+        ctx.harness_error(f"the deliverable must be a folder named predictable_professor, got {deliverable}")
     if not (deliverable / "__main__.py").is_file():
-        ctx.state["fatal"] = (f"{deliverable} has no __main__.py, so `python -m mlprofessor` "
+        ctx.state["fatal"] = (f"{deliverable} has no __main__.py, so `python -m predictable_professor` "
                               "cannot run (spec.md, 'Interface')")
         return
     needed = []
@@ -4257,7 +4257,7 @@ def _api_payload(ctx):
     result = outputs(ctx, "api_signal_clf")
     if "payload" not in result:
         lines = [l for l in result["stdout"].splitlines() if l.startswith("@@RESULT@@")]
-        ctx.require(lines, "the script that calls mlprofessor.profile() printed no result")
+        ctx.require(lines, "the script that calls predictable_professor.profile() printed no result")
         result["payload"] = json.loads(lines[-1][len("@@RESULT@@"):])
     return result, result["payload"]
 
@@ -4395,8 +4395,8 @@ def output_complete(ctx):
     for section, keys in RECORD_KEYS.items():
         items = records(result, section, keys)
         ctx.require(items or section == "warnings", f"`{section}` in profile.json is empty")
-    ctx.require(at(result, "meta.schema_version") == 1 and at(result, "meta.tool") == "mlprofessor",
-                "meta.tool must be 'mlprofessor' and meta.schema_version must be 1")
+    ctx.require(at(result, "meta.schema_version") == 1 and at(result, "meta.tool") == "predictable-professor",
+                "meta.tool must be 'predictable-professor' and meta.schema_version must be 1")
     ctx.require(at(result, "meta.n_jobs") == 1 and at(result, "meta.seed") == 0
                 and at(result, "meta.profile") == "fast",
                 "meta must record the profile, seed and n_jobs the run used (fast, 0, 1)")
@@ -4429,7 +4429,7 @@ def output_deterministic(ctx):
     found = _same_json(a, b, "profile.json") if a != b else None
     ctx.require(a == b,
                 "two runs on `signal_clf` with seed 0 (one through the command line, one through "
-                f"mlprofessor.profile) wrote different profile.json files: {found or 'values differ beyond 1e-9 nowhere, but the files are not identical'}. "
+                f"predictable_professor.profile) wrote different profile.json files: {found or 'values differ beyond 1e-9 nowhere, but the files are not identical'}. "
                 "Only meta.timing may differ: pin every seed, and keep clock values, absolute "
                 "paths other than the one given, and unordered sets out of the output")
     ctx.require(first["predictions_bytes"] == second["predictions_bytes"],
@@ -5739,7 +5739,7 @@ def _fixture(tmp, broken):
     """A copy of the reference implementation, carrying one named failure or none."""
     if not (REFERENCE / "core.py").is_file():
         raise HarnessError(f"the reference implementation is missing from {REFERENCE}")
-    target = Path(tmp) / "mlprofessor"
+    target = Path(tmp) / "predictable_professor"
     shutil.copytree(REFERENCE, target, ignore=shutil.ignore_patterns("__pycache__"))
     (target / "_variant.py").write_text(f"BROKEN = {broken!r}\n", encoding="utf-8")
     return target

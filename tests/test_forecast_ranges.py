@@ -12,7 +12,7 @@ pytestmark = c.needs_forecast
     (10, 1, 10), (18, 1, 18), (19, 2, 18), (29, 3, 27), (30, 3, 28), (99, 10, 90), (100, 10, 91)])
 def test_the_ranks_of_the_range(n, low, high):
     """`floor(0.1 (n + 1))` and `ceil(0.9 (n + 1))`, counted from one, in whole numbers."""
-    from mlprofessor.series import error_range
+    from predictable_professor.series import error_range
 
     centred = np.arange(1.0, n + 1) - (n + 1) / 2
     found = error_range(centred[:, None], [1])
@@ -21,7 +21,7 @@ def test_the_ranks_of_the_range(n, low, high):
 
 def test_with_few_stretches_the_range_is_wide():
     """Eleven origins, thirty steps ahead, all of them 5 too low: one stretch, not eleven."""
-    from mlprofessor.series import error_range
+    from predictable_professor.series import error_range
 
     errors = np.full((11, 1), 5.0)
     low, high = error_range(errors, [30])
@@ -32,7 +32,7 @@ def test_with_few_stretches_the_range_is_wide():
 
 def test_the_interval_of_a_few_blocks_is_stretched(monkeypatch):
     """As Student's t is wider than the normal curve: 3.182 against 1.960 at four blocks."""
-    from mlprofessor import series
+    from predictable_professor import series
 
     rng = np.random.default_rng(0)
     guess = np.ones((400, 1))

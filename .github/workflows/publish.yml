@@ -1,4 +1,4 @@
-# Publishes mlprofessor to PyPI when a GitHub release is published.
+# Publishes predictable-professor to PyPI when a GitHub release is published.
 # No token is stored: PyPI trusts this workflow through Trusted Publishing.
 name: Publish to PyPI
 
@@ -48,15 +48,15 @@ jobs:
           python -m venv /tmp/clean
           /tmp/clean/bin/pip install dist/*.whl
           cd /tmp
-          /tmp/clean/bin/mlprofessor --help
+          /tmp/clean/bin/predictable-professor --help
           /tmp/clean/bin/python - <<'PY'
-          import numpy as np, pandas as pd, mlprofessor
-          assert "site-packages" in mlprofessor.__file__, mlprofessor.__file__
+          import numpy as np, pandas as pd, predictable_professor
+          assert "site-packages" in predictable_professor.__file__, predictable_professor.__file__
           rng = np.random.default_rng(0)
           x = rng.normal(size=600)
           table = pd.DataFrame({"x": x, "noise": rng.normal(size=600),
                                 "y": (x + rng.normal(scale=0.5, size=600) > 0).astype(int)})
-          result = mlprofessor.profile(table, "y", time_col=False, group_col=False,
+          result = predictable_professor.profile(table, "y", time_col=False, group_col=False,
                                        profile="fast", n_jobs=1)
           assert result.headline["skill"] > 0.5, result.headline
           print(result.headline)

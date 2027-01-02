@@ -1,7 +1,7 @@
 """Shared helpers of the third pass (CP4). Builds on `mlp_helpers` and
 `cp3_helpers`; holds no test.
 
-Nothing here imports `mlprofessor` at module level: each test imports the
+Nothing here imports `predictable_professor` at module level: each test imports the
 application inside its own body.
 
 The point of this pass (D44) is a number that is not finite turned into null,

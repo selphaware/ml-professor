@@ -32,9 +32,9 @@ def _two_column_body():
 @pytest.mark.parametrize("case", list(FIRST_LINES))
 def test_a_line_pandas_reads_as_the_header_before_a_two_column_header_is_an_input_error(tmp_path, case):
     """F6d: a line pandas takes for the header, before a two-column header, must stop the run, not lose a column."""
-    import mlprofessor
-    from mlprofessor import stages
-    from mlprofessor.errors import InputError
+    import predictable_professor
+    from predictable_professor import stages
+    from predictable_professor.errors import InputError
 
     path = tmp_path / "lead.csv"
     path.write_bytes(FIRST_LINES[case] + _two_column_body())
@@ -48,5 +48,5 @@ def test_a_line_pandas_reads_as_the_header_before_a_two_column_header_is_an_inpu
 
     out = tmp_path / "out"
     with pytest.raises(InputError):
-        mlprofessor.profile(str(path), "y", out_dir=out, **h.FAST)
+        predictable_professor.profile(str(path), "y", out_dir=out, **h.FAST)
     assert h.files_in(out) == []

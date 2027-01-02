@@ -9,8 +9,8 @@ import datetime
 import numpy as np
 import pandas as pd
 
-from mlprofessor.columns import is_date_number
-from mlprofessor.split import read_time
+from predictable_professor.columns import is_date_number
+from predictable_professor.split import read_time
 
 REGULAR_SHARE = 0.9     # the share of the gaps that must be one unit long
 TRADING_SHARE = 0.75    # of rows on a month's first or last weekday; holidays move the others

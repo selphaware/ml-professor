@@ -50,9 +50,9 @@ def test_whatever_a_value_is_no_error_is_without_a_name(said):
 
 
 def test_the_signature_ends_in_folds_and_params():
-    import mlprofessor
+    import predictable_professor
 
-    params = inspect.signature(mlprofessor.forecast).parameters
+    params = inspect.signature(predictable_professor.forecast).parameters
     assert list(params)[-2:] == ["folds", "params"]
     assert params["folds"].default == 3 and params["params"].default is None
 
@@ -279,7 +279,7 @@ def test_the_command_line_takes_both(tmp_path):
 def test_the_summary_writes_the_chosen_orders_as_a_sarimas_are_written(capsys):
     """13.7: the setting under the skill, its orders in brackets, and out of how many; a family
     with columns counts each setting once, though it runs with them and without."""
-    from mlprofessor import cli
+    from predictable_professor import cli
 
     result = c.forecast(c.seasonal(120), "month", steps=6, models=["sarima"], season=12,
                         params={"sarima": {"p": [0, 1, 2], "q": 1, "enforce_stationarity": False}})

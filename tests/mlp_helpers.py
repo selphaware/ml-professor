@@ -1,6 +1,6 @@
 """Shared helpers for the suite: table builders, recording fakes, arithmetic by hand.
 
-Nothing here imports `mlprofessor`: every test imports the application inside
+Nothing here imports `predictable_professor`: every test imports the application inside
 its own body, so one missing module fails only the tests that need it.
 """
 import itertools
@@ -384,7 +384,7 @@ def step_factory(log):
 # ------------------------------------------------------------- command line
 
 def run_cli(args, timeout=900, as_given=False):
-    """Run `python -m mlprofessor` in a new process from the repo root.
+    """Run `python -m predictable_professor` in a new process from the repo root.
 
     D59, D63: when the run stops only because nothing was said about time order or
     about entities, it is run once more with `--no-time-order` and `--no-entities`
@@ -396,7 +396,7 @@ def run_cli(args, timeout=900, as_given=False):
 
     def once(arguments):
         return subprocess.run(
-            [PYTHON, "-m", "mlprofessor", *[str(a) for a in arguments]],
+            [PYTHON, "-m", "predictable_professor", *[str(a) for a in arguments]],
             cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=timeout, env=env,
         )
 
@@ -440,7 +440,7 @@ def missing_flags(proc, args):
 
 
 def stated_profile(*args, **kw):
-    """`mlprofessor.profile(*args, **kw)`, for a test written before every call had to
+    """`predictable_professor.profile(*args, **kw)`, for a test written before every call had to
     say whether the rows are ordered in time and whether rows belong together (D59, D63).
 
     The call is made as the test wrote it. Only when it stops because a statement
@@ -448,16 +448,16 @@ def stated_profile(*args, **kw):
     `time_col=False`, `group_col=False`. Nothing else is changed, and any other
     error is raised as it is.
     """
-    import mlprofessor
-    from mlprofessor import errors
+    import predictable_professor
+    from predictable_professor import errors
 
     try:
-        return mlprofessor.profile(*args, **kw)
+        return predictable_professor.profile(*args, **kw)
     except errors.ProfileError as exc:
         more = missing_statements(exc.code, kw)
         if not more:
             raise
-    return mlprofessor.profile(*args, **{**kw, **more})
+    return predictable_professor.profile(*args, **{**kw, **more})
 
 
 # D66: `validation.n_rows_with_copies` became `n_rows_same_features`, and the warning

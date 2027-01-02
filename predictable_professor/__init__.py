@@ -1,7 +1,7 @@
-"""mlprofessor: how predictable one target column of one table is (spec 2.1), and what
+"""predictable_professor: how predictable one target column of one table is (spec 2.1), and what
 it will be some steps ahead (spec 13)."""
-from mlprofessor.forecast_result import ForecastResult
-from mlprofessor.result import ProfileResult
+from predictable_professor.forecast_result import ForecastResult
+from predictable_professor.result import ProfileResult
 
 
 def profile(data, target, task="auto", time_col=None, gap=0,
@@ -31,7 +31,7 @@ def profile(data, target, task="auto", time_col=None, gap=0,
     every combination runs; `model_params()` lists them. The holdout is scored once whatever
     is asked for.
     """
-    from mlprofessor.pipeline import run
+    from predictable_professor.pipeline import run
 
     return run(data, target, task=task, time_col=time_col, gap=gap, profile=profile,
                seed=seed, out_dir=out_dir, n_jobs=n_jobs, duplicates=duplicates,
@@ -61,7 +61,7 @@ def forecast(data, target, time_col, steps=1, season=None, group_col=None, roles
     `folds` and `params` are as in `profile()`; `model_params(ahead=True)` lists what
     `params` may set here.
     """
-    from mlprofessor.ahead import run
+    from predictable_professor.ahead import run
 
     return run(data, target, time_col, steps=steps, season=season, group_col=group_col,
                roles=roles, models_arg=models, max_iter=max_iter, seed=seed,
@@ -72,7 +72,7 @@ def model_params(ahead=False):
     """Every parameter `params` may set, as a table: the family, the task it is for, the
     parameter, its default, the values it takes and what it does. `ahead=True` lists those of
     `forecast()`."""
-    from mlprofessor.listing import table
+    from predictable_professor.listing import table
 
     return table(ahead)
 

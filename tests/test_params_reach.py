@@ -120,7 +120,7 @@ def test_a_combination_scikit_learn_refuses_is_a_failed_configuration_and_the_re
 
 
 def test_when_no_setting_can_be_fitted_the_run_says_so():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     err = m.raised(t.table(), models=["linear"], params={"linear": {"solver": "lbfgs", "l1_ratio": 0.5}},
                    **t.SAID)

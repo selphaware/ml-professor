@@ -6,7 +6,7 @@ did not make (D63): `run`, `raised` and `run_cli` call the application exactly a
 they are called. A test that is meant to finish passes `time_col` and `group_col`
 itself (`**SAID` for "no" to both).
 
-Nothing here imports `mlprofessor` at module level: each test imports the
+Nothing here imports `predictable_professor` at module level: each test imports the
 application inside its own body.
 """
 import datetime as _dt
@@ -45,13 +45,13 @@ IS_HOLDOUT = "large_group_is_holdout"
 def run(frame, target="y", families=None, steps=None, seed=0, **kw):
     """`profile()` exactly as called, fast profile and one core by default, inside
     `extensions.use`. It adds no statement."""
-    import mlprofessor
-    from mlprofessor import extensions
+    import predictable_professor
+    from predictable_professor import extensions
 
     args = dict(h.FAST)
     args.update(kw)
     with extensions.use(families=families, steps=steps):
-        return mlprofessor.profile(frame, target, seed=seed, **args)
+        return predictable_professor.profile(frame, target, seed=seed, **args)
 
 
 def raised(frame, target="y", families=None, steps=None, **kw):

@@ -103,7 +103,7 @@ def test_m85_a_text_identifier_forced_in_stops_the_run():
 
 def test_m85_the_step_function_refuses_a_text_identifier_too():
     """M85, second route: `stages.column_roles`, which `profile()` uses."""
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     frame = r.signal_reg(300, seed=108, n_noise=1)
     frame.insert(1, "account", r.text([f"x{k:04d}-{k % 7}" for k in range(len(frame))]))
@@ -134,7 +134,7 @@ def test_m86_entities_are_asked_for_before_the_refusal():
 def test_m87_a_key_that_is_the_target_is_an_input_error():
     """M87. Also held by `test_roles_argument.py::test_an_invalid_roles_is_an_input_error`
     (cases `target_*`) and `test_roles_cli.py::test_a_role_for_the_target_is_the_functions_input_error`."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     err = r.raised(r.signal_reg(200, seed=111), roles={"y": "feature"}, **SAID)
     assert isinstance(err, errors.InputError), f"{type(err).__name__}: {err}"
@@ -291,7 +291,7 @@ def test_m92_date_numbers_that_rule_2a_does_not_read_as_dates():
 def test_m93_a_role_is_compared_with_regard_to_case():
     """M93. Also held by `test_roles_argument.py::test_an_invalid_roles_is_an_input_error`
     (cases `value-Feature`, `value-FEATURE`, `value-Excluded`)."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     err = r.raised(r.signal_reg(200, seed=124), roles={"f1": "Feature"}, **SAID)
     assert isinstance(err, errors.InputError), f"{type(err).__name__}: {err}"
@@ -299,7 +299,7 @@ def test_m93_a_role_is_compared_with_regard_to_case():
 
 def test_m93_the_step_function_refuses_a_role_in_capitals():
     """M93, second route: `stages.column_roles`."""
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     frame = r.signal_reg(200, seed=125)
     err = r.raised_any(lambda: stages.column_roles(frame, "y", roles={"f2": "EXCLUDED"}))

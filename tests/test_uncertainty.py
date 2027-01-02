@@ -9,8 +9,8 @@ INTERVAL_FIELDS = ["interval_low", "interval_high", "skill_low", "skill_high"]
 
 
 def _run(frame, target="y", families="rec", seed=0, **kw):
-    import mlprofessor
-    from mlprofessor import extensions
+    import predictable_professor
+    from predictable_professor import extensions
 
     if families == "rec":
         families = [h.family("rec", h.Log())]

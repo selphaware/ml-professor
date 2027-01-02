@@ -17,7 +17,7 @@ SEEDS = range(10)
 
 
 def _split(frame, seed, column="who"):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     return stages.split_random(len(frame), classes=frame["y"].to_numpy(dtype=object),
                                seed=seed, groups=frame[column].to_numpy(dtype=object))

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 import cp14_helpers as c
-import mlprofessor
+import predictable_professor
 
 needs_forecast = c.needs_forecast
 _made = {}
@@ -30,7 +30,7 @@ def gaps(n=420, seed=0):
 def forecast(table, **options):
     options.setdefault("models", ["predalpha"])
     options.setdefault("n_jobs", 1)
-    return mlprofessor.forecast(table, "y", "day", **options)
+    return predictable_professor.forecast(table, "y", "day", **options)
 
 
 def made(kind="prices", n=420, seed=0, steps=1):

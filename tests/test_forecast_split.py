@@ -10,7 +10,7 @@ pytestmark = c.needs_forecast
 
 
 def test_every_plan_a_series_allows_holds_together():
-    from mlprofessor import series
+    from predictable_professor import series
 
     for n in [*range(40, 140), 200, 333, 1000, 3000]:
         most = series.most_steps(n)
@@ -38,7 +38,7 @@ def test_every_plan_a_series_allows_holds_together():
 
 @pytest.mark.parametrize("n, most", [(40, 1), (60, 6), (100, 16), (144, 27)])
 def test_the_most_steps(n, most):
-    from mlprofessor import series
+    from predictable_professor import series
 
     assert series.most_steps(n) == most
     table = c.walk(n)
@@ -56,7 +56,7 @@ def test_the_backtest_is_every_origin_of_the_latest_quarter():
 
 
 def test_the_simple_guesses_by_hand():
-    from mlprofessor import series
+    from predictable_professor import series
 
     y = np.array([1.0, 2.0, 4.0, 3.0, 5.0, 9.0, 7.0, 8.0, 6.0, 10.0])
     got = series.simple_guesses(y, [6, 7], [1, 2, 4], 7, 3)
@@ -76,7 +76,7 @@ def test_the_simple_guesses_by_hand():
 
 
 def test_a_tie_goes_to_the_earlier_configuration():
-    from mlprofessor import series
+    from predictable_professor import series
 
     records = [{"status": "fitted", "cv_skill": s} for s in (None, 0.1, 0.4, 0.4, -1.0)]
     records.append({"status": "failed", "cv_skill": None})

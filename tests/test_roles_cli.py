@@ -142,16 +142,16 @@ def test_a_refused_override_is_exit_3(tmp_path):
 
 def test_the_command_line_and_the_function_agree(tmp_path):
     """The command line is a thin wrapper: the same roles give the same `profile.json`."""
-    import mlprofessor
+    import predictable_professor
 
     frame = r.codes_clf(300, seed=30)
     proc, out, data = r.run_cli(tmp_path, frame, "y", *SAID_FLAGS,
                                 "--role", "row_id=feature", "--role", "f2=excluded")
     assert proc.returncode == 0, proc.stderr
     on_disk = h.load_json_strict(out / "profile.json")
-    result = mlprofessor.profile(str(data), "y", profile="fast", n_jobs=1, seed=0,
-                                 time_col=False, group_col=False,
-                                 roles={"row_id": "feature", "f2": "excluded"})
+    result = predictable_professor.profile(str(data), "y", profile="fast", n_jobs=1, seed=0,
+                                           time_col=False, group_col=False,
+                                           roles={"row_id": "feature", "f2": "excluded"})
     assert h.without(on_disk, "meta.timing") == h.without(h.plain(result.to_dict()),
                                                            "meta.timing")
 

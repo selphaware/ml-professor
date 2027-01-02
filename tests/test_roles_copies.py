@@ -69,7 +69,7 @@ def planted(n, k, share_id=False, same_target=True, seed=0, also=0):
     class otherwise; with `share_id` its `row_id` too. `also` more holdout rows are given
     the features of a training row of the other class. No row's class changes, so the
     split is the one computed here. Returns (frame, holdout rows)."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     base = p.noise_frame(n, seed=seed, n_columns=3)
     base.insert(3, "row_id", np.arange(1, n + 1, dtype=np.int64))
@@ -115,7 +115,7 @@ def meets_rule(count, n_holdout):
 
 
 def _precondition_copies_stop(frame, columns, seed=0):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     split = stages.split_random(len(frame), classes=frame["y"].to_numpy(), seed=seed)
     holdout = [int(i) for i in split["holdout"]]
@@ -351,7 +351,7 @@ def test_the_stop_of_d69_compares_an_overruled_column_too():
     run stops naming `echo`; with the identifier forced in no holdout row agrees with a
     training row in `c1`, `c2` and the identifier, so the run finishes, and the bypass
     warning names the identifier."""
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     frame = r.unique_copy(s.few_valued(600, (4, 4), seed=316), name="echo")
     frame.insert(0, "row_id", np.arange(1, len(frame) + 1, dtype=np.int64))

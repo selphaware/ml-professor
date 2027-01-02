@@ -28,10 +28,10 @@ def _fenced_lines(text):
 
 
 def _profile_commands(text):
-    """The arguments after `-m mlprofessor` of every line that runs `profile`."""
+    """The arguments after `-m predictable_professor` of every line that runs `profile`."""
     commands = []
     for line in _fenced_lines(text):
-        match = re.search(r"-m\s+mlprofessor\s+(profile\b.*)$", line)
+        match = re.search(r"-m\s+predictable_professor\s+(profile\b.*)$", line)
         if match:
             tokens = shlex.split(match.group(1), posix=False)
             commands.append([t.strip("\"'") for t in tokens])
@@ -102,7 +102,7 @@ def _forced(args, out):
 
 def test_every_readme_command_runs(tmp_path):
     commands = _profile_commands(_readme())
-    assert commands, "the README shows at least one `-m mlprofessor profile` command"
+    assert commands, "the README shows at least one `-m predictable_professor profile` command"
     for k, args in enumerate(commands):
         data = _option(args, "--data")
         assert data is not None, f"command {k} has no --data: {args}"

@@ -10,7 +10,7 @@ passes it.
 The contract of the pass is `docs/change-prompts/CP12-role-override.md`; the section
 numbers below are its sections.
 
-Nothing here imports `mlprofessor` at module level: each test imports the application
+Nothing here imports `predictable_professor` at module level: each test imports the application
 inside its own body.
 """
 import datetime as _dt

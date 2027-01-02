@@ -4,8 +4,8 @@ It judges a package folder by its command line and its output files alone, on ma
 whose right answer is known by construction. The gate of `profile()` (`smoke_test.py`) is
 untouched by it, and neither reads the other.
 
-    python verify/forecast_check.py mlprofessor            every check
-    python verify/forecast_check.py mlprofessor --only forecast.exact_line
+    python verify/forecast_check.py predictable_professor            every check
+    python verify/forecast_check.py predictable_professor --only forecast.exact_line
     python verify/forecast_check.py --list | --matrix
     python verify/forecast_check.py --selftest             each check seen to fail
 
@@ -34,7 +34,7 @@ sys.dont_write_bytecode = True
 
 from gatekit import Gate, HarnessError  # noqa: E402
 
-APPLICATION = HERE.parent / "mlprofessor"
+APPLICATION = HERE.parent / "predictable_professor"
 SEED = 1224
 BANDS = {                       # measured over 30 seeds; good and broken ranges beside them
     "seasonal": (0.15, 0.81),           # good -0.15 to 0.76 (one seed of 30 below 0.15); P6 0.90 to 0.96
@@ -48,7 +48,7 @@ BANDS = {                       # measured over 30 seeds; good and broken ranges
     "steady": (-0.06, 0.04),                # good -0.026 to 0.005; P32 below -1.4
 }
 
-gate = Gate("mlprofessor-forecast")
+gate = Gate("predictable-professor-forecast")
 
 
 # ------------------------------------------------------------ the made series
@@ -296,7 +296,7 @@ def look_and_leave(self, *error):
     return leave(self, *error)
 
 threadpoolctl.threadpool_limits.__exit__ = look_and_leave
-runpy.run_module("mlprofessor", run_name="__main__", alter_sys=True)
+runpy.run_module("predictable_professor", run_name="__main__", alter_sys=True)
 """
 
 
@@ -307,7 +307,7 @@ def launch(package, name, data, out):
     # take four, and the package itself must hold them to what it was asked for (D17, D97).
     watched = name == "seasonal_again"
     threads = "4" if watched else "1"
-    how = ["-c", WATCHED] if watched else ["-m", "mlprofessor"]
+    how = ["-c", WATCHED] if watched else ["-m", "predictable_professor"]
     env = {**os.environ, "PYTHONPATH": str(Path(package).parent), "PYTHONDONTWRITEBYTECODE": "1",
            "OMP_NUM_THREADS": threads, "OPENBLAS_NUM_THREADS": threads, "MKL_NUM_THREADS": threads,
            "FORECAST_CHECK_THREADS": str(Path(out).parent / "threads.json")}
@@ -321,8 +321,8 @@ def launch(package, name, data, out):
 @gate.setup
 def start(ctx):
     package = Path(ctx.deliverable).resolve()
-    if package.name != "mlprofessor":
-        raise HarnessError(f"the deliverable must be a folder named mlprofessor, not {package}")
+    if package.name != "predictable_professor":
+        raise HarnessError(f"the deliverable must be a folder named predictable_professor, not {package}")
     work = ctx.artifacts / "forecast"
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
@@ -1147,7 +1147,7 @@ FAULTS = {
 
 def copy_package(tmp, fault=None):
     """The package beside this folder in a folder of its own, with one fault put in."""
-    target = Path(tmp) / "mlprofessor"
+    target = Path(tmp) / "predictable_professor"
     shutil.copytree(APPLICATION, target, ignore=shutil.ignore_patterns("__pycache__"))
     if fault is not None:
         _, file, line, instead = FAULTS[fault]

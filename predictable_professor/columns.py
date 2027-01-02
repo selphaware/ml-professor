@@ -15,8 +15,8 @@ from collections.abc import Mapping
 import numpy as np
 import pandas as pd
 
-from mlprofessor import errors
-from mlprofessor.load import _is_empty_cell, missing_mask, read_number_columns, usable_rows
+from predictable_professor import errors
+from predictable_professor.load import _is_empty_cell, missing_mask, read_number_columns, usable_rows
 
 COLUMN_KEYS = [
     "name", "position", "dtype", "role", "kind", "reason", "leak_rule",

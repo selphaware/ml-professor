@@ -18,7 +18,7 @@ import mlp_helpers as h
 
 
 def _roles(frame, target="y", **kw):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     return {r["name"]: r for r in h.records(stages.column_roles(frame, target, **kw))}
 
@@ -213,7 +213,7 @@ def test_a_date_number_column_is_a_time_column_like_any_number(form):
 
 def test_eight_digit_text_is_accepted_as_the_time_column():
     """M28: eight-digit text in which every value is a calendar date is a numeric time column."""
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     base = s.day_numbers(seed=1708)
     numbers = base["day"].tolist()
@@ -248,7 +248,7 @@ def test_under_a_time_column_another_date_number_column_is_excluded_without_a_wo
 
 
 def test_the_copies_stop_names_a_date_number_column():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     base = p.noise_frame(300, seed=1710)
     rng = np.random.default_rng(1710)

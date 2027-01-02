@@ -14,8 +14,8 @@ from decimal import Decimal
 import numpy as np
 import pandas as pd
 
-from mlprofessor import errors
-from mlprofessor.task import read_target_values
+from predictable_professor import errors
+from predictable_professor.task import read_target_values
 
 DATAFRAME_SOURCE = "<DataFrame>"
 _CSV_FIELD_LIMIT = 2 ** 31 - 1   # the csv module refuses long cells otherwise

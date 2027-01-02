@@ -74,10 +74,10 @@ def test_a_class_beside_infinite_floats_alone_is_a_constant_target():
 
 
 def test_a_result_can_be_made_from_its_own_document():
-    import mlprofessor
+    import predictable_professor
 
     result = g.run(h.clf_frame(200, seed=405), families=_rec())
-    again = mlprofessor.ProfileResult(result.to_dict(), result.predictions)
+    again = predictable_professor.ProfileResult(result.to_dict(), result.predictions)
     assert again.to_dict() == result.to_dict()
     assert again.headline == result.headline
     pd.testing.assert_frame_equal(again.predictions.reset_index(drop=True),

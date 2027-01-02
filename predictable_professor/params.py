@@ -13,7 +13,7 @@ from numbers import Integral, Real
 
 import numpy as np
 
-from mlprofessor import errors
+from predictable_professor import errors
 
 CLASSIFICATION, REGRESSION = "classification", "regression"
 MAX_VALUES = 200            # values of one parameter

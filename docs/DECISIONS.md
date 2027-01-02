@@ -2326,3 +2326,20 @@ Consequence: `README.md`, `PYPI.md`, `spec.md`, `CLAUDE.md` and the titles of th
 the backlog and the experiments carry the new name. PyPI's trusted publisher names the
 repo, so the owner sets it to the new one before the next release. The package's own name
 is D114.
+
+## D114 — 2027-01-02 — The package is predictable-professor, imported as predictable_professor (amends D2, D68)
+Decision: The owner's: the package takes the new name too, on PyPI as well, as a new
+project there, because PyPI cannot rename one. The lead's: (1) it is installed and run
+from a shell as `predictable-professor`, and imported as `predictable_professor`, the
+nearest name Python can import; the folder has the import's name, and `meta.tool` in every
+result says `predictable-professor`. (2) The versions go on, so the first under the new
+name is 0.1.0a8 and no release tag is used twice. (3) `mlprofessor` stays on PyPI at
+0.1.0a7 and gets no more versions; nothing in the new package answers to the old name.
+(4) The gate, the tests, the plan and the spec are changed with the package, in the name
+alone: no check, band, count or expected value moves.
+Alternatives considered: the new name on PyPI over the old import (two names for one
+thing, for ever); a last `mlprofessor` that installs the new package and passes everything
+on (it can still be made if anyone turns out to need it).
+Consequence: who reads `meta.tool` must expect the new value, and a result made before
+0.1.0a8 keeps the old one. The website moves to the new package after it is on PyPI. The
+long proofs are run on GitHub before the merge.

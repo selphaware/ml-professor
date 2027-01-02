@@ -56,9 +56,9 @@ BAD_FILES = {
 
 @pytest.mark.parametrize("case", list(BAD_FILES))
 def test_a_file_that_is_not_utf8_is_an_input_error_wherever_the_bad_byte_sits(tmp_path, case):
-    import mlprofessor
-    from mlprofessor import stages
-    from mlprofessor.errors import InputError
+    import predictable_professor
+    from predictable_professor import stages
+    from predictable_professor.errors import InputError
 
     content = BAD_FILES[case]()
     with pytest.raises(UnicodeDecodeError):
@@ -70,7 +70,7 @@ def test_a_file_that_is_not_utf8_is_an_input_error_wherever_the_bad_byte_sits(tm
         stages.load_table(str(path))
     out = tmp_path / "out"
     with pytest.raises(InputError):
-        mlprofessor.profile(str(path), "y", out_dir=out, **h.FAST)
+        predictable_professor.profile(str(path), "y", out_dir=out, **h.FAST)
     assert h.files_in(out) == []
 
 
@@ -85,7 +85,7 @@ LEADING = {
 
 @pytest.mark.parametrize("case", list(LEADING))
 def test_leading_lines_of_spaces_and_tabs_are_skipped_as_pandas_skips_them(tmp_path, case):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     path = tmp_path / "lead.csv"
     path.write_bytes(LEADING[case] + _good_bytes())
@@ -101,8 +101,8 @@ def test_leading_lines_of_spaces_and_tabs_are_skipped_as_pandas_skips_them(tmp_p
 
 
 def test_duplicate_names_are_still_found_after_leading_blank_lines(tmp_path):
-    from mlprofessor import stages
-    from mlprofessor.errors import DuplicateColumnsError
+    from predictable_professor import stages
+    from predictable_professor.errors import DuplicateColumnsError
 
     path = tmp_path / "dup.csv"
     body = "a,b,a\n" + "".join(f"{i},{i + 1},{i % 2}\n" for i in range(120))
@@ -113,8 +113,8 @@ def test_duplicate_names_are_still_found_after_leading_blank_lines(tmp_path):
 
 @pytest.mark.parametrize("first_line", [b'""\n', b"\f\n"], ids=["two_quotes", "form_feed"])
 def test_a_line_pandas_reads_as_the_header_is_not_skipped(tmp_path, first_line):
-    from mlprofessor import stages
-    from mlprofessor.errors import InputError
+    from predictable_professor import stages
+    from predictable_professor.errors import InputError
 
     path = tmp_path / "content_first.csv"
     path.write_bytes(first_line + _good_bytes())
@@ -124,7 +124,7 @@ def test_a_line_pandas_reads_as_the_header_is_not_skipped(tmp_path, first_line):
 
 
 def test_profile_runs_on_a_file_with_leading_blank_lines(tmp_path):
-    import mlprofessor
+    import predictable_professor
 
     table = h.clf_frame(n=160, seed=5)
     path = tmp_path / "lead.csv"
@@ -136,9 +136,9 @@ def test_profile_runs_on_a_file_with_leading_blank_lines(tmp_path):
 
 
 def test_header_cells_of_only_white_space_are_names_like_any_other(tmp_path):
-    import mlprofessor
-    from mlprofessor import stages
-    from mlprofessor.errors import DuplicateColumnsError
+    import predictable_professor
+    from predictable_professor import stages
+    from predictable_professor.errors import DuplicateColumnsError
 
     rows = "".join(f"{i},{i % 5},{(i * 7) % 11},{i % 2}\n" for i in range(120))
 
@@ -148,7 +148,7 @@ def test_header_cells_of_only_white_space_are_names_like_any_other(tmp_path):
         stages.load_table(str(same))
     out = tmp_path / "out"
     with pytest.raises(DuplicateColumnsError):
-        mlprofessor.profile(str(same), "y", out_dir=out, **h.FAST)
+        predictable_professor.profile(str(same), "y", out_dir=out, **h.FAST)
     assert h.files_in(out) == []
 
     differ = tmp_path / "differ.csv"

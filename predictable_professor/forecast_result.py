@@ -5,8 +5,8 @@ import os
 
 import pandas as pd
 
-from mlprofessor.moves import HOW_FAR_KEYS
-from mlprofessor.result import WARNING_KEYS, _frame, check_finite, plain
+from predictable_professor.moves import HOW_FAR_KEYS
+from predictable_professor.result import WARNING_KEYS, _frame, check_finite, plain
 
 FORECAST_KEYS = ["series", "step", "time", "forecast", "low", "high", "simple"]
 BACKTEST_KEYS = ["series", "origin_row", "step", "row", "time", "y_true", "y_pred", "y_simple"]

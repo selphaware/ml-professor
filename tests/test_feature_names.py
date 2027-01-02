@@ -22,7 +22,7 @@ def _base(n=200, seed=81):
 
 def _expect_collision(frame, out_dir, must_name, **kw):
     """Run with a recording family and step; the error names the column and nothing ran."""
-    from mlprofessor.errors import FeatureNameCollisionError
+    from predictable_professor.errors import FeatureNameCollisionError
 
     log = h.Log()
     with pytest.raises(FeatureNameCollisionError) as caught:
@@ -35,7 +35,7 @@ def _expect_collision(frame, out_dir, must_name, **kw):
 
 
 def test_error_class_and_code():
-    from mlprofessor.errors import FeatureNameCollisionError, ProfileError
+    from predictable_professor.errors import FeatureNameCollisionError, ProfileError
 
     assert issubclass(FeatureNameCollisionError, ProfileError)
     assert FeatureNameCollisionError.code == "feature_name_collision"
@@ -118,8 +118,8 @@ def test_a_level_in_rows_the_fast_profile_leaves_out_still_counts(tmp_path):
 
 
 def test_preprocessor_fit_raises_on_colliding_names():
-    from mlprofessor import stages
-    from mlprofessor.errors import FeatureNameCollisionError
+    from predictable_professor import stages
+    from predictable_professor.errors import FeatureNameCollisionError
 
     kinds = {"colour": "categorical", "colour=red": "numeric"}
     holds_red = pd.DataFrame({"colour": ["red", "green", "blue", "red"],

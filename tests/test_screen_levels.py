@@ -123,7 +123,7 @@ def test_numeric_bands_with_enough_rows_are_read_by_their_levels():
     Which rows the split holds out is open (spec 11), so the table is the first of a
     fixed series that has five training rows of every value on this build's own split
     (2.7: the run's rows are `split_random(n, None, seed)`)."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     n = 600
     held = set(int(r) for r in stages.split_random(n, None, 0)["holdout"])

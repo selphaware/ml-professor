@@ -17,7 +17,7 @@ def _section():
 
 def test_the_command_prints_what_the_readme_shows(tmp_path):
     section = _section()
-    command = re.search(r"-m mlprofessor (forecast .*)", section).group(1)
+    command = re.search(r"-m predictable_professor (forecast .*)", section).group(1)
     arguments = shlex.split(command)
     arguments[arguments.index("--out") + 1] = str(tmp_path / "out")
     done = h.run_cli(arguments, as_given=True)
@@ -34,11 +34,11 @@ def test_the_command_prints_what_the_readme_shows(tmp_path):
 
 
 def test_the_attributes_and_the_files_exist(tmp_path):
-    import mlprofessor
+    import predictable_professor
 
     section = _section()
-    result = mlprofessor.forecast(str(h.REPO_ROOT / "examples" / "shop_sales.csv"), "sales",
-                                  "month", steps=2, models=["linear"], out_dir=tmp_path)
+    result = predictable_professor.forecast(str(h.REPO_ROOT / "examples" / "shop_sales.csv"), "sales",
+                                            "month", steps=2, models=["linear"], out_dir=tmp_path)
     for name in set(re.findall(r"result\.(\w+)", section)):
         assert hasattr(result, name), name
     assert set(re.findall(r"`(\w+\.(?:csv|json))`", section)) == {
@@ -56,8 +56,8 @@ def test_the_example_table_is_what_its_script_writes(tmp_path):
 
 
 def test_the_numbers_it_states_are_the_tools():
-    from mlprofessor import ahead, series
-    from mlprofessor.spacing import MAX_SEASON
+    from predictable_professor import ahead, series
+    from predictable_professor.spacing import MAX_SEASON
 
     text = " ".join(_section().split())
     assert f"1 to {ahead.MAX_STEPS}" in text and MAX_SEASON == 60

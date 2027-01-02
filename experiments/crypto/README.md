@@ -1,4 +1,4 @@
-# BTC daily dataset for ML Professor
+# BTC daily dataset for Predictable Professor
 
 One row per UTC calendar day of Bitcoin, priced on Bitstamp BTC/USD, with
 features known at the close of each day and binary targets:
@@ -9,7 +9,7 @@ features known at the close of each day and binary targets:
 - `bottom_7d` and `bottom_30d`: it is below every one, a good day to buy
   back.
 
-Each target is profiled separately by ML Professor, a separate step that
+Each target is profiled separately by Predictable Professor, a separate step that
 this folder does not take.
 
 There are six tables:
@@ -69,11 +69,11 @@ experiments/crypto/
   scripts/build_dataset.py       raw data to built tables
   scripts/check_dataset.py       independent checks; exit 0 pass, 1 fail
   scripts/backtest_swing.py      judges a top and a bottom run in BTC (not part of the build)
-  scripts/compare_b.py, scripts/read_runs.py   readings of the ML Professor runs; not part of the build
+  scripts/compare_b.py, scripts/read_runs.py   readings of the Predictable Professor runs; not part of the build
   reports/sources.md, reports/dataset.md, reports/fx_sources.md, reports/fx.md
   reports/tp_sources.md, reports/tp.md
   reports/backtests/             TABLE_Hd.md and TABLE_Hd.json, from backtest_swing.py
-  runs/                          ML Professor's runs on the profiler files; not part of the build
+  runs/                          Predictable Professor's runs on the profiler files; not part of the build
   data/raw/                      downloads as received, and manifest.json
   data/raw/ecb/                  the ECB API file, the historical zip, and probes/ (ruling 21)
   data/raw/fng/fng_all.json      the Fear and Greed history as received (ruling 35)
@@ -159,7 +159,7 @@ E:\CODE\ml-professor\mlprof_env\Scripts\python.exe experiments\crypto\scripts\ch
   backtest, run as separate processes.
 - The scripts resolve every path from their own location. Only the five
   fetch scripts use the network. They use no key.
-- **The backtest** runs on two finished ML Professor runs, saved as
+- **The backtest** runs on two finished Predictable Professor runs, saved as
   `runs/TABLE_top_Hd` and `runs/TABLE_bottom_Hd` (each with `profile.json`
   and `predictions.csv`), for TABLE among a, b, e and f and H of 7 or 30:
 
@@ -207,7 +207,7 @@ E:\CODE\ml-professor\mlprof_env\Scripts\python.exe experiments\crypto\scripts\ch
     volume would also make ln(DV) infinite.
 11. **The 2015-01-06 to 2015-01-08 gap: option (a).** Those rows are kept
     with their blank cells. Their targets stay blank in the profiler files,
-    and ML Professor drops and counts those rows itself. Reason: it is what
+    and Predictable Professor drops and counts those rows itself. Reason: it is what
     the missing-data rules prescribe, and every other row is untouched.
 12. **Table A's first row is 2012-12-17**, so that no blank cell comes from
     the 2011 zero-volume days. That gives 5,094 rows to 2026-11-27. k (rule
@@ -405,7 +405,7 @@ These answer `reports/fx_sources.md`.
     - Network access only in `scripts/fetch_ecb.py`.
     - Every file written through PowerShell, and only under
       `experiments/crypto`; nothing under `prompts/` edited.
-    - ML Professor was not run.
+    - Predictable Professor was not run.
     - Reason: the repository's kit treats the session as a build session
       of the library (ruling 20), whose own rules forbid network access.
       Profiling is the owner's separate step.
@@ -616,7 +616,7 @@ These answer `reports/tp_sources.md`.
     far as these checks reach, check 2 above all.
 58. **How the session worked.** Every file was written through PowerShell,
     and only under `experiments/crypto`; nothing under `prompts/` was
-    edited. ML Professor was not run, and the backtest was not run on real
+    edited. Predictable Professor was not run, and the backtest was not run on real
     runs. Reason: as ruling 34; profiling and the backtest are the owner's
     separate steps.
 

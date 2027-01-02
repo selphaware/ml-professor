@@ -1,4 +1,4 @@
-# ML Professor, phase 1: the contract
+# Predictable Professor, phase 1: the contract
 
 This file is what the application is built from and what the tests are written
 against. It restates the owner's decisions (`docs/DECISIONS.md`, cited as D1 to

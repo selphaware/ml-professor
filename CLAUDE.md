@@ -1,4 +1,4 @@
-# ML Professor (phase 1)
+# Predictable Professor (phase 1)
 
 A Python package, `mlprofessor`, that measures how predictable one target
 column of one table is, and predicts one column of numbers ahead in time

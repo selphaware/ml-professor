@@ -1,4 +1,4 @@
-# ML Professor — decision log
+# Predictable Professor — decision log
 
 Each entry is a decision taken by the project owner. Briefs and change prompts
 cite these by number. Entries are appended, never rewritten; a changed
@@ -2303,3 +2303,26 @@ differ there, as every family's do).
 Consequence: eleven older tests that pinned the parameters of a call, the keys of `input`
 or the commands there are, are loosened (D59). The self-test on GitHub's runners grows by ten copies and the
 forecast job by sixteen faults: their time limits are raised.
+
+## D113 — 2027-01-02 — The tool is called Predictable Professor; the repo is analytix-professor (amends D87)
+Decision: The owner's. The tool's name is Predictable Professor wherever it was ML
+Professor, and its repo on GitHub is `selphaware/analytix-professor` where it was
+`selphaware/ml-professor`. The lead's: (1) the repo is renamed on GitHub, not copied and
+deleted, so that the pull requests, the releases and the runs of the long proofs stay with
+it and the links of the seven versions on PyPI, which cannot be edited, go on working. No
+repo is ever made again under the old name: that would end the forwarding. (2) What was
+written as a record stays as it was written: the entries above this one, the change
+prompts, the reviews, the measurements, the brief (`BOOTSTRAP.md`), and the prompts,
+reports and runs of the experiments. (3) The Dow Jones dashboard, committed unchanged under
+D87, has the new name in its header and in the label of one bar, and its first picture is
+taken again; no number in it moves, and the run it holds still names the tool that made
+it. (4) The owner's folder, `E:\CODE\ml-professor`, and its environment keep their names:
+the guard hooks of `.claude/settings.json` start the interpreter by that path, and an
+environment does not survive a move.
+Alternatives considered: a new repo with the code copied in (the history of the work would
+be lost and the published links would end); rewriting the records (they would then name a
+tool that did not exist when they were made).
+Consequence: `README.md`, `PYPI.md`, `spec.md`, `CLAUDE.md` and the titles of this file,
+the backlog and the experiments carry the new name. PyPI's trusted publisher names the
+repo, so the owner sets it to the new one before the next release. The package's own name
+is D114.

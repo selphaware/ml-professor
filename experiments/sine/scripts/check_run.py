@@ -1,4 +1,4 @@
-"""Check one ML Professor run on a sine table against the answer known by construction.
+"""Check one Predictable Professor run on a sine table against the answer known by construction.
 
 Reads only the source CSV and the run's profile.json and predictions.csv, and
 recomputes everything itself: row accounting, the headline from the predictions,

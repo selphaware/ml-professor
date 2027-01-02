@@ -1,11 +1,11 @@
-# mlprofessor
+# Predictable Professor
 
-`mlprofessor` measures how predictable one target column of one table is. You
-give it a table and name a target column. It holds out a quarter of the rows,
-fits a few standard model families on the rest, scores the chosen one on the
-held-out rows, and reports that score against a simple baseline, with an
-interval, a p-value, and an account of every row and column it used or set
-aside.
+Predictable Professor, the package `mlprofessor`, measures how predictable one
+target column of one table is. You give it a table and name a target column.
+It holds out a quarter of the rows, fits a few standard model families on the
+rest, scores the chosen one on the held-out rows, and reports that score
+against a simple baseline, with an interval, a p-value, and an account of
+every row and column it used or set aside.
 
 It is a measuring tool, not a model-building tool: it does not produce a model
 you should deploy. This is an early (alpha) release. It covers one table,
@@ -188,4 +188,4 @@ tested on (pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, threadpoolctl
 
 The full documentation, with every validation scheme, warning and stated
 limit, is in the repository:
-https://github.com/selphaware/ml-professor/blob/main/README.md
+https://github.com/selphaware/analytix-professor/blob/main/README.md

@@ -1,4 +1,4 @@
-"""The ML Professor gate (phase 1), built on gatekit.
+"""The Predictable Professor gate (phase 1), built on gatekit.
 
 Deliverable: the package folder `mlprofessor`. The gate runs it the way a user
 would, `python -m mlprofessor profile ...` with the working directory set to

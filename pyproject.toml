@@ -32,8 +32,8 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/selphaware/ml-professor"
-Documentation = "https://github.com/selphaware/ml-professor/blob/main/README.md"
+Repository = "https://github.com/selphaware/analytix-professor"
+Documentation = "https://github.com/selphaware/analytix-professor/blob/main/README.md"
 
 [project.scripts]
 mlprofessor = "mlprofessor.cli:main"

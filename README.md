@@ -8,12 +8,11 @@ installing and using it. This README is the full reference, and its commands
 are run from a clone of this repo, where the package is never installed.
 
 Predictable Professor, the package `mlprofessor`, measures how predictable one
-target column of one table is. It was called ML Professor until January 2027.
-You give it a table and name a target column. It holds out a quarter of the
-rows, fits a few standard model families on the rest, scores the chosen one on
-the held-out rows, and reports that score against a simple baseline, with an
-interval, a p-value, and a complete account of every row and column it used or
-set aside.
+target column of one table is. You give it a table and name a target column.
+It holds out a quarter of the rows, fits a few standard model families on the
+rest, scores the chosen one on the held-out rows, and reports that score
+against a simple baseline, with an interval, a p-value, and a complete account
+of every row and column it used or set aside.
 
 Phase 1 covers one table, supervised learning, classification (two classes or
 more; see "Three or more classes") and regression, and a random, grouped or

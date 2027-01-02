@@ -15,19 +15,19 @@ import numpy as np
 import pandas as pd
 from threadpoolctl import threadpool_limits
 
-from mlprofessor import errors, extensions, leakage, metrics, models, uncertainty
-from mlprofessor import params as catalogue
-from mlprofessor.columns import (assign_roles, check_roles, check_roles_found,
-                                 feature_numbers, numeric_values, parse_numbers,
-                                 read_entities, refusal_error, roles_in_column_order,
-                                 stripped_text, type_family)
-from mlprofessor.load import load_table, read_number_columns, usable_rows
-from mlprofessor.preprocess import MISSING_LEVEL, Preprocessor, check_feature_names
-from mlprofessor.result import (GROUPED_CAVEAT, LIMITATIONS, RANDOM_CAVEAT, ROWS_ITEMS,
-                                ProfileResult)
-from mlprofessor.split import (MAX_SEED, N_FOLDS, far_above_quarter, large_units, read_time,
-                               split_random, split_time, units_of)
-from mlprofessor.task import TASKS, class_codes, class_value, decide_task, read_target_values
+from predictable_professor import errors, extensions, leakage, metrics, models, uncertainty
+from predictable_professor import params as catalogue
+from predictable_professor.columns import (assign_roles, check_roles, check_roles_found,
+                                           feature_numbers, numeric_values, parse_numbers,
+                                           read_entities, refusal_error, roles_in_column_order,
+                                           stripped_text, type_family)
+from predictable_professor.load import load_table, read_number_columns, usable_rows
+from predictable_professor.preprocess import MISSING_LEVEL, Preprocessor, check_feature_names
+from predictable_professor.result import (GROUPED_CAVEAT, LIMITATIONS, RANDOM_CAVEAT, ROWS_ITEMS,
+                                          ProfileResult)
+from predictable_professor.split import (MAX_SEED, N_FOLDS, far_above_quarter, large_units, read_time,
+                                         split_random, split_time, units_of)
+from predictable_professor.task import TASKS, class_codes, class_value, decide_task, read_target_values
 
 PROFILES = ("full", "fast")
 DUPLICATES = ("error", "keep", "group")
@@ -2108,7 +2108,7 @@ def _meta(profile, seed):
     import threadpoolctl
 
     return {
-        "tool": "mlprofessor", "schema_version": 1, "profile": profile, "seed": seed,
+        "tool": "predictable-professor", "schema_version": 1, "profile": profile, "seed": seed,
         "n_jobs": None,
         "versions": {
             "python": platform.python_version(), "pandas": pd.__version__,

@@ -103,7 +103,7 @@ def test_f43_a_column_the_caller_excluded_reaches_no_model():
 
 
 def test_a_caller_excluded_column_is_handed_to_no_model_and_no_step():
-    """Section 3: through the recording fakes of `mlprofessor.extensions`."""
+    """Section 3: through the recording fakes of `predictable_professor.extensions`."""
     frame = r.mixed(300, seed=53)
     log = h.Log()
     result = r.run(frame, roles={"colour": "excluded", "amount": "excluded"},
@@ -260,7 +260,7 @@ def test_role_overridden_exactly_where_the_override_changed_the_outcome():
 def test_a_text_identifier_cannot_be_forced_in(refusable, tmp_path):
     """Ruling (b): with rule 6a not asked, rule 6b reads it as free text and the run
     stops."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame, _ = refusable
     out = tmp_path / "out"
@@ -271,7 +271,7 @@ def test_a_text_identifier_cannot_be_forced_in(refusable, tmp_path):
 
 
 def test_the_error_class_and_its_code():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     assert issubclass(errors.RoleOverrideError, errors.ProfileError)
     assert errors.RoleOverrideError.code == r.REFUSED
@@ -282,7 +282,7 @@ def test_every_reason_of_a_refusal(name, refusable, tmp_path):
     """Section 3: rules 1, 2, 4, 4a, 6, 6b, 7, 8 and 8a still exclude the column: the run
     stops, the message naming the column as Python's `repr` writes it and its reason;
     nothing is written."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame, _ = refusable
     out = tmp_path / "out"
@@ -298,7 +298,7 @@ def test_every_reason_of_a_refusal(name, refusable, tmp_path):
 def test_f47_a_date_column_in_text_forced_in_stops():
     """F47: an override is not honoured whatever the other rules say: a date in ISO text
     is not made a categorical feature."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = r.codes_clf(300, seed=60)
     err = r.raised(frame, roles={"opened": "feature"}, **SAID)
@@ -434,7 +434,7 @@ STEP_ROLES = {"row_id": "feature", "batch": "feature", "colour": "excluded",
 def test_profile_and_the_step_function_agree():
     """Section 6: `stages.column_roles(..., roles=...)` applies section 3, as `profile()`
     does."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     frame = _step_table(seed=67)
     roles_frame = stages.column_roles(frame, "y", roles=STEP_ROLES)
@@ -454,7 +454,7 @@ def test_profile_and_the_step_function_agree():
 
 
 def test_the_step_function_without_roles_is_as_before():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     frame = _step_table(seed=68)
     plain = h.records(stages.column_roles(frame, "y"))
@@ -466,7 +466,7 @@ def test_the_step_function_without_roles_is_as_before():
     [("f1", "excluded")], {"f1": "Feature"}, {1: "feature"}, {"y": "excluded"},
 ], ids=["list", "Feature", "int_key", "target_key"])
 def test_the_step_function_refuses_an_invalid_roles(roles):
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     frame = _step_table(seed=69)
     err = r.raised_any(lambda: stages.column_roles(frame, "y", roles=roles))
@@ -474,7 +474,7 @@ def test_the_step_function_refuses_an_invalid_roles(roles):
 
 
 def test_the_step_function_refuses_a_key_that_is_its_time_or_entity_column():
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     frame = _step_table(seed=70)
     frame.insert(0, "who", r.text([f"e{k % 30}" for k in range(len(frame))]))
@@ -487,7 +487,7 @@ def test_the_step_function_refuses_a_key_that_is_its_time_or_entity_column():
 
 
 def test_the_step_function_raises_column_not_found_and_the_refusal():
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     frame = _step_table(seed=71)
     err = r.raised_any(lambda: stages.column_roles(frame, "y", roles={"f9": "excluded"}))

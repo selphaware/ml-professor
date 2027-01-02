@@ -5,10 +5,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import mlprofessor
+import predictable_professor
 
 # The judge's own reference has no forecast(): the mutation check runs the suite on it.
-ON_REFERENCE = importlib.util.find_spec("mlprofessor._variant") is not None
+ON_REFERENCE = importlib.util.find_spec("predictable_professor._variant") is not None
 needs_forecast = pytest.mark.skipif(
     ON_REFERENCE, reason="the judge's reference of profile() has no forecast()")
 
@@ -51,7 +51,7 @@ def driven(n=300, seed=0):
 def forecast(table, time_col="day", **options):
     options.setdefault("models", QUICK)
     options.setdefault("n_jobs", 1)
-    return mlprofessor.forecast(table, "y", time_col, **options)
+    return predictable_professor.forecast(table, "y", time_col, **options)
 
 
 def one(result):
@@ -68,7 +68,7 @@ def codes(result, column=None):
 
 def stopped(code, call, *args, **options):
     """The message of the named error `call` ends in."""
-    with pytest.raises(mlprofessor.errors.ProfileError) as caught:
+    with pytest.raises(predictable_professor.errors.ProfileError) as caught:
         call(*args, **options)
     assert caught.value.code == code, f"{caught.value.code}: {caught.value}"
     return str(caught.value)

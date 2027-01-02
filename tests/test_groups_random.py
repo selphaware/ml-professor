@@ -24,9 +24,9 @@ def _rec(log=None):
 
 
 def test_profile_has_eleven_parameters():
-    import mlprofessor
+    import predictable_professor
 
-    params = inspect.signature(mlprofessor.profile).parameters
+    params = inspect.signature(predictable_professor.profile).parameters
     # D59, D90: the eleventh pass adds `roles`, default None, as the twelfth.
     assert list(params) in (
         ["data", "target", "task", "time_col", "gap", "profile", "seed", "out_dir",
@@ -204,7 +204,7 @@ def test_fewer_than_thirty_holdout_entities_no_interval():
 @pytest.mark.parametrize("n_entities,size,stops", [(5, 40, True), (6, 40, True), (8, 30, False)],
                          ids=["five", "six", "eight"])
 def test_too_few_entities(n_entities, size, stops):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = g.entity_frame(n_entities, sizes=size, seed=810, task="regression")
     if stops:
@@ -217,7 +217,7 @@ def test_too_few_entities(n_entities, size, stops):
 
 
 def test_an_empty_entity_cell_in_a_usable_row_is_an_error(tmp_path):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     base = g.entity_frame(60, sizes=5, seed=811)
     base["who"] = base["who"].astype(object)
@@ -247,7 +247,7 @@ def test_an_empty_entity_cell_in_a_usable_row_is_an_error(tmp_path):
     ({"group_col": "nobody"}, "ColumnNotFoundError"),
 ], ids=["target", "true", "number", "time_col", "nobody"])
 def test_arguments_that_cannot_be_an_entity_column(kw, expected):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = g.entity_frame(60, sizes=5, seed=812)
     frame["t"] = np.arange(len(frame), dtype=float)
@@ -267,7 +267,7 @@ def test_every_row_its_own_entity_is_allowed():
 
 
 def test_a_class_held_by_one_entity_is_one_class():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     sizes = [20] + [5] * 59
     frame = g.entity_frame(60, sizes=sizes, seed=814)
@@ -308,7 +308,7 @@ def test_the_fast_cap_keeps_whole_entities():
 
 
 def test_copies_across_entities_are_still_counted():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     first = g.entity_frame(60, sizes=5, seed=817)
     second = first.copy()
@@ -328,7 +328,7 @@ def test_copies_across_entities_are_still_counted():
 
 def test_profile_and_split_random_agree():
     """Spec 2.7: the run's holdout is `stages.split_random(n, classes, seed, groups)`."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     frame = g.entity_frame(60, sizes=5, seed=818)
     frame["y"] = frame["y"].astype(float)

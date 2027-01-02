@@ -19,7 +19,7 @@ at fit time, on the object that is fitted, is more robust than wrapping `__init_
 scikit-learn's `clone` and any wrapper the tool builds call `__init__` too, and only the
 fitted object says what was really used.
 
-Nothing here imports `mlprofessor` at module level: each test imports the application
+Nothing here imports `predictable_professor` at module level: each test imports the application
 inside its own body.
 """
 import itertools
@@ -151,7 +151,7 @@ error_line = r.error_line
 
 
 def assert_input_error(err):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     assert isinstance(err, errors.InputError), f"{type(err).__name__}: {err}"
     assert err.code == "input_error", err.code
@@ -511,7 +511,7 @@ class Ctx:
     def matrix(self, fit_rows, rows):
         """The preprocessed matrix of `rows`, the preprocessing fitted on `fit_rows`
         (`stages.Preprocessor`, which `profile()` uses: spec 2.7)."""
-        from mlprofessor import stages
+        from predictable_professor import stages
 
         kinds = {name: "numeric" for name in self.features}
         pre = stages.Preprocessor(kinds).fit(self.frame.iloc[fit_rows][self.features])
@@ -635,7 +635,7 @@ def hit_configs(recorder, max_iter, ctx=None):
 
 def random_ctx(frame, features, task, seed=0, groups=None, target="y"):
     """A `Ctx` for a run of the random scheme (or the grouped one with `groups`)."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     classes = frame[target].to_numpy(dtype=object) if task == "classification" else None
     split = stages.split_random(len(frame), classes, seed, groups=groups)
@@ -645,7 +645,7 @@ def random_ctx(frame, features, task, seed=0, groups=None, target="y"):
 
 def time_ctx(frame, features, task, time_col="date", seed=0, target="y"):
     """A `Ctx` for a run under time order on a table already in time order."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     keys, _ = stages.read_time(frame[time_col])
     split = stages.split_time(keys)

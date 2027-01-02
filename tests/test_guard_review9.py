@@ -55,7 +55,7 @@ def test_m70_three_way_and_two_way_ties_go_to_the_last_class():
     units of two 'a' and two 'b' with 'b'. Over ten seeds property 3 holds for the units
     of each class read so; with the fault the tied units of three count with 'a', the
     units of 'c' are then only the pure ones and the draws differ."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     spec = [(f"t{k:02d}", ["a", "b", "c"]) for k in range(40)]
     spec += [(f"d{k:02d}", ["a", "a", "b", "b"]) for k in range(30)]

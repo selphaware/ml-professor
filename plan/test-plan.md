@@ -1,6 +1,6 @@
 # Test plan: what the suite must prove (phase 1)
 
-> **If `mlprofessor/` already exists at the repo root, this is not the first
+> **If `predictable_professor/` already exists at the repo root, this is not the first
 > pass. Go straight to the last section of this file, "Fifth pass (CP6)", and
 > read its ground rules before anything else. They override your role prompt
 > and the rules of the earlier passes wherever they differ.** The sections
@@ -14,9 +14,9 @@ any application code exists. Section and step numbers below are those of
 
 ## Ground rules
 
-- **Through the documented surface only** (2.1 to 2.7): `mlprofessor.profile`,
-  `ProfileResult`, `mlprofessor.errors`, `mlprofessor.extensions`,
-  `mlprofessor.stages` and `python -m mlprofessor`. Never import any other
+- **Through the documented surface only** (2.1 to 2.7): `predictable_professor.profile`,
+  `ProfileResult`, `predictable_professor.errors`, `predictable_professor.extensions`,
+  `predictable_professor.stages` and `python -m predictable_professor`. Never import any other
   module of the package: the builder is free to reorganise them, and a test
   that names an internal module blocks a correct build.
 - **Each file states its interface below, and keeps to it.** The build goes in
@@ -92,11 +92,11 @@ any application code exists. Section and step numbers below are those of
 | `tests/test_readme.py` | `README.md` | all |
 
 ### `tests/test_skeleton.py`
-The package imports. `mlprofessor.profile` has the signature and defaults of
-2.1 (`inspect.signature`). `mlprofessor.ProfileResult`, `mlprofessor.errors`,
-`mlprofessor.extensions.use` and the module `mlprofessor.stages` exist. Every
+The package imports. `predictable_professor.profile` has the signature and defaults of
+2.1 (`inspect.signature`). `predictable_professor.ProfileResult`, `predictable_professor.errors`,
+`predictable_professor.extensions.use` and the module `predictable_professor.stages` exist. Every
 error class of 2.4 exists, subclasses `ProfileError` and has the stated `code`.
-`python -m mlprofessor --help` and `python -m mlprofessor profile --help` exit
+`python -m predictable_professor --help` and `python -m predictable_professor profile --help` exit
 0, and the second names every option of 2.2. `requirements.txt` pins pandas,
 numpy, scikit-learn and threadpoolctl with `==`. Do not call `profile()` or any
 function of `stages` here.
@@ -405,7 +405,7 @@ the same under `fast` and `full` on a table of more than 2,000 rows (D20).
 
 ### `tests/test_readme.py`
 Every command in a fenced block of `README.md` names something that exists: the
-interpreter path, options that `python -m mlprofessor profile --help` lists,
+interpreter path, options that `python -m predictable_professor profile --help` lists,
 files referred to. The README states the interpreter path and that the package
 is not installed.
 
@@ -434,7 +434,7 @@ the second pass.
 
 ## Ground rules of the second pass
 
-1. **The application already exists, and this is a second pass.** `mlprofessor/`
+1. **The application already exists, and this is a second pass.** `predictable_professor/`
    is built and passes all 308 tests of the first pass. Your role prompt says
    you write the suite before the application exists and that every test must
    fail now. In this pass that is not so: some of your tests must fail today
@@ -967,7 +967,7 @@ tests are red today.
   of `profile(`, is a relative path, not under `verify` or `tests`, to a file
   that exists under the repo root. There is at least one.
 - `test_every_readme_command_runs`: every command line in a fenced block that
-  runs `-m mlprofessor profile` is run as it is written, with three changes:
+  runs `-m predictable_professor profile` is run as it is written, with three changes:
   `--out` points into `tmp_path`, and `--profile fast` and `--n-jobs 1` are
   forced. Assert first that its `--data` is not under `verify` or `tests`
   (this is what makes the test red today on every machine). Each exits 0 and
@@ -1038,7 +1038,7 @@ work in the third pass.
 ## Ground rules of the third pass
 
 1. **The application already exists, and this is the third pass.**
-   `mlprofessor/` is built and passes all 370 cases of the first two passes.
+   `predictable_professor/` is built and passes all 370 cases of the first two passes.
    Your role prompt says you write the suite before the application exists
    and that every test must fail now. In this pass that is not so: most of
    your tests must fail today and three must pass today, and rule 4 says
@@ -1523,7 +1523,7 @@ work in the fourth pass.
 ## Ground rules of the fourth pass
 
 1. **The application already exists, and this is the fourth pass.**
-   `mlprofessor/` is built and passes all 411 cases of the first three passes.
+   `predictable_professor/` is built and passes all 411 cases of the first three passes.
    Your role prompt says you write the suite before the application exists
    and that every test must fail now. In this pass that is not so: most of
    your tests must fail today, six guards must pass today, and most cases of
@@ -1543,7 +1543,7 @@ work in the fourth pass.
 3. **THE ONE EXCEPTION (D54). You change exactly one existing test, in exactly
    this way, and nothing else in any existing file.** The test is
    `tests/test_skeleton.py::test_profile_signature_and_defaults`. It pins the
-   signature of `mlprofessor.profile` to exactly nine parameters, and D49 adds
+   signature of `predictable_professor.profile` to exactly nine parameters, and D49 adds
    a tenth, `duplicates`. Loosen it so that it accepts both shapes:
    - the first nine parameters stay pinned **exactly as now**: the same names,
      in the same order, each with the same default (`data`, `target`,
@@ -1800,7 +1800,7 @@ copies. Use `cp5_helpers` throughout. The error's code is
 `holdout_copies_in_training`.
 
 - `test_duplicates_is_the_tenth_parameter_and_defaults_to_error`. The
-  signature of `mlprofessor.profile` is exactly the ten names of spec 2.1, in
+  signature of `predictable_professor.profile` is exactly the ten names of spec 2.1, in
   order; `duplicates` defaults to `"error"` and is an ordinary
   positional-or-keyword parameter. (This is the test that pins the signature
   exactly again: D54.)
@@ -2337,7 +2337,7 @@ exact copies is tested as it was.
 ## Ground rules of the fifth pass
 
 1. **The application already exists, and this is the fifth pass.**
-   `mlprofessor/` is built and passes all 1,321 cases of the first four passes.
+   `predictable_professor/` is built and passes all 1,321 cases of the first four passes.
    Your role prompt says you write the suite before the application exists
    and that every test must fail now. In this pass that is not so: most of
    your tests must fail today, six guards and a few other tests must pass
@@ -2550,7 +2550,7 @@ wrong, not the test.
 - `test_a_class_beside_infinite_floats_alone_is_a_constant_target`. An object
   target of the text `a` and infinite floats: `target_constant`.
 - `test_a_result_can_be_made_from_its_own_document`. From a finished run:
-  `mlprofessor.ProfileResult(result.to_dict(), result.predictions)` has the
+  `predictable_professor.ProfileResult(result.to_dict(), result.predictions)` has the
   same `to_dict()`, the same `headline`, and predictions equal to the
   other's.
 - `test_a_regression_model_may_return_a_column_of_values`. Three families
@@ -2672,7 +2672,7 @@ Spec: 2.1 (`group_col`), 2.2, 2.4, 2.7, steps 2, 5, 6, 7, 8a, 12, 5.2, 5.4.
 All red today. Recording family: `h.family("rec", log)`.
 
 - `test_profile_has_eleven_parameters`. The parameters of
-  `mlprofessor.profile` are exactly `data`, `target`, `task`, `time_col`,
+  `predictable_professor.profile` are exactly `data`, `target`, `task`, `time_col`,
   `gap`, `profile`, `seed`, `out_dir`, `n_jobs`, `duplicates`, `group_col`;
   the last two default to `"error"` and `None`.
 - `test_no_entity_on_both_sides_or_in_two_folds`, two cases: classification
@@ -2982,7 +2982,7 @@ gate checks never seen failing:** both are pass 7 (D60, D64).
 ## Ground rules of the sixth pass
 
 1. **The application already exists, and this is the sixth pass.**
-   `mlprofessor/` is built and passes all 1,757 cases of the first five
+   `predictable_professor/` is built and passes all 1,757 cases of the first five
    passes. Your role prompt says you write the suite before the application
    exists and that every test must fail now. In this pass that is not so:
    most of your tests must fail today, three guards and some other tests must
@@ -3029,7 +3029,7 @@ gate checks never seen failing:** both are pass 7 (D60, D64).
 
    ```python
    def run_cli(args, timeout=900, as_given=False):
-       """Run `python -m mlprofessor` in a new process from the repo root.
+       """Run `python -m predictable_professor` in a new process from the repo root.
 
        D59, D63: when the run stops only because nothing was said about time order or
        about entities, it is run once more with `--no-time-order` and `--no-entities`
@@ -3041,7 +3041,7 @@ gate checks never seen failing:** both are pass 7 (D60, D64).
 
        def once(arguments):
            return subprocess.run(
-               [PYTHON, "-m", "mlprofessor", *[str(a) for a in arguments]],
+               [PYTHON, "-m", "predictable_professor", *[str(a) for a in arguments]],
                cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=timeout, env=env,
            )
 
@@ -3085,7 +3085,7 @@ gate checks never seen failing:** both are pass 7 (D60, D64).
 
 
    def stated_profile(*args, **kw):
-       """`mlprofessor.profile(*args, **kw)`, for a test written before every call had to
+       """`predictable_professor.profile(*args, **kw)`, for a test written before every call had to
        say whether the rows are ordered in time and whether rows belong together (D59, D63).
 
        The call is made as the test wrote it. Only when it stops because a statement
@@ -3093,16 +3093,16 @@ gate checks never seen failing:** both are pass 7 (D60, D64).
        `time_col=False`, `group_col=False`. Nothing else is changed, and any other
        error is raised as it is.
        """
-       import mlprofessor
-       from mlprofessor import errors
+       import predictable_professor
+       from predictable_professor import errors
 
        try:
-           return mlprofessor.profile(*args, **kw)
+           return predictable_professor.profile(*args, **kw)
        except errors.ProfileError as exc:
            more = missing_statements(exc.code, kw)
            if not more:
                raise
-       return mlprofessor.profile(*args, **{**kw, **more})
+       return predictable_professor.profile(*args, **{**kw, **more})
    ```
 
    ```python
@@ -3139,14 +3139,14 @@ gate checks never seen failing:** both are pass 7 (D60, D64).
        is. `as_called=True` returns the error of the call as written, and makes no
        second call.
        """
-       import mlprofessor
-       from mlprofessor import errors, extensions
+       import predictable_professor
+       from predictable_professor import errors, extensions
 
        args = dict(h.FAST)
        args.update(kw)
        try:
            with extensions.use(families=families, steps=steps):
-               result = mlprofessor.profile(frame, target, **args)
+               result = predictable_professor.profile(frame, target, **args)
        except errors.ProfileError as exc:
            more = {} if as_called else h.missing_statements(exc.code, args)
            if not more:
@@ -3157,13 +3157,13 @@ gate checks never seen failing:** both are pass 7 (D60, D64).
                        f"(rows {h.rows_of(result)})")
        try:
            with extensions.use(families=families, steps=steps):
-               mlprofessor.profile(frame, target, **{**args, **more})
+               predictable_professor.profile(frame, target, **{**args, **more})
        except errors.ProfileError as exc:
            return exc
        return asked
    ```
 
-   **(c) Ten helpers and seven tests: one call each of `mlprofessor.profile(...)`
+   **(c) Ten helpers and seven tests: one call each of `predictable_professor.profile(...)`
    becomes `h.stated_profile(...)` with the same arguments** (two calls in
    `full_runs`, in `test_full_profile.py` and in `test_seed_range.py`).
    Nothing else on those lines changes.
@@ -3623,7 +3623,7 @@ imports `test_readme_examples` for the three functions that read the README's
 commands. Pin no wording beyond these.
 
 - `test_every_readme_command_states_both_and_runs_as_written`. Every
-  `-m mlprofessor profile` command holds `--time-col` or `--no-time-order`,
+  `-m predictable_professor profile` command holds `--time-col` or `--no-time-order`,
   and `--group-col` or `--no-entities`, and exits 0 through `s.run_cli`,
   forced to the fast profile and one core as the earlier test forces it.
 - `test_every_python_example_states_both`. **Green today.** Every
@@ -3716,7 +3716,7 @@ pinned rule.
 ## Ground rules of the seventh pass
 
 1. **The application already exists, and this is the seventh pass.**
-   `mlprofessor/` is built and passes all 1,841 cases of the first six
+   `predictable_professor/` is built and passes all 1,841 cases of the first six
    passes. Your role prompt says you write the suite before the application
    exists and that every test must fail now. In this pass that is not so:
    most of your tests must fail today, the guards and some other tests must
@@ -4457,15 +4457,15 @@ its pattern of paths under the judge's folders. Pin no wording beyond these.
 Spec: 8.2. Each test runs one script of `verify/` from the repo root in a new
 process, with the project interpreter (`h.PYTHON`), `-B`, bytecode off in the
 environment and `PYTHONPATH`, `PYTHONSTARTUP` and `PYTHONHOME` removed from
-it, on the package `mlprofessor`, and asserts exit code 0; on any other code
+it, on the package `predictable_professor`, and asserts exit code 0; on any other code
 the assertion shows the last 40 lines of what the script printed. The file
 imports nothing from `verify/`. `verify/mutation_check.py` does not run this
 file: a throwaway project has no `verify/`.
 
-- `test_the_perturbation_battery_holds`: `verify/battery.py mlprofessor`,
+- `test_the_perturbation_battery_holds`: `verify/battery.py predictable_professor`,
   with a time limit of 1,500 seconds.
 - `test_the_generated_tables_agree_with_the_reference`:
-  `verify/generated_tables.py mlprofessor`, with a time limit of 900 seconds.
+  `verify/generated_tables.py predictable_professor`, with a time limit of 900 seconds.
 
 Those limits only keep a hung script from holding the suite for ever: the
 loop's own limit for the whole suite, 900 seconds, is the one that binds.
@@ -4558,7 +4558,7 @@ tools find on a variant of the reference: the lead runs them by hand.
 ## Ground rules of the eighth pass
 
 1. **The application already exists, and this is the eighth pass.**
-   `mlprofessor/` is built and passes all 1,937 cases of the first seven
+   `predictable_professor/` is built and passes all 1,937 cases of the first seven
    passes. Your role prompt says you write the suite before the application
    exists and that every test must fail now. In this pass that is not so:
    most of your tests must fail today, the guards and the controls must pass
@@ -4676,7 +4676,7 @@ tools find on a variant of the reference: the lead runs them by hand.
 
    def run_tool(script, timeout, tmp_path_factory):
        """`(exit code, report, last lines)` of one tool run with `--json`, on the package
-       `mlprofessor`, from the repo root. The report is None when the tool wrote none. The
+       `predictable_professor`, from the repo root. The report is None when the tool wrote none. The
        tool is run once in a session, whichever test asks first."""
        if script not in _RUNS:
            report = tmp_path_factory.mktemp("judge_tools") / (Path(script).stem + ".json")
@@ -4684,7 +4684,7 @@ tools find on a variant of the reference: the lead runs them by hand.
                   if k not in ("PYTHONPATH", "PYTHONSTARTUP", "PYTHONHOME")}
            env["PYTHONDONTWRITEBYTECODE"] = "1"
            proc = subprocess.run(
-               [h.PYTHON, "-B", script, "mlprofessor", "--json", str(report)],
+               [h.PYTHON, "-B", script, "predictable_professor", "--json", str(report)],
                cwd=str(h.REPO_ROOT), env=env, capture_output=True, text=True, timeout=timeout,
            )
            printed = (proc.stdout or "") + (proc.stderr or "")
@@ -4959,7 +4959,7 @@ Each file belongs to exactly one task of `plan/tasks.json`.
 
 Import the earlier helper files and build on them; do not copy from them.
 Nothing here makes a statement the call did not make, and nothing imports
-`mlprofessor` at module level. `s` is `cp7_helpers`, `h` is `mlp_helpers`.
+`predictable_professor` at module level. `s` is `cp7_helpers`, `h` is `mlp_helpers`.
 
 - **Pinned values**: `SCREEN_FAR` 10, `SCREEN_SET_ASIDE` 0.01, `ORDER_AGAINST`
   0.10, `ORDER_PAIRS` 20, `LARGEST_ROW_SHARE` 0.5, `EXTREME_GAP` 30,
@@ -5570,7 +5570,7 @@ each broken copy of it (spec 10.11; `docs/measurements/CP10/`).
 ## Ground rules of the ninth pass
 
 1. **The application already exists, and this is the ninth pass.**
-   `mlprofessor/` is built and passes all 2,140 cases of the first eight
+   `predictable_professor/` is built and passes all 2,140 cases of the first eight
    passes. Most of your new tests must fail today; the guards and the
    controls must pass today; every existing test must pass today and after
    the build. Rule 5 says which, by name.
@@ -5738,7 +5738,7 @@ each broken copy of it (spec 10.11; `docs/measurements/CP10/`).
 
 6. **Every new variant must fail a test, and `verify/mutation_check.py` is how
    that will be judged.** Twenty-five are new: F29 to F35 and M52 to M69
-   (spec 8 and 8.1; `verify/reference/mlprofessor/_variant.py`). Each has a
+   (spec 8 and 8.1; `verify/reference/predictable_professor/_variant.py`). Each has a
    test of this pass named for it:
 
    | Variant | The test that must fail on it | Cases that fail on it in the new files |
@@ -5788,7 +5788,7 @@ each broken copy of it (spec 10.11; `docs/measurements/CP10/`).
    `cp10_helpers.BATTERY_OWNED` is a `frozenset` of 1,196 pairs, written
    `"run:change"`, and `cp10_helpers.TABLES_OWNED` a `frozenset` of 704 table
    numbers: exactly the pairs and the tables that fail when
-   `verify/battery.py mlprofessor` and `verify/generated_tables.py mlprofessor`
+   `verify/battery.py predictable_professor` and `verify/generated_tables.py predictable_professor`
    are run on the application as it stands. They are in
    `docs/measurements/CP10/owned/owned_by_pass9.json` (keys `battery` and
    `tables`), with `owned.py`, which writes them again from the tools'
@@ -5848,7 +5848,7 @@ Each file belongs to exactly one task of `plan/tasks.json`.
 ### `tests/cp10_helpers.py`
 
 Import the earlier helper files and build on them; do not copy from them.
-Nothing imports `mlprofessor` at module level.
+Nothing imports `predictable_professor` at module level.
 
 - **Pinned values**: `REST_SHUFFLES` 5, `REST_FALL` 0.05, `REST_MOST` 5,
   `NEAR_PERFECT` 0.98, `COPY_TOLERANCE` 1e-9, `LEVEL_ROWS` 5,
@@ -6198,7 +6198,7 @@ and the names of every guard below were fixed before any of them.
    spec 8.1 go by name.
 
 5. **Every new variant fails a test.** Nineteen are new: F36 to F42 and M70 to
-   M81 (spec 8, 8.1; `verify/reference/mlprofessor/`). Each guard below was
+   M81 (spec 8, 8.1; `verify/reference/predictable_professor/`). Each guard below was
    proved by its author on a copy of the reference with that one fault
    switched on. The tests that failed on each:
 
@@ -6286,7 +6286,7 @@ judge-tools file.
 ### `tests/cp11_helpers.py`
 
 Builds on `mlp_helpers`, `cp3_helpers`, `cp4_helpers` and `cp7_helpers`;
-nothing imports `mlprofessor` at module level, and nothing makes a statement
+nothing imports `predictable_professor` at module level, and nothing makes a statement
 the call did not make (D63).
 
 - **Pinned values**: `MIN_CLASS_ROWS` 10, `SMALL_HOLDOUT` 50, `METRIC`
@@ -6619,7 +6619,7 @@ One file changes, `tests/test_readme.py` (task T17), under D59:
 - New: `test_no_command_names_a_folder_or_an_interpreter_of_one_machine`: no
   line of a fenced block holds a drive letter with a backslash or an
   absolute path of a machine, and every run of the tool starts
-  `python -m mlprofessor `.
+  `python -m predictable_professor `.
 
 The 41 README tests pass on Linux and need no interpreter at a fixed path.
 The suite of `.github/workflows/long-proofs.yml` therefore leaves out only
@@ -6655,7 +6655,7 @@ tests were written apart from one another, and the names of every guard below
    it for every older test: no older test passes `roles`.
 
 2. **The tests come from the contract and D90, not from either
-   implementation.** The author read neither `mlprofessor/` nor
+   implementation.** The author read neither `predictable_professor/` nor
    `verify/reference/`; only the unchanged public surface was called. Where
    the contract leaves a thing open, no test pins it ("Not tested in the
    eleventh pass", below). Message wording is open except for what the
@@ -6737,7 +6737,7 @@ names no task for it.
 ### `tests/cp12_helpers.py`
 
 Builds on `mlp_helpers`, `cp3_helpers`, `cp5_helpers`, `cp7_helpers` and
-`cp8_helpers`; nothing imports `mlprofessor` at module level, and nothing
+`cp8_helpers`; nothing imports `predictable_professor` at module level, and nothing
 adds a statement or `roles` to a call.
 
 - **Pinned names** of contract section 7, and the signature of section 2.
@@ -6747,7 +6747,7 @@ adds a statement or `roles` to a call.
 - **Readers**: a column's record, the warnings that name a column, those of
   one code, `input.roles`; `assert_same_run` (every part of two results and
   their predictions equal but for `meta.timing` and the keys named);
-  `reaches_models` (from the recording fakes of `mlprofessor.extensions`);
+  `reaches_models` (from the recording fakes of `predictable_professor.extensions`);
   `assert_files_match` (the result object is `profile.json`, spec 5.3 rule
   5); `assert_reconciles` (the rules of contract section 5, and spec 5.3 rule
   20).
@@ -7137,7 +7137,7 @@ the contract before any of them.
    every older test: no older test passes `models` or `max_iter`.
 
 2. **The tests come from the contract and D92, not from either implementation.** The
-   author read neither `mlprofessor/` nor `verify/reference/`; only the public surface
+   author read neither `predictable_professor/` nor `verify/reference/`; only the public surface
    and `stages.split_random`, `split_time`, `read_time` and `Preprocessor` were called. Where the
    contract leaves a thing open no test pins it ("Not tested in the twelfth pass",
    below). Message wording is open except for what the contract says a message holds:
@@ -7258,7 +7258,7 @@ two.
 ### `tests/cp13_helpers.py`
 
 Builds on `mlp_helpers`, `cp3_helpers`, `cp7_helpers` and `cp12_helpers`; imports no
-`mlprofessor` at module level and adds nothing to a call.
+`predictable_professor` at module level and adds nothing to a call.
 
 - **Pinned names** of contract section 6; the signature of section 2; the grids of spec
   4.1 and contract 4 (`expected_configs`, `same_params`); the default sets.

@@ -66,17 +66,17 @@ def finished():
 @pytest.mark.parametrize("part", list(PLANTS))
 def test_no_part_of_the_output_can_hold_a_number_that_is_not_finite(part, finished):
     """M18: a float that is not finite, in any part of the document, stops the constructor."""
-    import mlprofessor
-    from mlprofessor import errors
+    import predictable_professor
+    from predictable_professor import errors
 
     doc, predictions = finished
-    again = mlprofessor.ProfileResult(copy.deepcopy(doc), predictions.copy())
+    again = predictable_professor.ProfileResult(copy.deepcopy(doc), predictions.copy())
     assert again.to_dict() == doc
 
     planted = copy.deepcopy(doc)
     PLANTS[part](planted)
     with pytest.raises(errors.ProfileError) as caught:
-        mlprofessor.ProfileResult(planted, predictions.copy())
+        predictable_professor.ProfileResult(planted, predictions.copy())
     assert isinstance(caught.value, errors.NonFiniteScoreError), type(caught.value).__name__
     assert caught.value.code == "non_finite_score"
 

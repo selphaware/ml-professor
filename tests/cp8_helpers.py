@@ -4,7 +4,7 @@
 Like `cp7_helpers`, nothing here makes a statement the call did not make (D63): the
 tests of this pass call through `cp7_helpers.run`, `raised` and `run_cli`.
 
-Nothing here imports `mlprofessor` at module level, but for `roles`, which imports it
+Nothing here imports `predictable_professor` at module level, but for `roles`, which imports it
 inside its body.
 """
 import datetime as _dt
@@ -40,7 +40,7 @@ MISSING = "(missing)"
 
 def roles(frame, target="y", **kw):
     """`stages.column_roles` as a mapping from a column's name to its record."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     return {r["name"]: r for r in h.records(stages.column_roles(frame, target, **kw))}
 

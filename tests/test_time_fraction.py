@@ -18,7 +18,7 @@ CASES = [(n, e) for n in DIGITS for e in ENDINGS]
 
 @pytest.mark.parametrize("digits,ending", CASES, ids=[f"{n}-{e}" for n, e in CASES])
 def test_one_to_nine_digits_are_read_to_the_nanosecond(digits, ending):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     fraction = "123456789"[:digits]
     tail = ENDINGS[ending]
@@ -34,7 +34,7 @@ def test_one_to_nine_digits_are_read_to_the_nanosecond(digits, ending):
 
 
 def test_digit_counts_may_be_mixed_in_one_column():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     values = ["2024-01-05 09:15:00", "2024-01-05 09:15:00.5", "2024-01-05 09:15:00.25",
               "2024-01-05 09:15:00.125000", "2024-01-05 09:15:00.062500000", None]
@@ -58,7 +58,7 @@ def _text_dates(n, zone):
 
 
 def _assert_names_the_fraction(err, refused):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     assert isinstance(err, errors.TimeColumnError), f"{type(err).__name__}: {err}"
     message = str(err)
@@ -69,7 +69,7 @@ def _assert_names_the_fraction(err, refused):
 
 @pytest.mark.parametrize("refused", REFUSED, ids=["ten_digits", "twelve_digits_Z"])
 def test_ten_digits_are_refused_and_the_message_names_the_fraction(refused):
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     zone = refused.endswith("Z")
     good = _text_dates(1, zone)[0]

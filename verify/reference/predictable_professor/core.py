@@ -4645,7 +4645,7 @@ def _run(data, target, requested, time_col, gap, profile, seed, n_jobs, duplicat
     headline["rests_on"] = rests_on
     headline["rests_on_floor"] = floor
     doc = {
-        "meta": {"tool": "mlprofessor", "schema_version": 1, "profile": profile, "seed": seed,
+        "meta": {"tool": "predictable-professor", "schema_version": 1, "profile": profile, "seed": seed,
                  "n_jobs": n_jobs,
                  "versions": {"python": platform.python_version(), "pandas": pd.__version__,
                               "numpy": np.__version__, "scikit-learn": sklearn.__version__,

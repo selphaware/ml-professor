@@ -107,7 +107,7 @@ def test_an_entity_with_no_earlier_row_gets_the_training_mean():
 
 
 def test_a_repeated_timestamp_inside_one_entity_is_an_error(tmp_path):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = g.walks(6, 60, seed=907)
     twice = pd.concat([frame, frame.iloc[[33]]], ignore_index=True)

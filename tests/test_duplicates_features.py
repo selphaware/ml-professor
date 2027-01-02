@@ -129,7 +129,7 @@ def test_a_set_that_spans_two_entities_joins_them():
 
 
 def test_the_copies_stop_says_when_each_answer_fits():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = s.few_valued(600, seed=1508)
     err = s.raised(frame, families=p.flat_family(h.Log(), len(frame)), **s.SAID)
@@ -140,7 +140,7 @@ def test_the_copies_stop_says_when_each_answer_fits():
 
 
 def test_too_few_combinations_cannot_be_split_and_a_few_give_no_interval():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     four = s.few_valued(400, (2, 2), seed=1509)
     four["y"] = (four["c2"] == "v2_1").astype(int)

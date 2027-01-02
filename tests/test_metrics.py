@@ -22,7 +22,7 @@ import mlp_helpers as h
     ([1, 0, 1, 0, 1, 0, 1, 0, 1, 0], [0.9, 0.7, 0.8, 0.5, 0.5, 0.4, 0.45, 0.3, 0.2, 0.1], 17.5 / 25),
 ])
 def test_roc_auc_by_hand(y, score, expected):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     assert h.auc_by_hand(y, score) == pytest.approx(expected)
     assert stages.roc_auc(np.array(y), np.array(score)) == pytest.approx(expected, abs=1e-12)
@@ -30,7 +30,7 @@ def test_roc_auc_by_hand(y, score, expected):
 
 def test_f4_constant_prediction_on_rare_class_has_no_skill():
     """F4: accuracy would read 0.95 here; ROC AUC reads 0.5 and skill 0."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     y = np.array([1] * 5 + [0] * 95)
     pred = np.zeros(100)
@@ -44,14 +44,14 @@ def test_f4_constant_prediction_on_rare_class_has_no_skill():
 
 
 def test_one_class_raises():
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     with pytest.raises(errors.OneClassError):
         stages.roc_auc(np.zeros(8, dtype=int), np.linspace(0, 1, 8))
 
 
 def test_mse_and_skill_by_hand():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     assert stages.mse(np.array([1.0, 2.0, 3.0]), np.array([1.0, 1.0, 5.0])) == pytest.approx(5 / 3)
     assert stages.mse(np.array([2.0, 4.0]), np.array([3.0, 3.0])) == pytest.approx(1.0)
@@ -73,7 +73,7 @@ def _previous_by_hand(y, keys, gap):
 @pytest.mark.parametrize("gap", [0, 2])
 @pytest.mark.parametrize("key_kind", ["float", "datetime"])
 def test_previous_value_on_shuffled_keys(gap, key_kind):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     rng = np.random.default_rng(0)
     n = 12
@@ -91,7 +91,7 @@ def test_previous_value_on_shuffled_keys(gap, key_kind):
 
 def test_f8_previous_value_refuses_repeated_keys():
     """F8: the persistence baseline is defined only on unique timestamps."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     # Until D74 repeated keys were refused. Since D74 the previous value of a row is
     # the mean target of the timestamp before. Either is accepted here (D59);
@@ -107,7 +107,7 @@ def test_f8_previous_value_refuses_repeated_keys():
 
 def test_f8_previous_value_beats_the_mean_on_a_random_walk():
     """F8: on a random walk the training mean is the wrong yardstick."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     rng = np.random.default_rng(1)
     y = np.cumsum(rng.normal(size=300))

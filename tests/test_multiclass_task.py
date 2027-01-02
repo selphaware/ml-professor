@@ -33,7 +33,7 @@ NOT_NUMERIC = {
 @pytest.mark.parametrize("kind", sorted(NOT_NUMERIC))
 def test_a_target_that_is_not_numeric_with_three_values_is_classes(kind):
     """1.1: a target that is not numeric, k >= 3: classification, decided by the rule."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     res = stages.decide_task(NOT_NUMERIC[kind](), task="auto")
     assert res["type"] == "classification" and res["decided_by"] == "rule", res
@@ -44,7 +44,7 @@ def test_a_target_that_is_not_numeric_with_three_values_is_classes(kind):
 @pytest.mark.parametrize("k", [3, 7, 40])
 def test_text_classes_are_sorted_and_have_no_positive_class(k):
     """1.3: the classes in sorted order; no positive class with three or more."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     names = [f"c{i:02d}" for i in range(k)]
     order = np.random.default_rng(k).permutation(k)
@@ -63,7 +63,7 @@ def test_text_classes_are_sorted_and_have_no_positive_class(k):
 ], ids=["int3", "int10", "int20", "float7", "nullable5"])
 def test_a_numeric_target_of_three_to_twenty_values_is_ambiguous(values):
     """1.1: numeric, 3 <= k <= 20: task_ambiguous, with k and both declarations named."""
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     k = int(values.nunique())
     with pytest.raises(errors.TaskAmbiguousError) as caught:
@@ -77,7 +77,7 @@ def test_a_numeric_target_of_three_to_twenty_values_is_ambiguous(values):
 
 def test_the_edges_of_the_rule_are_unchanged():
     """1.1: k = 2 is a classification whatever the type; numeric k > 20 a regression."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     two = stages.decide_task(pd.Series([3.5, 7.25] * 20))
     assert two["type"] == "classification" and two["positive_class"] == 7.25
@@ -96,7 +96,7 @@ def test_the_edges_of_the_rule_are_unchanged():
 ], ids=["int5", "float12", "text4", "int300"])
 def test_a_declared_classification_is_honoured_for_any_k(values):
     """1.2: no upper limit on k; the class floor of step 6 bounds it, not step 4."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     res = stages.decide_task(values, task="classification")
     assert res["type"] == "classification" and res["decided_by"] == "declared"
@@ -110,7 +110,7 @@ def test_a_declared_classification_is_honoured_for_any_k(values):
 def test_task_unsupported_stays_where_it_was(case):
     """1.2: regression on a target that is not numeric, whole numbers too large for 64
     bits, values that cannot be compared for equality."""
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     if case == "regression_on_text":
         values, task = pd.Series(["a", "b", "c"] * 20), "regression"
@@ -125,7 +125,7 @@ def test_task_unsupported_stays_where_it_was(case):
 
 @pytest.mark.parametrize("task", ["auto", "classification"])
 def test_fewer_than_two_values_is_still_constant(task):
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     with pytest.raises(errors.TargetConstantError):
         stages.decide_task(pd.Series(["only"] * 30 + [None] * 3), task=task)
@@ -133,15 +133,15 @@ def test_fewer_than_two_values_is_still_constant(task):
 
 def test_multiclass_is_not_a_value_of_task(tmp_path):
     """1.3: `task="multiclass"` stays an input_error, in the step function and the call."""
-    import mlprofessor
-    from mlprofessor import errors, stages
+    import predictable_professor
+    from predictable_professor import errors, stages
 
     with pytest.raises(errors.InputError):
         stages.decide_task(pd.Series(["a", "b", "c"] * 10), task="multiclass")
     with pytest.raises(errors.InputError):
-        mlprofessor.profile(m.kclass_frame(300, seed=1), "y", task="multiclass",
-                            time_col=False, group_col=False, out_dir=tmp_path / "out",
-                            **h.FAST)
+        predictable_professor.profile(m.kclass_frame(300, seed=1), "y", task="multiclass",
+                                      time_col=False, group_col=False, out_dir=tmp_path / "out",
+                                      **h.FAST)
     assert h.files_in(tmp_path / "out") == []
 
 
@@ -203,7 +203,7 @@ def _proba(n, k, seed, ties=True):
 def test_class_roc_auc_is_each_class_against_the_rest(k):
     """4.5: `class_roc_auc` is the list of k values; `roc_auc_ovr` their mean; ties share
     their average rank."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     rng = np.random.default_rng(k)
     y = rng.integers(0, k, size=240)
@@ -220,7 +220,7 @@ def test_class_roc_auc_is_each_class_against_the_rest(k):
 
 
 def test_class_roc_auc_raises_class_missing_when_a_class_has_no_row():
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     y = np.array([0, 1, 0, 1, 0, 1])
     with pytest.raises(errors.ClassMissingError):
@@ -234,7 +234,7 @@ def test_class_roc_auc_raises_class_missing_when_a_class_has_no_row():
 
 
 def test_skill_of_roc_auc_ovr_is_twice_the_score_less_one():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     for score in (0.5, 0.731, 1.0, 0.2):
         assert abs(stages.skill("roc_auc_ovr", score, 0.5) - (2 * score - 1)) <= 1e-12
@@ -257,7 +257,7 @@ def test_split_random_stratifies_on_every_class(seed):
     """2.3: the holdout is ceil(n/4) rows, each class's holdout count within one of a
     quarter of the class; folds dealt class after class, so fold sizes, and each class's
     count in each fold, differ by at most one."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     labels = _labels(seed)
     n = len(labels)
@@ -285,7 +285,7 @@ def test_equal_remainders_leave_the_holdout_at_a_quarter():
     """Step 7: 30 rows, 10 of each of three classes: the holdout is 8; each class's quarter
     is 2.5, so two classes take 3 and one takes 2. Which class takes the row less is open
     (spec 11): only the counts are pinned."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     labels = np.array((["c", "a", "b"] * 10), dtype=object)
     for seed in range(5):

@@ -8,8 +8,8 @@ Each call says whether the rows are ordered in time (--time-col or
 import argparse
 import sys
 
-from mlprofessor import errors
-from mlprofessor import params as catalogue
+from predictable_professor import errors
+from predictable_professor import params as catalogue
 
 ROLES = ("feature", "excluded")
 FAMILIES = tuple(catalogue.PROFILE)
@@ -111,7 +111,7 @@ def _roles(pairs, parser):
 
 def _build_parser():
     parser = argparse.ArgumentParser(
-        prog="python -m mlprofessor",
+        prog="python -m predictable_professor",
         description="Measure how predictable one target column of one table is.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
@@ -231,7 +231,7 @@ def _add_forecast(commands):
 
 def main(argv=None):
     """Run the command line and return its exit code."""
-    from mlprofessor import profile
+    from predictable_professor import profile
 
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -259,7 +259,7 @@ def main(argv=None):
 
 def _list_params(args):
     """The params command: one block for each family, one line for each parameter."""
-    from mlprofessor import model_params
+    from predictable_professor import model_params
 
     table = model_params(ahead=args.forecast)
     if args.family is not None:
@@ -280,7 +280,7 @@ def _list_params(args):
 
 def _forecast(args, roles, params):
     """The forecast command. Returns the exit code."""
-    from mlprofessor import forecast
+    from predictable_professor import forecast
 
     try:
         result = forecast(

@@ -489,7 +489,7 @@ def _text_day_panel():
 
 def test_m28_eight_digit_text_orders_a_panel_and_read_time_reads_it():
     """M28: eight-digit text in an object column is accepted as the time column of a panel."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     frame, numbers = _text_day_panel()
     assert frame["day"].dtype == object
@@ -532,8 +532,8 @@ _SCRIPT = """
 import sys
 import numpy as np
 import pandas as pd
-import mlprofessor
-from mlprofessor import errors
+import predictable_professor
+from predictable_professor import errors
 
 rng = np.random.default_rng(6902)
 when = np.arange(np.datetime64("2015-01-01", "s"), np.datetime64("2015-01-01", "s")
@@ -542,7 +542,7 @@ when[700] = np.datetime64("9999-12-31", "s")
 frame = pd.DataFrame({"date": when, "x": rng.normal(size=1500), "y": rng.normal(size=1500)})
 assert str(frame["date"].dtype) == "datetime64[s]", frame["date"].dtype
 try:
-    mlprofessor.profile(frame, "y", time_col="date", group_col=False, profile="fast",
+    predictable_professor.profile(frame, "y", time_col="date", group_col=False, profile="fast",
                         n_jobs=1, out_dir=sys.argv[1])
 except errors.ProfileError as exc:
     print("named:", exc.code)

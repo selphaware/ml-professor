@@ -107,7 +107,7 @@ INVALID = _invalid_cases()
 
 
 def _assert_input_error(err):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     assert isinstance(err, errors.InputError), f"{type(err).__name__}: {err}"
     assert err.code == "input_error", err.code
@@ -133,7 +133,7 @@ def test_an_invalid_roles_is_refused_before_anything_is_loaded(case):
 def test_before_loading_means_before_every_error_of_steps_1_to_5():
     """An invalid `roles` beside a path that does not exist, a target that is no column,
     and both statements unsaid: the error is the argument's."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     bad = {"f1": "Feature"}
     err = r.raised("/nonexistent/folder/no_such_table.csv", roles=bad, **SAID)
@@ -224,7 +224,7 @@ def test_a_mapping_that_is_not_a_dict_is_accepted(kind):
 
 def test_a_key_that_is_no_column_is_column_not_found():
     """Section 2: `ColumnNotFoundError`, the message holding the key."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     err = r.raised(_table(), roles={"f9": "excluded"}, **SAID)
     assert isinstance(err, errors.ColumnNotFoundError), f"{type(err).__name__}: {err}"
@@ -233,7 +233,7 @@ def test_a_key_that_is_no_column_is_column_not_found():
 
 
 def test_the_message_holds_every_key_that_is_no_column():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     err = r.raised(_table(), roles={"f1": "excluded", "f9": "excluded", "g8": "feature"},
                    **SAID)
@@ -242,7 +242,7 @@ def test_the_message_holds_every_key_that_is_no_column():
 
 
 def test_a_key_is_a_column_name_exactly():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     err = r.raised(_table(), roles={"F1": "excluded"}, **SAID)
     assert isinstance(err, errors.ColumnNotFoundError), f"{type(err).__name__}: {err}"
@@ -256,7 +256,7 @@ def test_a_key_is_a_column_name_exactly():
 ], ids=["both_unsaid", "entities_unsaid", "both_said"])
 def test_column_not_found_comes_with_a_statement_unsaid_as_with_both_made(said):
     """Section 2: raised among the errors of steps 1 to 4, before the statements."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     err = r.raised(_table(), roles={"f9": "excluded"}, **said)
     assert isinstance(err, errors.ColumnNotFoundError), f"{type(err).__name__}: {err}"
@@ -264,7 +264,7 @@ def test_column_not_found_comes_with_a_statement_unsaid_as_with_both_made(said):
 
 def test_f48_a_key_that_is_no_column_stops_and_writes_nothing(tmp_path):
     """F48: a key of `roles` that is no column is never dropped in silence."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = _table(seed=8)
     out = tmp_path / "out"
@@ -276,9 +276,9 @@ def test_f48_a_key_that_is_no_column_stops_and_writes_nothing(tmp_path):
 
 def test_the_signature_is_exactly_the_twelve_parameters():
     """Section 2: `roles` is the twelfth parameter, default `None`."""
-    import mlprofessor
+    import predictable_professor
 
-    params = inspect.signature(mlprofessor.profile).parameters
+    params = inspect.signature(predictable_professor.profile).parameters
     # D59, D92: the twelfth pass adds `models` (None) and `max_iter` (1000) after `roles`.
     twelfth = r.SIGNATURE + [("models", None), ("max_iter", 1000)]
     # D59, D108, D111: the fifteenth adds `folds` (5) and `params` (None) after `max_iter`.

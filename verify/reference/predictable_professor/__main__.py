@@ -1,4 +1,4 @@
-"""python -m mlprofessor profile --data file.csv --target col --out dir"""
+"""python -m predictable_professor profile --data file.csv --target col --out dir"""
 import argparse
 import sys
 
@@ -102,7 +102,7 @@ def _params_given(parser, said):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="mlprofessor",
+    parser = argparse.ArgumentParser(prog="predictable_professor",
                                      description="Measure how predictable a target column is.")
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("profile", help="profile one table")

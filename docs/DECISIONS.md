@@ -1,4 +1,4 @@
-# ML Professor — decision log
+# Predictable Professor — decision log
 
 Each entry is a decision taken by the project owner. Briefs and change prompts
 cite these by number. Entries are appended, never rewritten; a changed
@@ -2303,3 +2303,43 @@ differ there, as every family's do).
 Consequence: eleven older tests that pinned the parameters of a call, the keys of `input`
 or the commands there are, are loosened (D59). The self-test on GitHub's runners grows by ten copies and the
 forecast job by sixteen faults: their time limits are raised.
+
+## D113 — 2027-01-02 — The tool is called Predictable Professor; the repo is analytix-professor (amends D87)
+Decision: The owner's. The tool's name is Predictable Professor wherever it was ML
+Professor, and its repo on GitHub is `selphaware/analytix-professor` where it was
+`selphaware/ml-professor`. The lead's: (1) the repo is renamed on GitHub, not copied and
+deleted, so that the pull requests, the releases and the runs of the long proofs stay with
+it and the links of the seven versions on PyPI, which cannot be edited, go on working. No
+repo is ever made again under the old name: that would end the forwarding. (2) What was
+written as a record stays as it was written: the entries above this one, the change
+prompts, the reviews, the measurements, the brief (`BOOTSTRAP.md`), and the prompts,
+reports and runs of the experiments. (3) The Dow Jones dashboard, committed unchanged under
+D87, has the new name in its header and in the label of one bar, and its first picture is
+taken again; no number in it moves, and the run it holds still names the tool that made
+it. (4) The owner's folder, `E:\CODE\ml-professor`, and its environment keep their names:
+the guard hooks of `.claude/settings.json` start the interpreter by that path, and an
+environment does not survive a move.
+Alternatives considered: a new repo with the code copied in (the history of the work would
+be lost and the published links would end); rewriting the records (they would then name a
+tool that did not exist when they were made).
+Consequence: `README.md`, `PYPI.md`, `spec.md`, `CLAUDE.md` and the titles of this file,
+the backlog and the experiments carry the new name. PyPI's trusted publisher names the
+repo, so the owner sets it to the new one before the next release. The package's own name
+is D114.
+
+## D114 — 2027-01-02 — The package is predictable-professor, imported as predictable_professor (amends D2, D68)
+Decision: The owner's: the package takes the new name too, on PyPI as well, as a new
+project there, because PyPI cannot rename one. The lead's: (1) it is installed and run
+from a shell as `predictable-professor`, and imported as `predictable_professor`, the
+nearest name Python can import; the folder has the import's name, and `meta.tool` in every
+result says `predictable-professor`. (2) The versions go on, so the first under the new
+name is 0.1.0a8 and no release tag is used twice. (3) `mlprofessor` stays on PyPI at
+0.1.0a7 and gets no more versions; nothing in the new package answers to the old name.
+(4) The gate, the tests, the plan and the spec are changed with the package, in the name
+alone: no check, band, count or expected value moves.
+Alternatives considered: the new name on PyPI over the old import (two names for one
+thing, for ever); a last `mlprofessor` that installs the new package and passes everything
+on (it can still be made if anyone turns out to need it).
+Consequence: who reads `meta.tool` must expect the new value, and a result made before
+0.1.0a8 keeps the old one. The website moves to the new package after it is on PyPI. The
+long proofs are run on GitHub before the merge.

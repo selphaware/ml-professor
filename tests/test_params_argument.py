@@ -131,7 +131,7 @@ PLACES = [("tree", t.CLF, "max_depth"), ("tree", t.REG, "max_features"), ("linea
 @pytest.mark.parametrize("said", t.ODD)
 def test_whatever_a_value_is_no_error_is_without_a_name(said):
     """It is refused by name, or the call goes on and ends at the table it cannot read."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     for family, task, name in PLACES:
         err = m.raised(t.twice_unreadable(), models=[family], task=task, profile="full",
@@ -154,7 +154,7 @@ def test_a_number_beyond_a_float_is_no_finite_number(said):
 
 def test_at_most_two_hundred_values_and_a_thousand_settings():
     """Exactly so many are taken: that call goes on, and ends at the table it cannot read."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     def stops(**tree):
         return m.raised(t.twice_unreadable(), models=["tree"], params={"tree": tree}, **t.SAID)
@@ -168,7 +168,7 @@ def test_at_most_two_hundred_values_and_a_thousand_settings():
 # ------------------------------------------------------------ what only the task decides
 
 def test_a_parameter_of_the_other_task_stops_the_run_once_the_task_is_known():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = t.table(t.CLF)
     message = t.refused(frame, models=["linear"], params={"linear": {"alpha": 1}})
@@ -327,9 +327,9 @@ def test_under_the_seam_its_families_run_and_params_is_still_read():
 
 
 def test_the_signature_is_exactly_the_sixteen_parameters():
-    import mlprofessor
+    import predictable_professor
 
-    params = inspect.signature(mlprofessor.profile).parameters
+    params = inspect.signature(predictable_professor.profile).parameters
     assert [(name, p.default) for name, p in params.items()] == [
         (name, inspect.Parameter.empty if name in ("data", "target") else default)
         for name, default in t.SIGNATURE]

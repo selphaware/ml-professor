@@ -7,8 +7,8 @@ import mlp_helpers as h
 
 
 def _run(frame, target="y", families="rec", **kw):
-    import mlprofessor
-    from mlprofessor import extensions
+    import predictable_professor
+    from predictable_professor import extensions
 
     if families == "rec":
         families = [h.family("rec", h.Log())]
@@ -100,7 +100,7 @@ ERROR_CASES = {
 
 @pytest.mark.parametrize("case", sorted(ERROR_CASES))
 def test_edge_raises_its_named_error(case, tmp_path):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     build, name = ERROR_CASES[case]
     frame, kw = build()
@@ -112,7 +112,7 @@ def test_edge_raises_its_named_error(case, tmp_path):
 
 
 def test_every_configuration_failing(tmp_path):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     with pytest.raises(errors.AllModelsFailedError):
         _run(h.clf_frame(150), families=[h.family("broken", h.Log(), h.FailingEstimator)],
@@ -128,32 +128,32 @@ def test_every_configuration_failing(tmp_path):
     {"n_jobs": 0}, {"n_jobs": -2}, {"n_jobs": 1.5},
 ], ids=lambda kw: "-".join(f"{k}={v}" for k, v in kw.items()))
 def test_invalid_argument_raises_input_error(kw, tmp_path):
-    import mlprofessor
-    from mlprofessor import errors
+    import predictable_professor
+    from predictable_professor import errors
 
     args = {"profile": "fast", "n_jobs": 1}
     args.update(kw)
     with pytest.raises(errors.InputError):
-        mlprofessor.profile(h.clf_frame(150), "y", out_dir=tmp_path / "out", **args)
+        predictable_professor.profile(h.clf_frame(150), "y", out_dir=tmp_path / "out", **args)
     assert h.files_in(tmp_path / "out") == []
 
 
 @pytest.mark.parametrize("data", [123, None, [1, 2, 3]])
 def test_invalid_data_raises_input_error(data):
-    import mlprofessor
-    from mlprofessor import errors
+    import predictable_professor
+    from predictable_professor import errors
 
     with pytest.raises(errors.InputError):
-        mlprofessor.profile(data, "y", profile="fast", n_jobs=1)
+        predictable_professor.profile(data, "y", profile="fast", n_jobs=1)
 
 
 def test_invalid_argument_reported_before_loading():
-    import mlprofessor
-    from mlprofessor import errors
+    import predictable_professor
+    from predictable_professor import errors
 
     frame, _ = _duplicate_columns()
     with pytest.raises(errors.InputError):
-        mlprofessor.profile(frame, "y", profile="medium", n_jobs=1)
+        predictable_professor.profile(frame, "y", profile="medium", n_jobs=1)
 
 
 # ------------------------------------------------------------ reported outcomes
@@ -236,7 +236,7 @@ def test_duplicate_rows_kept_and_reported():
 def test_limitations_and_caveat_are_the_fixed_texts(task, scheme):
     frame = h.time_frame(160, seed=15, task=task)
     kw = {"time_col": "date"} if scheme == "time" else {}
-    from mlprofessor import errors
+    from predictable_professor import errors
     try:
         doc = _run(frame, **kw).to_dict()
     except errors.ProfileError as exc:

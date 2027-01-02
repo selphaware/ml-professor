@@ -1,7 +1,7 @@
 """The first `forecast()` of a process computes as every later one does (spec 13.7; D97).
 
 A limit on threads reaches only the libraries that are loaded when it is set. SciPy's linear
-algebra, which SARIMA uses, is not loaded by `import mlprofessor`: loaded during the first call,
+algebra, which SARIMA uses, is not loaded by `import predictable_professor`: loaded during the first call,
 it ran on every core there and on one from the second call on, and a fit could end elsewhere.
 Each case needs a new process, and one whose libraries would take several threads.
 """
@@ -17,7 +17,7 @@ import mlp_helpers as h
 SCRIPT = """
 import json, sys
 import cp14_helpers as c
-from mlprofessor import ahead
+from predictable_professor import ahead
 from threadpoolctl import threadpool_info
 
 real, seen = ahead._verdict, []

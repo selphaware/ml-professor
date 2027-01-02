@@ -1,9 +1,9 @@
 """What `params` may set, as a table and as plain data for a form (spec 4.1.1)."""
 import pandas as pd
 
-from mlprofessor import models, sarima
-from mlprofessor import params as catalogue
-from mlprofessor import series as engine
+from predictable_professor import models, sarima
+from predictable_professor import params as catalogue
+from predictable_professor import series as engine
 
 COLUMNS = ["family", "task", "param", "default", "takes", "what"]
 DEFAULT_FOLDS = {"profile": 5, "forecast": engine.N_FOLDS}

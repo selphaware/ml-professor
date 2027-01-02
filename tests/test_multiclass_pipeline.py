@@ -134,7 +134,7 @@ def test_a_class_missing_from_the_holdout_stops(tmp_path):
                    out_dir=tmp_path / "out")
     text = str(err)
     assert err.code == "class_missing", f"{type(err).__name__}: {err}"
-    assert isinstance(err, __import__("mlprofessor").errors.ClassMissingError)
+    assert isinstance(err, __import__("predictable_professor").errors.ClassMissingError)
     assert "holdout" in text.lower() and "'west'" in text, text
     assert "without the rows" in text and "merged into another class" in text, text
     assert h.files_in(tmp_path / "out") == []
@@ -346,12 +346,12 @@ def test_the_fast_families_take_k_classes():
 def test_the_full_profile_takes_k_classes_with_the_binary_grids():
     """3.1: the full profile on a small table, one thread: the same configurations as a
     two-class run of the same kind of table, each fitted."""
-    import mlprofessor
+    import predictable_professor
 
     frame = m.kclass_frame(160, seed=72)
-    multi = mlprofessor.profile(frame, "y", profile="full", n_jobs=1, **SAID)
-    binary = mlprofessor.profile(frame[frame["y"] != "west"].reset_index(drop=True), "y",
-                                 profile="full", n_jobs=1, **SAID)
+    multi = predictable_professor.profile(frame, "y", profile="full", n_jobs=1, **SAID)
+    binary = predictable_professor.profile(frame[frame["y"] != "west"].reset_index(drop=True), "y",
+                                           profile="full", n_jobs=1, **SAID)
     configs = [(r["family"], r["params"]) for r in h.models_of(multi)]
     assert configs == [(r["family"], r["params"]) for r in h.models_of(binary)]
     assert {r["family"] for r in h.models_of(multi)} == {"linear", "forest", "boosting"}

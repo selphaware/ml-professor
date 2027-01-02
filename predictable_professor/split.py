@@ -6,10 +6,10 @@ from numbers import Integral
 import numpy as np
 import pandas as pd
 
-from mlprofessor import errors
-from mlprofessor.load import beyond_64_bits, read_numbers
-from mlprofessor.columns import read_entities, stripped_text, values_that_are_no_dates
-from mlprofessor.task import _sorted_classes, class_codes, read_target_values
+from predictable_professor import errors
+from predictable_professor.load import beyond_64_bits, read_numbers
+from predictable_professor.columns import read_entities, stripped_text, values_that_are_no_dates
+from predictable_professor.task import _sorted_classes, class_codes, read_target_values
 
 MAX_SEED = 2**32 - 1
 N_FOLDS = 5

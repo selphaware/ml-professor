@@ -75,7 +75,7 @@ def test_the_forecast_itself_is_fitted_on_every_row():
 
 def test_each_step_is_fitted_on_targets_before_the_cut(monkeypatch):
     """What the models are handed, watched: a fit of step h ends at the target cut - 1."""
-    from mlprofessor import series
+    from predictable_professor import series
 
     seen = []
     real = series.Past.fit_rows

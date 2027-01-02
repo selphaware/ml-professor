@@ -31,7 +31,7 @@ def _column(values, dtype):
 
 @pytest.mark.parametrize("dtype", TYPES)
 def test_read_time_keeps_integers_above_2_53(dtype):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     values = _stamps_for(dtype)
     assert len({float(v) for v in values}) < 600
@@ -55,7 +55,7 @@ def test_read_time_keeps_integers_above_2_53(dtype):
 
 def test_the_boundary_is_a_magnitude_above_2_53():
     """D53: integer keys only where some magnitude is above 2**53; float keys otherwise."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     float_cases = [
         (pd.Series([5, 3, 9], dtype="int64"), [5.0, 3.0, 9.0]),
@@ -190,7 +190,7 @@ EXPECTED_ROLES = {
 
 def test_distinct_values_are_counted_exactly():
     """Spec step 5, rules 8 to 8b: distinct whole numbers are counted as integers, at any size."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     frame = _exact_columns()
     assert len({float(v) for v in frame["wide"]}) == 1
@@ -228,7 +228,7 @@ def _data(frame, source, tmp_path, name):
 @pytest.mark.parametrize("shape,source", BEYOND_CASES, ids=[f"{s}-{k}" for s, k in BEYOND_CASES])
 def test_whole_numbers_beyond_64_bits_in_every_role(shape, source, tmp_path):
     """Finding 1: whole numbers too large for 64 bits end in a result or a named error, in every role."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     big = pd.Series(SHAPES[shape], dtype=object)
     gen = np.random.default_rng(94)

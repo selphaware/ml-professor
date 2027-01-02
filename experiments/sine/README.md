@@ -1,4 +1,4 @@
-# Sine target: a known answer for ML Professor
+# Sine target: a known answer for Predictable Professor
 
 A synthetic table whose target is a sine of one feature, profiled by
 `mlprofessor` as it stands in this repo. The answer is known by construction,

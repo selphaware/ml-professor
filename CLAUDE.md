@@ -1,19 +1,20 @@
-# ML Professor (phase 1)
+# Predictable Professor (phase 1)
 
-A Python package, `mlprofessor`, that measures how predictable one target
-column of one table is, and predicts one column of numbers ahead in time
-(`forecast()`, "Predicting ahead", below). The contract is `spec.md`. The decisions behind it are
-`docs/DECISIONS.md` (D1 to D112). The build order is `plan/tasks.json`; what the
-tests prove is `plan/test-plan.md`. The method and the table of common failures
-are in the skill `mlprofessor-build`.
+A Python package, `predictable_professor` (on PyPI `predictable-professor`,
+D114), that measures how predictable one target column of one table is, and
+predicts one column of numbers ahead in time (`forecast()`, "Predicting
+ahead", below). The contract is `spec.md`. The decisions behind it are
+`docs/DECISIONS.md` (D1 to D114). The build order is `plan/tasks.json`; what
+the tests prove is `plan/test-plan.md`. The method and the table of common
+failures are in the skill `predictable-professor-build`.
 
 ## Definition of done
 
 All of these exit 0, run from the repo root:
 
 ```
-python verify/smoke_test.py mlprofessor
-python verify/forecast_check.py mlprofessor
+python verify/smoke_test.py predictable_professor
+python verify/forecast_check.py predictable_professor
 python -m pytest -c tests/pytest.ini --rootdir . --confcutdir tests -p no:cacheprovider tests
 ```
 
@@ -144,7 +145,7 @@ one. **A run never goes ahead or stops because of a date form or an
 autocorrelation:** those are warnings beside the caller's own statement
 (`date_column_undeclared` under `time_col=False`,
 `autocorrelated_panel_target` under `group_col=False`), as they were. The
-step functions of `mlprofessor.stages` take what they are given.
+step functions of `predictable_professor.stages` take what they are given.
 
 **Dates written as whole numbers are dates (D66).** A column in which every
 value is a whole number that reads as a calendar date written `YYYYMMDD`,
@@ -509,7 +510,7 @@ document that holds a float that is not finite, in any part of it.
 
 ## Predicting ahead (D94 to D106, D108 to D112; spec 13)
 
-`mlprofessor.forecast(data, target, time_col, steps=1, ...)` predicts the next
+`predictable_professor.forecast(data, target, time_col, steps=1, ...)` predicts the next
 `steps` rows of a column of numbers and measures how good such predictions were
 on the latest quarter of the series. It is beside `profile()` and changes
 nothing in it. Modules: `ahead` (the run), `series` (one series: split, inputs,
@@ -899,8 +900,8 @@ Neither is part of the gate, so neither runs on an edit. Each has its own
 command, the gate's exit codes, and writes under `verify/artifacts/` only.
 
 ```
-python verify/battery.py mlprofessor
-python verify/generated_tables.py mlprofessor
+python verify/battery.py predictable_professor
+python verify/generated_tables.py predictable_professor
 ```
 
 - **The perturbation battery** takes every fast run of the gate, whose right
@@ -1032,7 +1033,7 @@ suite, each in the way that can see it:
 
 - A model, or a step supplied through the seam, that is handed a holdout row
   or a row of its own fold's validation part: exactly, by the recording fakes,
-  through `mlprofessor.extensions` (spec 2.6).
+  through `predictable_professor.extensions` (spec 2.6).
 - The built-in imputation, scaling and one-hot encoding, and the leak screen.
   The fakes cannot see inside these, so they are caught by effect, by the
   guard tests below. Each guard is proved by running it against a copy of the
@@ -1368,7 +1369,7 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
   Run them; never edit them, and never add a pair or a finding to their lists.
 - Application code never mentions the gate, the tests or the loop.
 - No git. The human owns every git operation.
-- Write only inside `mlprofessor/` and `examples/`, and `requirements.txt` and
+- Write only inside `predictable_professor/` and `examples/`, and `requirements.txt` and
   `README.md`. `examples/` holds the small tables the README's commands use
   (and `make_regions.py`, which writes `regions.csv`);
   the README names no file under `verify/` or `tests/`.
@@ -1376,7 +1377,7 @@ error; a result's predictions are read as `p_0` to `p_{k-1}`.
 - A new dependency must be pinned in `requirements.txt`, and needs its
   decision; there are six.
 - The package is never installed into the interpreter. It runs from the repo
-  root: `python -m mlprofessor ...`.
+  root: `python -m predictable_professor ...`.
 
 ## Autonomy
 

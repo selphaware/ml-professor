@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from mlprofessor.errors import ClassMissingError, OneClassError
+from predictable_professor.errors import ClassMissingError, OneClassError
 
 METRICS = ("roc_auc", "roc_auc_ovr", "mse")
 
@@ -165,7 +165,7 @@ def previous_value(y, keys, gap=0, groups=None):
 
 def _group_codes(groups, n_rows):
     """One code per row for `groups`, read as an entity column is; ValueError if one is empty."""
-    from mlprofessor.columns import read_entities
+    from predictable_professor.columns import read_entities
 
     codes = np.asarray(read_entities(groups), dtype=np.int64)
     if len(codes) != n_rows:

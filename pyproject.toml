@@ -3,8 +3,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mlprofessor"
-version = "0.1.0a7"
+name = "predictable-professor"
+version = "0.1.0a8"
 description = "Measures how predictable one target column of one table is, on rows no fitted step has seen, and predicts it ahead in time."
 readme = "PYPI.md"
 license = "MIT"
@@ -32,11 +32,11 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/selphaware/ml-professor"
-Documentation = "https://github.com/selphaware/ml-professor/blob/main/README.md"
+Repository = "https://github.com/selphaware/analytix-professor"
+Documentation = "https://github.com/selphaware/analytix-professor/blob/main/README.md"
 
 [project.scripts]
-mlprofessor = "mlprofessor.cli:main"
+predictable-professor = "predictable_professor.cli:main"
 
 [tool.setuptools]
-packages = ["mlprofessor"]
+packages = ["predictable_professor"]

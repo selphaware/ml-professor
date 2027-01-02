@@ -1,6 +1,6 @@
 ---
-name: mlprofessor-build
-description: Build or repair a tabular profiling library of the mlprofessor kind (one table, one target, a holdout headline with leak, time-order and row accounting guarantees). Use when implementing any step of spec.md, when a gate check or a test fails, or when a score looks too good.
+name: predictable-professor-build
+description: Build or repair a tabular profiling library of the predictable_professor kind (one table, one target, a holdout headline with leak, time-order and row accounting guarantees). Use when implementing any step of spec.md, when a gate check or a test fails, or when a score looks too good.
 ---
 
 # Building a tabular profiling library that cannot fool its user
@@ -15,7 +15,7 @@ This file is the method.
 
 ## Order of work
 
-Steps 2 to 7 each deliver one function of `mlprofessor.stages` (spec 2.7) and
+Steps 2 to 7 each deliver one function of `predictable_professor.stages` (spec 2.7) and
 are judged by that step's own test file, before anything runs end to end.
 `profile()` must then call those same functions, never a second copy.
 
@@ -621,7 +621,7 @@ order of the tasks:
    and `predictions.csv`. The dataset is `verify/artifacts/data/<name>.csv`.
    That folder is always the last gate run on the build: the gate's self-test
    writes to `verify/artifacts/selftest_runs/` instead.
-3. Re-run the one check: `python verify/smoke_test.py mlprofessor --only <id>`.
+3. Re-run the one check: `python verify/smoke_test.py predictable_professor --only <id>`.
 4. Fix the code. Never the band, the dataset or the check: they are locked, and
    a band you could widen proves nothing.
 
@@ -631,8 +631,8 @@ Neither is part of the gate. Run them from the repo root when a task says so,
 and before you call the last task of a pass finished (D71, D72):
 
 ```
-python verify/battery.py mlprofessor
-python verify/generated_tables.py mlprofessor
+python verify/battery.py predictable_professor
+python verify/generated_tables.py predictable_professor
 ```
 
 (`python` is the project's interpreter, as CLAUDE.md defines it: never a bare

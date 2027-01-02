@@ -13,8 +13,8 @@ import mlp_helpers as h
 
 
 def _run(frame, target="y", families=None, steps=None, seed=0, **kw):
-    import mlprofessor
-    from mlprofessor import extensions
+    import predictable_professor
+    from predictable_professor import extensions
 
     args = dict(h.FAST)
     args.update(kw)
@@ -256,7 +256,7 @@ def test_f6_row_cap_counted():
 
 @pytest.mark.parametrize("task", ["classification", "regression"])
 def test_holdout_and_folds_are_split_random_of_usable_rows(task):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     missing = [2, 9, 50, 51, 133, 170, 219]
     frame = _with_missing_targets(_table(task, n=220, seed=14), missing)

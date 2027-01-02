@@ -4,13 +4,13 @@ A thin facade: each name points at the code `profile()` itself uses.
 """
 import pandas as pd
 
-from mlprofessor import columns as _columns
-from mlprofessor.load import load_table, usable_rows
-from mlprofessor.metrics import (class_roc_auc, mse, previous_value, roc_auc, roc_auc_ovr,
-                                 skill)
-from mlprofessor.preprocess import Preprocessor
-from mlprofessor.split import read_time, split_random, split_time
-from mlprofessor.task import decide_task
+from predictable_professor import columns as _columns
+from predictable_professor.load import load_table, usable_rows
+from predictable_professor.metrics import (class_roc_auc, mse, previous_value, roc_auc, roc_auc_ovr,
+                                           skill)
+from predictable_professor.preprocess import Preprocessor
+from predictable_professor.split import read_time, split_random, split_time
+from predictable_professor.task import decide_task
 
 # Made by step 12a, after every step a step function covers: null here.
 _STATEMENT_KEYS = ("shuffled_score", "shuffled_skill", "skill_fall")

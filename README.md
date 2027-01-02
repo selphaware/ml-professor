@@ -1,18 +1,21 @@
-# mlprofessor
+# Predictable Professor
 
-[![PyPI version](https://img.shields.io/pypi/v/mlprofessor?label=PyPI)](https://pypi.org/project/mlprofessor/)
+[![PyPI version](https://img.shields.io/pypi/v/predictable-professor?label=PyPI)](https://pypi.org/project/predictable-professor/)
 
-**On PyPI:** [`mlprofessor`](https://pypi.org/project/mlprofessor/), an early
-(alpha) release for Python 3.12. The PyPI page has the short guide to
-installing and using it. This README is the full reference, and its commands
-are run from a clone of this repo, where the package is never installed.
+**On PyPI:**
+[`predictable-professor`](https://pypi.org/project/predictable-professor/), an
+early (alpha) release for Python 3.12. Install it as `predictable-professor`
+and import it as `predictable_professor`. Up to 0.1.0a7 the package was
+`mlprofessor`. The PyPI page has the short guide to installing and using it.
+This README is the full reference, and its commands are run from a clone of
+this repo, where the package is never installed.
 
-`mlprofessor` measures how predictable one target column of one table is. You
-give it a table and name a target column. It holds out a quarter of the rows,
-fits a few standard model families on the rest, scores the chosen one on the
-held-out rows, and reports that score against a simple baseline, with an
-interval, a p-value, and a complete account of every row and column it used or
-set aside.
+Predictable Professor measures how predictable one target column of one table
+is. You give it a table and name a target column. It holds out a quarter of
+the rows, fits a few standard model families on the rest, scores the chosen
+one on the held-out rows, and reports that score against a simple baseline,
+with an interval, a p-value, and a complete account of every row and column it
+used or set aside.
 
 Phase 1 covers one table, supervised learning, classification (two classes or
 more; see "Three or more classes") and regression, and a random, grouped or
@@ -407,10 +410,11 @@ under it.
 
 ## Setup and how to run it
 
-To use the tool, `pip install mlprofessor` is enough (see the PyPI page). To
-work from a clone of this repo, as every command below does, the package is
-not installed: it is never installed into the interpreter, and is found in the
-current folder. Nothing here depends on one machine or one folder.
+To use the tool, `pip install predictable-professor` is enough (see the PyPI
+page). To work from a clone of this repo, as every command below does, the
+package is not installed: it is never installed into the interpreter, and is
+found in the current folder. Nothing here depends on one machine or one
+folder.
 
 Make an environment with Python 3.12 and the pinned libraries, once:
 
@@ -427,7 +431,7 @@ interpreter, or on Windows no interpreter at all.
 Dependencies are pinned in `requirements.txt`. Nothing needs the network at
 run time.
 
-Run every command from the root of the clone, so that `mlprofessor` is found
+Run every command from the root of the clone, so that `predictable_professor` is found
 in the current folder.
 
 The examples use `examples/customers.csv`, a synthetic table kept in the repo:
@@ -476,7 +480,7 @@ The four combinations and what each gives:
 Random scheme, with the time order and the entities both stated:
 
 ```
-python -m mlprofessor profile --data examples/customers.csv --target churned --no-time-order --no-entities --out runs/customers
+python -m predictable_professor profile --data examples/customers.csv --target churned --no-time-order --no-entities --out runs/customers
 ```
 
 The date column `signup_date` is not a time order here: with `--no-time-order` it
@@ -485,7 +489,7 @@ random. The same call without `--no-time-order` and without `--time-col` stops
 with `time_order_undeclared`, and without `--no-entities` and without `--group-col`
 it stops with `entities_undeclared`, whichever columns the table has.
 
-Options (`python -m mlprofessor profile` takes these):
+Options (`python -m predictable_professor profile` takes these):
 
 | Option | Meaning | Default |
 |---|---|---|
@@ -538,7 +542,7 @@ Time-ordered example, with `signup_date` as the time column, a one-timestamp
 gap, and the entities stated as none:
 
 ```
-python -m mlprofessor profile --data examples/customers.csv --target churned --time-col signup_date --gap 1 --no-entities --out runs/customers_time
+python -m predictable_professor profile --data examples/customers.csv --target churned --time-col signup_date --gap 1 --no-entities --out runs/customers_time
 ```
 
 Here the holdout is the latest sign-up days, and the summary gives no p-value,
@@ -548,13 +552,13 @@ order are not.
 Quick check, with the fast profile:
 
 ```
-python -m mlprofessor profile --data examples/customers.csv --target churned --no-time-order --no-entities --profile fast --out runs/customers_fast
+python -m predictable_professor profile --data examples/customers.csv --target churned --no-time-order --no-entities --profile fast --out runs/customers_fast
 ```
 
 ## Python
 
 ```python
-from mlprofessor import profile
+from predictable_professor import profile
 
 result = profile(
     "examples/customers.csv",   # a path, or a pandas DataFrame
@@ -590,7 +594,7 @@ profile="full", seed=0, out_dir=None, n_jobs=-1, duplicates="error",
 group_col=None, roles=None, models=None, max_iter=1000, folds=5, params=None)`:
 sixteen parameters, in this order. A DataFrame passed as `data` is never modified. Run the snippet from the repo
 root so that the relative path resolves. Errors are subclasses of
-`mlprofessor.errors.ProfileError`; each has a `code` attribute. A call that
+`predictable_professor.errors.ProfileError`; each has a `code` attribute. A call that
 leaves `time_col` or `group_col` out stops with the same codes as on the command
 line.
 
@@ -718,7 +722,7 @@ so the headline, can be recomputed from these columns and `y_true`. To get the
 most probable class of each holdout row, take the largest `p_i`:
 
 ```python
-from mlprofessor import profile
+from predictable_professor import profile
 
 result = profile("examples/regions.csv", "region", time_col=False, group_col=False,
                  profile="fast", n_jobs=1)
@@ -746,7 +750,7 @@ most_probable = [classes[i] for i in probabilities.to_numpy().argmax(axis=1)]
   names the side and the class, for example: `The holdout holds no row of the
   class 'west' (1 of the 3 classes is missing there); every class must be on both
   sides of the split.` In Python the error is
-  `mlprofessor.errors.ClassMissingError`.
+  `predictable_professor.errors.ClassMissingError`.
 - **a fold whose training or validation rows lack a class** is not scored, with
   one `fold_not_scored` warning for that fold. When no fold holds every class, the
   run stops with `class_missing`.
@@ -780,12 +784,12 @@ It excludes nothing, because a column that separates one class cleanly is often
 honest (a species told apart by one measurement). Check that it is known before
 the outcome.
 
-**A model supplied through `mlprofessor.extensions`** is given the classes as
+**A model supplied through `predictable_professor.extensions`** is given the classes as
 codes 0 to `k − 1` in the order of `task.classes`, and its `predict_proba` must
 return one column for each class, in that order: an array of shape `(rows, k)`.
 Any other shape, or a value that is not finite, fails that configuration, as an
-error does. The step functions `mlprofessor.stages.class_roc_auc` (the class
-scores) and `mlprofessor.stages.roc_auc_ovr` (their mean) compute the metric.
+error does. The step functions `predictable_professor.stages.class_roc_auc` (the class
+scores) and `predictable_professor.stages.roc_auc_ovr` (their mean) compute the metric.
 
 **Run time.** Linear models and single trees take about the same time at any
 number of classes. Gradient boosting fits one tree per class in each iteration, so
@@ -805,7 +809,7 @@ the wettest), `channel` is noise, and `site_id` is an identifier, which the run
 excludes. The target is text, so the rule makes it a classification.
 
 ```
-python -m mlprofessor profile --data examples/regions.csv --target region --no-time-order --no-entities --profile fast --out runs/regions
+python -m predictable_professor profile --data examples/regions.csv --target region --no-time-order --no-entities --profile fast --out runs/regions
 ```
 
 The summary:
@@ -917,7 +921,7 @@ said by their own arguments. A key that is no column of the table is
 **An example.** `age` is excluded by the caller:
 
 ```
-python -m mlprofessor profile --data examples/customers.csv --target churned --no-time-order --no-entities --profile fast --role age=excluded --out runs/customers_roles
+python -m predictable_professor profile --data examples/customers.csv --target churned --no-time-order --no-entities --profile fast --role age=excluded --out runs/customers_roles
 ```
 
 The summary:
@@ -1069,7 +1073,7 @@ below 1, exits with code `3`.
 **An example.** The linear model and the network on the example table:
 
 ```
-python -m mlprofessor profile --data examples/customers.csv --target churned --no-time-order --no-entities --profile full --models linear,network --out runs/customers_models
+python -m predictable_professor profile --data examples/customers.csv --target churned --no-time-order --no-entities --profile full --models linear,network --out runs/customers_models
 ```
 
 The summary:
@@ -1096,7 +1100,7 @@ to `linear-5` and `network-0` to `network-5`.
 In Python, with a lower cap:
 
 ```python
-from mlprofessor import profile
+from predictable_professor import profile
 
 result = profile("examples/customers.csv", "churned", time_col=False, group_col=False,
                  models=["linear", "network"], max_iter=200)
@@ -1160,13 +1164,13 @@ value, several, or a range, and **every combination runs**. `folds` says how man
 cross-validation folds compare them.
 
 ```
-python -m mlprofessor profile --data examples/customers.csv --target churned --no-time-order --no-entities --models boosting,svm --param boosting.max_iter=50:150:50 --param boosting.max_leaf_nodes=3,7 --param svm.C=0.1:100:x10 --folds 10 --out runs/customers_tuned
+python -m predictable_professor profile --data examples/customers.csv --target churned --no-time-order --no-entities --models boosting,svm --param boosting.max_iter=50:150:50 --param boosting.max_leaf_nodes=3,7 --param svm.C=0.1:100:x10 --folds 10 --out runs/customers_tuned
 ```
 
 The same in Python:
 
 ```python
-from mlprofessor import profile
+from predictable_professor import profile
 
 result = profile("examples/customers.csv", "churned", time_col=False, group_col=False,
                  models=["boosting", "svm"], folds=10,
@@ -1242,11 +1246,11 @@ named (`fold_not_scored`), the second stops the run.
 a line on what it does:
 
 ```
-python -m mlprofessor params
-python -m mlprofessor params --family svm
+python -m predictable_professor params
+python -m predictable_professor params --family svm
 ```
 
-or `mlprofessor.model_params()`, a DataFrame. Those most often tuned:
+or `predictable_professor.model_params()`, a DataFrame. Those most often tuned:
 
 | Model | Parameters |
 |---|---|
@@ -1282,7 +1286,7 @@ as you ask for, 1 to 60, and measures how good such predictions were on the
 latest quarter of the series.
 
 ```powershell
-python -m mlprofessor forecast --data examples/shop_sales.csv --target sales --time-col month --steps 6 --out runs/shop
+python -m predictable_professor forecast --data examples/shop_sales.csv --target sales --time-col month --steps 6 --out runs/shop
 ```
 
 ```
@@ -1299,7 +1303,7 @@ digit of a SARIMA forecast can differ.
 From Python:
 
 ```python
-from mlprofessor import forecast
+from predictable_professor import forecast
 
 result = forecast("examples/shop_sales.csv", "sales", "month", steps=6)
 result.forecast     # one row per step: time, forecast, low, high, simple
@@ -1344,7 +1348,7 @@ the result says `no`.
 "Setting a model's parameters"), and SARIMA's orders are parameters like any other:
 
 ```
-python -m mlprofessor forecast --data examples/shop_sales.csv --target sales --time-col month --steps 6 --models sarima --param sarima.p=0:2:1 --param sarima.q=0:2:1 --folds 4 --out runs/shop_tuned
+python -m predictable_professor forecast --data examples/shop_sales.csv --target sales --time-col month --steps 6 --models sarima --param sarima.p=0:2:1 --param sarima.q=0:2:1 --folds 4 --out runs/shop_tuned
 ```
 
 ```
@@ -1359,7 +1363,7 @@ Those are nine SARIMAs, (p, 1, q)(0, 1, 1), over four folds. The orders you leav
 out are those of its first usual setting: (0, 1, 1)(0, 1, 1) with a season, (2, 0, 1)
 without. There are 3 folds unless
 you say otherwise; a short series has room for fewer, and `fewer_folds` says how
-many ran. `python -m mlprofessor params --forecast` lists every parameter,
+many ran. `python -m predictable_professor params --forecast` lists every parameter,
 PredAlpha's among them.
 
 ### What it needs
@@ -1411,7 +1415,7 @@ a little: calm days follow calm days, and storms follow storms.
 is for prices and it predicts one row ahead, so it is in no default set.
 
 ```powershell
-python -m mlprofessor forecast --data examples/share_price.csv --target close --time-col day --models linear,predalpha --out runs/share
+python -m predictable_professor forecast --data examples/share_price.csv --target close --time-col day --models linear,predalpha --out runs/share
 ```
 
 ```
@@ -1444,7 +1448,7 @@ most prices. The last two are what `predalpha` adds.
   beaten.
 
 ```python
-from mlprofessor import forecast
+from predictable_professor import forecast
 
 result = forecast("examples/share_price.csv", "close", "day", models=["linear", "predalpha"])
 result.how_far                            # one row per held-out row: change, size, low, high

@@ -207,7 +207,7 @@ def test_a_column_named_feature_that_the_screen_does_not_flag_is_as_before():
 def _precondition_some_holdout_row_agrees(frame, columns, target="y"):
     """Whether, on the build's own split of these rows (random, or with each row its own
     unit), some holdout row agrees with a training row in `columns`."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     n = len(frame)
     keys = [tuple(row) for row in frame[columns].astype(str).itertuples(index=False)]
@@ -239,7 +239,7 @@ def test_under_group_a_kept_leak_causes_no_stop():
 def test_under_group_an_excluded_leak_still_stops():
     """Section 4: `status` kept, `echo` (the target plus a small number unique to each
     row) excluded by the screen: the stop of D69 names `echo`."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = r.unique_copy(r.few_valued_with_copy(600, seed=81), name="echo")
     assert _precondition_some_holdout_row_agrees(frame, ["c1", "c2", "status"]), (
@@ -304,7 +304,7 @@ def test_input_roles_is_an_empty_object_when_nothing_is_passed(tmp_path):
 def test_no_features_lists_a_caller_excluded_column_with_its_reason():
     """Section 5: the message of `no_features` lists every excluded column with its reason,
     `excluded_by_caller` among them."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = r.signal_reg(300, seed=86, n_noise=1)
     frame.insert(0, "row_id", np.arange(1, len(frame) + 1, dtype=np.int64))

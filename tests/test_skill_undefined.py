@@ -28,7 +28,7 @@ def _flat_holdout_series(n=240, seed=71):
 
 def _random_scheme_zero_mean_table(seed=0, n=240):
     """Training rows half 1.0 and half -1.0 (mean exactly 0); holdout rows 0.0."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     split = stages.split_random(n, None, seed)
     training = [int(r) for r in split["training"]]
@@ -257,7 +257,7 @@ def test_every_resample_counts_for_skill_when_no_baseline_error_is_zero(task):
 
 def test_stages_skill_with_a_zero_baseline_is_none():
     """`stages.skill` returns None, not an error, for a zero squared-error baseline."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     assert stages.skill("mse", 1.0, 0.0) is None
     assert stages.skill("mse", 0.0, 0.0) is None

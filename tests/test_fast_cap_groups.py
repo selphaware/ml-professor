@@ -27,10 +27,10 @@ def _entity_stop(frame, **kw):
 
 
 def _group_error_class():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     cls = getattr(errors, "FastProfileGroupError", None)
-    assert cls is not None, "mlprofessor.errors has no FastProfileGroupError"
+    assert cls is not None, "predictable_professor.errors has no FastProfileGroupError"
     return cls
 
 
@@ -53,7 +53,7 @@ def _kept(result):
 
 
 def test_the_error_is_named():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     cls = _group_error_class()
     assert issubclass(cls, errors.ProfileError)
@@ -107,7 +107,7 @@ def test_entities_of_a_quarter_or_more_that_do_not_fit_together_stop_the_run():
 
 @pytest.mark.parametrize("seed", [0, 1])
 def test_the_cap_itself_is_the_boundary(seed):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = e.large_entities([2000], seed=5705)
     err = _entity_stop(frame, seed=seed)

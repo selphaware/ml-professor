@@ -15,12 +15,12 @@ pytestmark = c.needs_forecast
 
 
 def test_the_public_names_and_the_signature():
-    import mlprofessor
+    import predictable_professor
 
     # D59, D108, D111: the fifteenth pass adds one function, and `folds` and `params` at the end.
-    assert set(mlprofessor.__all__) - {"model_params"} == {
+    assert set(predictable_professor.__all__) - {"model_params"} == {
         "profile", "ProfileResult", "forecast", "ForecastResult"}
-    parameters = inspect.signature(mlprofessor.forecast).parameters
+    parameters = inspect.signature(predictable_professor.forecast).parameters
     said = {n: p.default for n, p in parameters.items() if n not in ("data", "target", "time_col")}
     thirteenth = {"steps": 1, "season": None, "group_col": None, "roles": None, "models": None,
                   "max_iter": 1000, "seed": 0, "out_dir": None, "n_jobs": -1}
@@ -74,14 +74,14 @@ def test_the_families_run_in_the_fixed_order_and_a_missing_default_is_named():
 
 def test_profile_still_has_no_sarima():
     """It predicts ahead of a series: `profile()` measures rows, and says what it has."""
-    import mlprofessor
+    import predictable_professor
 
-    c.stopped("input_error", mlprofessor.profile, c.walk(60), "y", time_col="day",
+    c.stopped("input_error", predictable_professor.profile, c.walk(60), "y", time_col="day",
               group_col=False, models=["sarima"])
 
 
 def _command(*arguments):
-    return subprocess.run([sys.executable, "-m", "mlprofessor", "forecast", *arguments],
+    return subprocess.run([sys.executable, "-m", "predictable_professor", "forecast", *arguments],
                           cwd=h.REPO_ROOT, capture_output=True, text=True, timeout=300,
                           env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
 

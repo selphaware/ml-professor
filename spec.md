@@ -1,4 +1,4 @@
-# ML Professor, phase 1: the contract
+# Predictable Professor, phase 1: the contract
 
 This file is what the application is built from and what the tests are written
 against. It restates the owner's decisions (`docs/DECISIONS.md`, cited as D1 to
@@ -17,7 +17,7 @@ Contents: 1 scope, 2 interface, 3 methodology in order, 4 pinned values,
 
 ## 1. Scope (D1, D3)
 
-`mlprofessor` is a Python package. A data scientist passes one table and names
+`predictable_professor` is a Python package. A data scientist passes one table and names
 a target column, and gets back a measurement of how predictable that target is.
 
 In phase 1: one table, supervised learning, classification with two classes
@@ -51,7 +51,7 @@ third-party imports. No network access at run time. Until D85 multiclass
 classification was in that list; it is built with the tenth pass (CP11; D85,
 D88).
 
-The package is the folder `mlprofessor` at the root of the repository and is
+The package is the folder `predictable_professor` at the root of the repository and is
 run from the repo root. It is never installed into the interpreter. No
 command, test or check depends on the folder the repository is in or on one
 machine's interpreter (D89): each is run with the interpreter of an
@@ -73,7 +73,7 @@ is the builder's.
 ### 2.1 The function
 
 ```python
-mlprofessor.profile(data, target, task="auto", time_col=None, gap=0,
+predictable_professor.profile(data, target, task="auto", time_col=None, gap=0,
                     profile="full", seed=0, out_dir=None, n_jobs=-1,
                     duplicates="error", group_col=None,
                     roles=None, models=None, max_iter=1000,
@@ -129,7 +129,7 @@ library's first import, which is not the tool's doing.
 ### 2.2 The command line
 
 ```
-python -m mlprofessor profile --data FILE.csv --target COLUMN --out FOLDER
+python -m predictable_professor profile --data FILE.csv --target COLUMN --out FOLDER
        (--time-col COLUMN | --no-time-order)
        (--group-col COLUMN | --no-entities)
        [--task auto|classification|regression] [--gap N]
@@ -139,12 +139,12 @@ python -m mlprofessor profile --data FILE.csv --target COLUMN --out FOLDER
        [--models NAME[,NAME...]] [--max-iter N]
        [--folds N] [--param FAMILY.PARAMETER=VALUES ...]
 
-python -m mlprofessor params [--forecast] [--family NAME]
+python -m predictable_professor params [--forecast] [--family NAME]
 ```
 
 It is a thin wrapper: it calls `profile(...)` with `out_dir=FOLDER` and prints a
 short plain-text summary to standard output. Defaults are those of the function.
-`python -m mlprofessor --help` exits 0. `--duplicates` takes the three values of
+`python -m predictable_professor --help` exits 0. `--duplicates` takes the three values of
 the function's `duplicates` and no other: anything else is refused when the
 command line is parsed, exit 2, as for `--task` and `--profile` (D49).
 
@@ -319,14 +319,14 @@ cannot leave as a `null` from `task`, `columns`, `input`, `rows`, `meta` or
 review, finding 4).
 
 For a user there are two entry points: the function and the command line (D2).
-For tests the contract also covers `mlprofessor.ProfileResult`,
-`mlprofessor.errors`, and the two halves of the seam: `mlprofessor.extensions`
-(2.6) and `mlprofessor.stages` (2.7); both are pinned and built with the
+For tests the contract also covers `predictable_professor.ProfileResult`,
+`predictable_professor.errors`, and the two halves of the seam: `predictable_professor.extensions`
+(2.6) and `predictable_professor.stages` (2.7); both are pinned and built with the
 package (D26). Everything else is internal and may be reorganised.
 
 ### 2.4 Errors
 
-Every named error is a subclass of `mlprofessor.errors.ProfileError`, which
+Every named error is a subclass of `predictable_professor.errors.ProfileError`, which
 subclasses `Exception`. Each class has a class attribute `code`, the text the
 command line prints. The message says what was found and what the caller can do.
 
@@ -443,10 +443,10 @@ A test must be able to prove which rows every fitted step received. The seam is
 a context manager:
 
 ```python
-from mlprofessor import extensions
+from predictable_professor import extensions
 
 with extensions.use(families=[...], steps=[...]):
-    result = mlprofessor.profile(...)
+    result = predictable_professor.profile(...)
 ```
 
 - `families`, when not `None`, **replaces** the profile's model families for
@@ -531,7 +531,7 @@ rows would flag. Section 8 lists the faults these catch.
 ### 2.7 Step functions (D26)
 
 The data-handling steps are built and verified before any model exists, so each
-is also callable on its own through one module, `mlprofessor.stages`. It is a
+is also callable on its own through one module, `predictable_professor.stages`. It is a
 thin facade: where the code lives is open, the names and behaviour below are
 pinned, and `profile()` must use the same code (a test may compare the two).
 Section 3 defines what each step does; this table defines only the call.
@@ -590,7 +590,7 @@ those calls', and the selection folds are those of the same calls with
 ### 2.8 The caller's parameters and folds (D108, D110, D111)
 
 ```python
-mlprofessor.profile(table, "churned", time_col=False, group_col=False,
+predictable_professor.profile(table, "churned", time_col=False, group_col=False,
                     models=["forest", "svm"], folds=10,
                     params={"forest": {"n_estimators": [200, 500], "max_depth": None},
                             "svm": {"C": {"min": 0.1, "max": 100, "times": 10}}})
@@ -688,7 +688,7 @@ one alone is scored on the holdout, once (steps 9 to 11). Trying many settings
 in one call is what the folds are for; trying them in many calls and keeping
 the best headline is choosing on the holdout (11).
 
-**`mlprofessor.model_params(ahead=False)`** returns the catalogue of 4.1.1 as
+**`predictable_professor.model_params(ahead=False)`** returns the catalogue of 4.1.1 as
 a DataFrame with the columns `family`, `task` (`classification`,
 `regression`, or `any` where one row is right for both), `param`, `default`,
 `takes` and `what`, all text, in the fixed order; with `ahead=True` that of
@@ -3594,7 +3594,7 @@ Top-level keys, all always present:
 
 | Key | Type | Meaning |
 |---|---|---|
-| `tool` | string | `"mlprofessor"` |
+| `tool` | string | `"predictable-professor"` |
 | `schema_version` | integer | `1` |
 | `profile` | string | `"full"` or `"fast"` |
 | `seed` | integer | the seed used |
@@ -4256,7 +4256,7 @@ extreme so that a failure names its case.
 folder) ends in one of two ways:
 
 1. **a named error:** an exception that is a subclass of
-   `mlprofessor.errors.ProfileError`. Then nothing was written; or
+   `predictable_professor.errors.ProfileError`. Then nothing was written; or
 2. **a result**, and then:
    - every column of the table appears exactly once in `columns`, in order;
    - the row counts add up (5.3, rule 1), and `predictions` has one row per
@@ -8651,7 +8651,7 @@ figure on real data is believable.
 ### 13.1 The function
 
 ```python
-mlprofessor.forecast(data, target, time_col, steps=1, season=None, group_col=None,
+predictable_professor.forecast(data, target, time_col, steps=1, season=None, group_col=None,
                      roles=None, models=None, max_iter=1000, seed=0, out_dir=None,
                      n_jobs=-1, folds=3, params=None)
 ```
@@ -8869,11 +8869,11 @@ times are written as whole numbers.
 ### 13.7 The command line
 
 ```
-mlprofessor forecast --data FILE.csv --target COLUMN --time-col COLUMN --out FOLDER
+predictable-professor forecast --data FILE.csv --target COLUMN --time-col COLUMN --out FOLDER
        [--steps N] [--season N | --no-season] [--group-col COLUMN]
        [--role COLUMN=ROLE]... [--models NAME[,NAME...]] [--max-iter N]
        [--folds N] [--param FAMILY.NAME=VALUES]... [--seed N] [--n-jobs N]
-mlprofessor params --forecast [--family NAME]
+predictable-professor params --forecast [--family NAME]
 ```
 
 `--param` and the values it takes are those of 2.2. For each series whose chosen
@@ -9062,7 +9062,7 @@ rows, a season of 24 and two folds, (1,1,1)(0,1,1) took 7 seconds and
 
 **`predalpha`:** the numbers among PredAlpha's own settings, each with the
 library's default; their meaning is the library's
-(`mlprofessor.model_params(ahead=True)` has a line on each). What a setting
+(`predictable_professor.model_params(ahead=True)` has a line on each). What a setting
 does not allow PredAlpha itself refuses, and that configuration fails.
 
 | Parameter | Default | Takes |

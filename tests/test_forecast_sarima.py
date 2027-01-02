@@ -18,7 +18,7 @@ def test_each_origin_gives_statsmodels_own_forecast(order, seasonal):
     """With the same parameters and the values up to the origin, its `forecast()`."""
     from statsmodels.tsa.statespace.sarimax import SARIMAX
 
-    from mlprofessor.sarima import Sarima
+    from predictable_professor.sarima import Sarima
 
     y = c.seasonal(n=160, seed=1)["y"].to_numpy()
     model = Sarima({"order": order, "seasonal_order": seasonal}, 500).fit(y[:120])
@@ -35,7 +35,7 @@ def test_each_origin_gives_statsmodels_own_forecast(order, seasonal):
 
 
 def test_a_later_value_reaches_no_earlier_origin():
-    from mlprofessor.sarima import Sarima
+    from predictable_professor.sarima import Sarima
 
     y = c.seasonal(n=160, seed=1)["y"].to_numpy()
     model = Sarima({"order": (1, 1, 1), "seasonal_order": (0, 1, 1, 12)}, 500).fit(y[:120])
@@ -48,7 +48,7 @@ def test_a_later_value_reaches_no_earlier_origin():
 
 
 def test_the_grids():
-    from mlprofessor import sarima
+    from predictable_professor import sarima
 
     assert len(sarima.grid(1)) == 6 and len(sarima.grid(12)) == 8
     assert all(s["seasonal_order"] == [0, 0, 0, 0] for s in sarima.grid(1))
@@ -59,7 +59,7 @@ def test_the_grids():
 
 
 def test_a_fit_reads_the_latest_thousand_rows():
-    from mlprofessor.sarima import Sarima
+    from predictable_professor.sarima import Sarima
 
     y = c.walk(1500)["y"].to_numpy()
     params = {"order": (1, 1, 1), "seasonal_order": (0, 0, 0, 0)}

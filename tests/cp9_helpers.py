@@ -9,7 +9,7 @@ Every rule of this pass that is a function of a few columns is written here a se
 time, in plain arithmetic (`previous_by_hand`, `against_order`, `far_outside`,
 `largest_row`), so that a test compares the application with it.
 
-Nothing here imports `mlprofessor` at module level.
+Nothing here imports `predictable_professor` at module level.
 """
 import math
 

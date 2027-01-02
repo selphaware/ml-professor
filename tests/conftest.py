@@ -30,7 +30,7 @@ def full_runs(tmp_path_factory):
     The regression table is read from a CSV so the command line can be
     compared with it.
     """
-    import mlprofessor
+    import predictable_professor
 
     base = tmp_path_factory.mktemp("full_runs")
     clf = h.clf_frame(n=150, seed=11)

@@ -24,14 +24,14 @@ def _blocked_out_dir(tmp_path, case):
 
 @pytest.mark.parametrize("case", ["names_a_file", "below_a_file"])
 def test_unusable_out_dir_is_an_input_error_before_anything_is_loaded(tmp_path, case):
-    import mlprofessor
-    from mlprofessor.errors import ProfileError
+    import predictable_professor
+    from predictable_professor.errors import ProfileError
 
     blocker, out = _blocked_out_dir(tmp_path, case)
 
     duplicated = pd.DataFrame([[1.0, 2.0, 0], [2.0, 3.0, 1]] * 60, columns=["a", "a", "y"])
     with pytest.raises(ProfileError) as caught:
-        mlprofessor.profile(duplicated, "y", out_dir=out, **h.FAST)
+        predictable_professor.profile(duplicated, "y", out_dir=out, **h.FAST)
     assert caught.value.code == "input_error", "the out_dir is judged before the table is loaded"
 
     log = h.Log()
@@ -66,12 +66,12 @@ def _duplicate_csv(tmp_path):
 
 
 def _call_profile(path):
-    import mlprofessor
+    import predictable_professor
     return h.stated_profile(str(path), "y", **h.FAST)
 
 
 def _call_load(path):
-    from mlprofessor import stages
+    from predictable_professor import stages
     return stages.load_table(str(path))
 
 
@@ -85,7 +85,7 @@ CASES = {
 
 @pytest.mark.parametrize("case", list(CASES))
 def test_csv_field_size_limit_is_left_as_found(tmp_path, case):
-    from mlprofessor.errors import DuplicateColumnsError
+    from predictable_professor.errors import DuplicateColumnsError
 
     call, make, raises = CASES[case]
     path = make(tmp_path)
@@ -109,7 +109,7 @@ def _thread_state():
 
 
 def test_thread_limits_are_left_as_found():
-    from mlprofessor.errors import AllModelsFailedError
+    from predictable_professor.errors import AllModelsFailedError
 
     frame = h.clf_frame(n=200, seed=104)
     c.run(frame)  # every library is loaded from here on
@@ -125,7 +125,7 @@ def test_thread_limits_are_left_as_found():
 # ------------------------------------------------------ no_features message
 
 def test_no_features_message_names_each_excluded_column_and_its_reason():
-    from mlprofessor.errors import NoFeaturesError
+    from predictable_professor.errors import NoFeaturesError
 
     n = 160
     rng = np.random.default_rng(105)

@@ -37,7 +37,7 @@ def is_num(v):
 
 
 def _profile(data, out_dir, **kw):
-    import mlprofessor
+    import predictable_professor
 
     args = dict(h.FAST, seed=3)
     args.update(kw)
@@ -77,7 +77,7 @@ def test_profile_json_has_every_key_with_its_type(runs, task):
 
     meta = doc["meta"]
     assert META <= set(meta)
-    assert meta["tool"] == "mlprofessor" and meta["schema_version"] == 1
+    assert meta["tool"] == "predictable-professor" and meta["schema_version"] == 1
     assert is_num(meta["timing"]["seconds"])
     assert {"python", "pandas", "numpy", "scikit-learn", "threadpoolctl"} <= set(meta["versions"])
     assert all(isinstance(v, str) for v in meta["versions"].values())

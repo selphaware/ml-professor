@@ -1,6 +1,6 @@
 # Dow Jones, one month ahead: a fit that is not a forecast
 
-One ML Professor run on the monthly Dow Jones index, 1914 to 1968, asking how
+One Predictable Professor run on the monthly Dow Jones index, 1914 to 1968, asking how
 well next month's price can be predicted from features built on the index's
 own past. The run was made on 2026-12-11. Its result is provisional until
 phase 1 closes (D86).

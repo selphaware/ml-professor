@@ -31,7 +31,7 @@ def test_the_parts_of_the_document(made):
     assert document == result.to_dict()
     assert list(document) == ["meta", "input", "rows", "columns", "headline", "series",
                               "warnings", "limitations"]
-    assert document["meta"]["kind"] == "forecast" and document["meta"]["tool"] == "mlprofessor"
+    assert document["meta"]["kind"] == "forecast" and document["meta"]["tool"] == "predictable-professor"
     assert "statsmodels" in document["meta"]["versions"]
     # The fourteenth pass adds one key, null in a run that names no `predalpha` (D59, D105).
     assert set(document["series"][0]) - {"how_far"} == SERIES_KEYS
@@ -106,7 +106,7 @@ def test_the_same_call_gives_the_same_result_at_any_n_jobs():
 
 
 def test_the_verdict():
-    from mlprofessor.ahead import _verdict
+    from predictable_professor.ahead import _verdict
 
     assert _verdict("sarima", 0.3, (0.1, 0.4)) == "yes"
     assert _verdict("sarima", 0.3, (-0.1, 0.4)) == "unclear"
@@ -146,7 +146,7 @@ def test_the_interval_draws_blocks_as_long_as_the_forecast():
     """A hundred and twenty origins, good for thirty and bad for thirty by turns. Drawn in
     blocks of thirty some resamples are nearly all good or all bad; drawn one by one every
     resample is a mixture."""
-    from mlprofessor.series import skill_interval
+    from predictable_professor.series import skill_interval
 
     guess = np.ones((120, 1))
     model = np.tile(np.r_[np.zeros(30), np.full(30, 2.0)], 2)[:, None]

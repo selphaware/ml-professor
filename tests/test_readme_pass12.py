@@ -47,7 +47,7 @@ def _blocks(text):
 
 def _commands():
     commands = rx._profile_commands(_section())
-    assert commands, "the section shows at least one `-m mlprofessor profile` command"
+    assert commands, "the section shows at least one `-m predictable_professor profile` command"
     return commands
 
 

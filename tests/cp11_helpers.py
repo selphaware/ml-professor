@@ -9,7 +9,7 @@ The arithmetic here is the test's own: the ROC AUC of each class against the res
 counted by average ranks written here, never taken from the application or from
 scikit-learn.
 
-Nothing here imports `mlprofessor` at module level: each test imports the application
+Nothing here imports `predictable_professor` at module level: each test imports the application
 inside its own body.
 """
 import math

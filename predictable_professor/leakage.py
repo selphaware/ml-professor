@@ -15,9 +15,9 @@ import math
 
 import numpy as np
 
-from mlprofessor import metrics
-from mlprofessor.columns import feature_numbers
-from mlprofessor.errors import NonFiniteScoreError
+from predictable_professor import metrics
+from predictable_professor.columns import feature_numbers
+from predictable_professor.errors import NonFiniteScoreError
 
 LEAK_SKILL = 0.98
 WARN_SKILL = 0.90

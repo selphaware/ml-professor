@@ -99,7 +99,7 @@ def test_the_run_time_quoted_is_the_measured_one():
 # ------------------------------------------------------------------ the names
 
 def test_the_names_the_readme_uses_are_the_package_s():
-    from mlprofessor import errors, stages, task
+    from predictable_professor import errors, stages, task
 
     assert errors.ClassMissingError.code == "class_missing"
     assert issubclass(errors.ClassMissingError, errors.ProfileError)
@@ -113,11 +113,11 @@ def test_the_names_the_readme_uses_are_the_package_s():
 
 
 def test_the_whole_number_warning_says_what_the_readme_says():
-    import mlprofessor
+    import predictable_professor
 
     rng = np.random.default_rng(4)
     frame = pd.DataFrame({"x": rng.normal(size=300), "y": rng.integers(0, 60, 300)})
-    result = mlprofessor.profile(frame, "y", **FAST)
+    result = predictable_professor.profile(frame, "y", **FAST)
     found = [w for w in h.records(result.warnings) if w["code"] == "whole_number_regression_target"]
     assert len(found) == 1
     assert found[0]["message"].endswith("declare task='classification' if its values are classes.")
@@ -126,9 +126,9 @@ def test_the_whole_number_warning_says_what_the_readme_says():
 # --------------------------------------------------------------- the task rule
 
 def test_a_text_target_of_three_classes_is_a_classification_by_the_rule():
-    import mlprofessor
+    import predictable_professor
 
-    doc = mlprofessor.profile(_table(), "region", **FAST).to_dict()
+    doc = predictable_professor.profile(_table(), "region", **FAST).to_dict()
     assert doc["task"]["type"] == "classification"
     assert doc["task"]["decided_by"] == "rule"
     assert doc["task"]["n_distinct"] == 3
@@ -139,18 +139,18 @@ def test_a_text_target_of_three_classes_is_a_classification_by_the_rule():
 
 
 def test_a_numeric_target_of_three_values_needs_a_declaration():
-    import mlprofessor
-    from mlprofessor import errors
+    import predictable_professor
+    from predictable_professor import errors
 
     frame = _table()
     frame["region"] = frame["region"].map({"east": 1, "north": 2, "west": 3})
     with pytest.raises(errors.ProfileError) as caught:
-        mlprofessor.profile(frame, "region", **FAST)
+        predictable_professor.profile(frame, "region", **FAST)
     assert caught.value.code == "task_ambiguous"
     message = str(caught.value)
     assert "task='classification'" in message and "task='regression'" in message
     assert "not supported" not in message
-    doc = mlprofessor.profile(frame, "region", task="classification", **FAST).to_dict()
+    doc = predictable_professor.profile(frame, "region", task="classification", **FAST).to_dict()
     assert doc["task"]["decided_by"] == "declared"
     assert doc["task"]["classes"] == [1, 2, 3]
     assert doc["headline"]["metric"] == "roc_auc_ovr"
@@ -159,10 +159,10 @@ def test_a_numeric_target_of_three_values_needs_a_declaration():
 # ----------------------------------------------------- the headline and the file
 
 def test_the_headline_is_the_mean_of_the_class_scores_as_the_readme_says():
-    import mlprofessor
-    from mlprofessor import stages
+    import predictable_professor
+    from predictable_professor import stages
 
-    result = mlprofessor.profile(_table(), "region", **FAST)
+    result = predictable_professor.profile(_table(), "region", **FAST)
     doc = result.to_dict()
     head, classes = doc["headline"], doc["task"]["classes"]
     pred = result.predictions
@@ -201,16 +201,16 @@ def test_the_python_snippet_of_the_section_runs_and_gives_one_class_per_row():
 
 
 def test_two_classes_and_regression_keep_their_form():
-    import mlprofessor
+    import predictable_professor
 
     frame = _table()
-    binary = mlprofessor.profile(frame[frame["region"] != "west"], "region", **FAST)
+    binary = predictable_professor.profile(frame[frame["region"] != "west"], "region", **FAST)
     doc = binary.to_dict()
     assert doc["headline"]["class_scores"] is None
     assert doc["headline"]["metric"] == "roc_auc" and doc["task"]["positive_class"] == "north"
     assert list(binary.predictions.columns) == ["row", "y_true", "y_pred"]
     numeric = frame.drop(columns=["region"])
-    regression = mlprofessor.profile(numeric, "rainfall", **FAST)
+    regression = predictable_professor.profile(numeric, "rainfall", **FAST)
     assert regression.to_dict()["headline"]["class_scores"] is None
     assert list(regression.predictions.columns) == ["row", "y_true", "y_pred"]
 
@@ -218,14 +218,14 @@ def test_two_classes_and_regression_keep_their_form():
 # ------------------------------------------------------------- what stops a run
 
 def test_a_class_under_the_floor_stops_with_the_quoted_message():
-    import mlprofessor
-    from mlprofessor import errors
+    import predictable_professor
+    from predictable_professor import errors
 
     frame = _table()
     west = frame.index[frame["region"] == "west"]
     frame = frame.drop(west[6:])
     with pytest.raises(errors.ProfileError) as caught:
-        mlprofessor.profile(frame, "region", **FAST)
+        predictable_professor.profile(frame, "region", **FAST)
     assert caught.value.code == "too_few_rows"
     quoted = _quoted(_section(), "1 of the 3 classes")
     assert len(quoted) == 1
@@ -234,16 +234,16 @@ def test_a_class_under_the_floor_stops_with_the_quoted_message():
 
 
 def test_a_class_missing_from_the_holdout_stops_with_the_quoted_message():
-    import mlprofessor
-    from mlprofessor import errors
+    import predictable_professor
+    from predictable_professor import errors
 
     frame = _table()
     frame["date"] = pd.date_range("2020-01-01", periods=len(frame)).astype(str)
     late = frame.index >= 450
     frame.loc[late & (frame["region"] == "west"), "region"] = "north"
     with pytest.raises(errors.ClassMissingError) as caught:
-        mlprofessor.profile(frame, "region", time_col="date", group_col=False, profile="fast",
-                            n_jobs=1)
+        predictable_professor.profile(frame, "region", time_col="date", group_col=False, profile="fast",
+                                      n_jobs=1)
     assert caught.value.code == "class_missing"
     quoted = _quoted(_section(), "The holdout holds no row")
     assert len(quoted) == 1
@@ -265,9 +265,9 @@ def test_on_the_command_line_class_missing_exits_3(tmp_path):
 
 
 def test_small_holdout_names_the_rarest_class():
-    import mlprofessor
+    import predictable_professor
 
-    result = mlprofessor.profile(_table(), "region", **FAST)
+    result = predictable_professor.profile(_table(), "region", **FAST)
     found = [w for w in h.records(result.warnings) if w["code"] == "small_holdout"]
     assert len(found) == 1 and "'west'" in found[0]["message"]
 
@@ -275,11 +275,11 @@ def test_small_holdout_names_the_rarest_class():
 # ---------------------------------------------------------------- the leak screen
 
 def test_the_class_warning_is_the_one_the_readme_quotes():
-    import mlprofessor
+    import predictable_professor
 
     frame = _table()
     frame["west_flag"] = (frame["region"] == "west").astype(int)
-    result = mlprofessor.profile(frame, "region", **FAST)
+    result = predictable_professor.profile(frame, "region", **FAST)
     found = [w for w in h.records(result.warnings) if w["column"] == "west_flag"]
     assert len(found) == 1 and found[0]["code"] == "strong_single_column"
     assert h.columns_of(result)["west_flag"]["role"] == "feature"
@@ -290,12 +290,12 @@ def test_the_class_warning_is_the_one_the_readme_quotes():
 
 
 def test_a_column_missing_for_one_class_only_is_excluded_by_the_missing_by_class_rule():
-    import mlprofessor
+    import predictable_professor
 
     frame = _table()
     rng = np.random.default_rng(0)
     frame["refund"] = np.where(frame["region"] == "west", rng.uniform(1, 9, len(frame)), np.nan)
-    column = h.columns_of(mlprofessor.profile(frame, "region", **FAST))["refund"]
+    column = h.columns_of(predictable_professor.profile(frame, "region", **FAST))["refund"]
     assert column["role"] == "excluded" and column["leak_rule"] == "missing_by_class"
 
 
@@ -318,11 +318,11 @@ def _family(name, width):
 
 
 def test_a_supplied_model_must_give_one_probability_column_per_class():
-    import mlprofessor
-    from mlprofessor import extensions
+    import predictable_professor
+    from predictable_professor import extensions
 
     with extensions.use(families=[_family("narrow", 2), _family("wide", 3)]):
-        doc = mlprofessor.profile(_table(), "region", **FAST).to_dict()
+        doc = predictable_professor.profile(_table(), "region", **FAST).to_dict()
     narrow, wide = doc["models"]
     assert narrow["status"] == "failed", narrow
     assert wide["status"] != "failed" and wide["chosen"], wide

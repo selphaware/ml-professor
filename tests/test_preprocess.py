@@ -13,7 +13,7 @@ def _affine(raw, out):
 
 
 def _fitted(kinds, frame):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     pre = stages.Preprocessor(kinds)
     assert pre.fit(frame) is pre

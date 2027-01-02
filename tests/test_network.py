@@ -359,7 +359,7 @@ def test_under_time_order_every_fit_standardises_on_its_own_rows():
 def test_a_constant_target_in_a_fit_is_read_with_a_deviation_of_1():
     """Contract 4 step 1: under time order the first fold trains on rows of one constant
     target; that fit is handed zeros, and the run finishes with the network fitted."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     frame = m.trending_reg(240, seed=71, flat=45)
     keys, _ = stages.read_time(frame["date"])
@@ -502,7 +502,7 @@ def test_a_fit_that_cannot_be_stratified_fails_its_configuration():
     """Contract 4: a fit in which a class has one row raises inside `train_test_split` and
     fails its configuration; the run goes on with the linear model. With the network alone
     every configuration fails and the run stops with `all_models_failed`."""
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     frame = _one_rare_row_in_the_first_fold()
     keys, _ = stages.read_time(frame["date"])

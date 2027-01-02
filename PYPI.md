@@ -1,11 +1,11 @@
-# mlprofessor
+# Predictable Professor
 
-`mlprofessor` measures how predictable one target column of one table is. You
-give it a table and name a target column. It holds out a quarter of the rows,
-fits a few standard model families on the rest, scores the chosen one on the
-held-out rows, and reports that score against a simple baseline, with an
-interval, a p-value, and an account of every row and column it used or set
-aside.
+Predictable Professor measures how predictable one target column of one table
+is. You give it a table and name a target column. It holds out a quarter of
+the rows, fits a few standard model families on the rest, scores the chosen
+one on the held-out rows, and reports that score against a simple baseline,
+with an interval, a p-value, and an account of every row and column it used or
+set aside.
 
 It is a measuring tool, not a model-building tool: it does not produce a model
 you should deploy. This is an early (alpha) release. It covers one table,
@@ -23,8 +23,12 @@ been any better than a simple guess.
 ## Install
 
 ```
-pip install mlprofessor
+pip install predictable-professor
 ```
+
+It is imported as `predictable_professor`. Up to 0.1.0a7 this package was called
+`mlprofessor`: the same tool, so change the name in the install, the import and
+the command.
 
 Python 3.12. It depends on pandas, numpy, scikit-learn, statsmodels,
 threadpoolctl and predalpha.
@@ -33,7 +37,7 @@ Nothing needs the network at run time.
 ## Use
 
 ```python
-from mlprofessor import profile
+from predictable_professor import profile
 
 result = profile(
     "customers.csv",      # a CSV path, or a pandas DataFrame
@@ -95,7 +99,7 @@ different lists has been chosen on the holdout and is not an honest measurement.
 From the command line:
 
 ```
-mlprofessor profile --data customers.csv --target churned --out runs/customers --no-time-order --no-entities
+predictable-professor profile --data customers.csv --target churned --out runs/customers --no-time-order --no-entities
 ```
 
 ## Set and tune a model's parameters
@@ -116,22 +120,22 @@ print(result.models)       # every setting, with its score on the folds
 ```
 
 ```
-mlprofessor profile --data customers.csv --target churned --out runs/tuned --no-time-order --no-entities --models boosting,svm --param boosting.max_iter=100:500:100 --param boosting.max_leaf_nodes=7,31 --param svm.C=0.1:100:x10 --folds 10
+predictable-professor profile --data customers.csv --target churned --out runs/tuned --no-time-order --no-entities --models boosting,svm --param boosting.max_iter=100:500:100 --param boosting.max_leaf_nodes=7,31 --param svm.C=0.1:100:x10 --folds 10
 ```
 
 Every combination runs in place of that model's usual settings, up to 1,000 in a
 call. The folds choose among them inside the training rows, and only the chosen one
 is scored on the held-out rows, once: the headline stays an honest measurement
 however many settings are tried. Compare settings inside one call; the best headline
-of several calls has been chosen on the held-out rows. `mlprofessor params` lists
-every parameter with its default and what it takes (`mlprofessor.model_params()` in
+of several calls has been chosen on the held-out rows. `predictable-professor params` lists
+every parameter with its default and what it takes (`predictable_professor.model_params()` in
 Python). `forecast` takes `params` and `folds` too, SARIMA's orders among them:
 `params={"sarima": {"p": [0, 1, 2], "q": [0, 1, 2]}}`.
 
 ## Predict ahead
 
 ```python
-from mlprofessor import forecast
+from predictable_professor import forecast
 
 result = forecast(
     "sales.csv",          # one row for each month, day, hour ...
@@ -146,7 +150,7 @@ print(result.steps)        # skill and typical error at each step
 ```
 
 ```
-mlprofessor forecast --data sales.csv --target sales --time-col month --steps 6 --out runs/sales
+predictable-professor forecast --data sales.csv --target sales --time-col month --steps 6 --out runs/sales
 ```
 
 No one model predicts ahead best, so several are tried on your series and
@@ -188,4 +192,4 @@ tested on (pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, threadpoolctl
 
 The full documentation, with every validation scheme, warning and stated
 limit, is in the repository:
-https://github.com/selphaware/ml-professor/blob/main/README.md
+https://github.com/selphaware/analytix-professor/blob/main/README.md

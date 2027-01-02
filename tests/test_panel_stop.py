@@ -18,7 +18,7 @@ def _persistent():
 
 def test_a_persistent_panel_with_no_entity_column_stops(tmp_path):
     """M19: a persistent panel with nothing said about entities stops before any fit."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     log = h.Log()
     out = tmp_path / "out"

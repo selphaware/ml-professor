@@ -42,7 +42,7 @@ def _holds_all(text, texts):
                                   "no_entities_said"])
 def test_nothing_said_about_time_order_stops_whatever_the_table_holds(case, tmp_path):
     """F11: with nothing said about time order the run stops, though no column holds a date."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     if case == "classification":
         frame, kw = h.clf_frame(200, seed=1401), {}
@@ -74,7 +74,7 @@ def _entities_case(case):
                                   "a_panel_that_does_not_persist"])
 def test_nothing_said_about_entities_stops_whatever_the_table_holds(case, tmp_path):
     """F11, M19: with time order said and nothing said about entities the run stops, whatever the table."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame, kw = _entities_case(case)
     err = _stopped(frame, tmp_path, **kw)
@@ -214,9 +214,9 @@ def test_the_four_combinations_and_what_is_recorded():
 
 
 def test_the_signature_keeps_its_eleven_parameters_and_their_defaults():
-    import mlprofessor
+    import predictable_professor
 
-    params = inspect.signature(mlprofessor.profile).parameters
+    params = inspect.signature(predictable_professor.profile).parameters
     # D59, D90: the eleventh pass adds `roles`, default None, as the twelfth.
     assert list(params) in (
         ["data", "target", "task", "time_col", "gap", "profile", "seed", "out_dir",
@@ -241,7 +241,7 @@ def test_the_signature_keeps_its_eleven_parameters_and_their_defaults():
 
 
 def test_the_step_functions_take_what_they_are_given():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     frame = h.clf_frame(200, seed=1461)
     frame.insert(0, "when", h.dates(200))

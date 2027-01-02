@@ -8,9 +8,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from mlprofessor import errors, models, moves, sarima, uncertainty
-from mlprofessor import params as catalogue
-from mlprofessor.preprocess import Preprocessor
+from predictable_professor import errors, models, moves, sarima, uncertainty
+from predictable_professor import params as catalogue
+from predictable_professor.preprocess import Preprocessor
 
 MIN_ROWS = 40               # usable rows of a series
 MIN_ORIGINS = 10            # holdout origins that see every step

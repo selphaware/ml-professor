@@ -134,7 +134,7 @@ def test_max_iter_is_written_to_the_output(tmp_path):
 def test_the_command_line_and_the_function_agree(tmp_path):
     """The command line is a thin wrapper: the same arguments give the same
     `profile.json`."""
-    import mlprofessor
+    import predictable_professor
 
     frame = _table(seed=40)
     proc, out, data = m.run_cli(tmp_path, frame, "y", *SAID_FLAGS, "--models",
@@ -142,9 +142,9 @@ def test_the_command_line_and_the_function_agree(tmp_path):
                                 fast=False)
     assert proc.returncode == 0, proc.stderr
     on_disk = _doc(out)
-    result = mlprofessor.profile(str(data), "y", profile="full", n_jobs=1, seed=0,
-                                 time_col=False, group_col=False,
-                                 models=["linear", "tree"], max_iter=7)
+    result = predictable_professor.profile(str(data), "y", profile="full", n_jobs=1, seed=0,
+                                           time_col=False, group_col=False,
+                                           models=["linear", "tree"], max_iter=7)
     assert h.without(on_disk, "meta.timing") == h.without(h.plain(result.to_dict()),
                                                            "meta.timing")
     assert on_disk["input"]["models"] == ["linear", "tree"]

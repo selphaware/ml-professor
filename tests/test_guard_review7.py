@@ -49,7 +49,7 @@ def test_f22_the_interval_is_the_same_at_any_number_of_cores(case):
 def test_m33_three_rows_alike_after_a_removed_leak_stop_a_regression():
     """M33: under `duplicates="group"`, three holdout rows that agree with training rows in
     every feature left after the leak screen stop the run: there is no threshold."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     rng = np.random.default_rng(7331)
     n = 400

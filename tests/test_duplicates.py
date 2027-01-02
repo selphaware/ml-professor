@@ -25,9 +25,9 @@ def _validation(result):
 
 def test_duplicates_is_the_tenth_parameter_and_defaults_to_error():
     """The signature is exactly the ten parameters of spec 2.1 (D54)."""
-    import mlprofessor
+    import predictable_professor
 
-    params = inspect.signature(mlprofessor.profile).parameters
+    params = inspect.signature(predictable_professor.profile).parameters
     assert list(params)[:10] == ["data", "target", "task", "time_col", "gap", "profile", "seed",
                                  "out_dir", "n_jobs", "duplicates"]
     # D59, D90: the eleventh pass adds `roles` after `group_col`.
@@ -49,7 +49,7 @@ def test_duplicates_is_the_tenth_parameter_and_defaults_to_error():
 
 
 def test_error_class_and_code():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     assert issubclass(errors.HoldoutCopiesError, errors.ProfileError)
     assert errors.HoldoutCopiesError.code == CODE
@@ -58,14 +58,14 @@ def test_error_class_and_code():
 @pytest.mark.parametrize("value", ["drop", "KEEP", "", True, None, 1],
                          ids=["drop", "KEEP", "empty", "True", "None", "one"])
 def test_any_other_value_is_an_input_error(value):
-    import mlprofessor
-    from mlprofessor import errors
+    import predictable_professor
+    from predictable_professor import errors
 
     ordinary = h.clf_frame(n=120)
     clashing = pd.DataFrame(np.zeros((120, 3)), columns=["x1", "x1", "y"])
     for frame in (ordinary, clashing):
         with pytest.raises(errors.ProfileError) as caught:
-            mlprofessor.profile(frame, "y", profile="fast", n_jobs=1, duplicates=value)
+            predictable_professor.profile(frame, "y", profile="fast", n_jobs=1, duplicates=value)
         assert isinstance(caught.value, errors.InputError), type(caught.value).__name__
         assert caught.value.code == "input_error"
 
@@ -73,7 +73,7 @@ def test_any_other_value_is_an_input_error(value):
 @pytest.mark.parametrize("task", ["classification", "regression"])
 def test_every_row_twice_stops_the_run(task, tmp_path):
     """F9: noise with every row present twice is stopped, not scored as predictability."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = p.twice(p.noise_frame(300, task=task))
     assert len(frame) == 600
@@ -129,7 +129,7 @@ RULE_CASES = {
 @pytest.mark.parametrize("case", list(RULE_CASES))
 def test_the_rule_needs_a_share_and_a_count(case):
     """F9: the rule is more than 1% of the holdout rows and at least 10 of them (D53)."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     n_rows, planted, stops = RULE_CASES[case]
     frame, n_holdout = p.plant_copies(h.clf_frame(n=n_rows), planted, profile="full")
@@ -159,7 +159,7 @@ def test_the_rule_needs_a_share_and_a_count(case):
 
 
 def test_the_rule_in_regression():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame, n_holdout = p.plant_copies(h.reg_frame(n=400), 12, task="regression")
     assert n_holdout == 100
@@ -229,7 +229,7 @@ def test_values_are_compared_as_a_step_receives_them():
 
 def test_the_rule_is_judged_before_any_model_is_fitted():
     """Spec 2.4, step 8a: a table that breaks the rule stops before any step or model is fitted."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = p.twice(p.noise_frame(300))
     log = h.Log()

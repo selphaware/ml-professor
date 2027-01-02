@@ -1,4 +1,4 @@
-"""mlprofessor: how predictable is one target column of one table.
+"""predictable_professor: how predictable is one target column of one table.
 
 This copy is the gate's reference implementation of spec.md. It is a judge
 fixture, written for the gate to measure against. It is not the product.

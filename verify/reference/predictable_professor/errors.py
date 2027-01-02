@@ -1,4 +1,4 @@
-"""Named errors of the mlprofessor contract (spec.md, "Errors")."""
+"""Named errors of the predictable_professor contract (spec.md, "Errors")."""
 
 
 class ProfileError(Exception):

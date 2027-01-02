@@ -7,7 +7,7 @@ import pytest
 def _loaded_column(tmp_path, lines, name="y"):
     """Write the column beside a counter (so a blank is a blank cell, not a
     skipped blank line) and load it as the tool does."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     path = tmp_path / "y.csv"
     body = "\n".join(f"{v},{i}" for i, v in enumerate(lines))
@@ -28,7 +28,7 @@ TWO_VALUE_SHAPES = {
 @pytest.mark.parametrize("shape", sorted(TWO_VALUE_SHAPES))
 def test_f5_two_values_are_classification_whatever_the_type(tmp_path, shape):
     """F5: two distinct values are classification, even when loaded as float or bool."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     lines, positive = TWO_VALUE_SHAPES[shape]
     column = _loaded_column(tmp_path, lines)
@@ -45,7 +45,7 @@ def test_f5_two_values_are_classification_whatever_the_type(tmp_path, shape):
 
 
 def test_classes_sorted_positive_second():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     res = stages.decide_task(pd.Series(["yes", "no", "yes"]))
     assert list(res["classes"]) == ["no", "yes"] and res["positive_class"] == "yes"
@@ -57,7 +57,7 @@ def test_classes_sorted_positive_second():
 
 
 def test_many_fractional_values_are_regression():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     values = pd.Series(np.random.default_rng(0).normal(size=80))
     res = stages.decide_task(values)
@@ -69,7 +69,7 @@ def test_many_fractional_values_are_regression():
 
 
 def test_whole_number_regression_warning(tmp_path):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     ints = np.random.default_rng(1).integers(0, 200, size=150)
     column = _loaded_column(tmp_path, [str(v) for v in ints])
@@ -82,7 +82,7 @@ def test_whole_number_regression_warning(tmp_path):
 @pytest.mark.parametrize("k", [3, 10, 20])
 def test_f5_few_distinct_numbers_are_ambiguous(k):
     """F5: 3 to 20 distinct numbers stop the run rather than guess."""
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     values = pd.Series(np.arange(200) % k)
     with pytest.raises(errors.TaskAmbiguousError):
@@ -92,7 +92,7 @@ def test_f5_few_distinct_numbers_are_ambiguous(k):
 def test_more_than_two_text_values_are_classes():
     """D59, D88 (1): until the tenth pass three text values were `task_ambiguous`; text can
     only be classes, so they are a classification decided by the rule."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     res = stages.decide_task(pd.Series(["a", "b", "c"] * 30))
     assert res["type"] == "classification" and res["decided_by"] == "rule"
@@ -101,7 +101,7 @@ def test_more_than_two_text_values_are_classes():
 
 
 def test_declared_task_honoured():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     res = stages.decide_task(pd.Series([0, 1] * 20), task="regression")
     assert res["type"] == "regression" and res["decided_by"] == "declared"
@@ -122,7 +122,7 @@ def test_declared_task_honoured():
     (["a", "b"] * 10, "regression"),
 ])
 def test_declared_task_refused(values, task):
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     with pytest.raises(errors.TaskUnsupportedError):
         stages.decide_task(pd.Series(values), task=task)
@@ -135,7 +135,7 @@ def test_declared_task_refused(values, task):
 ])
 def test_declared_classification_of_any_number_of_classes(values, classes):
     """D59, D88 (1): honoured for any number of classes; the class floor is step 6's."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     res = stages.decide_task(pd.Series(values), task="classification")
     assert res["type"] == "classification" and res["decided_by"] == "declared"
@@ -145,21 +145,21 @@ def test_declared_classification_of_any_number_of_classes(values, classes):
 
 @pytest.mark.parametrize("task", ["auto", "classification", "regression"])
 def test_one_value_is_constant(task):
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     with pytest.raises(errors.TargetConstantError):
         stages.decide_task(pd.Series([3.0, np.nan, 3.0, 3.0, np.nan]), task=task)
 
 
 def test_missing_values_ignored():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     res = stages.decide_task(pd.Series([0.0, 1.0, np.nan, 1.0, np.nan, 0.0]))
     assert res["type"] == "classification" and res["n_distinct"] == 2
 
 
 def test_invalid_task_value():
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     with pytest.raises(errors.InputError):
         stages.decide_task(pd.Series([0, 1] * 10), task="multiclass")

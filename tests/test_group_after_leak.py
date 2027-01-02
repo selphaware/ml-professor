@@ -24,7 +24,7 @@ def _few_valued_with_status(seed):
 
 
 def _assert_copies_error(err):
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     assert type(err) is errors.HoldoutCopiesError, f"{type(err).__name__}: {err}"
     assert err.code == CODE

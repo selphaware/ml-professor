@@ -5,14 +5,14 @@ broken in seventy-six ways (F1 to F67, and the other forms F6b, F6c, F6d, F7b,
 F7c, F7d, F8b, F12b and F14b: D46, D49, D50, D57, D58, D62 to D66, D69 to
 D81, D85, D88, D90, D91, D92, D93, D108 to D112). This script proves the test suite the
 same way, against those seventy-six and against one hundred and twenty-nine smaller faults
-no gate check is relied on to catch (M1 to M130; verify/reference/mlprofessor/_variant.py
+no gate check is relied on to catch (M1 to M130; verify/reference/predictable_professor/_variant.py
 lists them all): two hundred and six variants, and the good reference.
 
 For the known-good reference and for each variant it builds a throwaway
 project outside the repo and runs the whole suite there:
 
     tests/              a copy of the repo's
-    mlprofessor/        the reference implementation with that one switch set
+    predictable_professor/        the reference implementation with that one switch set
     README.md, requirements.txt, and every file the README names
 
 and prints one line per case: how many tests fail, and up to five of them.
@@ -38,7 +38,7 @@ Four things to know.
   the folder above tests/ first on the import path, and at the repo root that
   folder holds the application, so PYTHONPATH cannot point the suite at the
   reference. Each project is therefore a folder of its own, and one extra test
-  is added to its copy of tests/ that fails unless `mlprofessor` was imported
+  is added to its copy of tests/ that fails unless `predictable_professor` was imported
   from that project with the expected switch. It is not counted.
 - The tests of README.md (files named tests/test_readme*.py) are run and
   shown on a line of their own, and do not decide the exit code: the README is
@@ -82,7 +82,7 @@ sys.dont_write_bytecode = True
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-REFERENCE = HERE / "reference" / "mlprofessor"
+REFERENCE = HERE / "reference" / "predictable_professor"
 GATE_FILE = HERE / "smoke_test.py"
 GATE_DATA = "verify/artifacts/data/"
 CASES = (["good"] + [f"F{i}" for i in range(1, 10)] + ["F6b", "F6c", "F6d", "F7b", "F7c"]
@@ -127,11 +127,11 @@ from pathlib import Path
 
 
 def test_the_suite_is_judging_this_copy():
-    import mlprofessor
-    from mlprofessor import _variant
+    import predictable_professor
+    from predictable_professor import _variant
 
-    here = Path(__file__).resolve().parents[1] / "mlprofessor"
-    assert Path(mlprofessor.__file__).resolve().parent == here, mlprofessor.__file__
+    here = Path(__file__).resolve().parents[1] / "predictable_professor"
+    assert Path(predictable_professor.__file__).resolve().parent == here, predictable_professor.__file__
     assert _variant.BROKEN == {broken!r}
 '''
 
@@ -173,7 +173,7 @@ def place_readme_files(project, notes):
     gate = None
     for rel in readme_files((REPO / "README.md").read_text(encoding="utf-8")):
         top = rel.split("/", 1)[0].lower()
-        if top in ("mlprofessor", "tests"):     # the project has its own
+        if top in ("predictable_professor", "tests"):     # the project has its own
             continue
         target = project / rel
         if rel.lower().startswith(GATE_DATA) and rel.lower().endswith(".csv"):
@@ -202,10 +202,10 @@ def build(root, case, notes, overlay=None):
             shutil.copyfile(path, project / "tests" / path.name)
             notes.add(f"overlay: tests/{path.name} "
                       + ("replaced by" if replaced else "added from") + f" {overlay}")
-    shutil.copytree(REFERENCE, project / "mlprofessor", ignore=_ignore)
+    shutil.copytree(REFERENCE, project / "predictable_professor", ignore=_ignore)
     broken = None if case == "good" else case
-    (project / "mlprofessor" / "_variant.py").write_text(f"BROKEN = {broken!r}\n",
-                                                         encoding="utf-8")
+    (project / "predictable_professor" / "_variant.py").write_text(f"BROKEN = {broken!r}\n",
+                                                                   encoding="utf-8")
     (project / "tests" / PROBE).write_text(PROBE_TEXT.format(broken=broken), encoding="utf-8")
     for name in ("README.md", "requirements.txt"):
         shutil.copyfile(REPO / name, project / name)
@@ -245,7 +245,7 @@ def run_suite(project, case):
         outcome[test_id] = "failed" if kinds & {"failure", "error", "skipped"} else "passed"
     probe = [t for t in outcome if t.startswith(PROBE)]
     if not probe or any(outcome[t] != "passed" for t in probe):
-        raise Harness(f"{case}: the suite did not import `mlprofessor` from {project} with the "
+        raise Harness(f"{case}: the suite did not import `predictable_professor` from {project} with the "
                       f"switch {case!r}, so its result says nothing about that variant\n{tail}")
     return {t: o for t, o in outcome.items() if not t.startswith(PROBE)}
 

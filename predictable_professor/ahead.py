@@ -7,17 +7,17 @@ import numpy as np
 import pandas as pd
 from threadpoolctl import threadpool_limits
 
-from mlprofessor import errors, leakage, models, moves, pipeline, sarima
-from mlprofessor import params as catalogue
-from mlprofessor import series as engine
-from mlprofessor.columns import assign_roles, check_roles, check_roles_found, refusal_error
-from mlprofessor.columns import roles_in_column_order
-from mlprofessor.forecast_result import (BACKTEST_KEYS, FORECAST_COLUMN_KEYS,
-                                         FORECAST_LIMITATIONS, ForecastResult)
-from mlprofessor.load import load_table, read_number_columns, usable_rows
-from mlprofessor.preprocess import check_feature_names
-from mlprofessor.spacing import MAX_SEASON, OUT_OF_RANGE, read_clock, read_spacing, stamp
-from mlprofessor.task import class_value, decide_task, read_target_values
+from predictable_professor import errors, leakage, models, moves, pipeline, sarima
+from predictable_professor import params as catalogue
+from predictable_professor import series as engine
+from predictable_professor.columns import assign_roles, check_roles, check_roles_found, refusal_error
+from predictable_professor.columns import roles_in_column_order
+from predictable_professor.forecast_result import (BACKTEST_KEYS, FORECAST_COLUMN_KEYS,
+                                                   FORECAST_LIMITATIONS, ForecastResult)
+from predictable_professor.load import load_table, read_number_columns, usable_rows
+from predictable_professor.preprocess import check_feature_names
+from predictable_professor.spacing import MAX_SEASON, OUT_OF_RANGE, read_clock, read_spacing, stamp
+from predictable_professor.task import class_value, decide_task, read_target_values
 
 MAX_STEPS = 60
 MAX_SERIES = 5

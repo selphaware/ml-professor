@@ -83,15 +83,15 @@ def test_the_metric_the_baseline_and_the_schema(multi_run):
 
 def test_a_class_score_that_is_not_finite_cannot_make_a_result(multi_run):
     """7.1 with D44: no ProfileResult holds a float that is not finite, class scores too."""
-    import mlprofessor
-    from mlprofessor import errors
+    import predictable_professor
+    from predictable_professor import errors
 
     _, result, _ = multi_run
     doc = result.to_dict()
     planted = copy.deepcopy(doc)
     planted["headline"]["class_scores"][1]["score"] = math.nan
     with pytest.raises(errors.NonFiniteScoreError):
-        mlprofessor.ProfileResult(planted, result.predictions.copy())
+        predictable_professor.ProfileResult(planted, result.predictions.copy())
 
 
 def test_whole_number_classes_are_written_as_numbers(tmp_path):
@@ -145,7 +145,7 @@ def test_a_regression_run_has_a_null_class_scores(tmp_path):
 def test_class_missing_is_a_named_error_on_the_command_line(tmp_path):
     """7.3: `class_missing` is a ProfileError with its own code: exit 3, the code on
     stderr, nothing written."""
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     assert issubclass(errors.ClassMissingError, errors.ProfileError)
     n = 1000
@@ -192,8 +192,8 @@ def test_an_unusual_target_of_three_values_ends_in_a_result_or_a_named_error(kin
     or a named error; never a raw exception."""
     import warnings
 
-    import mlprofessor
-    from mlprofessor import errors
+    import predictable_professor
+    from predictable_professor import errors
 
     n = 240
     rng = np.random.default_rng(116)
@@ -204,7 +204,7 @@ def test_an_unusual_target_of_three_values_ends_in_a_result_or_a_named_error(kin
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            result = mlprofessor.profile(frame, "y", out_dir=str(out), **SAID, **h.FAST)
+            result = predictable_professor.profile(frame, "y", out_dir=str(out), **SAID, **h.FAST)
     except errors.ProfileError as exc:
         assert exc.code and str(exc).strip()
         assert h.files_in(out) == []

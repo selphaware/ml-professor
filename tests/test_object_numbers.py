@@ -111,7 +111,7 @@ MIXTURES = {
 
 @pytest.mark.parametrize("case", list(MIXTURES))
 def test_which_mixtures_are_read_as_numbers(case):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     values, read_as = MIXTURES[case]
     frame = h.clf_frame(n=240)
@@ -172,7 +172,7 @@ TARGET_KINDS = [
 
 def test_an_object_target_is_the_typed_target():
     """One test, four kinds: bool, int and Decimal objects as a classification target."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     for pair, classes, positive in TARGET_KINDS:
         frame = h.clf_frame(n=240)
@@ -223,7 +223,7 @@ WHOLE = {"python_int": int, "decimal": D}
 @pytest.mark.parametrize("held", list(WHOLE))
 def test_object_whole_numbers_are_exact(held):
     """F7c: whole numbers held as objects are compared exactly, as time keys and when counted."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     make = WHOLE[held]
     stamps = [p.START + 100 * k for k in range(600)]

@@ -84,7 +84,7 @@ def test_the_seed_and_the_folds_give_the_same_cut_again():
 @pytest.mark.parametrize("n_folds", [2, 3, 8])
 def test_under_time_order_each_fold_is_validated_on_the_rows_after_it_trained_on(n_folds):
     """`n` folds are `n + 1` blocks of the training rows: the first is never validated on."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     frame = h.time_frame(n=240, seed=3)
     result = t.run(frame, time_col="date", folds=n_folds)
@@ -101,7 +101,7 @@ def test_under_time_order_each_fold_is_validated_on_the_rows_after_it_trained_on
 
 
 def test_whole_entities_stay_in_one_fold_whatever_their_number():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     who = np.repeat(np.arange(60), 5)
     for n_folds in (2, 3, 9):
@@ -114,7 +114,7 @@ def test_whole_entities_stay_in_one_fold_whatever_their_number():
 
 
 def test_more_folds_than_the_entities_or_the_timestamps_left_stop_the_run():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     frame = t.table(n=200).assign(who=np.arange(200) % 10)
     assert t.run(frame, group_col="who", folds=5).to_dict()["validation"]["n_folds"] == 5
@@ -128,7 +128,7 @@ def test_more_folds_than_the_entities_or_the_timestamps_left_stop_the_run():
 
 
 def test_a_gap_that_leaves_a_short_first_fold_without_rows_says_that_fewer_folds_help():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     dated = h.panel_frame(n_times=160, per_time=2).rename(columns={"date": "when"})
     assert t.run(dated, time_col="when", gap=8, folds=5).to_dict()["validation"]["gap"] == 8

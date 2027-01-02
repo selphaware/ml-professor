@@ -1,4 +1,4 @@
-# ML Professor — backlog
+# Predictable Professor — backlog
 
 Things decided against for now, with the reason. Not a to-do list for the
 build loop: each item becomes work only through a decision in

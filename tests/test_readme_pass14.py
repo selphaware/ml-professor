@@ -17,7 +17,7 @@ def _section():
 
 def test_the_command_prints_what_the_readme_shows(tmp_path):
     section = _section()
-    command = re.search(r"-m mlprofessor (forecast .*)", section).group(1)
+    command = re.search(r"-m predictable_professor (forecast .*)", section).group(1)
     arguments = shlex.split(command)
     arguments[arguments.index("--out") + 1] = str(tmp_path / "out")
     done = h.run_cli(arguments, as_given=True)
@@ -35,11 +35,11 @@ def test_the_command_prints_what_the_readme_shows(tmp_path):
 
 
 def test_what_the_python_lines_read_is_there():
-    import mlprofessor
+    import predictable_professor
 
     section = _section()
-    result = mlprofessor.forecast(str(h.REPO_ROOT / "examples" / "share_price.csv"), "close",
-                                  "day", models=["predalpha"], n_jobs=1)
+    result = predictable_professor.forecast(str(h.REPO_ROOT / "examples" / "share_price.csv"), "close",
+                                            "day", models=["predalpha"], n_jobs=1)
     for name in set(re.findall(r"result\.(\w+)", section)):
         assert hasattr(result, name), name
     far = result.to_dict()["series"][0]["how_far"]
@@ -60,7 +60,7 @@ def test_the_example_table_is_what_its_script_writes():
 
 
 def test_the_numbers_it_states_are_the_tools():
-    from mlprofessor import ahead, moves
+    from predictable_professor import ahead, moves
 
     text = " ".join(_section().split())
     assert "326 rows at least" in text and "more than 120 changes" in text and moves.WARMUP == 120

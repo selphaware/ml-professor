@@ -59,7 +59,7 @@ def _panel_keys(n_stamps=50, seed=0):
 # ---------------------------------------------------------------- read_time
 
 def test_read_time_datetime_column():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     when = pd.Series(pd.date_range("2024-01-01", periods=5, freq="D")).iloc[[3, 0, 4, 1, 2]]
     when = when.reset_index(drop=True)
@@ -73,7 +73,7 @@ def test_read_time_datetime_column():
 
 
 def test_read_time_datetime_with_zone_is_utc():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     when = pd.Series(pd.date_range("2024-03-30 22:00", periods=6, freq="h", tz="Europe/London"))
     keys, form = stages.read_time(when)
@@ -83,7 +83,7 @@ def test_read_time_datetime_with_zone_is_utc():
 
 
 def test_read_time_numeric_column():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     values = pd.Series([3.0, 1.0, np.nan, 2.5, np.inf, 7.0])
     keys, form = stages.read_time(values)
@@ -106,7 +106,7 @@ def test_read_time_numeric_column():
      ["2024-01-05T09:00:00", "2024-01-05T09:30:00"]),
 ])
 def test_read_time_iso_text(values, expected):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     keys, form = stages.read_time(pd.Series(values, dtype="str"))
     assert form == "iso8601"
@@ -133,7 +133,7 @@ def test_read_time_iso_text(values, expected):
         "impossible", "mixed_offsets", "mixed_objects"])
 def test_f7_read_time_refuses_other_forms(values):
     """F7: a time column that could be misread stops the run."""
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     if values and isinstance(values[0], bool):
         series = pd.Series(values, dtype=bool)
@@ -149,7 +149,7 @@ def test_f7_read_time_refuses_other_forms(values):
 
 def test_f7_every_training_key_precedes_every_holdout_key():
     """F7: no training row is at or after the holdout."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     keys = _unique_keys(200)
     s = stages.split_time(keys)
@@ -159,7 +159,7 @@ def test_f7_every_training_key_precedes_every_holdout_key():
 
 
 def test_no_timestamp_straddles_the_cut():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     keys = _panel_keys(50, seed=1)
     s = stages.split_time(keys)
@@ -170,7 +170,7 @@ def test_no_timestamp_straddles_the_cut():
 
 @pytest.mark.parametrize("seed", [2, 3])
 def test_holdout_is_smallest_set_of_latest_timestamps(seed):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     keys = _panel_keys(50, seed=seed)
     s = stages.split_time(keys)
@@ -182,7 +182,7 @@ def test_holdout_is_smallest_set_of_latest_timestamps(seed):
 @pytest.mark.parametrize("keys_kind", ["unique", "panel"])
 def test_f7_split_depends_on_keys_not_their_order(keys_kind):
     """F7: shuffling the rows gives the same rows in every part."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     keys = _unique_keys(150, 4) if keys_kind == "unique" else _panel_keys(45, 4)
     perm = np.random.default_rng(9).permutation(len(keys))
@@ -197,7 +197,7 @@ def test_f7_split_depends_on_keys_not_their_order(keys_kind):
 
 @pytest.mark.parametrize("keys_kind", ["unique", "panel"])
 def test_six_blocks_expanding_folds(keys_kind):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     keys = _unique_keys(130, 5) if keys_kind == "unique" else _panel_keys(61, 5)
     s = stages.split_time(keys)
@@ -210,7 +210,7 @@ def test_six_blocks_expanding_folds(keys_kind):
 @pytest.mark.parametrize("gap", [2, 3])
 def test_f7_gap_removed_before_holdout_and_every_block(gap):
     """F7: the gap's timestamps are in no training part."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     keys = _panel_keys(70, seed=6)
     s = stages.split_time(keys, gap=gap)
@@ -232,7 +232,7 @@ def test_f7_gap_removed_before_holdout_and_every_block(gap):
 
 
 def test_split_of_datetime_keys_from_read_time():
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     when = pd.Series(pd.date_range("2021-06-01", periods=120, freq="D"))
     when = when.iloc[np.random.default_rng(7).permutation(120)].reset_index(drop=True)
@@ -241,7 +241,7 @@ def test_split_of_datetime_keys_from_read_time():
 
 
 def test_too_few_training_timestamps():
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     keys = np.repeat(np.arange(7, dtype=float), 20)
     with pytest.raises(errors.TooFewRowsError):
@@ -249,14 +249,14 @@ def test_too_few_training_timestamps():
 
 
 def test_gap_leaving_too_few_training_timestamps():
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     with pytest.raises(errors.GapError):
         stages.split_time(np.arange(20, dtype=float), gap=10)
 
 
 def test_gap_leaving_no_rows_before_a_block():
-    from mlprofessor import errors, stages
+    from predictable_professor import errors, stages
 
     # 16 timestamps: holdout 4, gap 2, 10 training in blocks 2,2,2,2,1,1;
     # fold 1 trains on block 1 less the 2 gap timestamps: nothing.

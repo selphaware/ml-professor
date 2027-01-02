@@ -62,7 +62,7 @@ def test_m1_final_fit_statistics_ignore_the_holdout():
 
 def test_m2_levels_come_from_the_rows_of_each_fit():
     """M2 (small F1): one-hot levels come from the rows of each fit, never from the whole table."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     frame = _table(seed=42)
     split = stages.split_random(len(frame), classes=frame["y"].to_numpy(), seed=0)

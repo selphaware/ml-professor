@@ -1,6 +1,6 @@
 """Shared helpers of the second pass (CP3). Builds on `mlp_helpers`; holds no test.
 
-Nothing here imports `mlprofessor` at module level: each test imports the
+Nothing here imports `predictable_professor` at module level: each test imports the
 application inside its own body.
 """
 import json
@@ -94,8 +94,8 @@ class FailOnCommand(h.LookupEstimator):
 
 def run(data, target="y", families=None, steps=None, seed=0, **kw):
     """`profile()` inside `extensions.use`, fast profile and one core by default."""
-    import mlprofessor
-    from mlprofessor import extensions
+    import predictable_professor
+    from predictable_professor import extensions
 
     args = dict(h.FAST)
     args.update(kw)

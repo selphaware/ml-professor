@@ -18,7 +18,7 @@ FAST_CODE = "fast_profile_too_few_timestamps"
 
 def _raised(frame, profile, gap=0):
     """The named error the run raises (it must raise one)."""
-    from mlprofessor.errors import ProfileError
+    from predictable_professor.errors import ProfileError
 
     with pytest.raises(ProfileError) as caught:
         c.run(frame, families=[h.family("rec", h.Log())], time_col="t", gap=gap,
@@ -57,7 +57,7 @@ RUNS_UNDER_FULL = {
 @pytest.mark.parametrize("case", list(RUNS_UNDER_FULL))
 def test_fast_error_stands_when_the_full_profile_would_run(case):
     """M7: the fast profile's own error is raised when full would get past the split."""
-    from mlprofessor.errors import FastProfileError
+    from predictable_professor.errors import FastProfileError
 
     n_times, per_time = RUNS_UNDER_FULL[case]
     frame = k.panel(n_times, per_time, seed=52)

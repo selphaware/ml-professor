@@ -8,8 +8,8 @@ import mlp_helpers as h
 
 def _run(frame, target="y", **kw):
     """Run with a recording fake model and step; return (result, log)."""
-    import mlprofessor
-    from mlprofessor import extensions
+    import predictable_professor
+    from predictable_professor import extensions
 
     log = h.Log()
     args = dict(h.FAST)
@@ -178,7 +178,7 @@ def test_lagged_target_on_random_walk_not_flagged_under_time_order():
 
 
 def test_only_feature_a_leak_raises_no_features():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     y = np.random.default_rng(9).integers(0, 2, size=200)
     frame = pd.DataFrame({"copy": y, "row_id": np.arange(200), "y": y})

@@ -13,7 +13,7 @@ def _target(n=N):
 
 
 def _roles(frame, target="y", time_col=None):
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     roles = stages.column_roles(frame, target, time_col=time_col)
     return {r["name"]: r for r in h.records(roles)}, roles
@@ -21,7 +21,7 @@ def _roles(frame, target="y", time_col=None):
 
 def _via_csv(tmp_path, frame, name="t.csv"):
     """Write the frame to CSV and load it as the tool would."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     path = tmp_path / name
     frame.to_csv(path, index=False)
@@ -114,7 +114,7 @@ def test_time_column_has_role_time():
 
 
 def test_missing_column_raises():
-    from mlprofessor import errors
+    from predictable_professor import errors
 
     with pytest.raises(errors.ColumnNotFoundError):
         _roles(pd.DataFrame({"x": range(N), "y": _target()}), target="nope")

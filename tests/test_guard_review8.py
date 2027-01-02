@@ -233,7 +233,7 @@ def test_m62_a_falling_trend_under_the_grouped_scheme():
     Which entities the split holds out is open (spec 7, 11), so the table is the first
     of a fixed series whose means are in order on this build's own training rows
     (2.7: the run's rows are `split_random(n, None, seed, groups=...)`)."""
-    from mlprofessor import stages
+    from predictable_professor import stages
 
     for seed in range(9813, 9913):
         frame = _falling(seed)

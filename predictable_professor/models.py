@@ -10,9 +10,9 @@ from numbers import Integral
 
 import numpy as np
 
-from mlprofessor import errors, extensions
-from mlprofessor import params as catalogue
-from mlprofessor.svm import SupportVectors
+from predictable_professor import errors, extensions
+from predictable_professor import params as catalogue
+from predictable_professor.svm import SupportVectors
 
 CLASSIFICATION = "classification"
 REGRESSION = "regression"
